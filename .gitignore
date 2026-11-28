@@ -8,9 +8,6 @@
 .DS_Store
 
 # Trail-Code - local to this machine, never shared
-/.trail/
-/graft/
-.ignore
 
 # Claude Code project settings/state - local to this machine, never shared
 .mcp.json
@@ -18,3 +15,15 @@
 
 # built binary (matches module name, e.g. from `go build ./cmd/nebenkostenrechner`)
 /nebenkostenrechner
+
+# Trail and its code map: local only, never commit (only the private home repo keeps trail files).
+# No trailing slash on .trail: it is a symlink into home, and "dir/" patterns do not match symlinks.
+.trail
+.trail.bak
+graft/
+.ignore
+.claude/settings.json
+.claude/settings.local.json
+.claude/helpers/trail-*
+.claude/helpers/graft-*
+.claude/skills/trail/
