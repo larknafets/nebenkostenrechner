@@ -207,10 +207,10 @@ func TestFixkostenCSV_PreiseImportMitUndOhneSpalten(t *testing.T) {
 	ex := httptest.NewRecorder()
 	handleExportFixkostenCSV()(ex, requestWithDB(httptest.NewRequest(http.MethodGet, "/fixkosten/export.csv", nil), db))
 	lines := strings.Split(strings.TrimSpace(strings.TrimPrefix(ex.Body.String(), "\xEF\xBB\xBF")), "\n")
-	if !strings.HasSuffix(lines[0], ";strompreis;frischwasser_preis;abwasser_preis;einspeisung_preis;wallbox_komplett_wohnung1;pv_gutschrift_wohnung1") {
+	if !strings.HasSuffix(lines[0], ";strompreis;einspeisung_preis;frischwasser_preis;abwasser_preis;wallbox_komplett_wohnung1;pv_gutschrift_wohnung1") {
 		t.Errorf("Kopfzeile: %s", lines[0])
 	}
-	if !strings.HasSuffix(strings.TrimSpace(lines[1]), ";0,3;1,5;2;0,08;0;1") {
+	if !strings.HasSuffix(strings.TrimSpace(lines[1]), ";0,3;0,08;1,5;2;0;1") {
 		t.Errorf("Datenzeile: %s", lines[1])
 	}
 
@@ -245,9 +245,9 @@ func TestFixkostenCSV_PreiseImportMitUndOhneSpalten(t *testing.T) {
 
 func TestFixkostenCSV_UngueltigePreiseWerdenAbgelehnt(t *testing.T) {
 	for _, c := range []struct{ name, tail, want string }{
-		{"keine Zahl", "x;1,5;2;0,08;0;1", `Zeile 2: ungültiger Preis für Strom: "x"`},
-		{"negativ", "0,3;1,5;-2;0,08;0;1", `Zeile 2: ungültiger Preis für Abwasser: "-2" (Preis darf nicht negativ sein)`},
-		{"Häkchen", "0,3;1,5;2;0,08;2;1", `Zeile 2: ungültiger Wert für wallbox_komplett_wohnung1: "2" (erlaubt: 0 oder 1)`},
+		{"keine Zahl", "x;0,08;1,5;2;0;1", `Zeile 2: ungültiger Preis für Strom: "x"`},
+		{"negativ", "0,3;0,08;1,5;-2;0;1", `Zeile 2: ungültiger Preis für Abwasser: "-2" (Preis darf nicht negativ sein)`},
+		{"Häkchen", "0,3;0,08;1,5;2;2;1", `Zeile 2: ungültiger Wert für wallbox_komplett_wohnung1: "2" (erlaubt: 0 oder 1)`},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			db := openTestDB(t)
@@ -261,5 +261,79 @@ func TestFixkostenCSV_UngueltigePreiseWerdenAbgelehnt(t *testing.T) {
 				t.Error("trotz Fehler importiert")
 			}
 		})
+	}
+}
+
+// Order of the four prices (#505): Strompreis, Einspeisung, Frischwasser,
+// Abwasser, on every page that shows them.
+
+var preisFelderReihenfolge = []string{"strompreis", "einspeisung_preis", "frischwasser_preis", "abwasser_preis"}
+
+func assertReihenfolge(t *testing.T, body string, marker func(string) string, namen []string) {
+	t.Helper()
+	letzte := -1
+	for _, n := range namen {
+		i := strings.Index(body, marker(n))
+		if i < 0 {
+			t.Fatalf("%s fehlt auf der Seite", n)
+		}
+		if i <= letzte {
+			t.Errorf("%s steht nicht hinter dem Vorgänger, want Reihenfolge %v", n, namen)
+		}
+		letzte = i
+	}
+}
+
+func TestFixkostenFormular_PreiseInReihenfolgeStromEinspeisungFrischwasserAbwasser(t *testing.T) {
+	db := openTestDB(t)
+	feld := func(n string) string { return `name="` + n + `"` }
+
+	t.Run("erfassen", func(t *testing.T) {
+		assertReihenfolge(t, getFixkostenForm(t, db, ""), feld, preisFelderReihenfolge)
+	})
+	t.Run("korrigieren", func(t *testing.T) {
+		id, err := store.CreateFixkostenEingabe(db, seedFixkostenInput("2026-09-01"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		assertReihenfolge(t, getFixkostenForm(t, db, strconv.FormatInt(id, 10)), feld, preisFelderReihenfolge)
+	})
+}
+
+func TestFixkostenDetail_PreiseInReihenfolgeStromEinspeisungFrischwasserAbwasser(t *testing.T) {
+	db := openTestDB(t)
+	id, err := store.CreateFixkostenEingabe(db, seedFixkostenInput("2026-09-01"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := fixkostenDetailHTML(t, db, newZugang("", nil), id)
+	assertReihenfolge(t, body, func(l string) string { return ">" + l + "</td>" },
+		[]string{"Strompreis", "Einspeisung", "Frischwasser", "Abwasser"})
+}
+
+// A file exported before #505 has the prices in the old column order; the
+// import assigns by column name.
+func TestFixkostenCSV_ImportAlteSpaltenreihenfolge(t *testing.T) {
+	db := openTestDB(t)
+	header := append([]string(nil), fixkostenCsvHeader...)
+	for i, h := range header {
+		if h == "strompreis" {
+			copy(header[i:], []string{"strompreis", "frischwasser_preis", "abwasser_preis", "einspeisung_preis"})
+			break
+		}
+	}
+	row := strings.TrimSuffix(fixkostenCSVRow("2026-06-01", "100"), fixkostenCSVPreiseTail) + "0,3;1,5;2;0,08;0;1"
+	w := httptest.NewRecorder()
+	handleImportFixkostenCSV()(w, requestWithDB(fixkostenCSVUploadRequest(t, strings.Join(header, ";")+"\n"+row+"\n"), db))
+	if w.Code != http.StatusFound {
+		t.Fatalf("status %d (%s)", w.Code, w.Body.String())
+	}
+	all, _ := store.AllFixkostenEingabenDetails(db)
+	d := all[0]
+	if d.Strompreis == nil || *d.Strompreis != 0.3 || *d.FrischwasserPreis != 1.5 || *d.AbwasserPreis != 2 || *d.EinspeisungPreis != 0.08 {
+		t.Errorf("Preise falsch: %v %v %v %v", d.Strompreis, d.FrischwasserPreis, d.AbwasserPreis, d.EinspeisungPreis)
+	}
+	if d.WallboxKomplettW1 || !d.PVGutschriftW1 {
+		t.Errorf("Häkchen = %v %v, want aus und an", d.WallboxKomplettW1, d.PVGutschriftW1)
 	}
 }

@@ -37,6 +37,11 @@ var Preise = []Preis{
 		fixkostenDetail: func(f *FixkostenEingabeDetails) **float64 { return &f.Strompreis },
 	},
 	{
+		Spalte: "einspeisung_preis", Label: "Einspeisung", Kurz: "Einspeisung", Einheit: "EUR/kWh", Feld: FeldEinspeisungPreis,
+		fixkostenInput:  func(in *FixkostenInput) **float64 { return &in.EinspeisungPreis },
+		fixkostenDetail: func(f *FixkostenEingabeDetails) **float64 { return &f.EinspeisungPreis },
+	},
+	{
 		Spalte: "frischwasser_preis", Label: "Frischwasser", Kurz: "Frischwasser", Einheit: "EUR/m³", Feld: FeldFrischwasserPreis,
 		fixkostenInput:  func(in *FixkostenInput) **float64 { return &in.FrischwasserPreis },
 		fixkostenDetail: func(f *FixkostenEingabeDetails) **float64 { return &f.FrischwasserPreis },
@@ -45,11 +50,6 @@ var Preise = []Preis{
 		Spalte: "abwasser_preis", Label: "Abwasser", Kurz: "Abwasser", Einheit: "EUR/m³", Feld: FeldAbwasserPreis,
 		fixkostenInput:  func(in *FixkostenInput) **float64 { return &in.AbwasserPreis },
 		fixkostenDetail: func(f *FixkostenEingabeDetails) **float64 { return &f.AbwasserPreis },
-	},
-	{
-		Spalte: "einspeisung_preis", Label: "Einspeisung", Kurz: "Einspeisung", Einheit: "EUR/kWh", Feld: FeldEinspeisungPreis,
-		fixkostenInput:  func(in *FixkostenInput) **float64 { return &in.EinspeisungPreis },
-		fixkostenDetail: func(f *FixkostenEingabeDetails) **float64 { return &f.EinspeisungPreis },
 	},
 }
 
