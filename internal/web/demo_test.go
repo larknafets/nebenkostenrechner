@@ -131,6 +131,9 @@ func TestDemoMode_WritesIsolatedFromRealDB(t *testing.T) {
 	req2 := httptest.NewRequest(http.MethodGet, "/ablesungen", nil)
 	w2 := httptest.NewRecorder()
 	mux.ServeHTTP(w2, req2)
+	if w2.Code != http.StatusOK {
+		t.Fatalf("nicht angemeldete Ansicht: status = %d, want %d", w2.Code, http.StatusOK)
+	}
 	if strings.Contains(w2.Body.String(), datum.Format("02.01.2006")) {
 		t.Error("nicht angemeldete Ansicht zeigt die im Demo-Modus angelegte Ablesung - Datenbanken sind nicht isoliert")
 	}
