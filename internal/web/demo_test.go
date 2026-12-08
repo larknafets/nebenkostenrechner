@@ -87,7 +87,11 @@ func TestDemoMode_WritesIsolatedFromRealDB(t *testing.T) {
 		t.Fatalf("AllPeriods(demoDB) baseline: %v", err)
 	}
 
-	form := periodFormValues("2026-11-15", "2026-11")
+	// The demo data ends in the current month, so the new reading has to be
+	// dated relative to "now".
+	heute := time.Now()
+	datum := time.Date(heute.Year(), heute.Month()+1, 15, 0, 0, 0, 0, time.UTC)
+	form := periodFormValues(datum.Format("2006-01-02"), datum.Format("2006-01"))
 	req := httptest.NewRequest(http.MethodPost, "/ablesungen", strings.NewReader(form.Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	attachCookies(req, cookies)
@@ -113,12 +117,24 @@ func TestDemoMode_WritesIsolatedFromRealDB(t *testing.T) {
 		t.Errorf("len(realPeriods) = %d, want 0 - Demo-Änderung darf nie in der echten DB landen", len(realPeriods))
 	}
 
+	// Control for the check below: the demo view does show the new reading.
+	demoReq := httptest.NewRequest(http.MethodGet, "/ablesungen", nil)
+	attachCookies(demoReq, cookies)
+	demoW := httptest.NewRecorder()
+	mux.ServeHTTP(demoW, demoReq)
+	if !strings.Contains(demoW.Body.String(), datum.Format("02.01.2006")) {
+		t.Error("Demo-Ansicht zeigt die angelegte Ablesung nicht")
+	}
+
 	// Without a demo session (not logged in, secret == "") the real,
 	// still-empty database stays visible.
 	req2 := httptest.NewRequest(http.MethodGet, "/ablesungen", nil)
 	w2 := httptest.NewRecorder()
 	mux.ServeHTTP(w2, req2)
-	if strings.Contains(w2.Body.String(), "2026-06-15") {
+	if w2.Code != http.StatusOK {
+		t.Fatalf("nicht angemeldete Ansicht: status = %d, want %d", w2.Code, http.StatusOK)
+	}
+	if strings.Contains(w2.Body.String(), datum.Format("02.01.2006")) {
 		t.Error("nicht angemeldete Ansicht zeigt die im Demo-Modus angelegte Ablesung - Datenbanken sind nicht isoliert")
 	}
 }
