@@ -194,9 +194,15 @@ func TestFixkostenCSV_PreiseImportMitUndOhneSpalten(t *testing.T) {
 	if w.Code != http.StatusFound {
 		t.Fatalf("status %d (%s)", w.Code, w.Body.String())
 	}
-	all, _ := store.AllFixkostenEingabenDetails(db)
+	all, err := store.AllFixkostenEingabenDetails(db)
+	if err != nil || len(all) == 0 {
+		t.Fatalf("AllFixkostenEingabenDetails = %d Einträge, %v", len(all), err)
+	}
 	d := all[0]
-	if d.Strompreis == nil || *d.Strompreis != 0.3 || *d.FrischwasserPreis != 1.5 || *d.AbwasserPreis != 2 || *d.EinspeisungPreis != 0.08 {
+	if d.Strompreis == nil || d.FrischwasserPreis == nil || d.AbwasserPreis == nil || d.EinspeisungPreis == nil {
+		t.Fatalf("Preise nicht alle gesetzt: %v %v %v %v", d.Strompreis, d.FrischwasserPreis, d.AbwasserPreis, d.EinspeisungPreis)
+	}
+	if *d.Strompreis != 0.3 || *d.FrischwasserPreis != 1.5 || *d.AbwasserPreis != 2 || *d.EinspeisungPreis != 0.08 {
 		t.Errorf("Preise falsch: %v %v %v %v", d.Strompreis, d.FrischwasserPreis, d.AbwasserPreis, d.EinspeisungPreis)
 	}
 	if d.WallboxKomplettW1 || !d.PVGutschriftW1 {
@@ -322,15 +328,25 @@ func TestFixkostenCSV_ImportAlteSpaltenreihenfolge(t *testing.T) {
 			break
 		}
 	}
-	row := strings.TrimSuffix(fixkostenCSVRow("2026-06-01", "100"), fixkostenCSVPreiseTail) + "0,3;1,5;2;0,08;0;1"
+	neu := fixkostenCSVRow("2026-06-01", "100")
+	if !strings.HasSuffix(neu, fixkostenCSVPreiseTail) {
+		t.Fatalf("Zeile endet nicht auf %q: %q", fixkostenCSVPreiseTail, neu)
+	}
+	row := strings.TrimSuffix(neu, fixkostenCSVPreiseTail) + "0,3;1,5;2;0,08;0;1"
 	w := httptest.NewRecorder()
 	handleImportFixkostenCSV()(w, requestWithDB(fixkostenCSVUploadRequest(t, strings.Join(header, ";")+"\n"+row+"\n"), db))
 	if w.Code != http.StatusFound {
 		t.Fatalf("status %d (%s)", w.Code, w.Body.String())
 	}
-	all, _ := store.AllFixkostenEingabenDetails(db)
+	all, err := store.AllFixkostenEingabenDetails(db)
+	if err != nil || len(all) == 0 {
+		t.Fatalf("AllFixkostenEingabenDetails = %d Einträge, %v", len(all), err)
+	}
 	d := all[0]
-	if d.Strompreis == nil || *d.Strompreis != 0.3 || *d.FrischwasserPreis != 1.5 || *d.AbwasserPreis != 2 || *d.EinspeisungPreis != 0.08 {
+	if d.Strompreis == nil || d.FrischwasserPreis == nil || d.AbwasserPreis == nil || d.EinspeisungPreis == nil {
+		t.Fatalf("Preise nicht alle gesetzt: %v %v %v %v", d.Strompreis, d.FrischwasserPreis, d.AbwasserPreis, d.EinspeisungPreis)
+	}
+	if *d.Strompreis != 0.3 || *d.FrischwasserPreis != 1.5 || *d.AbwasserPreis != 2 || *d.EinspeisungPreis != 0.08 {
 		t.Errorf("Preise falsch: %v %v %v %v", d.Strompreis, d.FrischwasserPreis, d.AbwasserPreis, d.EinspeisungPreis)
 	}
 	if d.WallboxKomplettW1 || !d.PVGutschriftW1 {

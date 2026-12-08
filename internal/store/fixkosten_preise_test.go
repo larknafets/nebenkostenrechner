@@ -163,6 +163,18 @@ func TestFixkostenInputValidate_Preise(t *testing.T) {
 	}
 }
 
+// Two invalid prices: Validate reports the first in Preise order (Einspeisung
+// before Frischwasser), not in struct field order.
+func TestFixkostenInputValidate_PreiseReihenfolge(t *testing.T) {
+	in := gueltigeFixkosten()
+	in.FrischwasserPreis = Float64(-1)
+	in.EinspeisungPreis = Float64(-2)
+	var ef *EingabeFehler
+	if err := in.Validate(); !errors.As(err, &ef) || ef.Feld != FeldEinspeisungPreis {
+		t.Errorf("Validate = %v, want Feld Einspeisung zuerst", err)
+	}
+}
+
 func TestFixkostenEingabe_UngueltigerPreisWirdNichtGeschrieben(t *testing.T) {
 	db := openTestDB(t)
 	in := fixkostenInputMitPreisen("2026-06-01")

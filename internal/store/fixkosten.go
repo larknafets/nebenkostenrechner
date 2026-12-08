@@ -147,7 +147,7 @@ type FixkostenInput struct {
 	// Miete: apartment id -> monthly rent, see mieten. A missing entry is "not recorded"
 	// (in Update it leaves the stored value alone). Goes into no calculation.
 	Miete map[int64]float64
-	// Strompreis/FrischwasserPreis/AbwasserPreis/EinspeisungPreis are the
+	// Strompreis/EinspeisungPreis/FrischwasserPreis/AbwasserPreis are the
 	// prices of the month (#359). nil means "nicht erfasst" and is allowed in
 	// the store. Unlike Miete, a write always overwrites them, nil included.
 	Strompreis        *float64
@@ -164,7 +164,7 @@ type FixkostenInput struct {
 // Validate checks the field rules every Fixkosteneingabe must meet, without a
 // database: Monat, then Logik and Typ per Kostenposition (ascending id), then
 // the Personenzahl per Wohnung (ascending id), then the four prices (Strom,
-// Frischwasser, Abwasser, Einspeisung): finite and not negative, empty (nil)
+// Einspeisung, Frischwasser, Abwasser): finite and not negative, empty (nil)
 // is allowed. It returns the first violation
 // as an *EingabeFehler. Abschlag and Miete are not checked here: a missing
 // entry means "not recorded", whether it is required is up to the adapter.
