@@ -64,7 +64,7 @@ func fixkostenCSVRow(monat string, wert string) string {
 
 // fixkostenCSVPreiseTail are the six trailing cells (four prices, two
 // switches) of a fixkostenCSVRow.
-const fixkostenCSVPreiseTail = "0,3;1,5;2;0,08;0;1"
+const fixkostenCSVPreiseTail = "0,3;0,08;1,5;2;0;1"
 
 func fixkostenCSVUploadRequest(t *testing.T, csvText string) *http.Request {
 	t.Helper()
