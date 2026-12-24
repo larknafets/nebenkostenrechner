@@ -165,7 +165,7 @@ type PersonenMonat struct {
 }
 
 // MonatZeile is one Abrechnungsmonat of the Monatsverlauf (Anlage
-// 1): the month's costs of the settled apartment against its
+// 4): the month's costs of the settled apartment against its
 // Nebenkostenabschlag, and the balance accumulated up to and including the
 // month. All values are rounded to the cent.
 type MonatZeile struct {
@@ -565,7 +565,7 @@ func berechneUebertrag(d BerechnungsDaten, z Zeitraum, apartment store.Apartment
 	return Uebertrag{Vorhanden: true, Betrag: v.Endsaldo, Von: v.Zeilen[0].Monat, Bis: v.Zeilen[len(v.Zeilen)-1].Monat}
 }
 
-// verlauf builds the Monatsverlauf (Anlage 1), its balance starting at
+// verlauf builds the Monatsverlauf (Anlage 4), its balance starting at
 // uebertrag, from the same monthly values the cost overview sums, so there is
 // no second cost formula. A month with neither a Fixkosteneingabe nor a
 // computable Ablesung (the month of the first Ablesung, which has no

@@ -278,7 +278,7 @@ func TestAbrechnungSeite_Layout(t *testing.T) {
 		mustContain(t, body,
 			`class="abr-ergebnis"`, `class="abr-body"`, `class="abr-haupt"`, `<aside class="abr-seite">`,
 			"<h3>Fixkosten</h3>", "<h3>Verbrauchsabhängig</h3>", "<h3>Saldoberechnung</h3>",
-			`<div class="anhang">`, "<h3>Anlage 6: Verbrauchsübersicht</h3>", "<h3>Anlage 3: Bezugsgrößen der Verteilerschlüssel</h3>", "<h3>Anlage 4: Personenzahl je Monat</h3>")
+			`<div class="anhang">`, "<h3>Anlage 6: Verbrauchsübersicht</h3>", "<h3>Anlage 2: Bezugsgrößen der Verteilerschlüssel</h3>", "<h3>Anlage 3: Personenzahl je Monat</h3>")
 		// The sidebar carries the calculation and the notes, the notes name the legal basis.
 		mustContain(t, body, "Belege können auf Verlangen eingesehen werden", "Rundungsdifferenzen")
 		// The month table of the heating has no weighting and no Personen column.
@@ -398,62 +398,102 @@ func TestAbrechnungSeite_Teilzeitraum(t *testing.T) {
 	})
 }
 
-// TestAbrechnungSeite_Anlagen checks the numbered Anlagen of the Anhang: the
-// list on page 1 and the headings carry the same numbers and titles in the
-// same order, and each Anlage is its own block that does not break.
+// TestAbrechnungSeite_Anlagen checks the numbered Anlagen of the Anhang for
+// both Wohnungen: the headings and the list on page 1 carry the same numbers
+// and titles in the order rules first, then the result, then the Belege, and
+// each Anlage is its own block that does not break.
 func TestAbrechnungSeite_Anlagen(t *testing.T) {
-	mux := demoMux(t)
-	_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
+	want := []string{
+		"Anlage 1: Verteilerschlüssel",
+		"Anlage 2: Bezugsgrößen der Verteilerschlüssel",
+		"Anlage 3: Personenzahl je Monat",
+		"Anlage 4: Monatsverlauf und Saldo",
+		"Anlage 5: Heizung und Warmwasser je Monat",
+		"Anlage 6: Verbrauchsübersicht",
+		"Anlage 7: Zählerstände",
+	}
+	for _, wohnung := range []string{"1", "2"} {
+		t.Run("Wohnung "+wohnung, func(t *testing.T) {
+			mux := demoMux(t)
+			_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung="+wohnung, nil)
 
-	var want []string
-	for _, a := range abrechnungAnlagen {
-		want = append(want, fmt.Sprintf("Anlage %d: %s", a.Nr, a.Titel))
-	}
+			headings := regexp.MustCompile(`<h3>(Anlage \d+: [^<]*)</h3>`).FindAllStringSubmatch(body, -1)
+			var got []string
+			for _, m := range headings {
+				got = append(got, m[1])
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Errorf("headings = %v, want %v", got, want)
+			}
 
-	headings := regexp.MustCompile(`<h3>(Anlage \d+: [^<]*)</h3>`).FindAllStringSubmatch(body, -1)
-	var got []string
-	for _, m := range headings {
-		got = append(got, m[1])
-	}
-	if !reflect.DeepEqual(got, want) {
-		t.Errorf("headings = %v, want %v", got, want)
-	}
+			liste := regexp.MustCompile(`<li value="(\d+)">([^<]*)</li>`).FindAllStringSubmatch(body, -1)
+			var items []string
+			for _, m := range liste {
+				items = append(items, "Anlage "+m[1]+": "+m[2])
+			}
+			if !reflect.DeepEqual(items, want) {
+				t.Errorf("Anlagenliste = %v, want %v", items, want)
+			}
 
-	liste := regexp.MustCompile(`<li value="(\d+)">([^<]*)</li>`).FindAllStringSubmatch(body, -1)
-	var items []string
-	for _, m := range liste {
-		items = append(items, "Anlage "+m[1]+": "+m[2])
-	}
-	if !reflect.DeepEqual(items, want) {
-		t.Errorf("Anlagenliste = %v, want %v", items, want)
-	}
-
-	// The list sits in the sidebar of page 1, before the Anhang.
-	if strings.Index(body, `class="klein anlagen-liste"`) > strings.Index(body, `<div class="anhang">`) {
-		t.Error("Anlagenliste steht nicht vor dem Anhang")
-	}
-	if got := strings.Count(body, `<section class="anlage`); got != len(want) {
-		t.Errorf("Anlage blocks = %d, want %d", got, len(want))
-	}
-	// The Verbrauchsübersicht follows the Verteilerschlüssel as Anlage 6.
-	if strings.Index(body, "Anlage 5: Verteilerschlüssel</h3>") > strings.Index(body, "Anlage 6: Verbrauchsübersicht</h3>") {
-		t.Error("Anlage 6 steht vor Anlage 5")
+			// The list sits in the sidebar of page 1, before the Anhang.
+			if strings.Index(body, `class="klein anlagen-liste"`) > strings.Index(body, `<div class="anhang">`) {
+				t.Error("Anlagenliste steht nicht vor dem Anhang")
+			}
+			if got := strings.Count(body, `<section class="anlage`); got != len(want) {
+				t.Errorf("Anlage blocks = %d, want %d", got, len(want))
+			}
+		})
 	}
 }
 
-// TestAbrechnungSeite_Monatsverlauf checks that the Monatsverlauf (Anlage 1)
+// TestAbrechnungSeite_VerteilerschluesselJeZeile checks that Anlage 1 shows
+// each Schlüssel in its own paragraph, with the Heizung weighting computed.
+func TestAbrechnungSeite_VerteilerschluesselJeZeile(t *testing.T) {
+	mux := demoMux(t)
+	_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
+
+	i := strings.Index(body, `id="anlage-schluessel"`)
+	if i < 0 {
+		t.Fatal("keine Anlage Verteilerschlüssel")
+	}
+	sektion := body[i : i+strings.Index(body[i:], "</section>")]
+	absaetze := regexp.MustCompile(`(?s)<p[^>]*>(.*?)</p>`).FindAllStringSubmatch(sektion, -1)
+	var got []string
+	for _, m := range absaetze {
+		got = append(got, m[1])
+	}
+	if len(got) != 5 {
+		t.Fatalf("Zeilen = %d, want 5: %v", len(got), got)
+	}
+	for k, prefix := range []string{
+		"<strong>Je Wohneinheit:</strong> beide Wohnungen zu gleichen Teilen.",
+		"<strong>Wohnfläche:</strong> Anteil an der Gesamtwohnfläche laut Tabelle.",
+		"<strong>Flurstück:</strong> Anteil am Grundstück laut Tabelle.",
+		"<strong>Personen:</strong> Personenzahl je Monat laut Fixkosteneingabe, über den Zeitraum gewichtet.",
+		"<strong>Heizung und Warmwasser:</strong> Die Kosten des Wärmepumpenstroms werden nach gemessenem Wärmeverbrauch und nach Wohnfläche im Verhältnis ",
+	} {
+		if !strings.HasPrefix(strings.TrimSpace(got[k]), prefix) {
+			t.Errorf("Zeile %d = %q, want prefix %q", k+1, got[k], prefix)
+		}
+	}
+	if !regexp.MustCompile(`im Verhältnis 70 % zu 30 % verteilt\.`).MatchString(got[4]) {
+		t.Errorf("Heizungs-Gewichtung fehlt: %q", got[4])
+	}
+}
+
+// TestAbrechnungSeite_Monatsverlauf checks that the Monatsverlauf (Anlage 4)
 // is rendered with its rows, the sum row and the Jahressaldo.
 func TestAbrechnungSeite_Monatsverlauf(t *testing.T) {
 	mux := demoMux(t)
 	_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
 
 	mustContain(t, body,
-		"<h3>Anlage 1: Monatsverlauf und Saldo</h3>",
+		"<h3>Anlage 4: Monatsverlauf und Saldo</h3>",
 		`data-l="Saldo kumuliert"`, "davon Jahressaldo", "Januar 2025", "Dezember 2025",
 		"sowie der Strom Wohnung 2")
-	// Anlage 1 comes first in the Anhang.
-	if strings.Index(body, "Anlage 1: Monatsverlauf") > strings.Index(body, "Anlage 2: Heizung") {
-		t.Error("Anlage 1 steht nicht vor Anlage 2")
+	// The Monatsverlauf is directly followed by the Heizung Anlage.
+	if strings.Index(body, "Anlage 4: Monatsverlauf") > strings.Index(body, "Anlage 5: Heizung") {
+		t.Error("Anlage 4 steht nicht vor Anlage 5")
 	}
 	// The last cumulative balance is the Jahressaldo of the Saldoberechnung
 	// (no carry-over yet), so the page shows it twice in the table.
@@ -498,7 +538,7 @@ func TestAbrechnungSeite_Zaehlerstaende(t *testing.T) {
 	mustNotContain(t, body, `data-l="Strom gesamt"`)
 }
 
-// TestAbrechnungSeite_Uebertrag checks the Übertrag Vorjahre in Anlage 1: the
+// TestAbrechnungSeite_Uebertrag checks the Übertrag Vorjahre in Anlage 4: the
 // row and the explaining footnote, and the note when it cannot be calculated.
 func TestAbrechnungSeite_Uebertrag(t *testing.T) {
 	t.Run("Übertrag und Fußnote", func(t *testing.T) {

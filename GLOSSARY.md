@@ -257,7 +257,7 @@ Im Code `abrechnung.Berechne` (`internal/abrechnung/berechnung.go`): Übertrag u
 _Avoid_: Vortrag, Saldovortrag
 
 **Anlage**:
-Ein nummerierter Teil des Anhangs der Jahresabrechnung (1 Monatsverlauf und Saldo bis 7 Zählerstände), aufgelistet auf Seite 1 und im Druck nicht umbrechend. Anlage 7 steht allein im Querformat auf der letzten Seite.
+Ein nummerierter Teil des Anhangs der Jahresabrechnung (1 Verteilerschlüssel bis 7 Zählerstände, 8 Sonderkosten nur mit umlegbaren Sonderkosten), aufgelistet auf Seite 1 und im Druck nicht umbrechend. Anlage 7 steht allein im Querformat, Anlage 8 folgt dahinter.
 
 **Jahressaldo**:
 Vorauszahlungen (Nebenkostenabschläge des Abrechnungszeitraums, ein fehlender zählt als 0) minus die Betriebskosten der Jahresabrechnung minus den Strom der Wohnung minus die Wallbox plus die PV-Gutschrift, jeweils nur, wenn der Posten laut Tabelle unter **Wohnungsstatus** in der Abrechnung steht.

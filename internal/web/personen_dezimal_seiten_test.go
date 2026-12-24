@@ -79,7 +79,7 @@ func TestDashboard_PersonenSchnittDezimal(t *testing.T) {
 	}
 }
 
-func TestAbrechnungSeite_Anlage4_PersonenDezimal(t *testing.T) {
+func TestAbrechnungSeite_Anlage3_PersonenDezimal(t *testing.T) {
 	db := openTestDB(t)
 	if err := store.SeedDemoData(db, time.Date(2026, time.October, 15, 0, 0, 0, 0, time.UTC)); err != nil {
 		t.Fatalf("SeedDemoData: %v", err)

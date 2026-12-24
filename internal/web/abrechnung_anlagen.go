@@ -17,13 +17,14 @@ type abrechnungAnlage struct {
 	Titel string
 }
 
-// abrechnungAnlagen lists the Anlagen in print order.
+// abrechnungAnlagen lists the Anlagen in print order: the rules (1 to 3),
+// then the result over time (4, 5), then the Belege (6, 7).
 var abrechnungAnlagen = []abrechnungAnlage{
-	{Key: "monatsverlauf", Nr: 1, Titel: "Monatsverlauf und Saldo"},
-	{Key: "heizung", Nr: 2, Titel: "Heizung und Warmwasser je Monat"},
-	{Key: "bezug", Nr: 3, Titel: "Bezugsgrößen der Verteilerschlüssel"},
-	{Key: "personen", Nr: 4, Titel: "Personenzahl je Monat"},
-	{Key: "schluessel", Nr: 5, Titel: "Verteilerschlüssel"},
+	{Key: "schluessel", Nr: 1, Titel: "Verteilerschlüssel"},
+	{Key: "bezug", Nr: 2, Titel: "Bezugsgrößen der Verteilerschlüssel"},
+	{Key: "personen", Nr: 3, Titel: "Personenzahl je Monat"},
+	{Key: "monatsverlauf", Nr: 4, Titel: "Monatsverlauf und Saldo"},
+	{Key: "heizung", Nr: 5, Titel: "Heizung und Warmwasser je Monat"},
 	{Key: "verbrauch", Nr: 6, Titel: "Verbrauchsübersicht"},
 	{Key: "zaehlerstaende", Nr: 7, Titel: "Zählerstände"},
 }

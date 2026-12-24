@@ -285,69 +285,14 @@
 
   <div class="anhang">
     <h2>Anhang</h2>
-    <section class="anlage" id="anlage-monatsverlauf">
-    <h3>{{anlage "monatsverlauf"}}</h3>
-    <table>
-      <thead><tr><th>Monat</th><th class="r">Fixkosten</th><th class="r">Verbrauchskosten<sup>1</sup></th><th class="r">Abschlag</th>{{if $ab.PVGutschrift}}<th class="r">PV-Gutschrift</th>{{end}}<th class="r">Saldo kumuliert</th></tr></thead>
-      <tbody>
-        {{if $ab.Monatsverlauf.Uebertrag.Vorhanden}}
-        <tr>
-          <td data-l="Monat"><em>Übertrag Vorjahre</em></td>
-          <td></td><td></td><td></td>{{if $ab.PVGutschrift}}<td></td>{{end}}
-          <td class="r b" data-l="Saldo kumuliert">{{deEUR $ab.Monatsverlauf.Uebertrag.Betrag}}&nbsp;€</td>
-        </tr>
-        {{end}}
-        {{range $ab.Monatsverlauf.Zeilen}}
-        <tr>
-          <td data-l="Monat">{{monat .Monat}}</td>
-          <td class="r" data-l="Fixkosten">{{deEUR .Fixkosten}}&nbsp;€</td>
-          <td class="r" data-l="Verbrauchskosten">{{deEUR .Verbrauch}}&nbsp;€</td>
-          <td class="r" data-l="Abschlag">{{deEUR .Abschlag}}&nbsp;€</td>
-          {{if $ab.PVGutschrift}}<td class="r" data-l="PV-Gutschrift">{{deEUR .Gutschrift}}&nbsp;€</td>{{end}}
-          <td class="r b" data-l="Saldo kumuliert">{{deEUR .Saldo}}&nbsp;€</td>
-        </tr>
-        {{end}}
-        <tr class="summe">
-          <td data-l="Monat">Summe</td>
-          <td class="r" data-l="Fixkosten">{{deEUR $ab.Monatsverlauf.Fixkosten}}&nbsp;€</td>
-          <td class="r" data-l="Verbrauchskosten">{{deEUR $ab.Monatsverlauf.Verbrauch}}&nbsp;€</td>
-          <td class="r" data-l="Abschlag">{{deEUR $ab.Monatsverlauf.Abschlag}}&nbsp;€</td>
-          {{if $ab.PVGutschrift}}<td class="r" data-l="PV-Gutschrift">{{deEUR $ab.Monatsverlauf.Gutschrift}}&nbsp;€</td>{{end}}
-          <td class="r" data-l="Saldo kumuliert">{{deEUR $ab.Monatsverlauf.Endsaldo}}&nbsp;€</td>
-        </tr>
-        <tr>
-          <td data-l="Monat">davon Jahressaldo (siehe Saldoberechnung)</td>
-          <td></td><td></td><td></td>
-          {{if $ab.PVGutschrift}}<td></td>{{end}}
-          <td class="r" data-l="Jahressaldo">{{.SaldoText}}</td>
-        </tr>
-      </tbody>
-    </table>
-    <p class="muted klein"><sup>1</sup> Heizung, Wasser und Abwasser{{if $ab.Strom}} sowie der Strom Wohnung {{$.ApartmentID}}{{end}}{{if $ab.Wallbox}}{{if $ab.Strom}} und{{else}} sowie{{end}} die Wallbox{{end}}. {{if $ab.PVGutschrift}}Die PV-Gutschrift erhöht den Saldo. {{end}}Fixkosten: nur umlagefähige Kostenpositionen, jeweils der Anteil der abgerechneten Wohnung.{{with $ab.Monatsverlauf.Uebertrag}}{{if .Vorhanden}} Übertrag Vorjahre: Saldo aus Nebenkostenabschlag minus Kosten der Monate {{monat .Von}} bis {{monat .Bis}}.{{end}}{{end}}</p>
-    {{with $ab.Monatsverlauf.Uebertrag.Hinweis}}<p class="klein"><strong>{{.}}</strong></p>{{end}}
-    </section>
-
-    <section class="anlage" id="anlage-heizung">
-    <h3>{{anlage "heizung"}}</h3>
-    <table>
-      <thead><tr>
-        <th>Monat</th><th class="r">WP-Strom (kWh)</th>
-        <th class="r{{if eq $.ApartmentID 1}} sel{{end}}">Wärme Wohnung 1 (MWh)</th>
-        <th class="r{{if eq $.ApartmentID 2}} sel{{end}}">Wärme Wohnung 2 (MWh)</th>
-        <th class="r sel">Anteil {{.Apartment.Name}}</th>
-      </tr></thead>
-      <tbody>
-        {{range $ab.HeizungMonate}}
-        <tr>
-          <td data-l="Monat">{{monat .Monat}}</td>
-          <td class="r" data-l="WP-Strom (kWh)">{{de0 .WPStromKWh}}</td>
-          <td class="r{{if eq $.ApartmentID 1}} b{{end}}" data-l="Wärme Wohnung 1 (MWh)">{{de2 .WaermeW1MWh}}</td>
-          <td class="r{{if eq $.ApartmentID 2}} b{{end}}" data-l="Wärme Wohnung 2 (MWh)">{{de2 .WaermeW2MWh}}</td>
-          <td class="r b" data-l="Anteil">{{deEUR .Anteil}}&nbsp;€</td>
-        </tr>
-        {{end}}
-      </tbody>
-    </table>
+    <section class="anlage" id="anlage-schluessel">
+    <h3>{{anlage "schluessel"}}</h3>
+    <p class="muted klein"><strong>Je Wohneinheit:</strong> beide Wohnungen zu gleichen Teilen.</p>
+    <p class="muted klein"><strong>Wohnfläche:</strong> Anteil an der Gesamtwohnfläche laut Tabelle.</p>
+    <p class="muted klein"><strong>Flurstück:</strong> Anteil am Grundstück laut Tabelle.</p>
+    <p class="muted klein"><strong>Personen:</strong> Personenzahl je Monat laut Fixkosteneingabe, über den Zeitraum gewichtet.</p>
+    <p class="muted klein"><strong>Heizung und Warmwasser:</strong> Die Kosten des Wärmepumpenstroms werden nach gemessenem Wärmeverbrauch und nach Wohnfläche im Verhältnis {{.GewichtungWaerme}} % zu {{.GewichtungFlaeche}} % verteilt.</p>
+  
     </section>
     <section class="anlage" id="anlage-bezug">
     <h3>{{anlage "bezug"}}</h3>
@@ -391,10 +336,68 @@
     </table>
     <p class="muted klein">Die Personenzahl der Fixkosteneingabe bestimmt den Schlüssel "Personen" und verteilt den Verbrauch der Warmwasseraufbereitung auf beide Wohnungen.</p>
     </section>
-    <section class="anlage" id="anlage-schluessel">
-    <h3>{{anlage "schluessel"}}</h3>
-    <p class="muted klein"><strong>Je Wohneinheit:</strong> beide Wohnungen zu gleichen Teilen. <strong>Wohnfläche:</strong> Anteil an der Gesamtwohnfläche laut Tabelle. <strong>Flurstück:</strong> Anteil am Grundstück laut Tabelle. <strong>Personen:</strong> Personenzahl je Monat laut Fixkosteneingabe, über den Zeitraum gewichtet. <strong>Heizung und Warmwasser:</strong> Die Kosten des Wärmepumpenstroms werden nach gemessenem Wärmeverbrauch und nach Wohnfläche im Verhältnis {{.GewichtungWaerme}} % zu {{.GewichtungFlaeche}} % verteilt.</p>
-  
+    <section class="anlage" id="anlage-monatsverlauf">
+    <h3>{{anlage "monatsverlauf"}}</h3>
+    <table>
+      <thead><tr><th>Monat</th><th class="r">Fixkosten</th><th class="r">Verbrauchskosten<sup>1</sup></th><th class="r">Abschlag</th>{{if $ab.PVGutschrift}}<th class="r">PV-Gutschrift</th>{{end}}<th class="r">Saldo kumuliert</th></tr></thead>
+      <tbody>
+        {{if $ab.Monatsverlauf.Uebertrag.Vorhanden}}
+        <tr>
+          <td data-l="Monat"><em>Übertrag Vorjahre</em></td>
+          <td></td><td></td><td></td>{{if $ab.PVGutschrift}}<td></td>{{end}}
+          <td class="r b" data-l="Saldo kumuliert">{{deEUR $ab.Monatsverlauf.Uebertrag.Betrag}}&nbsp;€</td>
+        </tr>
+        {{end}}
+        {{range $ab.Monatsverlauf.Zeilen}}
+        <tr>
+          <td data-l="Monat">{{monat .Monat}}</td>
+          <td class="r" data-l="Fixkosten">{{deEUR .Fixkosten}}&nbsp;€</td>
+          <td class="r" data-l="Verbrauchskosten">{{deEUR .Verbrauch}}&nbsp;€</td>
+          <td class="r" data-l="Abschlag">{{deEUR .Abschlag}}&nbsp;€</td>
+          {{if $ab.PVGutschrift}}<td class="r" data-l="PV-Gutschrift">{{deEUR .Gutschrift}}&nbsp;€</td>{{end}}
+          <td class="r b" data-l="Saldo kumuliert">{{deEUR .Saldo}}&nbsp;€</td>
+        </tr>
+        {{end}}
+        <tr class="summe">
+          <td data-l="Monat">Summe</td>
+          <td class="r" data-l="Fixkosten">{{deEUR $ab.Monatsverlauf.Fixkosten}}&nbsp;€</td>
+          <td class="r" data-l="Verbrauchskosten">{{deEUR $ab.Monatsverlauf.Verbrauch}}&nbsp;€</td>
+          <td class="r" data-l="Abschlag">{{deEUR $ab.Monatsverlauf.Abschlag}}&nbsp;€</td>
+          {{if $ab.PVGutschrift}}<td class="r" data-l="PV-Gutschrift">{{deEUR $ab.Monatsverlauf.Gutschrift}}&nbsp;€</td>{{end}}
+          <td class="r" data-l="Saldo kumuliert">{{deEUR $ab.Monatsverlauf.Endsaldo}}&nbsp;€</td>
+        </tr>
+        <tr>
+          <td data-l="Monat">davon Jahressaldo (siehe Saldoberechnung)</td>
+          <td></td><td></td><td></td>
+          {{if $ab.PVGutschrift}}<td></td>{{end}}
+          <td class="r" data-l="Jahressaldo">{{.SaldoText}}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="muted klein"><sup>1</sup> Heizung, Wasser und Abwasser{{if $ab.Strom}} sowie der Strom Wohnung {{$.ApartmentID}}{{end}}{{if $ab.Wallbox}}{{if $ab.Strom}} und{{else}} sowie{{end}} die Wallbox{{end}}. {{if $ab.PVGutschrift}}Die PV-Gutschrift erhöht den Saldo. {{end}}Fixkosten: nur umlagefähige Kostenpositionen, jeweils der Anteil der abgerechneten Wohnung.{{with $ab.Monatsverlauf.Uebertrag}}{{if .Vorhanden}} Übertrag Vorjahre: Saldo aus Nebenkostenabschlag minus Kosten der Monate {{monat .Von}} bis {{monat .Bis}}.{{end}}{{end}}</p>
+    {{with $ab.Monatsverlauf.Uebertrag.Hinweis}}<p class="klein"><strong>{{.}}</strong></p>{{end}}
+    </section>
+    <section class="anlage" id="anlage-heizung">
+    <h3>{{anlage "heizung"}}</h3>
+    <table>
+      <thead><tr>
+        <th>Monat</th><th class="r">WP-Strom (kWh)</th>
+        <th class="r{{if eq $.ApartmentID 1}} sel{{end}}">Wärme Wohnung 1 (MWh)</th>
+        <th class="r{{if eq $.ApartmentID 2}} sel{{end}}">Wärme Wohnung 2 (MWh)</th>
+        <th class="r sel">Anteil {{.Apartment.Name}}</th>
+      </tr></thead>
+      <tbody>
+        {{range $ab.HeizungMonate}}
+        <tr>
+          <td data-l="Monat">{{monat .Monat}}</td>
+          <td class="r" data-l="WP-Strom (kWh)">{{de0 .WPStromKWh}}</td>
+          <td class="r{{if eq $.ApartmentID 1}} b{{end}}" data-l="Wärme Wohnung 1 (MWh)">{{de2 .WaermeW1MWh}}</td>
+          <td class="r{{if eq $.ApartmentID 2}} b{{end}}" data-l="Wärme Wohnung 2 (MWh)">{{de2 .WaermeW2MWh}}</td>
+          <td class="r b" data-l="Anteil">{{deEUR .Anteil}}&nbsp;€</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
     </section>
     <section class="anlage" id="anlage-verbrauch">
     <h3>{{anlage "verbrauch"}}</h3>
