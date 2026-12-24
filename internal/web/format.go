@@ -151,10 +151,9 @@ func formatDatumZeitDE(buildDate string) string {
 
 // parseDecimalDE is formatDecimalDE/groupThousandsDE's inverse, for the web
 // form and display only (the CSV files use the strict parseCSVZahl, #539):
-// strips the
-// "." thousands separator from the integer part (Issue #87 - a value ≥
-// 1000 like "1.000" was misparsed as 1.0, treating the grouping dot as a
-// decimal point), then converts the "," decimal separator to ".".
+// strips the "." thousands separator from the integer part (Issue #87 - a
+// value ≥ 1000 like "1.000" was misparsed as 1.0, treating the grouping dot
+// as a decimal point), then converts the "," decimal separator to ".".
 func parseDecimalDE(s string) (float64, error) {
 	s = strings.TrimSpace(s)
 	intPart, dec, hasDec := strings.Cut(s, ",")
