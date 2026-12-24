@@ -50,6 +50,7 @@ Keep every section, an empty one included. Do not change the headings.
 ## Fehlerkorrekturen
 
 - Abrechnung: Vorgewählt wird nicht mehr ein Zukunftsjahr, nur weil es einzelne Einträge hat (z. B. Fixkosten für Januar des nächsten Jahres). Vorher zeigte die Seite dann „Abrechnung nicht möglich“ mit lauter scheinbar fehlenden Daten (#510).
+- Abrechnung: Die Wohnung wählst du jetzt in einem Auswahlfeld „Wohnung“ unter „Jahr“ und sie wirkt wie Jahr und Zeitraum erst mit „Anzeigen“. Vorher sahen die Wohnungs-Schaltflächen wie ein Umschalter aus und sendeten sofort ab. „Anzeigen“ und „Drucken“ stehen jetzt linksbündig (#512, #518).
 
 ## Wartung
 
