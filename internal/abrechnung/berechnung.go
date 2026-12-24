@@ -565,7 +565,7 @@ func berechneUebertrag(d BerechnungsDaten, z Zeitraum, apartment store.Apartment
 	return Uebertrag{Vorhanden: true, Betrag: v.Endsaldo, Von: v.Zeilen[0].Monat, Bis: v.Zeilen[len(v.Zeilen)-1].Monat}
 }
 
-// verlauf builds the Monatsverlauf (Anlage 1), its balance starting at
+// verlauf builds the Monatsverlauf (Anlage 4), its balance starting at
 // uebertrag, from the same monthly values the cost overview sums, so there is
 // no second cost formula. A month with neither a Fixkosteneingabe nor a
 // computable Ablesung (the month of the first Ablesung, which has no
