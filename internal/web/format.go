@@ -145,7 +145,8 @@ func formatDatumZeitDE(buildDate string) string {
 }
 
 // parseDecimalDE is formatDecimalDE's inverse: German decimal-comma input
-// ("25,33") to float64. CSV cells always use this convention (Ticket #54).
+// ("25,33") to float64. For the web form only: the CSV files use the strict
+// parseCSVZahl (no thousands separator, #539).
 // parseDecimalDE is formatDecimalDE/groupThousandsDE's inverse: strips the
 // "." thousands separator from the integer part (Issue #87 - a value ≥
 // 1000 like "1.000" was misparsed as 1.0, treating the grouping dot as a
