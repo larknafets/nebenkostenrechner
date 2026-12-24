@@ -2,7 +2,6 @@ package web
 
 import (
 	"errors"
-	"math"
 	"strconv"
 	"strings"
 )
@@ -51,8 +50,8 @@ func parseCSVZahl(s string) (float64, error) {
 
 // formatCSVZahl is the one number writer of all CSV exports and parseCSVZahl's
 // inverse: rounded to at most 2 decimal places, decimal comma, no thousands
-// separator ("2345,43"), so an export reads back unchanged.
+// separator ("2345,43"). The rounding to 2 decimals is lossy, so a value with
+// more decimals reads back as its rounded value, not unchanged.
 func formatCSVZahl(x float64) string {
-	rounded := math.Round(x*100) / 100
-	return strings.Replace(strconv.FormatFloat(rounded, 'f', -1, 64), ".", ",", 1)
+	return strings.Replace(round2String(x), ".", ",", 1)
 }

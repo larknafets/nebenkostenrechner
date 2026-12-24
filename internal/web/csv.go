@@ -280,7 +280,7 @@ func importWarnings(rows []importRow, ids []int64) []string {
 				}
 				if consumption < 0 {
 					warnings = append(warnings, fmt.Sprintf("Zeile %d (%s): negativer Verbrauch bei %s (%s < Vorstand %s)",
-						row.line, row.input.ReadingDate, key, formatDecimalDE(row.input.Readings[key]), formatDecimalDE(prev.Readings[key])))
+						row.line, row.input.ReadingDate, key, formatCSVZahl(row.input.Readings[key]), formatCSVZahl(prev.Readings[key])))
 				}
 			}
 			if avg, ok := outlierAvg(history); ok {
@@ -295,7 +295,7 @@ func importWarnings(rows []importRow, ids []int64) []string {
 					}
 					if math.Abs(consumption-a) > 0.5*math.Abs(a) {
 						warnings = append(warnings, fmt.Sprintf("Zeile %d (%s): Ausreißer bei %s (Verbrauch %s weicht >50%% vom Schnitt der letzten 3 Ablesungen %s ab)",
-							row.line, row.input.ReadingDate, key, formatDecimalDE(consumption), formatDecimalDE(a)))
+							row.line, row.input.ReadingDate, key, formatCSVZahl(consumption), formatCSVZahl(a)))
 					}
 				}
 			}
