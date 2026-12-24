@@ -33,7 +33,7 @@ func TestAbrechnungSeite_WallboxZeileJeFlag(t *testing.T) {
 	t.Run("vermietet mit Flag: Zeile und Saldozeile", func(t *testing.T) {
 		_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
 		mustContain(t, body, `data-l="Position">Wallbox Wohnung 2<br>`, `data-l="Wallbox">Wallbox</td>`)
-		mustNotContain(t, body, "<h3>Wallbox Wohnung", "laut Vereinbarung weiterberechnet")
+		mustNotContain(t, body, "<h3>Wallbox Wohnung", "laut Vereinbarung weiterberechnet", `data-l="Haus"></td>`)
 	})
 
 	t.Run("Eigennutzung zeigt die Wallbox, das Flag gilt nicht", func(t *testing.T) {
