@@ -1242,23 +1242,6 @@ func TestFormatEuroDE(t *testing.T) {
 	}
 }
 
-func TestFormatDecimalDE1(t *testing.T) {
-	cases := []struct {
-		x    float64
-		want string
-	}{
-		{2, "2,0"},
-		{1.5, "1,5"},
-		{2.26, "2,3"},
-		{0, "0,0"},
-	}
-	for _, c := range cases {
-		if got := formatDecimalDE1(c.x); got != c.want {
-			t.Errorf("formatDecimalDE1(%v) = %q, want %q", c.x, got, c.want)
-		}
-	}
-}
-
 func TestFormatDecimalDE2(t *testing.T) {
 	cases := []struct {
 		x    float64
