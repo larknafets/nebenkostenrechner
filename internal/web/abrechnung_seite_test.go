@@ -450,7 +450,7 @@ func TestAbrechnungSeite_Monatsverlauf(t *testing.T) {
 	mustContain(t, body,
 		"<h3>Anlage 1: Monatsverlauf und Saldo</h3>",
 		`data-l="Saldo kumuliert"`, "davon Jahressaldo", "Januar 2025", "Dezember 2025",
-		"weiterberechnete Strom Wohnung 2")
+		"sowie der Strom Wohnung 2")
 	// Anlage 1 comes first in the Anhang.
 	if strings.Index(body, "Anlage 1: Monatsverlauf") > strings.Index(body, "Anlage 2: Heizung") {
 		t.Error("Anlage 1 steht nicht vor Anlage 2")

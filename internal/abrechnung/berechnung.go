@@ -12,6 +12,10 @@ import (
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
+// GemessenerVerbrauch is the small grey text under the consumption rows
+// Wasser, Strom and Wallbox, in the place of the Verteilerschlüssel.
+const GemessenerVerbrauch = "Gemessener Verbrauch"
+
 // Zeile is one line of the cost overview: a position (or a block
 // of consecutive months of it with the same Verteilerschlüssel) with the
 // whole-house cost and the share of the settled apartment.
@@ -29,6 +33,9 @@ type Zeile struct {
 	// effective share Betrag/Gesamt - it can differ by a few cents from
 	// "Gesamt times the Schlüssel" because of that rounding.
 	Gesamt, Betrag, Prozent float64
+	// VerbrauchM3 is the apartment's measured water consumption, only set
+	// for Wasser (0 when there is none). Wasser has no Prozent.
+	VerbrauchM3 float64
 	// Geteilt is true if the position has several lines because its
 	// Verteilerschlüssel changed during the period.
 	Geteilt bool
@@ -337,8 +344,8 @@ func Berechne(d BerechnungsDaten, jahr int, bereich Monatsbereich, apartmentID i
 	var wallbox Wallbox
 	var wallboxVerteilt bool
 	var pvGutschrift float64
-	ab.Heizung = Zeile{Position: "Heizung und Warmwasser (Wärmepumpe)", Schluessel: heizungSchluessel(haus.HeizungWaermeGewichtung)}
-	ab.Wasser = Zeile{Position: "Wasser und Abwasser (Verbrauch)", Schluessel: "Gemessener Verbrauch"}
+	ab.Heizung = Zeile{Position: "Heizung und Warmwasser", Schluessel: heizungSchluessel(haus.HeizungWaermeGewichtung)}
+	ab.Wasser = Zeile{Position: "Wasser und Abwasser", Schluessel: GemessenerVerbrauch}
 	for _, a := range f.ablesungen {
 		period := a.Period
 
@@ -355,6 +362,7 @@ func Berechne(d BerechnungsDaten, jahr int, bereich Monatsbereich, apartmentID i
 		ab.Heizung.Betrag += heizungAnteil
 		ab.Wasser.Gesamt += wasserGesamt
 		ab.Wasser.Betrag += wasserAnteil
+		ab.Wasser.VerbrauchM3 += anteil.WasserM3
 		ab.Heizung.Von, ab.Heizung.Bis = vonBis(ab.Heizung.Von, ab.Heizung.Bis, period.Monat)
 		ab.Wasser.Von, ab.Wasser.Bis = vonBis(ab.Wasser.Von, ab.Wasser.Bis, period.Monat)
 
@@ -375,8 +383,8 @@ func Berechne(d BerechnungsDaten, jahr int, bereich Monatsbereich, apartmentID i
 	ab.HeizungMonate = heizungMonate
 	for _, zeile := range []*Zeile{&ab.Heizung, &ab.Wasser} {
 		zeile.Gesamt, zeile.Betrag = calc.Round2(zeile.Gesamt), calc.Round2(zeile.Betrag)
-		zeile.Prozent = prozent(zeile.Betrag, zeile.Gesamt)
 	}
+	ab.Heizung.Prozent = prozent(ab.Heizung.Betrag, ab.Heizung.Gesamt)
 
 	if p.AbrechnungStrom() {
 		ab.Strom = &Strom{VerbrauchKWh: strom.VerbrauchKWh, Kosten: calc.Round2(strom.Kosten)}
