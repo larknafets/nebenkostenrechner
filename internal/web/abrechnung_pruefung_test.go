@@ -112,7 +112,7 @@ func TestStandardJahrUndPruefungAufGeladenenDaten(t *testing.T) {
 		t.Fatalf("abrechnungJahre = %v, want newest first starting with 2026", jahre)
 	}
 	for _, apartmentID := range []int64{1, 2} {
-		got, err := standardJahr(d.Pruef, jahre, apartmentID)
+		got, err := standardJahr(d.Pruef, jahre, apartmentID, 2026)
 		if err != nil {
 			t.Fatalf("standardJahr(%d): %v", apartmentID, err)
 		}

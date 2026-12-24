@@ -49,6 +49,8 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Fehlerkorrekturen
 
+- Abrechnung: Vorgewählt wird nicht mehr ein Zukunftsjahr, nur weil es einzelne Einträge hat (z. B. Fixkosten für Januar des nächsten Jahres). Vorher zeigte die Seite dann „Abrechnung nicht möglich“ mit lauter scheinbar fehlenden Daten (#510).
+
 ## Wartung
 
 - Sicherheitsupdate: Die App wird mit Go 1.27.5 gebaut. Es schließt eine Lücke in der Standardbibliothek (GO-2026-7037, GO-2026-7038, GO-2026-7039, GO-2026-7049, GO-2026-7051, GO-2026-7052)

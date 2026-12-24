@@ -59,15 +59,26 @@ func standardWohnung(apartments []store.Apartment) int64 {
 	return apartments[0].ID
 }
 
-// standardJahr is the preselected year: the newest one the check passes for
-// the apartment, else the newest year (the page then shows its Mängelliste).
-func standardJahr(d abr.Daten, jahre []int, apartmentID int64) (int, error) {
+// standardJahr is the preselected year, jahre being newest first and jetzt
+// the current calendar year. In this order: the newest year not after jetzt
+// the check passes for the apartment; else jetzt if it has data; else the
+// newest year with data not after jetzt; else the newest year (only future
+// data, the page needs some year and then shows its Mängelliste).
+func standardJahr(d abr.Daten, jahre []int, apartmentID int64, jetzt int) (int, error) {
 	for _, y := range jahre {
+		if y > jetzt {
+			continue
+		}
 		p, err := abr.Pruefe(d, y, abr.GanzesJahr, apartmentID)
 		if err != nil {
 			return 0, err
 		}
 		if p.Abrechenbar() {
+			return y, nil
+		}
+	}
+	for _, y := range jahre {
+		if y <= jetzt {
 			return y, nil
 		}
 	}
@@ -120,7 +131,7 @@ type abrechnungSeite struct {
 // handleAbrechnung serves GET /abrechnung?jahr=&wohnung= (Issue #167). It
 // sits behind NurVermieter: the Abrechnung carries names, addresses and the
 // IBAN. An invalid or missing jahr/wohnung falls back to the preselection.
-func handleAbrechnung(z *Zugang) http.HandlerFunc {
+func handleAbrechnung(z *Zugang, jahrJetzt func() int) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := dbFromContext(r.Context())
 
@@ -154,7 +165,7 @@ func handleAbrechnung(z *Zugang) http.HandlerFunc {
 		}
 		data.Eigennutzung = !data.Apartment.Vermietet()
 
-		data.Jahr, err = standardJahr(daten.Pruef, data.Jahre, data.ApartmentID)
+		data.Jahr, err = standardJahr(daten.Pruef, data.Jahre, data.ApartmentID, jahrJetzt())
 		if err != nil {
 			http.Error(w, "abrechnung: "+err.Error(), http.StatusInternalServerError)
 			return
