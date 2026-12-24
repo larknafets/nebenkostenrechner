@@ -97,8 +97,8 @@ func validierePreis(p *float64) error {
 }
 
 // ValidierePersonenzahl is the single check for an occupant count: finite,
-// at most MaxBetrag, >= 0 (0 stays allowed) and at most 2 decimal places. The forms and both
-// CSV imports use it.
+// at most MaxBetrag, >= 0 (0 stays allowed) and at most 2 decimal places.
+// The forms and both CSV imports use it.
 func ValidierePersonenzahl(p float64) error {
 	if err := validiereBetrag(p, "Personenzahl"); err != nil {
 		return err
