@@ -78,7 +78,7 @@ func formatSonderkostenCSVRow(s store.Sonderkosten) []string {
 	}
 	return []string{
 		s.Monat, csvText(s.Betreff), csvText(s.Beschreibung), sonderkostenArtLabel(s.Art), csvText(s.Firma), csvText(s.Rechnungsnummer),
-		formatDecimalDE(s.Betrag), sonderkostenObjektLabel(s.Objekt), umlegbar, s.Logik, s.Rechnungsdatum,
+		formatCSVZahl(s.Betrag), sonderkostenObjektLabel(s.Objekt), umlegbar, s.Logik, s.Rechnungsdatum,
 	}
 }
 

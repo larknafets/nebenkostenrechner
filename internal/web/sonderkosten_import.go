@@ -85,7 +85,7 @@ func parseSonderkostenImportRow(db *sql.DB, record []string, colIdx map[string]i
 		return fehler(fmt.Sprintf("Umlegbar muss 0 oder 1 sein: %q", cell("umlegbar")))
 	}
 	var err error
-	if s.Betrag, err = parseDecimalDE(cell("betrag")); err != nil {
+	if s.Betrag, err = parseCSVZahl(cell("betrag")); err != nil {
 		return fehler(fmt.Sprintf("Der Betrag ist ungültig: %q", cell("betrag")))
 	}
 	msgs, err := store.PruefeSonderkosten(db, s)

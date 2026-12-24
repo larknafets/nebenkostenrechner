@@ -49,7 +49,7 @@ func skImportMux(t *testing.T) (*http.ServeMux, []*http.Cookie, func() []store.S
 func TestSonderkostenImport_UebernimmtGueltigeCSV(t *testing.T) {
 	mux, c, alle := skImportMux(t)
 	csvText := "\xEF\xBB\xBF" + skKopf + "\n" +
-		"2026-10-01;Heizungspumpe;Pumpe;Reparatur;Meier GmbH;RE-412;1.000,50;Haus;1;personen\n" +
+		"2026-10-01;Heizungspumpe;Pumpe;Reparatur;Meier GmbH;RE-412;1000,50;Haus;1;personen\n" +
 		"2026-09-01;Spülmaschine;;Neuanschaffung;;;649;Wohnung 2;1;\n" +
 		"2025-03-01;Wasserhahn;;Reparatur;Lehmann;;184,3;Wohnung 1;0;\n"
 	w := postSonderkostenImport(t, mux, c, csvText)

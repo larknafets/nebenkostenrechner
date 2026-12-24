@@ -48,7 +48,7 @@ func formatErfasst(m map[int64]float64, id int64) string {
 	if !ok {
 		return ""
 	}
-	return formatDecimalDE(v)
+	return formatCSVZahl(v)
 }
 
 // parseErfasst reads an optional cell: empty means "not recorded" (ok false).
@@ -56,7 +56,7 @@ func parseErfasst(cell string) (v float64, ok bool, err error) {
 	if strings.TrimSpace(cell) == "" {
 		return 0, false, nil
 	}
-	v, err = parseDecimalDE(cell)
+	v, err = parseCSVZahl(cell)
 	return v, err == nil, err
 }
 
@@ -77,11 +77,11 @@ func formatFixkostenCSVRow(f *store.FixkostenEingabeDetails) []string {
 	row = append(row, f.Monat)
 	for _, kd := range store.KostenpositionDefaults {
 		w := f.Werte[kd.ID]
-		row = append(row, w.Logik, w.Typ, formatDecimalDE(w.Wert))
+		row = append(row, w.Logik, w.Typ, formatCSVZahl(w.Wert))
 	}
 	row = append(row,
-		formatDecimalDE(f.Personen[1]),
-		formatDecimalDE(f.Personen[2]),
+		formatCSVZahl(f.Personen[1]),
+		formatCSVZahl(f.Personen[2]),
 		formatErfasst(f.Abschlag, 1),
 		formatErfasst(f.Abschlag, 2),
 		formatErfasst(f.Miete, 1),
@@ -191,7 +191,7 @@ func parseImportFixkostenRow(record []string, colIdx map[string]int, line int) (
 
 	werte := make(map[int64]store.FixkostenPositionWert, len(store.KostenpositionDefaults))
 	for _, kd := range store.KostenpositionDefaults {
-		wert, err := parseDecimalDE(cell(kd.Key + "_wert"))
+		wert, err := parseCSVZahl(cell(kd.Key + "_wert"))
 		if err != nil {
 			return fixkostenImportRow{}, fmt.Errorf("Zeile %d: ungültiger Wert für %s: %q", line, kd.Label, cell(kd.Key+"_wert"))
 		}
@@ -208,7 +208,7 @@ func parseImportFixkostenRow(record []string, colIdx map[string]int, line int) (
 	miete := make(map[int64]float64, 2)
 	for _, id := range [2]int64{1, 2} {
 		personenCol := fmt.Sprintf("personen_%d", id)
-		p, err := parseDecimalDE(cell(personenCol))
+		p, err := parseCSVZahl(cell(personenCol))
 		if err != nil {
 			return fixkostenImportRow{}, fmt.Errorf("Zeile %d: ungültige Personenzahl für Wohnung %d: %q", line, id, cell(personenCol))
 		}
