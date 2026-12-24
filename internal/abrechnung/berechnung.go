@@ -165,7 +165,7 @@ type PersonenMonat struct {
 }
 
 // MonatZeile is one Abrechnungsmonat of the Monatsverlauf (Anlage
-// 1): the month's costs of the settled apartment against its
+// 4): the month's costs of the settled apartment against its
 // Nebenkostenabschlag, and the balance accumulated up to and including the
 // month. All values are rounded to the cent.
 type MonatZeile struct {
