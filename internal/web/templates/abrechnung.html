@@ -32,6 +32,7 @@
   .abr-seite { border-left: 1.5px solid var(--text); padding-left: 1rem; }
   .abr-seite h3:first-child { margin-top: 0; }
   .abr-seite td.r { white-space: nowrap; }
+  .abr-aktionen { justify-content: flex-start; }
   .zeitraum-felder { display: flex; gap: 1rem; flex-wrap: wrap; }
   .zeitraum-felder .field { min-width: 160px; flex: 0 1 200px; }
   .zeitraum-felder[hidden] { display: none; }
@@ -111,15 +112,18 @@
 <div class="panel"><p>Noch keine Daten für eine Abrechnung. Erst Ablesungen und Fixkosten erfassen.</p></div>
 {{else}}
 
-{{/* Auswahl (nur am Bildschirm): Die Wohnungs-Schaltflächen stehen vor dem
-     versteckten Feld, damit bei einem Klick darauf ihr Wert zuerst gelesen
-     wird. "Anzeigen" sendet nur das versteckte Feld und behält die Wohnung. */}}
 <form method="get" action="{{.Base}}/abrechnung" class="no-print">
   <div class="panel">
     <div class="field" style="max-width:200px">
       <label>Jahr</label>
       <select name="jahr">
         {{range .Jahre}}<option value="{{.}}" {{if eq . $.Jahr}}selected{{end}}>{{.}}</option>{{end}}
+      </select>
+    </div>
+    <div class="field" style="max-width:200px">
+      <label>Wohnung</label>
+      <select name="wohnung">
+        {{range .Apartments}}<option value="{{.ID}}" {{if eq .ID $.ApartmentID}}selected{{end}}>{{.Name}} ({{if .Vermietet}}Vermietung{{else}}Eigennutzung{{end}})</option>{{end}}
       </select>
     </div>
     <div class="field">
@@ -131,11 +135,7 @@
       <div class="field"><label>Bis Monat</label>
         <select name="bis">{{range .Monate}}<option value="{{.Nr}}" {{if eq .Nr $.Bereich.Bis}}selected{{end}}>{{.Name}}</option>{{end}}</select></div>
     </div>
-    <div class="btn-row">
-      {{range .Apartments}}
-      <button type="submit" name="wohnung" value="{{.ID}}" class="{{if eq .ID $.ApartmentID}}primary{{else}}secondary{{end}}">{{.Name}} ({{if .Vermietet}}Vermietung{{else}}Eigennutzung{{end}})</button>
-      {{end}}
-      <input type="hidden" name="wohnung" value="{{.ApartmentID}}">
+    <div class="btn-row abr-aktionen">
       <button type="submit" class="secondary">Anzeigen</button>
       {{if .Ergebnis.Abrechnung}}<button type="button" class="secondary" onclick="window.print()">Drucken</button>{{end}}
     </div>

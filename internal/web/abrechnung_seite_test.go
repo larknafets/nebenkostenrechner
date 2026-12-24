@@ -99,14 +99,27 @@ func TestAbrechnungSeite_Vorbelegung(t *testing.T) {
 	mustContain(t, body,
 		"Nebenkostenabrechnung 2025",
 		`<option value="2025" selected>`,
-		`value="2" class="primary">Wohnung 2 (Vermietung)`,
-		`value="1" class="secondary">Wohnung 1 (Eigennutzung)`,
+		`<select name="wohnung">`,
+		`<option value="2" selected>Wohnung 2 (Vermietung)</option>`,
+		`Wohnung 1 (Eigennutzung)</option>`,
 		"Zeitraum: 01.01.2025 bis 31.12.2025",
 		"</html>")
 
 	t.Run("gueltige Parameter gewinnen", func(t *testing.T) {
 		_, body := getAbrechnung(t, mux, "?jahr=2024&wohnung=1", nil)
-		mustContain(t, body, "Nebenkostenabrechnung 2024", `value="1" class="primary">Wohnung 1`)
+		mustContain(t, body, "Nebenkostenabrechnung 2024",
+			`<option value="1" selected>Wohnung 1 (Eigennutzung)</option>`,
+			`Wohnung 2 (Vermietung)</option>`)
+		mustNotContain(t, body, `<option value="2" selected>Wohnung 2`)
+	})
+	t.Run("Wohnung 2 per Parameter ist vorgewaehlt", func(t *testing.T) {
+		_, body := getAbrechnung(t, mux, "?jahr=2024&wohnung=2", nil)
+		mustContain(t, body, `<option value="2" selected>Wohnung 2 (Vermietung)</option>`)
+		mustNotContain(t, body, `<option value="1" selected>Wohnung 1`)
+	})
+	t.Run("keine Wohnungs-Buttons und kein verstecktes Feld", func(t *testing.T) {
+		_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
+		mustNotContain(t, body, `<button type="submit" name="wohnung"`, `type="hidden" name="wohnung"`)
 	})
 	t.Run("ungueltige Parameter fallen auf die Vorbelegung zurueck", func(t *testing.T) {
 		for _, q := range []string{"?jahr=1999&wohnung=9", "?jahr=abc&wohnung=", "?jahr=2030"} {
