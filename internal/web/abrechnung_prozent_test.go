@@ -2,6 +2,7 @@ package web
 
 import (
 	"database/sql"
+	"net/http"
 	"testing"
 
 	"github.com/larknafets/nebenkostenrechner/internal/store"
@@ -52,7 +53,10 @@ func prozentDB(t *testing.T) *sql.DB {
 // lines 90.53 % and 9.45 % read "91 %" and "9 %".
 func TestAbrechnungSeite_ProzentGanzzahlig(t *testing.T) {
 	db := prozentDB(t)
-	_, body := getAbrechnung(t, NewMux(db, openTestDB(t), "", ""), "?jahr=2026&wohnung=2", nil)
+	status, body := getAbrechnung(t, NewMux(db, openTestDB(t), "", ""), "?jahr=2026&wohnung=2", nil)
+	if status != http.StatusOK {
+		t.Fatalf("status = %d, want %d", status, http.StatusOK)
+	}
 	mustContain(t, body, "2,78&nbsp;€", "2,79&nbsp;€", `data-l="Anteil">100&nbsp;%</td>`, `data-l="Anteil">91&nbsp;%</td>`, `data-l="Anteil">9&nbsp;%</td>`)
 	mustNotContain(t, body, "100,4&nbsp;%", "90,5&nbsp;%", "9,4&nbsp;%", "9,5&nbsp;%")
 }
