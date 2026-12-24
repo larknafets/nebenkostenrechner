@@ -54,7 +54,11 @@ func TestAbrechnungSeite_WallboxZeileJeFlag(t *testing.T) {
 
 	t.Run("ohne zugeordnete Wallbox-Kosten keine Zeile", func(t *testing.T) {
 		speichere(func(s *store.StammdatenSave) { s.Flags.WallboxWeiterberechnen = true })
-		_, body := getAbrechnung(t, mux, "?jahr=2024&wohnung=2", nil)
+		code, body := getAbrechnung(t, mux, "?jahr=2024&wohnung=2", nil)
+		if code != http.StatusOK {
+			t.Fatalf("status = %d", code)
+		}
+		mustContain(t, body, "</html>", `data-l="Position">Heizung`)
 		mustNotContain(t, body, `data-l="Position">Wallbox Wohnung 2<br>`, `data-l="Wallbox">Wallbox</td>`)
 	})
 }
