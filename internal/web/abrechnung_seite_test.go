@@ -578,4 +578,23 @@ func TestAbrechnungSeite_VorauswahlMitFesterUhr(t *testing.T) {
 		_, body := abrechnungVorgewaehlt(t, db, 2026, 2)
 		mustContain(t, body, `<option value="2027"`, `<option value="2026"`, `<option value="2025" selected>`)
 	})
+
+	t.Run("Mangelliste gehoert zum laufenden Jahr, nicht zum Folgejahr", func(t *testing.T) {
+		db := openTestDB(t)
+		eingabe(t, db, "2026-03-01")
+		eingabe(t, db, "2027-01-01")
+		_, body := abrechnungVorgewaehlt(t, db, 2026, 2)
+		mustContain(t, body, "Abrechnung 2026 nicht möglich")
+		mustNotContain(t, body, "Abrechnung 2027 nicht möglich")
+	})
+
+	t.Run("explizit gewaehltes Zukunftsjahr bleibt", func(t *testing.T) {
+		db := demo(t)
+		eingabe(t, db, "2027-01-01")
+		z := newZugang("", nil)
+		h := withDB(db, db, z.Gate(NurVermieter, handleAbrechnung(z, func() int { return 2026 })))
+		w := httptest.NewRecorder()
+		h(w, httptest.NewRequest(http.MethodGet, "/abrechnung?jahr=2027&wohnung=2", nil))
+		mustContain(t, w.Body.String(), `<option value="2027" selected>`, "Abrechnung 2027 nicht möglich")
+	})
 }
