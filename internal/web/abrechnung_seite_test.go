@@ -1,6 +1,7 @@
 package web
 
 import (
+	"database/sql"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -491,5 +492,109 @@ func TestAbrechnungSeite_Uebertrag(t *testing.T) {
 		_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
 		mustContain(t, body, "Übertrag nicht berechenbar: Fixkosteneingabe fehlt: Juni 2024")
 		mustNotContain(t, body, "<em>Übertrag Vorjahre</em>")
+	})
+}
+
+// abrechnungVorgewaehlt renders /abrechnung without a year for the apartment
+// with a fixed current year and returns the selected year.
+func abrechnungVorgewaehlt(t *testing.T, db *sql.DB, jetzt int, wohnung int) (string, string) {
+	t.Helper()
+	z := newZugang("", nil)
+	h := withDB(db, db, z.Gate(NurVermieter, handleAbrechnung(z, func() int { return jetzt })))
+	req := httptest.NewRequest(http.MethodGet, fmt.Sprintf("/abrechnung?wohnung=%d", wohnung), nil)
+	w := httptest.NewRecorder()
+	h(w, req)
+	if w.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d", w.Code, http.StatusOK)
+	}
+	body := w.Body.String()
+	m := regexp.MustCompile(`<option value="(\d{4})" selected>`).FindStringSubmatch(body)
+	if m == nil {
+		t.Fatalf("no selected year in body")
+	}
+	return m[1], body
+}
+
+func TestAbrechnungSeite_VorauswahlMitFesterUhr(t *testing.T) {
+	demo := func(t *testing.T) *sql.DB {
+		db := openTestDB(t)
+		if err := store.SeedDemoData(db, time.Date(2026, time.October, 15, 0, 0, 0, 0, time.UTC)); err != nil {
+			t.Fatalf("SeedDemoData: %v", err)
+		}
+		return db
+	}
+	eingabe := func(t *testing.T, db *sql.DB, monat string) {
+		t.Helper()
+		if _, err := db.Exec(`INSERT INTO fixkosten_eingaben (monat) VALUES (?)`, monat); err != nil {
+			t.Fatalf("Fixkosteneingabe %s: %v", monat, err)
+		}
+	}
+	cases := []struct {
+		name  string
+		setup func(t *testing.T) *sql.DB
+		jetzt int
+		want  string
+	}{
+		{"laufendes Jahr nicht abrechenbar, Vorjahr abrechenbar", demo, 2026, "2025"},
+		{"Eintrag im Folgejahr verschiebt die Vorauswahl nicht", func(t *testing.T) *sql.DB {
+			db := demo(t)
+			eingabe(t, db, "2027-01-01")
+			return db
+		}, 2026, "2025"},
+		{"laufendes Jahr abrechenbar, neuere Jahre ignoriert", demo, 2024, "2024"},
+		{"nichts abrechenbar: laufendes Jahr mit Daten statt Folgejahr", func(t *testing.T) *sql.DB {
+			db := openTestDB(t)
+			eingabe(t, db, "2026-03-01")
+			eingabe(t, db, "2027-01-01")
+			return db
+		}, 2026, "2026"},
+		{"nichts abrechenbar, laufendes Jahr ohne Daten: neuestes Vergangenes", func(t *testing.T) *sql.DB {
+			db := openTestDB(t)
+			eingabe(t, db, "2025-03-01")
+			eingabe(t, db, "2027-01-01")
+			return db
+		}, 2026, "2025"},
+		{"nur Zukunftsdaten: neuestes Jahr", func(t *testing.T) *sql.DB {
+			db := openTestDB(t)
+			eingabe(t, db, "2027-01-01")
+			eingabe(t, db, "2028-01-01")
+			return db
+		}, 2026, "2028"},
+	}
+	for _, c := range cases {
+		for _, wohnung := range []int{1, 2} {
+			t.Run(fmt.Sprintf("%s/Wohnung %d", c.name, wohnung), func(t *testing.T) {
+				got, _ := abrechnungVorgewaehlt(t, c.setup(t), c.jetzt, wohnung)
+				if got != c.want {
+					t.Errorf("vorgewähltes Jahr = %s, want %s", got, c.want)
+				}
+			})
+		}
+	}
+
+	t.Run("Jahresliste behaelt Zukunftsjahre", func(t *testing.T) {
+		db := demo(t)
+		eingabe(t, db, "2027-01-01")
+		_, body := abrechnungVorgewaehlt(t, db, 2026, 2)
+		mustContain(t, body, `<option value="2027"`, `<option value="2026"`, `<option value="2025" selected>`)
+	})
+
+	t.Run("Mangelliste gehoert zum laufenden Jahr, nicht zum Folgejahr", func(t *testing.T) {
+		db := openTestDB(t)
+		eingabe(t, db, "2026-03-01")
+		eingabe(t, db, "2027-01-01")
+		_, body := abrechnungVorgewaehlt(t, db, 2026, 2)
+		mustContain(t, body, "Abrechnung 2026 nicht möglich")
+		mustNotContain(t, body, "Abrechnung 2027 nicht möglich")
+	})
+
+	t.Run("explizit gewaehltes Zukunftsjahr bleibt", func(t *testing.T) {
+		db := demo(t)
+		eingabe(t, db, "2027-01-01")
+		z := newZugang("", nil)
+		h := withDB(db, db, z.Gate(NurVermieter, handleAbrechnung(z, func() int { return 2026 })))
+		w := httptest.NewRecorder()
+		h(w, httptest.NewRequest(http.MethodGet, "/abrechnung?jahr=2027&wohnung=2", nil))
+		mustContain(t, w.Body.String(), `<option value="2027" selected>`, "Abrechnung 2027 nicht möglich")
 	})
 }

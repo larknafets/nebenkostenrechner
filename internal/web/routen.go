@@ -2,6 +2,7 @@ package web
 
 import (
 	"net/http"
+	"time"
 
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
@@ -48,7 +49,7 @@ func routen(z *Zugang, version, buildDate string) []route {
 		{http.MethodGet, "/dashboard", Offen, handleDashboard(version, buildDate, z)},
 		{http.MethodGet, "/update-check", Offen, handleUpdateCheck(version)},
 		{http.MethodGet, "/berechnungslogik", Offen, handleBerechnungslogik(z)},
-		{http.MethodGet, "/abrechnung", NurVermieter, handleAbrechnung(z)},
+		{http.MethodGet, "/abrechnung", NurVermieter, handleAbrechnung(z, func() int { return time.Now().Year() })},
 
 		{http.MethodGet, "/stammdaten", Braucht(store.RechtStammdatenAnsehen), handleStammdatenForm(z)},
 		{http.MethodPost, "/stammdaten", NurVermieter, handleUpdateStammdaten()},
