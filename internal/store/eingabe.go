@@ -44,7 +44,7 @@ type EingabeFehler struct {
 	Feld Feldart
 	ID   int64  // Kostenposition or Wohnung, 0 without reference
 	Wert string // the offending value as text
-	Err  error  // reason, only set for Personenzahl and prices
+	Err  error  // reason, set for Wert, Personenzahl, Abschlag, Miete and prices
 }
 
 func (e *EingabeFehler) Error() string {
