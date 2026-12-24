@@ -50,8 +50,8 @@ func TestAbrechnungSeite_VerbrauchsabhaengigVermietet(t *testing.T) {
 		"Position | Haus | Anteil / Verbrauch | Betrag |",
 		"Heizung und Warmwasser 70 % Wärmeverbrauch, 30 % Wohnfläche | 1.578,64 € | 43 % | 672,03 € |",
 		"Wasser und Abwasser Gemessener Verbrauch | | 65,400 m³ | 403,85 € |",
-		"Strom Gemessener Verbrauch | | 2.110 kWh | 438,33 € |",
-		"Wallbox Gemessener Verbrauch | | 54 kWh | 11,45 € |",
+		"Strom Wohnung 2 Gemessener Verbrauch | | 2.110 kWh | 438,33 € |",
+		"Wallbox Wohnung 2 Gemessener Verbrauch | | 54 kWh | 11,45 € |",
 	}
 	got := verbrauchsTabelle(t, body)
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
@@ -68,8 +68,8 @@ func TestAbrechnungSeite_VerbrauchsabhaengigEigennutzung(t *testing.T) {
 		"Position | Haus | Anteil / Verbrauch | Betrag |",
 		"Heizung und Warmwasser 70 % Wärmeverbrauch, 30 % Wohnfläche | 1.578,64 € | 57 % | 906,61 € |",
 		"Wasser und Abwasser Gemessener Verbrauch | | 119,160 m³ | 735,82 € |",
-		"Strom Gemessener Verbrauch | | 2.317 kWh | 481,17 € |",
-		"Wallbox Gemessener Verbrauch | | 81 kWh | 17,18 € |",
+		"Strom Wohnung 1 Gemessener Verbrauch | | 2.317 kWh | 481,17 € |",
+		"Wallbox Wohnung 1 Gemessener Verbrauch | | 81 kWh | 17,18 € |",
 	}
 	got := verbrauchsTabelle(t, body)
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {

@@ -228,14 +228,14 @@
           </tr>{{end}}{{end}}
           {{with $ab.Strom}}
           <tr>
-            <td data-l="Position">Strom<br><span class="muted klein">{{gemessenerVerbrauch}}</span></td>
+            <td data-l="Position">Strom Wohnung {{$.ApartmentID}}<br><span class="muted klein">{{gemessenerVerbrauch}}</span></td>
             <td class="r" data-l="Haus"></td>
             <td class="r" data-l="Anteil / Verbrauch">{{de0 .VerbrauchKWh}}&nbsp;kWh</td>
             <td class="r b" data-l="Betrag">{{deEUR .Kosten}}&nbsp;€</td>
           </tr>{{end}}
           {{with $ab.Wallbox}}
           <tr>
-            <td data-l="Position">Wallbox<br><span class="muted klein">{{gemessenerVerbrauch}}</span></td>
+            <td data-l="Position">Wallbox Wohnung {{$.ApartmentID}}<br><span class="muted klein">{{gemessenerVerbrauch}}</span></td>
             <td class="r" data-l="Haus"></td>
             <td class="r" data-l="Anteil / Verbrauch">{{de0 .VerbrauchKWh}}&nbsp;kWh</td>
             <td class="r b" data-l="Betrag">{{deEUR .Kosten}}&nbsp;€</td>
