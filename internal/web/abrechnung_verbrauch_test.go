@@ -57,7 +57,7 @@ func TestAbrechnungSeite_VerbrauchsabhaengigVermietet(t *testing.T) {
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("Verbrauchsabhängig =\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
 	}
-	mustContain(t, body, `data-l="Anteil / Verbrauch">`)
+	mustContain(t, body, `data-l="Anteil / Verbrauch">`, `<th class="r">Anteil</th>`)
 	mustNotContain(t, body, "(Wärmepumpe)", "(Verbrauch)", "laut Vereinbarung weiterberechnet", "<h3>Stromverbrauch", "<h3>Wallbox Wohnung")
 }
 
