@@ -82,6 +82,59 @@ func TestHandleImportFixkostenCSV_UngueltigeFelderMeldungen(t *testing.T) {
 	}
 }
 
+// gespeicherterZahlenwert reads the number a field kind of the regeln tests
+// ("Wert", "Personen", "Abschlag", "Miete" or a price name) holds in the
+// stored Eingabe, so a boundary test can prove the value was persisted.
+func gespeicherterZahlenwert(t *testing.T, d *store.FixkostenEingabeDetails, name string) float64 {
+	t.Helper()
+	var v float64
+	var ok bool
+	preis := func(p *float64) {
+		if p != nil {
+			v, ok = *p, true
+		}
+	}
+	switch name {
+	case "Wert":
+		w, found := d.Werte[store.KostenpositionDefaults[0].ID]
+		v, ok = w.Wert, found
+	case "Personen":
+		v, ok = d.Personen[2]
+	case "Personen Wohnung 1":
+		v, ok = d.Personen[1]
+	case "Abschlag":
+		v, ok = d.Abschlag[2]
+	case "Abschlag Wohnung 1":
+		v, ok = d.Abschlag[1]
+	case "Miete":
+		v, ok = d.Miete[2]
+	case "Strompreis", "Preis":
+		preis(d.Strompreis)
+	case "Einspeisung":
+		preis(d.EinspeisungPreis)
+	case "Frischwasser":
+		preis(d.FrischwasserPreis)
+	case "Abwasser":
+		preis(d.AbwasserPreis)
+	default:
+		t.Fatalf("unknown field kind %q", name)
+	}
+	if !ok {
+		t.Fatalf("%s is not stored", name)
+	}
+	return v
+}
+
+// zeigeEinzigeEingabe loads the one Eingabe in the database.
+func zeigeEinzigeEingabe(t *testing.T, db *sql.DB) *store.FixkostenEingabeDetails {
+	t.Helper()
+	alle, err := store.AllFixkostenEingabenDetails(db)
+	if err != nil || len(alle) != 1 {
+		t.Fatalf("AllFixkostenEingabenDetails: %v, %d Eingaben, want 1", err, len(alle))
+	}
+	return alle[0]
+}
+
 // TestFixkostenFormular_ZahlenfelderGrenzen: every number field of the form
 // must be finite and at most 1.000.000 in absolute value (#519). The answer
 // is 400 with the field and the Wohnung, nothing is saved. NaN used to end in
@@ -136,6 +189,9 @@ func TestFixkostenFormular_ZahlenfelderGrenzen(t *testing.T) {
 			handleCreateFixkosten()(w, requestWithDB(req, db))
 			if w.Code != http.StatusFound {
 				t.Fatalf("status = %d, want success (body %q)", w.Code, w.Body.String())
+			}
+			if got := gespeicherterZahlenwert(t, zeigeEinzigeEingabe(t, db), f.name); got != 1000000 {
+				t.Errorf("stored %s = %v, want 1000000", f.name, got)
 			}
 		})
 	}
@@ -199,12 +255,23 @@ func TestHandleImportFixkostenCSV_ZahlenfelderGrenzen(t *testing.T) {
 			if w := post(db, f.set("1000000")); w.Code != http.StatusFound {
 				t.Fatalf("status = %d, want 302 (body %q)", w.Code, w.Body.String())
 			}
+			// The CSV row sets Personen and Abschlag of Wohnung 1.
+			name := f.name
+			if name == "Personen" || name == "Abschlag" {
+				name += " Wohnung 1"
+			}
+			if got := gespeicherterZahlenwert(t, zeigeEinzigeEingabe(t, db), name); got != 1000000 {
+				t.Errorf("stored %s = %v, want 1000000", name, got)
+			}
 		})
 	}
 	t.Run("Abschlag minus 1000000 an der Grenze", func(t *testing.T) {
 		db := openTestDB(t)
 		if w := post(db, felder[2].set("-1000000")); w.Code != http.StatusFound {
 			t.Fatalf("status = %d, want 302 (body %q)", w.Code, w.Body.String())
+		}
+		if got := gespeicherterZahlenwert(t, zeigeEinzigeEingabe(t, db), "Abschlag Wohnung 1"); got != -1000000 {
+			t.Errorf("stored Abschlag = %v, want -1000000", got)
 		}
 	})
 	t.Run("negativer Abschlag bleibt erlaubt", func(t *testing.T) {
@@ -267,6 +334,9 @@ func TestFixkostenAendern_ZahlenfelderGrenzen(t *testing.T) {
 		w := fixkostenPost(t, db, handleUpdateFixkosten(), "/fixkosten/x", id, form)
 		if w.Code != http.StatusFound {
 			t.Fatalf("status = %d, want 302 (body %q)", w.Code, w.Body.String())
+		}
+		if got := gespeicherterZahlenwert(t, zeigeEinzigeEingabe(t, db), "Abschlag"); got != -1000000 {
+			t.Errorf("stored Abschlag = %v, want -1000000", got)
 		}
 	})
 }
