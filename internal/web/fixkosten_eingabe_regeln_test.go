@@ -1,6 +1,7 @@
 package web
 
 import (
+	"database/sql"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -78,4 +79,131 @@ func TestHandleImportFixkostenCSV_UngueltigeFelderMeldungen(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestFixkostenFormular_ZahlenfelderGrenzen: every number field of the form
+// must be finite and at most 1.000.000 in absolute value (#519). The answer
+// is 400 with the field and the Wohnung, nothing is saved. NaN used to end in
+// a 500 for the Kostenposition-Wert, Abschlag and Miete.
+func TestFixkostenFormular_ZahlenfelderGrenzen(t *testing.T) {
+	first := strconv.FormatInt(store.KostenpositionDefaults[0].ID, 10)
+	label := store.KostenpositionDefaults[0].Label
+	apartments, err := store.Apartments(openTestDB(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	wohnung2 := apartments[1].Name
+
+	felder := []struct{ name, key, want string }{
+		{"Wert", "wert_" + first, "ungültiger Wert für " + label},
+		{"Personen", "personen_2", "ungültige Personenzahl für " + wohnung2},
+		{"Abschlag", "abschlag_2", "ungültiger Abschlag für " + wohnung2},
+		{"Miete", "miete_2", "ungültige Miete für " + wohnung2},
+		{"Strompreis", "strompreis", ""},
+		{"Einspeisung", "einspeisung_preis", ""},
+		{"Frischwasser", "frischwasser_preis", ""},
+		{"Abwasser", "abwasser_preis", ""},
+	}
+	for _, f := range felder {
+		for _, bad := range []string{"NaN", "Inf", "-Inf", "1e308", "-1e308", "1000000.01", "-1000000.01"} {
+			t.Run(f.name+" "+bad, func(t *testing.T) {
+				db := openTestDB(t)
+				form := fixkostenForm("2026-09")
+				form.Set(f.key, bad)
+				req := httptest.NewRequest(http.MethodPost, "/fixkosten", strings.NewReader(form.Encode()))
+				req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+				w := httptest.NewRecorder()
+				handleCreateFixkosten()(w, requestWithDB(req, db))
+				if w.Code != http.StatusBadRequest {
+					t.Fatalf("status = %d, want 400 (body %q)", w.Code, w.Body.String())
+				}
+				if f.want != "" && !strings.Contains(w.Body.String(), f.want) {
+					t.Errorf("body = %q, want it to contain %q", w.Body.String(), f.want)
+				}
+				if alle, _ := store.AllFixkostenEingaben(db); len(alle) != 0 {
+					t.Errorf("%d Eingaben gespeichert, want 0", len(alle))
+				}
+			})
+		}
+		t.Run(f.name+" Grenze", func(t *testing.T) {
+			db := openTestDB(t)
+			form := fixkostenForm("2026-09")
+			form.Set(f.key, "1000000")
+			req := httptest.NewRequest(http.MethodPost, "/fixkosten", strings.NewReader(form.Encode()))
+			req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+			w := httptest.NewRecorder()
+			handleCreateFixkosten()(w, requestWithDB(req, db))
+			if w.Code != http.StatusFound {
+				t.Fatalf("status = %d, want success (body %q)", w.Code, w.Body.String())
+			}
+		})
+	}
+}
+
+// TestHandleImportFixkostenCSV_ZahlenfelderGrenzen: the same finite and
+// 1.000.000 rule as in the form (#519), per field kind, with line and field
+// in the message, nothing is imported.
+func TestHandleImportFixkostenCSV_ZahlenfelderGrenzen(t *testing.T) {
+	kd := store.KostenpositionDefaults[0]
+	// A valid row with one cell replaced: the value after the Kostenposition,
+	// a Personen/Abschlag/Miete cell or a price.
+	row := func(ersetze func(r string) string) string {
+		return ersetze(fixkostenCSVRow("2026-06-01", "100"))
+	}
+	felder := []struct {
+		name string
+		set  func(bad string) string
+		want string
+	}{
+		{"Wert", func(b string) string {
+			return strings.Replace(fixkostenCSVRow("2026-06-01", "100"), ";100;", ";"+b+";", 1)
+		}, "ungültiger Wert für " + kd.Label},
+		{"Personen", func(b string) string {
+			return row(func(r string) string { return strings.Replace(r, "2;1;150;90;;800", b+";1;150;90;;800", 1) })
+		}, "ungültige Personenzahl für Wohnung 1"},
+		{"Abschlag", func(b string) string {
+			return row(func(r string) string { return strings.Replace(r, "2;1;150;90;;800", "2;1;"+b+";90;;800", 1) })
+		}, "ungültiger Abschlag für Wohnung 1"},
+		{"Miete", func(b string) string {
+			return row(func(r string) string { return strings.Replace(r, "2;1;150;90;;800", "2;1;150;90;;"+b, 1) })
+		}, "ungültige Miete für Wohnung 2"},
+		{"Preis", func(b string) string {
+			return row(func(r string) string { return strings.Replace(r, fixkostenCSVPreiseTail, b+";0,08;1,5;2;0;1", 1) })
+		}, "ungültiger Preis für "},
+	}
+	post := func(db *sql.DB, csvRow string) *httptest.ResponseRecorder {
+		csvText := strings.Join(fixkostenCsvHeader, ";") + "\n" + csvRow + "\n"
+		w := httptest.NewRecorder()
+		handleImportFixkostenCSV()(w, requestWithDB(fixkostenCSVUploadRequest(t, csvText), db))
+		return w
+	}
+	for _, f := range felder {
+		for _, bad := range []string{"NaN", "Inf", "-Inf", "1e308", "-1e308", "1000000,01"} {
+			t.Run(f.name+" "+bad, func(t *testing.T) {
+				db := openTestDB(t)
+				w := post(db, f.set(bad))
+				if w.Code != http.StatusBadRequest {
+					t.Fatalf("status = %d, want 400 (body %q)", w.Code, w.Body.String())
+				}
+				if !strings.Contains(w.Body.String(), "Zeile 2: "+f.want) {
+					t.Errorf("body = %q, want it to contain %q", w.Body.String(), "Zeile 2: "+f.want)
+				}
+				if alle, _ := store.AllFixkostenEingaben(db); len(alle) != 0 {
+					t.Errorf("%d Eingaben importiert, want 0", len(alle))
+				}
+			})
+		}
+		t.Run(f.name+" Grenze", func(t *testing.T) {
+			db := openTestDB(t)
+			if w := post(db, f.set("1000000")); w.Code != http.StatusFound {
+				t.Fatalf("status = %d, want 302 (body %q)", w.Code, w.Body.String())
+			}
+		})
+	}
+	t.Run("negativer Abschlag bleibt erlaubt", func(t *testing.T) {
+		db := openTestDB(t)
+		if w := post(db, felder[2].set("-50")); w.Code != http.StatusFound {
+			t.Fatalf("status = %d, want 302 (body %q)", w.Code, w.Body.String())
+		}
+	})
 }

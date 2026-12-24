@@ -265,6 +265,21 @@ func fixkostenCsvFehler(err error, line int, colIdx map[string]int, record []str
 		}
 		return ""
 	}
+	// The messages quote the cell as written, not the parsed number.
+	roh := func(spalte string) string {
+		if i, ok := colIdx[spalte]; ok {
+			return record[i]
+		}
+		return ef.Wert
+	}
+	kostenKey := func(id int64) string {
+		for _, kd := range store.KostenpositionDefaults {
+			if kd.ID == id {
+				return kd.Key
+			}
+		}
+		return ""
+	}
 	switch ef.Feld {
 	case store.FeldMonat:
 		return fmt.Errorf("Zeile %d: ungültiger Monat %q (Format JJJJ-MM-01)", line, ef.Wert)
@@ -273,12 +288,13 @@ func fixkostenCsvFehler(err error, line int, colIdx map[string]int, record []str
 	case store.FeldTyp:
 		return fmt.Errorf("Zeile %d: ungültiger Typ für %s: %q", line, label(ef.ID), ef.Wert)
 	case store.FeldPersonen:
-		// The message quotes the cell as written, not the parsed number.
-		raw := ef.Wert
-		if i, ok := colIdx[fmt.Sprintf("personen_%d", ef.ID)]; ok {
-			raw = record[i]
-		}
-		return fmt.Errorf("Zeile %d: ungültige Personenzahl für Wohnung %d: %q (%w)", line, ef.ID, raw, ef.Err)
+		return fmt.Errorf("Zeile %d: ungültige Personenzahl für Wohnung %d: %q (%w)", line, ef.ID, roh(fmt.Sprintf("personen_%d", ef.ID)), ef.Err)
+	case store.FeldWert:
+		return fmt.Errorf("Zeile %d: ungültiger Wert für %s: %q (%w)", line, label(ef.ID), roh(kostenKey(ef.ID)+"_wert"), ef.Err)
+	case store.FeldAbschlag:
+		return fmt.Errorf("Zeile %d: ungültiger Abschlag für Wohnung %d: %q (%w)", line, ef.ID, roh(fmt.Sprintf("abschlag_%d", ef.ID)), ef.Err)
+	case store.FeldMiete:
+		return fmt.Errorf("Zeile %d: ungültige Miete für Wohnung %d: %q (%w)", line, ef.ID, roh(fmt.Sprintf("miete_%d", ef.ID)), ef.Err)
 	}
 	if p, ok := store.PreisFuerFeld(ef.Feld); ok {
 		raw := ef.Wert
