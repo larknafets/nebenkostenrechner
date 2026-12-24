@@ -336,6 +336,12 @@ func fixkostenFormularFehler(err error, labels, names map[int64]string) error {
 		return fmt.Errorf("ungültiger Typ für %s", labels[ef.ID])
 	case store.FeldPersonen:
 		return fmt.Errorf("ungültige Personenzahl für %s: %w", names[ef.ID], ef.Err)
+	case store.FeldWert:
+		return fmt.Errorf("ungültiger Wert für %s: %w", labels[ef.ID], ef.Err)
+	case store.FeldAbschlag:
+		return fmt.Errorf("ungültiger Abschlag für %s: %w", names[ef.ID], ef.Err)
+	case store.FeldMiete:
+		return fmt.Errorf("ungültige Miete für %s: %w", names[ef.ID], ef.Err)
 	}
 	if p, ok := store.PreisFuerFeld(ef.Feld); ok {
 		return preisFormularFehler(p, ef.Err)

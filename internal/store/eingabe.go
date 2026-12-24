@@ -28,6 +28,9 @@ const (
 	FeldLogik    // ID = Kostenposition
 	FeldTyp      // ID = Kostenposition
 	FeldPersonen // ID = Wohnung
+	FeldWert     // ID = Kostenposition, Err gives the reason
+	FeldAbschlag // ID = Wohnung, Err gives the reason
+	FeldMiete    // ID = Wohnung, Err gives the reason
 	// The four prices of a Fixkosteneingabe, Err gives the reason.
 	FeldStrompreis
 	FeldFrischwasserPreis
@@ -41,7 +44,7 @@ type EingabeFehler struct {
 	Feld Feldart
 	ID   int64  // Kostenposition or Wohnung, 0 without reference
 	Wert string // the offending value as text
-	Err  error  // reason, only set for Personenzahl and prices
+	Err  error  // reason, set for Wert, Personenzahl, Abschlag, Miete and prices
 }
 
 func (e *EingabeFehler) Error() string {
@@ -60,14 +63,32 @@ func idsAufsteigend[V any](m map[int64]V) []int64 {
 	return ids
 }
 
+// MaxBetrag is the largest absolute value any number field of a
+// Fixkosteneingabe may have (#519). Fields with a smaller limit or a minimum
+// keep it on top of this.
+const MaxBetrag = 1_000_000
+
+// validiereBetrag is the shared finite-and-capped rule for one number field:
+// not NaN, not infinite, |v| <= MaxBetrag. Negative values pass, a field that
+// forbids them checks that itself. name is the German noun for the message.
+func validiereBetrag(v float64, name string) error {
+	if math.IsNaN(v) || math.IsInf(v, 0) {
+		return fmt.Errorf("%s muss eine Zahl sein", name)
+	}
+	if math.Abs(v) > MaxBetrag {
+		return fmt.Errorf("%s darf höchstens 1.000.000 sein", name)
+	}
+	return nil
+}
+
 // validierePreis is the single check for a price of a Fixkosteneingabe: finite
 // and not negative (0 stays allowed). nil is "nicht erfasst" and valid.
 func validierePreis(p *float64) error {
 	if p == nil {
 		return nil
 	}
-	if math.IsNaN(*p) || math.IsInf(*p, 0) {
-		return errors.New("Preis muss eine Zahl sein")
+	if err := validiereBetrag(*p, "Preis"); err != nil {
+		return err
 	}
 	if *p < 0 {
 		return errors.New("Preis darf nicht negativ sein")
@@ -76,11 +97,11 @@ func validierePreis(p *float64) error {
 }
 
 // ValidierePersonenzahl is the single check for an occupant count: finite,
-// >= 0 (0 stays allowed) and at most 2 decimal places. The forms and both
-// CSV imports use it.
+// at most MaxBetrag, >= 0 (0 stays allowed) and at most 2 decimal places.
+// The forms and both CSV imports use it.
 func ValidierePersonenzahl(p float64) error {
-	if math.IsNaN(p) || math.IsInf(p, 0) {
-		return errors.New("Personenzahl muss eine Zahl sein")
+	if err := validiereBetrag(p, "Personenzahl"); err != nil {
+		return err
 	}
 	if p < 0 {
 		return errors.New("Personenzahl darf nicht negativ sein")

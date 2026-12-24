@@ -165,9 +165,11 @@ type FixkostenInput struct {
 // database: Monat, then Logik and Typ per Kostenposition (ascending id), then
 // the Personenzahl per Wohnung (ascending id), then the four prices (Strom,
 // Einspeisung, Frischwasser, Abwasser): finite and not negative, empty (nil)
-// is allowed. It returns the first violation
-// as an *EingabeFehler. Abschlag and Miete are not checked here: a missing
-// entry means "not recorded", whether it is required is up to the adapter.
+// is allowed, then Abschlag and Miete per Wohnung. Every number field must be
+// finite and at most MaxBetrag in absolute value (#519). Abschlag and Miete
+// may be negative, a missing entry means "not recorded" and is not checked,
+// whether it is required is up to the adapter. It returns the first violation
+// as an *EingabeFehler.
 func (in FixkostenInput) Validate() error {
 	if _, err := time.Parse("2006-01-02", in.Monat); err != nil {
 		return &EingabeFehler{Feld: FeldMonat, Wert: in.Monat}
@@ -179,6 +181,9 @@ func (in FixkostenInput) Validate() error {
 		}
 		if w.Typ != TypJaehrlich && w.Typ != TypMonatlich {
 			return &EingabeFehler{Feld: FeldTyp, ID: id, Wert: w.Typ}
+		}
+		if err := validiereBetrag(w.Wert, "Wert"); err != nil {
+			return &EingabeFehler{Feld: FeldWert, ID: id, Err: err, Wert: strconv.FormatFloat(w.Wert, 'f', -1, 64)}
 		}
 	}
 	for _, id := range idsAufsteigend(in.Personen) {
@@ -193,6 +198,17 @@ func (in FixkostenInput) Validate() error {
 		wert := *p.FixkostenInput(&in)
 		if err := validierePreis(wert); err != nil {
 			return &EingabeFehler{Feld: p.Feld, Err: err, Wert: strconv.FormatFloat(*wert, 'f', -1, 64)}
+		}
+	}
+	for _, f := range []struct {
+		feld Feldart
+		name string
+		m    map[int64]float64
+	}{{FeldAbschlag, "Abschlag", in.Abschlag}, {FeldMiete, "Miete", in.Miete}} {
+		for _, id := range idsAufsteigend(f.m) {
+			if err := validiereBetrag(f.m[id], f.name); err != nil {
+				return &EingabeFehler{Feld: f.feld, ID: id, Err: err, Wert: strconv.FormatFloat(f.m[id], 'f', -1, 64)}
+			}
 		}
 	}
 	return nil

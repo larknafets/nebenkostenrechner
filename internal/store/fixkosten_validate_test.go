@@ -44,7 +44,28 @@ func TestFixkostenInputValidate(t *testing.T) {
 		{name: "Personenzahl negativ", mutate: func(in *FixkostenInput) { in.Personen[2] = -1 }, wantFeld: FeldPersonen, wantID: 2, wantWert: "-1", wantErr: true},
 		{name: "Personenzahl NaN", mutate: func(in *FixkostenInput) { in.Personen[1] = math.NaN() }, wantFeld: FeldPersonen, wantID: 1, wantWert: "NaN", wantErr: true},
 		{name: "Personenzahl drei Nachkommastellen", mutate: func(in *FixkostenInput) { in.Personen[1] = 1.255 }, wantFeld: FeldPersonen, wantID: 1, wantWert: "1.255", wantErr: true},
-		// Order: Monat, then Werte by id (Logik before Typ), then Personen by id.
+		{name: "Wert NaN", mutate: func(in *FixkostenInput) {
+			in.Werte[2] = FixkostenPositionWert{Logik: LogikQM, Typ: TypMonatlich, Wert: math.NaN()}
+		}, wantFeld: FeldWert, wantID: 2, wantWert: "NaN", wantErr: true},
+		{name: "Wert zu gross", mutate: func(in *FixkostenInput) {
+			in.Werte[1] = FixkostenPositionWert{Logik: LogikQM, Typ: TypMonatlich, Wert: -2000000}
+		}, wantFeld: FeldWert, wantID: 1, wantWert: "-2000000", wantErr: true},
+		{name: "Wert an der Grenze", mutate: func(in *FixkostenInput) {
+			in.Werte[1] = FixkostenPositionWert{Logik: LogikQM, Typ: TypMonatlich, Wert: -1000000}
+		}, wantFeld: gueltig},
+		{name: "Personenzahl zu gross", mutate: func(in *FixkostenInput) { in.Personen[1] = 1000001 }, wantFeld: FeldPersonen, wantID: 1, wantWert: "1000001", wantErr: true},
+		{name: "Personenzahl an der Grenze", mutate: func(in *FixkostenInput) { in.Personen[1] = 1000000 }, wantFeld: gueltig},
+		{name: "Preis zu gross", mutate: func(in *FixkostenInput) { p := 1000000.5; in.Strompreis = &p }, wantFeld: FeldStrompreis, wantWert: "1000000.5", wantErr: true},
+		{name: "Preis an der Grenze", mutate: func(in *FixkostenInput) { p := 1000000.0; in.AbwasserPreis = &p }, wantFeld: gueltig},
+		{name: "Abschlag NaN", mutate: func(in *FixkostenInput) { in.Abschlag = map[int64]float64{2: math.NaN()} }, wantFeld: FeldAbschlag, wantID: 2, wantWert: "NaN", wantErr: true},
+		{name: "Abschlag minus unendlich", mutate: func(in *FixkostenInput) { in.Abschlag = map[int64]float64{1: math.Inf(-1)} }, wantFeld: FeldAbschlag, wantID: 1, wantWert: "-Inf", wantErr: true},
+		{name: "Abschlag negativ bleibt erlaubt", mutate: func(in *FixkostenInput) { in.Abschlag = map[int64]float64{1: -1000000} }, wantFeld: gueltig},
+		{name: "Abschlag nicht erfasst", mutate: func(in *FixkostenInput) { in.Abschlag, in.Miete = nil, nil }, wantFeld: gueltig},
+		{name: "Miete zu gross", mutate: func(in *FixkostenInput) { in.Miete = map[int64]float64{2: 2000000} }, wantFeld: FeldMiete, wantID: 2, wantWert: "2000000", wantErr: true},
+		{name: "Miete Inf", mutate: func(in *FixkostenInput) { in.Miete = map[int64]float64{1: math.Inf(1)} }, wantFeld: FeldMiete, wantID: 1, wantWert: "+Inf", wantErr: true},
+		{name: "Miete an der Grenze", mutate: func(in *FixkostenInput) { in.Miete = map[int64]float64{1: 1000000} }, wantFeld: gueltig},
+		// Order: Monat, then Werte by id (Logik, Typ, Wert), then Personen by id,
+		// then the prices, then Abschlag and Miete by id.
 		{name: "Reihenfolge Monat vor Werten", mutate: func(in *FixkostenInput) {
 			in.Monat = "kaputt"
 			in.Werte[1] = FixkostenPositionWert{Logik: "x", Typ: "y"}
