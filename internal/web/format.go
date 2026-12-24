@@ -105,13 +105,6 @@ func formatDecimalDE0(x float64) string {
 	return groupThousandsDE(strconv.FormatFloat(math.Round(x), 'f', 0, 64))
 }
 
-// formatDecimalDE1 renders a float64 German-formatted, always padded to
-// exactly 1 decimal place (Ticket #75 - the average occupant count reads
-// as "2,5", not "2" or "2,50"). Thousands grouped with "." (e.g. "2.345,0").
-func formatDecimalDE1(x float64) string {
-	return groupThousandsDE(strings.ReplaceAll(strconv.FormatFloat(x, 'f', 1, 64), ".", ","))
-}
-
 // formatDecimalDE2 renders a float64 German-formatted, always padded to
 // exactly 2 decimal places (Ticket #76 - a displayed consumption value
 // reads as "0,70"/"107,00", not "0,7"/"107", analogous to formatEuroDE but

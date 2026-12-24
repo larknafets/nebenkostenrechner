@@ -193,7 +193,7 @@
           <tr>
             <td data-l="Position">{{.Position}}{{if .Geteilt}} <span class="muted">({{monatKurz .Von}} bis {{monatKurz .Bis}})</span>{{end}}<br><span class="muted klein">{{.Schluessel}}</span></td>
             <td class="r" data-l="Haus">{{deEUR .Gesamt}}&nbsp;€</td>
-            <td class="r" data-l="Anteil">{{de1 .Prozent}}&nbsp;%</td>
+            <td class="r" data-l="Anteil">{{de0 .Prozent}}&nbsp;%</td>
             <td class="r b" data-l="Betrag">{{deEUR .Betrag}}&nbsp;€</td>
           </tr>
           {{end}}
@@ -201,7 +201,7 @@
           <tr>
             <td data-l="Position">{{.Position}}<br><span class="muted klein">{{.Schluessel}}</span></td>
             <td class="r" data-l="Haus">{{deEUR .Gesamt}}&nbsp;€</td>
-            <td class="r" data-l="Anteil">{{de1 .Prozent}}&nbsp;%</td>
+            <td class="r" data-l="Anteil">{{de0 .Prozent}}&nbsp;%</td>
             <td class="r b" data-l="Betrag">{{deEUR .Betrag}}&nbsp;€</td>
           </tr>
           {{end}}
@@ -216,14 +216,14 @@
           <tr>
             <td data-l="Position">{{.Position}}<br><span class="muted klein">{{.Schluessel}}</span></td>
             <td class="r" data-l="Haus">{{deEUR .Gesamt}}&nbsp;€</td>
-            <td class="r" data-l="Anteil">{{de1 .Prozent}}&nbsp;%</td>
+            <td class="r" data-l="Anteil">{{de0 .Prozent}}&nbsp;%</td>
             <td class="r b" data-l="Betrag">{{deEUR .Betrag}}&nbsp;€</td>
           </tr>{{end}}{{end}}
           {{with $ab.Wasser}}{{if .Gesamt}}
           <tr>
             <td data-l="Position">{{.Position}}<br><span class="muted klein">{{.Schluessel}}</span></td>
             <td class="r" data-l="Haus">{{deEUR .Gesamt}}&nbsp;€</td>
-            <td class="r" data-l="Anteil">{{de1 .Prozent}}&nbsp;%</td>
+            <td class="r" data-l="Anteil">{{de0 .Prozent}}&nbsp;%</td>
             <td class="r b" data-l="Betrag">{{deEUR .Betrag}}&nbsp;€</td>
           </tr>{{end}}{{end}}
         </tbody>

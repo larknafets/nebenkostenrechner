@@ -71,7 +71,6 @@ var templateFuncs = template.FuncMap{
 	"updateURL":          updateURL,
 	"de":                 formatDecimalDE,
 	"de0":                formatDecimalDE0,
-	"de1":                formatDecimalDE1,
 	"de2":                formatDecimalDE2,
 	"de3":                formatDecimalDE3,
 	"deEUR":              formatEuroDE,
