@@ -52,6 +52,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Abrechnung: Vorgewählt wird nicht mehr ein Zukunftsjahr, nur weil es einzelne Einträge hat (z. B. Fixkosten für Januar des nächsten Jahres). Vorher zeigte die Seite dann „Abrechnung nicht möglich“ mit lauter scheinbar fehlenden Daten (#510).
 - Abrechnung: Die Wohnung wählst du jetzt in einem Auswahlfeld „Wohnung“ unter „Jahr“ und sie wirkt wie Jahr und Zeitraum erst mit „Anzeigen“. Vorher sahen die Wohnungs-Schaltflächen wie ein Umschalter aus und sendeten sofort ab. „Anzeigen“ und „Drucken“ stehen jetzt linksbündig (#512, #518).
 - Abrechnung: Prozentwerte in der Spalte „Anteil“ stehen jetzt als ganze Zahl, kaufmännisch gerundet (z. B. „100 %“ statt „100,4 %“). Beträge, Summen und Saldo bleiben unverändert (#513, #531).
+- Abrechnung: Strom und Wallbox stehen jetzt als Zeilen in der Tabelle „Verbrauchsabhängig“ statt in eigenen Abschnitten, in der Reihenfolge Heizung, Wasser, Strom, Wallbox. Die Klammerzusätze („(Wärmepumpe)“, „(Verbrauch)“, „laut Vereinbarung weiterberechnet“) entfallen, Wasser, Strom und Wallbox tragen „Gemessener Verbrauch“ darunter. Die Spalte heißt dort „Anteil / Verbrauch“ und zeigt Prozent bei Heizung, m³ bei Wasser, kWh bei Strom und Wallbox. Beträge, Summen und Saldo bleiben unverändert (#515, #533).
 
 ## Wartung
 

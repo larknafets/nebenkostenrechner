@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	abr "github.com/larknafets/nebenkostenrechner/internal/abrechnung"
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
@@ -67,25 +68,26 @@ func kategorieIcon(label string) template.HTML {
 }
 
 var templateFuncs = template.FuncMap{
-	"picoPfad":           func() string { return picoPath },
-	"updateURL":          updateURL,
-	"de":                 formatDecimalDE,
-	"de0":                formatDecimalDE0,
-	"de2":                formatDecimalDE2,
-	"de3":                formatDecimalDE3,
-	"deEUR":              formatEuroDE,
-	"dePreis":            formatPreisDE,
-	"deDatum":            formatDatumDE,
-	"monat":              store.MonatLabel,
-	"monatKurz":          germanPeriodLabelShort,
-	"personen":           personenZelle,
-	"mieterSeit":         func(stored string) monatInput { return monatInputFromStored(stored) },
-	"anlage":             anlageUeberschrift,
-	"anlagen":            anlagenListe,
-	"sonderkostenArt":    sonderkostenArtLabel,
-	"sonderkostenObjekt": sonderkostenObjektLabel,
-	"deDatumZeit":        formatDatumZeitDE,
-	"kategorieIcon":      kategorieIcon,
+	"picoPfad":            func() string { return picoPath },
+	"updateURL":           updateURL,
+	"de":                  formatDecimalDE,
+	"de0":                 formatDecimalDE0,
+	"de2":                 formatDecimalDE2,
+	"de3":                 formatDecimalDE3,
+	"deEUR":               formatEuroDE,
+	"dePreis":             formatPreisDE,
+	"deDatum":             formatDatumDE,
+	"monat":               store.MonatLabel,
+	"monatKurz":           germanPeriodLabelShort,
+	"personen":            personenZelle,
+	"mieterSeit":          func(stored string) monatInput { return monatInputFromStored(stored) },
+	"gemessenerVerbrauch": func() string { return abr.GemessenerVerbrauch },
+	"anlage":              anlageUeberschrift,
+	"anlagen":             anlagenListe,
+	"sonderkostenArt":     sonderkostenArtLabel,
+	"sonderkostenObjekt":  sonderkostenObjektLabel,
+	"deDatumZeit":         formatDatumZeitDE,
+	"kategorieIcon":       kategorieIcon,
 	// hasReading (Ticket #131): whether the wizard may prefill a meter value
 	// from the completing EditReadings - "index" alone silently returns the
 	// zero value for a missing key, which couldn't distinguish "not

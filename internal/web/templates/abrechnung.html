@@ -210,44 +210,38 @@
 
       <h3>Verbrauchsabhängig</h3>
       <table>
-        <thead><tr><th>Position</th><th class="r">Haus</th><th class="r">Anteil</th><th class="r">Betrag</th></tr></thead>
+        <thead><tr><th>Position</th><th class="r">Haus</th><th class="r">Anteil / Verbrauch</th><th class="r">Betrag</th></tr></thead>
         <tbody>
           {{with $ab.Heizung}}{{if .Gesamt}}
           <tr>
             <td data-l="Position">{{.Position}}<br><span class="muted klein">{{.Schluessel}}</span></td>
             <td class="r" data-l="Haus">{{deEUR .Gesamt}}&nbsp;€</td>
-            <td class="r" data-l="Anteil">{{de0 .Prozent}}&nbsp;%</td>
+            <td class="r" data-l="Anteil / Verbrauch">{{de0 .Prozent}}&nbsp;%</td>
             <td class="r b" data-l="Betrag">{{deEUR .Betrag}}&nbsp;€</td>
           </tr>{{end}}{{end}}
           {{with $ab.Wasser}}{{if .Gesamt}}
           <tr>
-            <td data-l="Position">{{.Position}}<br><span class="muted klein">{{.Schluessel}}</span></td>
-            <td class="r" data-l="Haus">{{deEUR .Gesamt}}&nbsp;€</td>
-            <td class="r" data-l="Anteil">{{de0 .Prozent}}&nbsp;%</td>
+            <td data-l="Position">{{.Position}}<br><span class="muted klein">{{gemessenerVerbrauch}}</span></td>
+            <td class="r"></td>
+            <td class="r" data-l="Anteil / Verbrauch">{{if .VerbrauchM3}}{{de3 .VerbrauchM3}}&nbsp;m³{{end}}</td>
             <td class="r b" data-l="Betrag">{{deEUR .Betrag}}&nbsp;€</td>
           </tr>{{end}}{{end}}
+          {{with $ab.Strom}}
+          <tr>
+            <td data-l="Position">Strom Wohnung {{$.ApartmentID}}<br><span class="muted klein">{{gemessenerVerbrauch}}</span></td>
+            <td class="r"></td>
+            <td class="r" data-l="Anteil / Verbrauch">{{de0 .VerbrauchKWh}}&nbsp;kWh</td>
+            <td class="r b" data-l="Betrag">{{deEUR .Kosten}}&nbsp;€</td>
+          </tr>{{end}}
+          {{with $ab.Wallbox}}
+          <tr>
+            <td data-l="Position">Wallbox Wohnung {{$.ApartmentID}}<br><span class="muted klein">{{gemessenerVerbrauch}}</span></td>
+            <td class="r"></td>
+            <td class="r" data-l="Anteil / Verbrauch">{{de0 .VerbrauchKWh}}&nbsp;kWh</td>
+            <td class="r b" data-l="Betrag">{{deEUR .Kosten}}&nbsp;€</td>
+          </tr>{{end}}
         </tbody>
       </table>
-
-      {{if $ab.Strom}}
-      <h3>Stromverbrauch Wohnung {{$.ApartmentID}}{{if not .Eigennutzung}} <span class="muted">(laut Vereinbarung weiterberechnet)</span>{{end}}</h3>
-      <table>
-        <tbody><tr>
-          <td data-l="Verbrauch">{{de0 $ab.Strom.VerbrauchKWh}}&nbsp;kWh</td>
-          <td class="r b" data-l="Betrag">{{deEUR $ab.Strom.Kosten}}&nbsp;€</td>
-        </tr></tbody>
-      </table>
-      {{end}}
-
-      {{if $ab.Wallbox}}
-      <h3>Wallbox Wohnung {{$.ApartmentID}}{{if not .Eigennutzung}} <span class="muted">(laut Vereinbarung weiterberechnet)</span>{{end}}</h3>
-      <table>
-        <tbody><tr>
-          <td data-l="Verbrauch">{{de0 $ab.Wallbox.VerbrauchKWh}}&nbsp;kWh</td>
-          <td class="r b" data-l="Betrag">{{deEUR $ab.Wallbox.Kosten}}&nbsp;€</td>
-        </tr></tbody>
-      </table>
-      {{end}}
 
       {{if $ab.PVGutschrift}}
       <h3>PV-Gutschrift</h3>
@@ -329,7 +323,7 @@
         </tr>
       </tbody>
     </table>
-    <p class="muted klein"><sup>1</sup> Heizung, Wasser und Abwasser{{if $ab.Strom}} sowie der {{if not .Eigennutzung}}laut Vereinbarung weiterberechnete {{end}}Strom Wohnung {{$.ApartmentID}}{{end}}{{if $ab.Wallbox}}{{if $ab.Strom}} und{{else}} sowie{{end}} die Wallbox{{end}}. {{if $ab.PVGutschrift}}Die PV-Gutschrift erhöht den Saldo. {{end}}Fixkosten: nur umlagefähige Kostenpositionen, jeweils der Anteil der abgerechneten Wohnung.{{with $ab.Monatsverlauf.Uebertrag}}{{if .Vorhanden}} Übertrag Vorjahre: Saldo aus Nebenkostenabschlag minus Kosten der Monate {{monat .Von}} bis {{monat .Bis}}.{{end}}{{end}}</p>
+    <p class="muted klein"><sup>1</sup> Heizung, Wasser und Abwasser{{if $ab.Strom}} sowie der Strom Wohnung {{$.ApartmentID}}{{end}}{{if $ab.Wallbox}}{{if $ab.Strom}} und{{else}} sowie{{end}} die Wallbox{{end}}. {{if $ab.PVGutschrift}}Die PV-Gutschrift erhöht den Saldo. {{end}}Fixkosten: nur umlagefähige Kostenpositionen, jeweils der Anteil der abgerechneten Wohnung.{{with $ab.Monatsverlauf.Uebertrag}}{{if .Vorhanden}} Übertrag Vorjahre: Saldo aus Nebenkostenabschlag minus Kosten der Monate {{monat .Von}} bis {{monat .Bis}}.{{end}}{{end}}</p>
     {{with $ab.Monatsverlauf.Uebertrag.Hinweis}}<p class="klein"><strong>{{.}}</strong></p>{{end}}
     </section>
 

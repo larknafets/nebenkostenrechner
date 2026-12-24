@@ -11,7 +11,7 @@ import (
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
-// abrechnung_wallbox_test.go covers the Wallbox block and the Einzelzähler in
+// abrechnung_wallbox_test.go covers the Wallbox row of the table Verbrauchsabhängig and the Einzelzähler in
 // the Anlagen of the Jahresabrechnung page (#228). The Wohnungsstatus table
 // itself is tested at abrechnung.Berechne.
 
@@ -27,34 +27,39 @@ func demoDBMux(t *testing.T) (*http.ServeMux, func(mutate func(*store.Stammdaten
 	return NewMux(db, openTestDB(t), "", ""), func(mutate func(*store.StammdatenSave)) { saveStammdaten(t, db, mutate) }
 }
 
-func TestAbrechnungSeite_WallboxBlockJeFlag(t *testing.T) {
+func TestAbrechnungSeite_WallboxZeileJeFlag(t *testing.T) {
 	mux, speichere := demoDBMux(t)
 
-	t.Run("vermietet mit Flag: Block und Saldozeile", func(t *testing.T) {
+	t.Run("vermietet mit Flag: Zeile und Saldozeile", func(t *testing.T) {
 		_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
-		mustContain(t, body, "<h3>Wallbox Wohnung 2 ", "(laut Vereinbarung weiterberechnet)", `data-l="Wallbox">Wallbox</td>`)
+		mustContain(t, body, `data-l="Position">Wallbox Wohnung 2<br>`, `data-l="Wallbox">Wallbox</td>`)
+		mustNotContain(t, body, "<h3>Wallbox Wohnung", "laut Vereinbarung weiterberechnet", `data-l="Haus"></td>`)
 	})
 
 	t.Run("Eigennutzung zeigt die Wallbox, das Flag gilt nicht", func(t *testing.T) {
 		speichere(func(s *store.StammdatenSave) { s.Flags.WallboxWeiterberechnen = false })
 		_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=1", nil)
-		mustContain(t, body, "<h3>Wallbox Wohnung 1</h3>", `data-l="Wallbox">Wallbox</td>`)
+		mustContain(t, body, `data-l="Position">Wallbox Wohnung 1<br>`, `data-l="Wallbox">Wallbox</td>`)
 	})
 
-	t.Run("vermietet ohne Flag: kein Block, keine Saldozeile", func(t *testing.T) {
+	t.Run("vermietet ohne Flag: keine Zeile, keine Saldozeile", func(t *testing.T) {
 		speichere(func(s *store.StammdatenSave) { s.Flags.WallboxWeiterberechnen = false })
 		code, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
 		if code != http.StatusOK {
 			t.Fatalf("status = %d", code)
 		}
 		mustContain(t, body, "</html>")
-		mustNotContain(t, body, "<h3>Wallbox Wohnung", `data-l="Wallbox">Wallbox</td>`)
+		mustNotContain(t, body, `data-l="Position">Wallbox Wohnung 2<br>`, `data-l="Wallbox">Wallbox</td>`)
 	})
 
-	t.Run("ohne zugeordnete Wallbox-Kosten kein Block", func(t *testing.T) {
+	t.Run("ohne zugeordnete Wallbox-Kosten keine Zeile", func(t *testing.T) {
 		speichere(func(s *store.StammdatenSave) { s.Flags.WallboxWeiterberechnen = true })
-		_, body := getAbrechnung(t, mux, "?jahr=2024&wohnung=2", nil)
-		mustNotContain(t, body, "<h3>Wallbox Wohnung", `data-l="Wallbox">Wallbox</td>`)
+		code, body := getAbrechnung(t, mux, "?jahr=2024&wohnung=2", nil)
+		if code != http.StatusOK {
+			t.Fatalf("status = %d", code)
+		}
+		mustContain(t, body, "</html>", `data-l="Position">Heizung`)
+		mustNotContain(t, body, `data-l="Position">Wallbox Wohnung 2<br>`, `data-l="Wallbox">Wallbox</td>`)
 	})
 }
 

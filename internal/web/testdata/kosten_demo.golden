@@ -61,6 +61,7 @@ Abrechnung 2023 Wohnung 1:
         Gesamt: 258.33
         Betrag: 148.45
         Prozent: 57.47
+        VerbrauchM3: 0.00
         Geteilt: false
       [1]:
         Position: "Wohngebäudeversicherung"
@@ -70,6 +71,7 @@ Abrechnung 2023 Wohnung 1:
         Gesamt: 189.58
         Betrag: 108.95
         Prozent: 57.47
+        VerbrauchM3: 0.00
         Geteilt: false
       [2]:
         Position: "Deichbeitrag Grund und Boden"
@@ -79,6 +81,7 @@ Abrechnung 2023 Wohnung 1:
         Gesamt: 24.17
         Betrag: 13.90
         Prozent: 57.51
+        VerbrauchM3: 0.00
         Geteilt: false
       [3]:
         Position: "Deichbeitrag Bauliche Anlagen"
@@ -88,6 +91,7 @@ Abrechnung 2023 Wohnung 1:
         Gesamt: 38.33
         Betrag: 22.05
         Prozent: 57.53
+        VerbrauchM3: 0.00
         Geteilt: false
       [4]:
         Position: "Kreisverband Wesermarsch der Wasser- und Bodenverbände"
@@ -97,6 +101,7 @@ Abrechnung 2023 Wohnung 1:
         Gesamt: 17.08
         Betrag: 9.80
         Prozent: 57.38
+        VerbrauchM3: 0.00
         Geteilt: false
       [5]:
         Position: "Abfallwirtschaft Grundgebühr Haushalt"
@@ -106,6 +111,7 @@ Abrechnung 2023 Wohnung 1:
         Gesamt: 49.17
         Betrag: 24.60
         Prozent: 50.03
+        VerbrauchM3: 0.00
         Geteilt: false
       [6]:
         Position: "Abfallwirtschaft Grundgebühr Personen"
@@ -115,6 +121,7 @@ Abrechnung 2023 Wohnung 1:
         Gesamt: 73.33
         Betrag: 36.65
         Prozent: 49.98
+        VerbrauchM3: 0.00
         Geteilt: false
       [7]:
         Position: "Abfallwirtschaft Biomüll"
@@ -124,6 +131,7 @@ Abrechnung 2023 Wohnung 1:
         Gesamt: 21.67
         Betrag: 10.85
         Prozent: 50.07
+        VerbrauchM3: 0.00
         Geteilt: false
       [8]:
         Position: "Abfallwirtschaft Restmüll"
@@ -133,6 +141,7 @@ Abrechnung 2023 Wohnung 1:
         Gesamt: 76.67
         Betrag: 38.35
         Prozent: 50.02
+        VerbrauchM3: 0.00
         Geteilt: false
       [9]:
         Position: "Grundgebühr Strom"
@@ -142,6 +151,7 @@ Abrechnung 2023 Wohnung 1:
         Gesamt: 62.00
         Betrag: 31.00
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
       [10]:
         Position: "Grundgebühr Trinkwasser"
@@ -151,6 +161,7 @@ Abrechnung 2023 Wohnung 1:
         Gesamt: 41.00
         Betrag: 20.50
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
       [11]:
         Position: "Grundgebühr Abwasser"
@@ -160,6 +171,7 @@ Abrechnung 2023 Wohnung 1:
         Gesamt: 49.00
         Betrag: 24.50
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
       [12]:
         Position: "Wartungskosten Wärmepumpe"
@@ -169,24 +181,27 @@ Abrechnung 2023 Wohnung 1:
         Gesamt: 72.50
         Betrag: 36.25
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
     Heizung:
-      Position: "Heizung und Warmwasser (Wärmepumpe)"
+      Position: "Heizung und Warmwasser"
       Von: "2023-09-01"
       Bis: "2023-12-01"
       Schluessel: "70 % Wärmeverbrauch, 30 % Wohnfläche"
       Gesamt: 555.80
       Betrag: 322.03
       Prozent: 57.94
+      VerbrauchM3: 0.00
       Geteilt: false
     Wasser:
-      Position: "Wasser und Abwasser (Verbrauch)"
+      Position: "Wasser und Abwasser"
       Von: "2023-09-01"
       Bis: "2023-12-01"
       Schluessel: "Gemessener Verbrauch"
       Gesamt: 350.87
       Betrag: 220.62
-      Prozent: 62.88
+      Prozent: 0.00
+      VerbrauchM3: 36.93
       Geteilt: false
     Sonderkosten: nil
     SonderkostenAnlage: [0]
@@ -729,6 +744,7 @@ Abrechnung 2023 Wohnung 2:
         Gesamt: 258.33
         Betrag: 109.85
         Prozent: 42.52
+        VerbrauchM3: 0.00
         Geteilt: false
       [1]:
         Position: "Wohngebäudeversicherung"
@@ -738,6 +754,7 @@ Abrechnung 2023 Wohnung 2:
         Gesamt: 189.58
         Betrag: 80.60
         Prozent: 42.52
+        VerbrauchM3: 0.00
         Geteilt: false
       [2]:
         Position: "Deichbeitrag Grund und Boden"
@@ -747,6 +764,7 @@ Abrechnung 2023 Wohnung 2:
         Gesamt: 24.17
         Betrag: 10.25
         Prozent: 42.41
+        VerbrauchM3: 0.00
         Geteilt: false
       [3]:
         Position: "Deichbeitrag Bauliche Anlagen"
@@ -756,6 +774,7 @@ Abrechnung 2023 Wohnung 2:
         Gesamt: 38.33
         Betrag: 16.30
         Prozent: 42.53
+        VerbrauchM3: 0.00
         Geteilt: false
       [4]:
         Position: "Kreisverband Wesermarsch der Wasser- und Bodenverbände"
@@ -765,6 +784,7 @@ Abrechnung 2023 Wohnung 2:
         Gesamt: 17.08
         Betrag: 7.25
         Prozent: 42.45
+        VerbrauchM3: 0.00
         Geteilt: false
       [5]:
         Position: "Abfallwirtschaft Grundgebühr Haushalt"
@@ -774,6 +794,7 @@ Abrechnung 2023 Wohnung 2:
         Gesamt: 49.17
         Betrag: 24.60
         Prozent: 50.03
+        VerbrauchM3: 0.00
         Geteilt: false
       [6]:
         Position: "Abfallwirtschaft Grundgebühr Personen"
@@ -783,6 +804,7 @@ Abrechnung 2023 Wohnung 2:
         Gesamt: 73.33
         Betrag: 36.65
         Prozent: 49.98
+        VerbrauchM3: 0.00
         Geteilt: false
       [7]:
         Position: "Abfallwirtschaft Biomüll"
@@ -792,6 +814,7 @@ Abrechnung 2023 Wohnung 2:
         Gesamt: 21.67
         Betrag: 10.85
         Prozent: 50.07
+        VerbrauchM3: 0.00
         Geteilt: false
       [8]:
         Position: "Abfallwirtschaft Restmüll"
@@ -801,6 +824,7 @@ Abrechnung 2023 Wohnung 2:
         Gesamt: 76.67
         Betrag: 38.35
         Prozent: 50.02
+        VerbrauchM3: 0.00
         Geteilt: false
       [9]:
         Position: "Grundgebühr Strom"
@@ -810,6 +834,7 @@ Abrechnung 2023 Wohnung 2:
         Gesamt: 62.00
         Betrag: 31.00
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
       [10]:
         Position: "Grundgebühr Trinkwasser"
@@ -819,6 +844,7 @@ Abrechnung 2023 Wohnung 2:
         Gesamt: 41.00
         Betrag: 20.50
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
       [11]:
         Position: "Grundgebühr Abwasser"
@@ -828,6 +854,7 @@ Abrechnung 2023 Wohnung 2:
         Gesamt: 49.00
         Betrag: 24.50
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
       [12]:
         Position: "Wartungskosten Wärmepumpe"
@@ -837,24 +864,27 @@ Abrechnung 2023 Wohnung 2:
         Gesamt: 72.50
         Betrag: 36.25
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
     Heizung:
-      Position: "Heizung und Warmwasser (Wärmepumpe)"
+      Position: "Heizung und Warmwasser"
       Von: "2023-09-01"
       Bis: "2023-12-01"
       Schluessel: "70 % Wärmeverbrauch, 30 % Wohnfläche"
       Gesamt: 555.80
       Betrag: 233.77
       Prozent: 42.06
+      VerbrauchM3: 0.00
       Geteilt: false
     Wasser:
-      Position: "Wasser und Abwasser (Verbrauch)"
+      Position: "Wasser und Abwasser"
       Von: "2023-09-01"
       Bis: "2023-12-01"
       Schluessel: "Gemessener Verbrauch"
       Gesamt: 350.87
       Betrag: 130.25
-      Prozent: 37.12
+      Prozent: 0.00
+      VerbrauchM3: 21.80
       Geteilt: false
     Sonderkosten: nil
     SonderkostenAnlage: [0]
@@ -1397,6 +1427,7 @@ Abrechnung 2024 Wohnung 1:
         Gesamt: 620.00
         Betrag: 356.28
         Prozent: 57.46
+        VerbrauchM3: 0.00
         Geteilt: false
       [1]:
         Position: "Wohngebäudeversicherung"
@@ -1406,6 +1437,7 @@ Abrechnung 2024 Wohnung 1:
         Gesamt: 455.00
         Betrag: 261.48
         Prozent: 57.47
+        VerbrauchM3: 0.00
         Geteilt: false
       [2]:
         Position: "Deichbeitrag Grund und Boden"
@@ -1415,6 +1447,7 @@ Abrechnung 2024 Wohnung 1:
         Gesamt: 58.00
         Betrag: 33.36
         Prozent: 57.52
+        VerbrauchM3: 0.00
         Geteilt: false
       [3]:
         Position: "Deichbeitrag Bauliche Anlagen"
@@ -1424,6 +1457,7 @@ Abrechnung 2024 Wohnung 1:
         Gesamt: 92.00
         Betrag: 52.92
         Prozent: 57.52
+        VerbrauchM3: 0.00
         Geteilt: false
       [4]:
         Position: "Kreisverband Wesermarsch der Wasser- und Bodenverbände"
@@ -1433,6 +1467,7 @@ Abrechnung 2024 Wohnung 1:
         Gesamt: 41.00
         Betrag: 23.52
         Prozent: 57.37
+        VerbrauchM3: 0.00
         Geteilt: false
       [5]:
         Position: "Abfallwirtschaft Grundgebühr Haushalt"
@@ -1442,6 +1477,7 @@ Abrechnung 2024 Wohnung 1:
         Gesamt: 118.00
         Betrag: 59.04
         Prozent: 50.03
+        VerbrauchM3: 0.00
         Geteilt: false
       [6]:
         Position: "Abfallwirtschaft Grundgebühr Personen"
@@ -1451,6 +1487,7 @@ Abrechnung 2024 Wohnung 1:
         Gesamt: 176.00
         Betrag: 87.96
         Prozent: 49.98
+        VerbrauchM3: 0.00
         Geteilt: false
       [7]:
         Position: "Abfallwirtschaft Biomüll"
@@ -1460,6 +1497,7 @@ Abrechnung 2024 Wohnung 1:
         Gesamt: 52.00
         Betrag: 26.04
         Prozent: 50.08
+        VerbrauchM3: 0.00
         Geteilt: false
       [8]:
         Position: "Abfallwirtschaft Restmüll"
@@ -1469,6 +1507,7 @@ Abrechnung 2024 Wohnung 1:
         Gesamt: 184.00
         Betrag: 92.04
         Prozent: 50.02
+        VerbrauchM3: 0.00
         Geteilt: false
       [9]:
         Position: "Grundgebühr Strom"
@@ -1478,6 +1517,7 @@ Abrechnung 2024 Wohnung 1:
         Gesamt: 148.80
         Betrag: 74.40
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
       [10]:
         Position: "Grundgebühr Trinkwasser"
@@ -1487,6 +1527,7 @@ Abrechnung 2024 Wohnung 1:
         Gesamt: 98.40
         Betrag: 49.20
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
       [11]:
         Position: "Grundgebühr Abwasser"
@@ -1496,6 +1537,7 @@ Abrechnung 2024 Wohnung 1:
         Gesamt: 117.60
         Betrag: 58.80
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
       [12]:
         Position: "Wartungskosten Wärmepumpe"
@@ -1505,24 +1547,27 @@ Abrechnung 2024 Wohnung 1:
         Gesamt: 174.00
         Betrag: 87.00
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
     Heizung:
-      Position: "Heizung und Warmwasser (Wärmepumpe)"
+      Position: "Heizung und Warmwasser"
       Von: "2024-01-01"
       Bis: "2024-12-01"
       Schluessel: "70 % Wärmeverbrauch, 30 % Wohnfläche"
       Gesamt: 1506.59
       Betrag: 865.22
       Prozent: 57.43
+      VerbrauchM3: 0.00
       Geteilt: false
     Wasser:
-      Position: "Wasser und Abwasser (Verbrauch)"
+      Position: "Wasser und Abwasser"
       Von: "2024-01-01"
       Bis: "2024-12-01"
       Schluessel: "Gemessener Verbrauch"
       Gesamt: 1117.50
       Betrag: 721.51
-      Prozent: 64.56
+      Prozent: 0.00
+      VerbrauchM3: 119.16
       Geteilt: false
     Sonderkosten: nil
     SonderkostenAnlage: [0]
@@ -2557,6 +2602,7 @@ Abrechnung 2024 Wohnung 2:
         Gesamt: 620.00
         Betrag: 263.64
         Prozent: 42.52
+        VerbrauchM3: 0.00
         Geteilt: false
       [1]:
         Position: "Wohngebäudeversicherung"
@@ -2566,6 +2612,7 @@ Abrechnung 2024 Wohnung 2:
         Gesamt: 455.00
         Betrag: 193.44
         Prozent: 42.51
+        VerbrauchM3: 0.00
         Geteilt: false
       [2]:
         Position: "Deichbeitrag Grund und Boden"
@@ -2575,6 +2622,7 @@ Abrechnung 2024 Wohnung 2:
         Gesamt: 58.00
         Betrag: 24.60
         Prozent: 42.41
+        VerbrauchM3: 0.00
         Geteilt: false
       [3]:
         Position: "Deichbeitrag Bauliche Anlagen"
@@ -2584,6 +2632,7 @@ Abrechnung 2024 Wohnung 2:
         Gesamt: 92.00
         Betrag: 39.12
         Prozent: 42.52
+        VerbrauchM3: 0.00
         Geteilt: false
       [4]:
         Position: "Kreisverband Wesermarsch der Wasser- und Bodenverbände"
@@ -2593,6 +2642,7 @@ Abrechnung 2024 Wohnung 2:
         Gesamt: 41.00
         Betrag: 17.40
         Prozent: 42.44
+        VerbrauchM3: 0.00
         Geteilt: false
       [5]:
         Position: "Abfallwirtschaft Grundgebühr Haushalt"
@@ -2602,6 +2652,7 @@ Abrechnung 2024 Wohnung 2:
         Gesamt: 118.00
         Betrag: 59.04
         Prozent: 50.03
+        VerbrauchM3: 0.00
         Geteilt: false
       [6]:
         Position: "Abfallwirtschaft Grundgebühr Personen"
@@ -2611,6 +2662,7 @@ Abrechnung 2024 Wohnung 2:
         Gesamt: 176.00
         Betrag: 87.96
         Prozent: 49.98
+        VerbrauchM3: 0.00
         Geteilt: false
       [7]:
         Position: "Abfallwirtschaft Biomüll"
@@ -2620,6 +2672,7 @@ Abrechnung 2024 Wohnung 2:
         Gesamt: 52.00
         Betrag: 26.04
         Prozent: 50.08
+        VerbrauchM3: 0.00
         Geteilt: false
       [8]:
         Position: "Abfallwirtschaft Restmüll"
@@ -2629,6 +2682,7 @@ Abrechnung 2024 Wohnung 2:
         Gesamt: 184.00
         Betrag: 92.04
         Prozent: 50.02
+        VerbrauchM3: 0.00
         Geteilt: false
       [9]:
         Position: "Grundgebühr Strom"
@@ -2638,6 +2692,7 @@ Abrechnung 2024 Wohnung 2:
         Gesamt: 148.80
         Betrag: 74.40
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
       [10]:
         Position: "Grundgebühr Trinkwasser"
@@ -2647,6 +2702,7 @@ Abrechnung 2024 Wohnung 2:
         Gesamt: 98.40
         Betrag: 49.20
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
       [11]:
         Position: "Grundgebühr Abwasser"
@@ -2656,6 +2712,7 @@ Abrechnung 2024 Wohnung 2:
         Gesamt: 117.60
         Betrag: 58.80
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
       [12]:
         Position: "Wartungskosten Wärmepumpe"
@@ -2665,24 +2722,27 @@ Abrechnung 2024 Wohnung 2:
         Gesamt: 174.00
         Betrag: 87.00
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
     Heizung:
-      Position: "Heizung und Warmwasser (Wärmepumpe)"
+      Position: "Heizung und Warmwasser"
       Von: "2024-01-01"
       Bis: "2024-12-01"
       Schluessel: "70 % Wärmeverbrauch, 30 % Wohnfläche"
       Gesamt: 1506.59
       Betrag: 641.37
       Prozent: 42.57
+      VerbrauchM3: 0.00
       Geteilt: false
     Wasser:
-      Position: "Wasser und Abwasser (Verbrauch)"
+      Position: "Wasser und Abwasser"
       Von: "2024-01-01"
       Bis: "2024-12-01"
       Schluessel: "Gemessener Verbrauch"
       Gesamt: 1117.50
       Betrag: 395.99
-      Prozent: 35.44
+      Prozent: 0.00
+      VerbrauchM3: 65.40
       Geteilt: false
     Sonderkosten: nil
     SonderkostenAnlage: [0]
@@ -3717,6 +3777,7 @@ Abrechnung 2025 Wohnung 1:
         Gesamt: 620.00
         Betrag: 356.28
         Prozent: 57.46
+        VerbrauchM3: 0.00
         Geteilt: false
       [1]:
         Position: "Wohngebäudeversicherung"
@@ -3726,6 +3787,7 @@ Abrechnung 2025 Wohnung 1:
         Gesamt: 455.00
         Betrag: 261.48
         Prozent: 57.47
+        VerbrauchM3: 0.00
         Geteilt: false
       [2]:
         Position: "Deichbeitrag Grund und Boden"
@@ -3735,6 +3797,7 @@ Abrechnung 2025 Wohnung 1:
         Gesamt: 58.00
         Betrag: 33.36
         Prozent: 57.52
+        VerbrauchM3: 0.00
         Geteilt: false
       [3]:
         Position: "Deichbeitrag Bauliche Anlagen"
@@ -3744,6 +3807,7 @@ Abrechnung 2025 Wohnung 1:
         Gesamt: 92.00
         Betrag: 52.92
         Prozent: 57.52
+        VerbrauchM3: 0.00
         Geteilt: false
       [4]:
         Position: "Kreisverband Wesermarsch der Wasser- und Bodenverbände"
@@ -3753,6 +3817,7 @@ Abrechnung 2025 Wohnung 1:
         Gesamt: 41.00
         Betrag: 23.52
         Prozent: 57.37
+        VerbrauchM3: 0.00
         Geteilt: false
       [5]:
         Position: "Abfallwirtschaft Grundgebühr Haushalt"
@@ -3762,6 +3827,7 @@ Abrechnung 2025 Wohnung 1:
         Gesamt: 118.00
         Betrag: 59.04
         Prozent: 50.03
+        VerbrauchM3: 0.00
         Geteilt: false
       [6]:
         Position: "Abfallwirtschaft Grundgebühr Personen"
@@ -3771,6 +3837,7 @@ Abrechnung 2025 Wohnung 1:
         Gesamt: 176.00
         Betrag: 87.96
         Prozent: 49.98
+        VerbrauchM3: 0.00
         Geteilt: false
       [7]:
         Position: "Abfallwirtschaft Biomüll"
@@ -3780,6 +3847,7 @@ Abrechnung 2025 Wohnung 1:
         Gesamt: 52.00
         Betrag: 26.04
         Prozent: 50.08
+        VerbrauchM3: 0.00
         Geteilt: false
       [8]:
         Position: "Abfallwirtschaft Restmüll"
@@ -3789,6 +3857,7 @@ Abrechnung 2025 Wohnung 1:
         Gesamt: 184.00
         Betrag: 92.04
         Prozent: 50.02
+        VerbrauchM3: 0.00
         Geteilt: false
       [9]:
         Position: "Grundgebühr Strom"
@@ -3798,6 +3867,7 @@ Abrechnung 2025 Wohnung 1:
         Gesamt: 148.80
         Betrag: 74.40
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
       [10]:
         Position: "Grundgebühr Trinkwasser"
@@ -3807,6 +3877,7 @@ Abrechnung 2025 Wohnung 1:
         Gesamt: 98.40
         Betrag: 49.20
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
       [11]:
         Position: "Grundgebühr Abwasser"
@@ -3816,6 +3887,7 @@ Abrechnung 2025 Wohnung 1:
         Gesamt: 117.60
         Betrag: 58.80
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
       [12]:
         Position: "Wartungskosten Wärmepumpe"
@@ -3825,24 +3897,27 @@ Abrechnung 2025 Wohnung 1:
         Gesamt: 174.00
         Betrag: 87.00
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
     Heizung:
-      Position: "Heizung und Warmwasser (Wärmepumpe)"
+      Position: "Heizung und Warmwasser"
       Von: "2025-01-01"
       Bis: "2025-12-01"
       Schluessel: "70 % Wärmeverbrauch, 30 % Wohnfläche"
       Gesamt: 1578.64
       Betrag: 906.61
       Prozent: 57.43
+      VerbrauchM3: 0.00
       Geteilt: false
     Wasser:
-      Position: "Wasser und Abwasser (Verbrauch)"
+      Position: "Wasser und Abwasser"
       Von: "2025-01-01"
       Bis: "2025-12-01"
       Schluessel: "Gemessener Verbrauch"
       Gesamt: 1139.67
       Betrag: 735.82
-      Prozent: 64.56
+      Prozent: 0.00
+      VerbrauchM3: 119.16
       Geteilt: false
     Sonderkosten: nil
     SonderkostenAnlage: [0]
@@ -5009,6 +5084,7 @@ Abrechnung 2025 Wohnung 2:
         Gesamt: 620.00
         Betrag: 263.64
         Prozent: 42.52
+        VerbrauchM3: 0.00
         Geteilt: false
       [1]:
         Position: "Wohngebäudeversicherung"
@@ -5018,6 +5094,7 @@ Abrechnung 2025 Wohnung 2:
         Gesamt: 455.00
         Betrag: 193.44
         Prozent: 42.51
+        VerbrauchM3: 0.00
         Geteilt: false
       [2]:
         Position: "Deichbeitrag Grund und Boden"
@@ -5027,6 +5104,7 @@ Abrechnung 2025 Wohnung 2:
         Gesamt: 58.00
         Betrag: 24.60
         Prozent: 42.41
+        VerbrauchM3: 0.00
         Geteilt: false
       [3]:
         Position: "Deichbeitrag Bauliche Anlagen"
@@ -5036,6 +5114,7 @@ Abrechnung 2025 Wohnung 2:
         Gesamt: 92.00
         Betrag: 39.12
         Prozent: 42.52
+        VerbrauchM3: 0.00
         Geteilt: false
       [4]:
         Position: "Kreisverband Wesermarsch der Wasser- und Bodenverbände"
@@ -5045,6 +5124,7 @@ Abrechnung 2025 Wohnung 2:
         Gesamt: 41.00
         Betrag: 17.40
         Prozent: 42.44
+        VerbrauchM3: 0.00
         Geteilt: false
       [5]:
         Position: "Abfallwirtschaft Grundgebühr Haushalt"
@@ -5054,6 +5134,7 @@ Abrechnung 2025 Wohnung 2:
         Gesamt: 118.00
         Betrag: 59.04
         Prozent: 50.03
+        VerbrauchM3: 0.00
         Geteilt: false
       [6]:
         Position: "Abfallwirtschaft Grundgebühr Personen"
@@ -5063,6 +5144,7 @@ Abrechnung 2025 Wohnung 2:
         Gesamt: 176.00
         Betrag: 87.96
         Prozent: 49.98
+        VerbrauchM3: 0.00
         Geteilt: false
       [7]:
         Position: "Abfallwirtschaft Biomüll"
@@ -5072,6 +5154,7 @@ Abrechnung 2025 Wohnung 2:
         Gesamt: 52.00
         Betrag: 26.04
         Prozent: 50.08
+        VerbrauchM3: 0.00
         Geteilt: false
       [8]:
         Position: "Abfallwirtschaft Restmüll"
@@ -5081,6 +5164,7 @@ Abrechnung 2025 Wohnung 2:
         Gesamt: 184.00
         Betrag: 92.04
         Prozent: 50.02
+        VerbrauchM3: 0.00
         Geteilt: false
       [9]:
         Position: "Grundgebühr Strom"
@@ -5090,6 +5174,7 @@ Abrechnung 2025 Wohnung 2:
         Gesamt: 148.80
         Betrag: 74.40
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
       [10]:
         Position: "Grundgebühr Trinkwasser"
@@ -5099,6 +5184,7 @@ Abrechnung 2025 Wohnung 2:
         Gesamt: 98.40
         Betrag: 49.20
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
       [11]:
         Position: "Grundgebühr Abwasser"
@@ -5108,6 +5194,7 @@ Abrechnung 2025 Wohnung 2:
         Gesamt: 117.60
         Betrag: 58.80
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
       [12]:
         Position: "Wartungskosten Wärmepumpe"
@@ -5117,24 +5204,27 @@ Abrechnung 2025 Wohnung 2:
         Gesamt: 174.00
         Betrag: 87.00
         Prozent: 50.00
+        VerbrauchM3: 0.00
         Geteilt: false
     Heizung:
-      Position: "Heizung und Warmwasser (Wärmepumpe)"
+      Position: "Heizung und Warmwasser"
       Von: "2025-01-01"
       Bis: "2025-12-01"
       Schluessel: "70 % Wärmeverbrauch, 30 % Wohnfläche"
       Gesamt: 1578.64
       Betrag: 672.03
       Prozent: 42.57
+      VerbrauchM3: 0.00
       Geteilt: false
     Wasser:
-      Position: "Wasser und Abwasser (Verbrauch)"
+      Position: "Wasser und Abwasser"
       Von: "2025-01-01"
       Bis: "2025-12-01"
       Schluessel: "Gemessener Verbrauch"
       Gesamt: 1139.67
       Betrag: 403.85
-      Prozent: 35.44
+      Prozent: 0.00
+      VerbrauchM3: 65.40
       Geteilt: false
     Sonderkosten: nil
     SonderkostenAnlage: [0]
