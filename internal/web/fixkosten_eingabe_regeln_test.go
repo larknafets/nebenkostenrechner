@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
@@ -200,10 +201,87 @@ func TestHandleImportFixkostenCSV_ZahlenfelderGrenzen(t *testing.T) {
 			}
 		})
 	}
+	t.Run("Abschlag minus 1000000 an der Grenze", func(t *testing.T) {
+		db := openTestDB(t)
+		if w := post(db, felder[2].set("-1000000")); w.Code != http.StatusFound {
+			t.Fatalf("status = %d, want 302 (body %q)", w.Code, w.Body.String())
+		}
+	})
 	t.Run("negativer Abschlag bleibt erlaubt", func(t *testing.T) {
 		db := openTestDB(t)
 		if w := post(db, felder[2].set("-50")); w.Code != http.StatusFound {
 			t.Fatalf("status = %d, want 302 (body %q)", w.Code, w.Body.String())
 		}
 	})
+}
+
+// TestFixkostenAendern_ZahlenfelderGrenzen: the edit path applies the same
+// rule as create (#519). A bad number is answered with 400 and the stored
+// Eingabe stays unchanged; -1000000 as Abschlag is accepted at the boundary.
+func TestFixkostenAendern_ZahlenfelderGrenzen(t *testing.T) {
+	first := strconv.FormatInt(store.KostenpositionDefaults[0].ID, 10)
+	seed := func(t *testing.T) (*sql.DB, int64) {
+		t.Helper()
+		db := openTestDB(t)
+		req := httptest.NewRequest(http.MethodPost, "/fixkosten", strings.NewReader(fixkostenForm("2026-09").Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		w := httptest.NewRecorder()
+		handleCreateFixkosten()(w, requestWithDB(req, db))
+		if w.Code != http.StatusFound {
+			t.Fatalf("seed status = %d (%s)", w.Code, w.Body.String())
+		}
+		alle, err := store.AllFixkostenEingaben(db)
+		if err != nil || len(alle) != 1 {
+			t.Fatalf("seed: %v, %d Eingaben", err, len(alle))
+		}
+		return db, alle[0].ID
+	}
+	for _, key := range []string{"wert_" + first, "personen_2", "abschlag_2", "miete_2", "strompreis"} {
+		for _, bad := range []string{"NaN", "Inf", "1e308"} {
+			t.Run(key+" "+bad, func(t *testing.T) {
+				db, id := seed(t)
+				vorher, err := store.GetFixkostenEingabeDetails(db, id)
+				if err != nil || vorher == nil {
+					t.Fatalf("details: %v", err)
+				}
+				form := fixkostenForm("2026-09")
+				form.Set(key, bad)
+				w := fixkostenPost(t, db, handleUpdateFixkosten(), "/fixkosten/x", id, form)
+				if w.Code != http.StatusBadRequest {
+					t.Fatalf("status = %d, want 400 (body %q)", w.Code, w.Body.String())
+				}
+				nachher, err := store.GetFixkostenEingabeDetails(db, id)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if !reflect.DeepEqual(vorher, nachher) {
+					t.Errorf("Eingabe geändert: vorher %+v, nachher %+v", vorher, nachher)
+				}
+			})
+		}
+	}
+	t.Run("Abschlag minus 1000000 an der Grenze", func(t *testing.T) {
+		db, id := seed(t)
+		form := fixkostenForm("2026-09")
+		form.Set("abschlag_2", "-1000000")
+		w := fixkostenPost(t, db, handleUpdateFixkosten(), "/fixkosten/x", id, form)
+		if w.Code != http.StatusFound {
+			t.Fatalf("status = %d, want 302 (body %q)", w.Code, w.Body.String())
+		}
+	})
+}
+
+// TestFixkostenFormular_AbschlagMinusGrenze: a negative Abschlag at the
+// boundary is accepted when creating through the form.
+func TestFixkostenFormular_AbschlagMinusGrenze(t *testing.T) {
+	db := openTestDB(t)
+	form := fixkostenForm("2026-09")
+	form.Set("abschlag_2", "-1000000")
+	req := httptest.NewRequest(http.MethodPost, "/fixkosten", strings.NewReader(form.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	w := httptest.NewRecorder()
+	handleCreateFixkosten()(w, requestWithDB(req, db))
+	if w.Code != http.StatusFound {
+		t.Fatalf("status = %d, want 302 (body %q)", w.Code, w.Body.String())
+	}
 }

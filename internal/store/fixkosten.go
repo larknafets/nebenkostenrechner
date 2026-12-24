@@ -185,9 +185,6 @@ func (in FixkostenInput) Validate() error {
 		if err := validiereBetrag(w.Wert, "Wert"); err != nil {
 			return &EingabeFehler{Feld: FeldWert, ID: id, Err: err, Wert: strconv.FormatFloat(w.Wert, 'f', -1, 64)}
 		}
-		if err := validiereBetrag(w.Wert, "Wert"); err != nil {
-			return &EingabeFehler{Feld: FeldWert, ID: id, Err: err, Wert: strconv.FormatFloat(w.Wert, 'f', -1, 64)}
-		}
 	}
 	for _, id := range idsAufsteigend(in.Personen) {
 		if err := ValidierePersonenzahl(in.Personen[id]); err != nil {

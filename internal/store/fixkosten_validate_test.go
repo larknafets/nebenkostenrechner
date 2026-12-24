@@ -64,7 +64,8 @@ func TestFixkostenInputValidate(t *testing.T) {
 		{name: "Miete zu gross", mutate: func(in *FixkostenInput) { in.Miete = map[int64]float64{2: 2000000} }, wantFeld: FeldMiete, wantID: 2, wantWert: "2000000", wantErr: true},
 		{name: "Miete Inf", mutate: func(in *FixkostenInput) { in.Miete = map[int64]float64{1: math.Inf(1)} }, wantFeld: FeldMiete, wantID: 1, wantWert: "+Inf", wantErr: true},
 		{name: "Miete an der Grenze", mutate: func(in *FixkostenInput) { in.Miete = map[int64]float64{1: 1000000} }, wantFeld: gueltig},
-		// Order: Monat, then Werte by id (Logik before Typ), then Personen by id.
+		// Order: Monat, then Werte by id (Logik, Typ, Wert), then Personen by id,
+		// then the prices, then Abschlag and Miete by id.
 		{name: "Reihenfolge Monat vor Werten", mutate: func(in *FixkostenInput) {
 			in.Monat = "kaputt"
 			in.Werte[1] = FixkostenPositionWert{Logik: "x", Typ: "y"}
