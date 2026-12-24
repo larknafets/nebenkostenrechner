@@ -476,7 +476,7 @@ func TestAbrechnungSeite_VerteilerschluesselJeZeile(t *testing.T) {
 			t.Errorf("Zeile %d = %q, want prefix %q", k+1, got[k], prefix)
 		}
 	}
-	if !regexp.MustCompile(`im Verhältnis \d+ % zu \d+ % verteilt\.`).MatchString(got[4]) {
+	if !regexp.MustCompile(`im Verhältnis 70 % zu 30 % verteilt\.`).MatchString(got[4]) {
 		t.Errorf("Heizungs-Gewichtung fehlt: %q", got[4])
 	}
 }
