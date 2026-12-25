@@ -22,6 +22,9 @@ type MonatsFixkosten struct {
 	Monat    string
 	Ergebnis *FixkostenErgebnis
 	Abschlag map[int64]float64
+	// Einmalzahlung is the one-off payment per apartment id, already reduced
+	// to the effective ones (store.WirksameEinmalzahlung), nil for none.
+	Einmalzahlung map[int64]float64
 }
 
 // Posten says which items count for the apartment: the passed-on electricity,
@@ -61,6 +64,8 @@ type Monatswert struct {
 	HatSonderkosten bool
 	// Gutschrift is the PV-Gutschrift, 0 if it is not part of the Posten.
 	Gutschrift float64
+	// Einmalzahlung is the month's one-off payment, 0 for none.
+	Einmalzahlung float64
 }
 
 // Monatswerte folds the Ablesungen and Fixkosteneingaben into one value per
@@ -100,6 +105,7 @@ func Monatswerte(apartmentID int64, kosten []MonatsKosten, fixkosten []MonatsFix
 		}
 		w.HatFixkosten = true
 		w.Abschlag = f.Abschlag[apartmentID]
+		w.Einmalzahlung = f.Einmalzahlung[apartmentID]
 		if f.Ergebnis != nil {
 			jeLogik := map[string]float64{}
 			for _, pos := range f.Ergebnis.Positionen {
@@ -135,9 +141,9 @@ func Monatswerte(apartmentID int64, kosten []MonatsKosten, fixkosten []MonatsFix
 // Monatszeile is one month of a Verlauf: the values rounded to the cent and
 // the running balance after the month.
 type Monatszeile struct {
-	Monat                                      string
-	Verbrauch, Fixkosten, Abschlag, Gutschrift float64
-	// Saldo is the running balance (Abschlag plus Gutschrift minus Verbrauch
+	Monat                                                     string
+	Verbrauch, Fixkosten, Abschlag, Gutschrift, Einmalzahlung float64
+	// Saldo is the running balance (Abschlag plus Einmalzahlung plus Gutschrift minus Verbrauch
 	// and Fixkosten) from the first month, starting at the Übertrag.
 	Saldo float64
 }
@@ -150,9 +156,9 @@ func Verlauf(uebertrag float64, werte []Monatswert) (zeilen []Monatszeile, endsa
 	zeilen = make([]Monatszeile, len(werte))
 	reihe := make([]SaldoMonat, len(werte))
 	for i, w := range werte {
-		z := Monatszeile{Monat: w.Monat, Verbrauch: Round2(w.Verbrauch), Fixkosten: Round2(w.Fixkosten), Abschlag: Round2(w.Abschlag), Gutschrift: Round2(w.Gutschrift)}
+		z := Monatszeile{Monat: w.Monat, Verbrauch: Round2(w.Verbrauch), Fixkosten: Round2(w.Fixkosten), Abschlag: Round2(w.Abschlag), Gutschrift: Round2(w.Gutschrift), Einmalzahlung: Round2(w.Einmalzahlung)}
 		zeilen[i] = z
-		reihe[i] = SaldoMonat{Abschlag: z.Abschlag, Kosten: z.Fixkosten + z.Verbrauch, Gutschrift: z.Gutschrift}
+		reihe[i] = SaldoMonat{Abschlag: z.Abschlag, Kosten: z.Fixkosten + z.Verbrauch, Gutschrift: z.Gutschrift, Einmalzahlung: z.Einmalzahlung}
 	}
 	saldi, endsaldo := Saldoverlauf(uebertrag, reihe)
 	for i := range zeilen {

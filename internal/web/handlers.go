@@ -75,6 +75,7 @@ var templateFuncs = template.FuncMap{
 	"de2":                 formatDecimalDE2,
 	"de3":                 formatDecimalDE3,
 	"deEUR":               formatEuroDE,
+	"deAbzug":             formatAbzugDE,
 	"dePreis":             formatPreisDE,
 	"deDatum":             formatDatumDE,
 	"monat":               store.MonatLabel,

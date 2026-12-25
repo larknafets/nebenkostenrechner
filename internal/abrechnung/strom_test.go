@@ -56,7 +56,7 @@ func TestBerechne_StromTabelle(t *testing.T) {
 			if ab.PVGutschrift != nil {
 				want += ab.PVGutschrift.Betrag
 			}
-			if got := ab.Saldo.Wert(); !gleich(got, want) {
+			if got := jahressaldoOhneUebertrag(ab); !gleich(got, want) {
 				t.Errorf("Jahressaldo = %v, want %v", got, want)
 			}
 		})
