@@ -41,17 +41,21 @@ func buildEntityView(dd dashboardData, offen []calc.OffenerMonat, apartmentID in
 	// owners and shows on the owner-occupied card: a charger that is not passed
 	// on to its rented Wohnung, and months without any assignment (Wohnung 1's
 	// card, if both are owner-occupied). Totals and Saldo stay untouched (every
-	// card's sums keep its own charger).
+	// card's sums keep its own charger). Both are not the card's own figures:
+	// they need the right "Wallboxen", a charger also shows with the right for
+	// its Wohnung.
 	haus := store.Haus{WallboxWeiterberechnen: dd.WallboxWeiterberechnen}
 	regeln := store.NewWohnungsregeln(a, haus)
 	if regeln.AbrechnungWallbox() {
-		nimmtRest := !a.Vermietet() && (a.ID == 1 || findApartment(dd.Apartments, 1).Vermietet())
+		hausRecht := dd.zugriff.Sichtbar(entitaet{Art: entitaetWallbox})
+		nimmtRest := hausRecht && !a.Vermietet() && (a.ID == 1 || findApartment(dd.Apartments, 1).Vermietet())
 		for _, pk := range bisPK {
 			if y, ok := store.Abrechnungsmonat(pk.Monat).Jahr(); !ok || y != dd.Jahr {
 				continue
 			}
 			for _, andere := range dd.Apartments {
-				if andere.ID != a.ID && !store.NewWohnungsregeln(andere, haus).AbrechnungWallbox() {
+				if andere.ID != a.ID && !store.NewWohnungsregeln(andere, haus).AbrechnungWallbox() &&
+					(hausRecht || dd.zugriff.Sichtbar(wohnungEntitaet(andere.ID))) {
 					card.wallbox.add(andere.ID, pk.Monat, pk.K.Strom)
 				}
 			}

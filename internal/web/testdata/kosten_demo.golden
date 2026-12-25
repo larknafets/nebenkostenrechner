@@ -14927,6 +14927,19 @@ Dashboard:
     [9]: "2026-01-01"
   Bis: ""
   WallboxWeiterberechnen: true
+  zugriff:
+    Rolle: ""
+    Vermieter: false
+    Demo: false
+    HatSitzung: false
+    Wohnung: 0
+    KannAblesungenAnsehen: false
+    KannAblesungAnlegen: false
+    KannFixkostenAnsehen: false
+    KannSonderkostenAnsehen: false
+    KannSonderkostenErfassen: false
+    KannStammdatenAnsehen: false
+    lade: nil
 Fixkosten-Liste: [39]
   [0]:
     Monat: "2026-10-01"

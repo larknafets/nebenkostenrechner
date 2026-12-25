@@ -25,6 +25,10 @@ type dashboardData struct {
 	// WallboxWeiterberechnen is the house flag of the same name; with the
 	// Wohnungsstatus it decides whether a zero Wallbox line is shown.
 	WallboxWeiterberechnen bool
+	// zugriff is the viewer, set by sichtbareAnsicht for a Jahreskarte. It
+	// guards the Wallbox figures that are not the card's own; the zero value
+	// shows none of them.
+	zugriff Zugriff
 }
 
 // verlaufOption is one entry of the dropdown that picks the Monatsverlauf
