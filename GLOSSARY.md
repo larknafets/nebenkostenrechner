@@ -111,7 +111,9 @@ _Avoid_: Mieter:in (ohne Wohnung), Haus-Login
 Ein Recht ohne Bezug zu einer Wohnung (Wärmepumpe, Wallboxen, PV-Anlage, Ablesungen, Stammdaten, Fixkosten ansehen, Sonderkosten). Die Matrix hat zwei Zellen: Nicht angemeldet und ein Häkchen für alle Angemeldeten, die Unterspalte "fremde Wohnung" ist ein Strich.
 
 **Wohnungs-Recht**:
-Ein Recht, das an eine Wohnung hängt (Wohnung 1, Wohnung 2, Miete, Einmalzahlung). Die Matrix hat drei Zellen: Nicht angemeldet, Angemeldet mit eigener Wohnung, Angemeldet mit fremder Wohnung. Welche gilt, hängt von der Beziehung der Rolle zur Wohnung des Gegenstands ab.
+Ein Recht, das an eine Wohnung hängt (Wohnung 1, Wohnung 2, Miete, Einmalzahlung).
+Die Matrix hat drei Zellen: Nicht angemeldet, Angemeldet mit eigener Wohnung, Angemeldet mit fremder Wohnung.
+Welche gilt, hängt von der Beziehung der Rolle zur Wohnung des Gegenstands ab.
 
 ## Heizung & Warmwasser
 
@@ -228,11 +230,21 @@ Das Formular erfasst ihn nur für Wohnungen mit Status Vermietung (Pflicht, 0 er
 _Avoid_: Abschlag ohne "Nebenkosten"-Präfix (zu unspezifisch), Vorauszahlung
 
 **Einmalzahlung**:
-Ein optionaler Betrag je vermieteter Wohnung (Tabelle `einmalzahlungen`), an der Fixkosteneingabe für den Monat erfasst, in dem gezahlt wurde. Positiv ist eine Einzahlung der Mieter:in (wie ein Abschlag), negativ eine Auszahlung an die Mieter:in. Gedacht für den Ausgleich eines Saldos aus einem Vorjahr.
-Format wie der Abschlag (negativ erlaubt), aber nie vorbelegt und kein Pflichtfeld: ein leeres Feld oder 0 (nach Rundung auf 2 Stellen) löscht den gespeicherten Wert, fehlt das Feld ganz, bleibt er. Ein fehlender Eintrag zählt als 0. Die Betragsprüfung ist dieselbe wie bei den anderen Zahlenfeldern (endlich, höchstens 1.000.000).
-Nur bei Status Vermietung: Bei Eigennutzung gibt es kein Feld, ein gespeicherter Wert zählt nirgends, bleibt aber unverändert in der Datenbank und gilt wieder, sobald die Wohnung vermietet ist. Die Regel steht an einer Stelle im Code (`store.WirksameEinmalzahlung`).
-Im CSV die letzten zwei Spalten `einmalzahlung_1`, `einmalzahlung_2` (nach den Preisen und Häkchen), Zahlenformat wie bei den anderen CSV-Zahlen. Der Export lässt die Zelle einer eigengenutzten Wohnung leer. Der Import liest die Spalten, wenn sie da sind (eine ältere Datei ohne sie bleibt gültig), eine leere Zelle oder 0 löscht eine gespeicherte Einmalzahlung (fehlen die Spalten ganz, bleibt sie), und lehnt einen Wert ungleich 0 für eine Wohnung mit Eigennutzung mit der Meldung ab, dass die Stammdaten zuerst wiederhergestellt werden müssen.
-Sichtbarkeit: Die Vermieter:in sieht die Einmalzahlung immer. Nicht angemeldete und Mieter:innen sehen sie im Fixkosten-Detail nur, wenn die Zelle des Wohnungs-Rechts "Einmalzahlung" für ihre Beziehung zur Wohnung (Nicht angemeldet, eigene, fremde) und das Wohnungsrecht dieser Wohnung an sind, Standard überall aus. Grenze: Die Wirkung im Saldo (Dashboard) bleibt für jeden sichtbar, der das Dashboard sieht, und wer den Abschlag kennt, kann den Betrag daraus ableiten. Die Berechtigung verbirgt nur die direkte Anzeige.
+Ein optionaler Betrag je vermieteter Wohnung (Tabelle `einmalzahlungen`), an der Fixkosteneingabe für den Monat erfasst, in dem gezahlt wurde.
+Positiv ist eine Einzahlung der Mieter:in (wie ein Abschlag), negativ eine Auszahlung an die Mieter:in.
+Gedacht für den Ausgleich eines Saldos aus einem Vorjahr.
+Format wie der Abschlag (negativ erlaubt), aber nie vorbelegt und kein Pflichtfeld: ein leeres Feld oder 0 (nach Rundung auf 2 Stellen) löscht den gespeicherten Wert, fehlt das Feld ganz, bleibt er.
+Ein fehlender Eintrag zählt als 0.
+Die Betragsprüfung ist dieselbe wie bei den anderen Zahlenfeldern (endlich, höchstens 1.000.000).
+Nur bei Status Vermietung: Bei Eigennutzung gibt es kein Feld, ein gespeicherter Wert zählt nirgends, bleibt aber unverändert in der Datenbank und gilt wieder, sobald die Wohnung vermietet ist.
+Die Regel steht an einer Stelle im Code (`store.WirksameEinmalzahlung`).
+Im CSV die letzten zwei Spalten `einmalzahlung_1`, `einmalzahlung_2` (nach den Preisen und Häkchen), Zahlenformat wie bei den anderen CSV-Zahlen.
+Der Export lässt die Zelle einer eigengenutzten Wohnung leer.
+Der Import liest die Spalten, wenn sie da sind (eine ältere Datei ohne sie bleibt gültig), eine leere Zelle oder 0 löscht eine gespeicherte Einmalzahlung (fehlen die Spalten ganz, bleibt sie), und lehnt einen Wert ungleich 0 für eine Wohnung mit Eigennutzung mit der Meldung ab, dass die Stammdaten zuerst wiederhergestellt werden müssen.
+Sichtbarkeit: Die Vermieter:in sieht die Einmalzahlung immer.
+Nicht angemeldete und Mieter:innen sehen sie im Fixkosten-Detail nur, wenn die Zelle des Wohnungs-Rechts "Einmalzahlung" für ihre Beziehung zur Wohnung (Nicht angemeldet, eigene, fremde) und das Wohnungsrecht dieser Wohnung an sind, Standard überall aus.
+Grenze: Die Wirkung im Saldo (Dashboard) bleibt für jeden sichtbar, der das Dashboard sieht, und wer den Abschlag kennt, kann den Betrag daraus ableiten.
+Die Berechtigung verbirgt nur die direkte Anzeige.
 _Avoid_: Sonderzahlung, Nachzahlung (so heißt das Ergebnis einer Abrechnung)
 
 **Miete**:
@@ -269,7 +281,8 @@ Eine Position, für die die abgerechnete Wohnung nichts zahlt (z. B. voll der an
 **Übertrag Vorjahre**:
 Der Saldo (Nebenkostenabschlag plus **Einmalzahlung** minus Kosten nach Abrechnungs-Logik) aller Monate vom Startmonat bis zum Monat vor dem Zeitraum der Jahresabrechnung, Anfangswert des kumulierten Saldos der Monatstabelle.
 Startmonat ist der spätere von "Mieter:innen seit" (nur bei Vermietung) und dem Monat der ersten Ablesung.
-Er geht immer in das **Ergebnis** ein. Ein bezahlter früherer Saldo ist als Einmalzahlung zu erfassen, sonst bleibt er im Übertrag stehen (die Tabelle nennt das neben der Zeile).
+Er geht immer in das **Ergebnis** ein.
+Ein bezahlter früherer Saldo ist als Einmalzahlung zu erfassen, sonst bleibt er im Übertrag stehen (die Tabelle nennt das neben der Zeile).
 Hat ein Monat dieses Bereichs einen Mangel, ist er nicht berechenbar und entfällt mit Hinweis.
 Nicht der Dashboard-Saldo: Der zählt auch nicht umlagefähige Positionen.
 Im Code `abrechnung.Berechne` (`internal/abrechnung/berechnung.go`): Übertrag und Jahresabrechnung falten ihre Monate gleich (`calc.Monatswerte`) und summieren mit `calc.Verlauf`, der Übertrag ist dessen Startwert.
@@ -285,14 +298,18 @@ Er ist die Änderung des Saldos über den Zeitraum (Endsaldo minus Übertrag Vor
 _Avoid_: Jahresergebnis
 
 **Ergebnis** (der Jahresabrechnung):
-Der Saldo oben auf der Abrechnung (Guthaben, Nachzahlung oder Ausgeglichen): der Endsaldo der Monatstabelle, also derselbe Wert wie in ihrer Summenzeile. Er umfasst den **Übertrag Vorjahre**, alle Vorauszahlungen und **Einmalzahlungen** des Zeitraums, die Kosten und die PV-Gutschrift, die Saldoberechnung neben dem Ergebnis listet diese Posten.
+Der Saldo oben auf der Abrechnung (Guthaben, Nachzahlung oder Ausgeglichen): der Endsaldo der Monatstabelle, also derselbe Wert wie in ihrer Summenzeile.
+Er umfasst den **Übertrag Vorjahre**, alle Vorauszahlungen und **Einmalzahlungen** des Zeitraums, die Kosten und die PV-Gutschrift, die Saldoberechnung neben dem Ergebnis listet diese Posten.
 Ein bezahlter früherer Saldo gleicht den Übertrag nur aus, wenn er als Einmalzahlung erfasst ist.
 Ist der Übertrag nicht berechenbar, zeigt das Ergebnis "nicht berechenbar" mit dem Grund, ohne Zahlungsaufforderung (Frist, Bankverbindung).
 Im Code `Jahresabrechnung.Saldo` (nil bei nicht berechenbarem Übertrag) und `Monatsverlauf.Endsaldo` (`internal/abrechnung/berechnung.go`), die Saldoreihe `calc.Saldoverlauf` (`internal/calc/saldoverlauf.go`).
 _Avoid_: Jahressaldo (so heißt der Saldo des Zeitraums ohne Übertrag)
 
 **Guthaben / Nachzahlung**:
-Der fortlaufend seit Erfassungsbeginn kumulierte Saldo aus Nebenkostenabschlag plus **Einmalzahlung** minus Fixkosten minus Verbräuche einer Wohnung (kein Reset zum Jahreswechsel). Bei Eigennutzung zählt ein gespeicherter Wert der Einmalzahlung nicht.
-Auf dem Dashboard beginnt er bei 0 mit der ersten Fixkosteneingabe, einen **Übertrag Vorjahre** kennt es nicht. Er stimmt mit dem **Ergebnis** der Jahresabrechnung deshalb nur überein, wenn beide im selben Monat beginnen und die Abrechnung alle Posten zeigt, sonst nur in der Änderung über den Zeitraum (**Jahressaldo**). Das Dashboard zählt zudem auch nicht umlagefähige Positionen und alle Posten unabhängig vom **Wohnungsstatus**.
+Der fortlaufend seit Erfassungsbeginn kumulierte Saldo aus Nebenkostenabschlag plus **Einmalzahlung** minus Fixkosten minus Verbräuche einer Wohnung (kein Reset zum Jahreswechsel).
+Bei Eigennutzung zählt ein gespeicherter Wert der Einmalzahlung nicht.
+Auf dem Dashboard beginnt er bei 0 mit der ersten Fixkosteneingabe, einen **Übertrag Vorjahre** kennt es nicht.
+Er stimmt mit dem **Ergebnis** der Jahresabrechnung deshalb nur überein, wenn beide im selben Monat beginnen und die Abrechnung alle Posten zeigt, sonst nur in der Änderung über den Zeitraum (**Jahressaldo**).
+Das Dashboard zählt zudem auch nicht umlagefähige Positionen und alle Posten unabhängig vom **Wohnungsstatus**.
 Positiv heißt Guthaben, negativ Nachzahlung, exakt null Ausgeglichen.
 Im Code der Typ `calc.AbschlagSaldo` (`internal/calc/abschlagsaldo.go`), die Monatswerte und die Monat-für-Monat-Summierung (`calc.Monatswerte`, `calc.Verlauf`, darunter `calc.Saldoverlauf`; `internal/calc/monatsverlauf.go`) gelten für Dashboard und Monatsverlauf gleich, sie unterscheiden sich nur in den Posten.
