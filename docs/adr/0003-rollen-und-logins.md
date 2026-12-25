@@ -28,3 +28,7 @@ Bisher gab es ein Kennwort (`LOGIN_PASSWORD`, im Add-on `login_password`): Wer e
 ## Nachtrag: Schreibweise
 
 Anzeigetexte, README und GLOSSARY gendern die Rollen mit Doppelpunkt (Mieter:in, Vermieter:in, Mehrzahl Mieter:innen). Code, Umgebungsvariablen (`VERMIETER_PASSWORD`, `MIETER_PASSWORD`) und URL-Parameter behalten die kurze Form, damit bestehende Installationen weiterlaufen. Der Text oben bleibt als damalige Entscheidung unverändert.
+
+## Nachtrag: Login je Wohnung
+
+Das Mieter-Login für das ganze Haus und `MIETER_PASSWORD` entfallen, siehe [ADR 0007](0007-mieter-login-je-wohnung.md).
