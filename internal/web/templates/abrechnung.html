@@ -269,7 +269,7 @@
           {{if $ab.Wallbox}}<tr><td data-l="Wallbox">Wallbox</td><td class="r">{{deEUR $ab.Wallbox.Kosten}}&nbsp;€</td></tr>{{end}}
           {{if $ab.PVGutschrift}}<tr><td data-l="PV-Gutschrift">PV-Gutschrift</td><td class="r">- {{deEUR $ab.PVGutschrift.Betrag}}&nbsp;€</td></tr>{{end}}
           <tr><td data-l="Vorauszahlungen">Vorauszahlungen</td><td class="r">- {{deEUR $ab.Vorauszahlungen}}&nbsp;€</td></tr>
-          {{if $ab.Einmalzahlungen}}<tr><td data-l="Einmalzahlungen">Einmalzahlungen</td><td class="r">{{deAbzug $ab.Einmalzahlungen}}&nbsp;€</td></tr>{{end}}
+          {{if $ab.HatEinmalzahlungen}}<tr><td data-l="Einmalzahlungen">Einmalzahlungen</td><td class="r">{{deAbzug $ab.Einmalzahlungen}}&nbsp;€</td></tr>{{end}}
           {{if $ab.Monatsverlauf.Uebertrag.Vorhanden}}<tr><td data-l="Übertrag Vorjahre">Übertrag Vorjahre</td><td class="r">{{if $ab.Saldo}}{{deAbzug $ab.Monatsverlauf.Uebertrag.Betrag}}&nbsp;€{{else}}nicht berechenbar{{end}}</td></tr>{{end}}
           {{if $ab.Saldo}}<tr class="summe"><td data-l="Ergebnis">{{$ab.Saldo.Label}}</td><td class="r {{$ab.Saldo.CSSClass}}">{{.SaldoText}}</td></tr>
           {{else}}<tr class="summe"><td data-l="Ergebnis">Ergebnis</td><td class="r">nicht berechenbar</td></tr>{{end}}

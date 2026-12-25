@@ -262,6 +262,10 @@ type Jahresabrechnung struct {
 	// Einmalzahlungen is the sum of the Einmalzahlungen of the period, a
 	// separate item beside the Vorauszahlungen.
 	Einmalzahlungen float64
+	// HatEinmalzahlungen is true if a month of the period has an
+	// Einmalzahlung, also when they add up to 0 (the Saldoberechnung then
+	// still lists the item).
+	HatEinmalzahlungen bool
 	// Saldo is the Ergebnis: the Endsaldo of the Monatsverlauf, so
 	// Vorauszahlungen plus Einmalzahlungen plus PV-Gutschrift minus
 	// Betriebskosten, Strom and Wallbox, plus the Übertrag Vorjahre:
@@ -341,7 +345,9 @@ func Berechne(d BerechnungsDaten, jahr int, bereich Monatsbereich, apartmentID i
 	for _, m := range f.monate {
 		if fm, ok := f.fixkosten[m]; ok {
 			ab.Vorauszahlungen += fm.Eingabe.Abschlag[apartmentID]
-			ab.Einmalzahlungen += store.WirksameEinmalzahlung(fm.Eingabe, apartments)[apartmentID]
+			ez := store.WirksameEinmalzahlung(fm.Eingabe, apartments)[apartmentID]
+			ab.Einmalzahlungen += ez
+			ab.HatEinmalzahlungen = ab.HatEinmalzahlungen || ez != 0
 		}
 	}
 	for _, kp := range kostenpositionen {

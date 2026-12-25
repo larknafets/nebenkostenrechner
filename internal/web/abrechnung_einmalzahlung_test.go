@@ -188,3 +188,14 @@ func TestAbrechnungSeite_UebertragNichtBerechenbarKeinErgebnis(t *testing.T) {
 		t.Error("Saldo kumuliert zeigt Zahlen trotz nicht berechenbarem Übertrag")
 	}
 }
+
+// Einmalzahlungen of the period that add up to 0 still stand as an item in
+// the Saldoberechnung, the Monatsverlauf shows them too (#562).
+func TestAbrechnungSeite_EinmalzahlungenSummeNullBleibtPosten(t *testing.T) {
+	db := teiljahrDB(t, true)
+	einmalzahlungIn(t, db, "2026-11-01", 100)
+	einmalzahlungIn(t, db, "2026-12-01", -100)
+	body := abrechnungsSeite(t, db, "?jahr=2026&wohnung=2&teil=1&von=11&bis=12")
+
+	mustContain(t, body, einmalzahlungSpalte, `<td data-l="Einmalzahlungen">Einmalzahlungen</td>`)
+}
