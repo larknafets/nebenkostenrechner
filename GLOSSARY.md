@@ -112,7 +112,8 @@ Ein Recht ohne Bezug zu einer Wohnung (Wärmepumpe, Wallboxen, PV-Anlage, Ablesu
 
 **Wohnungs-Recht**:
 Ein Recht, das an eine Wohnung hängt (Wohnung 1, Wohnung 2, Miete, Einmalzahlung).
-Die Matrix hat drei Zellen: Nicht angemeldet, Angemeldet mit eigener Wohnung, Angemeldet mit fremder Wohnung. Miete und Einmalzahlung haben keine Zelle für die fremde Wohnung: Mieter:innen sehen sie höchstens für die eigene.
+Die Matrix hat drei Zellen: Nicht angemeldet, Angemeldet mit eigener Wohnung, Angemeldet mit fremder Wohnung.
+Miete und Einmalzahlung haben keine Zelle für die fremde Wohnung: Mieter:innen sehen sie höchstens für die eigene.
 Welche gilt, hängt von der Beziehung der Rolle zur Wohnung des Gegenstands ab.
 
 ## Heizung & Warmwasser
@@ -242,7 +243,8 @@ Im CSV die letzten zwei Spalten `einmalzahlung_1`, `einmalzahlung_2` (nach den P
 Der Export lässt die Zelle einer eigengenutzten Wohnung leer.
 Der Import liest die Spalten, wenn sie da sind (eine ältere Datei ohne sie bleibt gültig), eine leere Zelle oder 0 löscht eine gespeicherte Einmalzahlung (fehlen die Spalten ganz, bleibt sie), und lehnt einen Wert ungleich 0 für eine Wohnung mit Eigennutzung mit der Meldung ab, dass die Stammdaten zuerst wiederhergestellt werden müssen.
 Sichtbarkeit: Die Vermieter:in sieht die Einmalzahlung immer.
-Nicht angemeldete und Mieter:innen sehen sie im Fixkosten-Detail und als Balken im Dashboard nur, wenn die Zelle des Wohnungs-Rechts "Einmalzahlung" (Nicht angemeldet, Standard aus, oder eigene Wohnung, Standard an) und das Wohnungsrecht dieser Wohnung an sind. Mieter:innen sehen nie die der fremden Wohnung.
+Nicht angemeldete und Mieter:innen sehen sie im Fixkosten-Detail und als Balken im Dashboard nur, wenn die Zelle des Wohnungs-Rechts "Einmalzahlung" (Nicht angemeldet, Standard aus, oder eigene Wohnung, Standard an) und das Wohnungsrecht dieser Wohnung an sind.
+Mieter:innen sehen nie die der fremden Wohnung.
 Grenze: Die Wirkung im Saldo (Dashboard) bleibt für jeden sichtbar, der das Dashboard sieht, und wer den Abschlag kennt, kann den Betrag daraus ableiten.
 Die Berechtigung verbirgt nur die direkte Anzeige.
 _Avoid_: Sonderzahlung, Nachzahlung (so heißt das Ergebnis einer Abrechnung)
