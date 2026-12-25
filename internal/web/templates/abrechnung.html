@@ -136,8 +136,8 @@
         <select name="bis">{{range .Monate}}<option value="{{.Nr}}" {{if eq .Nr $.Bereich.Bis}}selected{{end}}>{{.Name}}</option>{{end}}</select></div>
     </div>
     <div class="btn-row abr-aktionen">
-      <button type="submit" class="secondary">Anzeigen</button>
-      {{if .Ergebnis.Abrechnung}}<button type="button" class="secondary" onclick="window.print()">Drucken</button>{{end}}
+      <button type="submit" class="primary">Anzeigen</button>
+      {{if .Ergebnis.Abrechnung}}<button type="button" class="primary" onclick="window.print()">Drucken</button>{{end}}
     </div>
     {{if .Ergebnis.Abrechnung}}<p class="muted">Zum Sichern als PDF: Drucken, Ziel PDF.</p>{{end}}
   </div>

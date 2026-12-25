@@ -56,6 +56,7 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Verbesserungen
 
+- Abrechnung: „Anzeigen“ und „Drucken“ sind jetzt blau wie die übrigen Hauptbuttons.
 - In der Fixkosteneingabe steht die Einspeisung jetzt direkt nach dem Strompreis: im Formular, auf der Detailseite und im Fixkosten-CSV-Export (Strompreis, Einspeisung, Frischwasser, Abwasser). Ältere CSV-Dateien mit der alten Spaltenreihenfolge lassen sich weiter importieren (#505, #507).
 
 ## Fehlerkorrekturen
