@@ -44,7 +44,7 @@ func TestBerechne_Sonderkosten(t *testing.T) {
 			if got, want := ab.Betriebskosten, 12*100+w2; got != want {
 				t.Errorf("Betriebskosten W2 = %v, want %v", got, want)
 			}
-			if got, want := ab.Saldo.Wert(), sonderkostenJahressaldo-w2; got != want {
+			if got, want := jahressaldoOhneUebertrag(ab), sonderkostenJahressaldo-w2; got != want {
 				t.Errorf("Jahressaldo W2 = %v, want %v", got, want)
 			}
 			v := ab.Monatsverlauf
@@ -95,7 +95,7 @@ func TestBerechne_Sonderkosten(t *testing.T) {
 			{Monat: "2026-12-01", Betrag: 55, Objekt: store.ObjektWohnung2},
 		}
 		ab := berechneSonderkosten(t, list, store.StatusVermietet, 2)
-		if ab.Betriebskosten != 1200 || ab.Saldo.Wert() != sonderkostenJahressaldo || ab.Monatsverlauf.Endsaldo != sonderkostenUebertrag+sonderkostenJahressaldo || ab.Monatsverlauf.Uebertrag.Betrag != sonderkostenUebertrag {
+		if ab.Betriebskosten != 1200 || jahressaldoOhneUebertrag(ab) != sonderkostenJahressaldo || ab.Monatsverlauf.Endsaldo != sonderkostenUebertrag+sonderkostenJahressaldo || ab.Monatsverlauf.Uebertrag.Betrag != sonderkostenUebertrag {
 			t.Errorf("Betriebskosten %v, Saldo %v, Endsaldo %v, Übertrag %v", ab.Betriebskosten, ab.Saldo.Wert(), ab.Monatsverlauf.Endsaldo, ab.Monatsverlauf.Uebertrag.Betrag)
 		}
 	})

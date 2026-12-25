@@ -179,8 +179,14 @@
   </div>
 
   <div class="abr-ergebnis">
+    {{if $ab.Saldo}}
     <span>{{$ab.Saldo.Label}}</span>
     <span class="betrag {{$ab.Saldo.CSSClass}}">{{.SaldoText}}</span>
+    {{else}}
+    <span>Ergebnis</span>
+    <span class="betrag">nicht berechenbar</span>
+    <span class="klein">{{$ab.Monatsverlauf.Uebertrag.Hinweis}}</span>
+    {{end}}
   </div>
 
   <div class="abr-body">
@@ -263,7 +269,10 @@
           {{if $ab.Wallbox}}<tr><td data-l="Wallbox">Wallbox</td><td class="r">{{deEUR $ab.Wallbox.Kosten}}&nbsp;€</td></tr>{{end}}
           {{if $ab.PVGutschrift}}<tr><td data-l="PV-Gutschrift">PV-Gutschrift</td><td class="r">- {{deEUR $ab.PVGutschrift.Betrag}}&nbsp;€</td></tr>{{end}}
           <tr><td data-l="Vorauszahlungen">Vorauszahlungen</td><td class="r">- {{deEUR $ab.Vorauszahlungen}}&nbsp;€</td></tr>
-          <tr class="summe"><td data-l="Ergebnis">{{$ab.Saldo.Label}}</td><td class="r {{$ab.Saldo.CSSClass}}">{{.SaldoText}}</td></tr>
+          {{if $ab.HatEinmalzahlungen}}<tr><td data-l="Einmalzahlungen">Einmalzahlungen</td><td class="r">{{deAbzug $ab.Einmalzahlungen}}&nbsp;€</td></tr>{{end}}
+          {{if $ab.Monatsverlauf.Uebertrag.Vorhanden}}<tr><td data-l="Übertrag Vorjahre">Übertrag Vorjahre</td><td class="r">{{if $ab.Saldo}}{{deAbzug $ab.Monatsverlauf.Uebertrag.Betrag}}&nbsp;€{{else}}nicht berechenbar{{end}}</td></tr>{{end}}
+          {{if $ab.Saldo}}<tr class="summe"><td data-l="Ergebnis">{{$ab.Saldo.Label}}</td><td class="r {{$ab.Saldo.CSSClass}}">{{.SaldoText}}</td></tr>
+          {{else}}<tr class="summe"><td data-l="Ergebnis">Ergebnis</td><td class="r">nicht berechenbar</td></tr>{{end}}
         </tbody>
       </table>
 
@@ -272,7 +281,7 @@
       <p class="klein">Belege können auf Verlangen eingesehen werden (§ 556 Abs. 4 BGB). Einwendungen gegen diese Abrechnung sind spätestens zwölf Monate nach Zugang zu erheben (§ 556 Abs. 3 BGB).</p>
       {{end}}
       <p class="klein">Rundungsdifferenzen von wenigen Cent sind möglich.</p>
-      {{if and (not .Eigennutzung) $ab.Saldo.Nachzahlung .Haus.IBAN}}
+      {{if and (not .Eigennutzung) $ab.Saldo .Haus.IBAN $ab.Saldo.Nachzahlung}}
       <p class="klein">Bankverbindung: {{if .Haus.Kontoinhaber}}{{.Haus.Kontoinhaber}}{{else}}{{.Haus.VermieterName}}{{end}}, IBAN {{.Haus.IBAN}}</p>
       {{end}}
       <h3>Anlagen</h3>
@@ -339,13 +348,13 @@
     <section class="anlage" id="anlage-monatsverlauf">
     <h3>{{anlage "monatsverlauf"}}</h3>
     <table>
-      <thead><tr><th>Monat</th><th class="r">Fixkosten</th><th class="r">Verbrauchskosten<sup>1</sup></th><th class="r">Abschlag</th>{{if $ab.PVGutschrift}}<th class="r">PV-Gutschrift</th>{{end}}<th class="r">Saldo kumuliert</th></tr></thead>
+      <thead><tr><th>Monat</th><th class="r">Fixkosten</th><th class="r">Verbrauchskosten<sup>1</sup></th><th class="r">Abschlag</th>{{if $ab.Monatsverlauf.HatEinmalzahlung}}<th class="r">Einmalzahlung</th>{{end}}{{if $ab.PVGutschrift}}<th class="r">PV-Gutschrift</th>{{end}}<th class="r">Saldo kumuliert</th></tr></thead>
       <tbody>
         {{if $ab.Monatsverlauf.Uebertrag.Vorhanden}}
         <tr>
-          <td data-l="Monat"><em>Übertrag Vorjahre</em></td>
-          <td></td><td></td><td></td>{{if $ab.PVGutschrift}}<td></td>{{end}}
-          <td class="r b" data-l="Saldo kumuliert">{{deEUR $ab.Monatsverlauf.Uebertrag.Betrag}}&nbsp;€</td>
+          <td data-l="Monat"><em>Übertrag Vorjahre</em><br><span class="muted klein">Enthält alle Monate ab {{monat $ab.Monatsverlauf.Uebertrag.Von}}. Bezahlte frühere Abrechnungen als Einmalzahlung erfassen, damit sie den Übertrag ausgleichen.</span></td>
+          <td></td><td></td><td></td>{{if $ab.Monatsverlauf.HatEinmalzahlung}}<td></td>{{end}}{{if $ab.PVGutschrift}}<td></td>{{end}}
+          <td class="r b" data-l="Saldo kumuliert">{{if $ab.Saldo}}{{deEUR $ab.Monatsverlauf.Uebertrag.Betrag}}&nbsp;€{{else}}nicht berechenbar{{end}}</td>
         </tr>
         {{end}}
         {{range $ab.Monatsverlauf.Zeilen}}
@@ -354,8 +363,9 @@
           <td class="r" data-l="Fixkosten">{{deEUR .Fixkosten}}&nbsp;€</td>
           <td class="r" data-l="Verbrauchskosten">{{deEUR .Verbrauch}}&nbsp;€</td>
           <td class="r" data-l="Abschlag">{{deEUR .Abschlag}}&nbsp;€</td>
+          {{if $ab.Monatsverlauf.HatEinmalzahlung}}<td class="r" data-l="Einmalzahlung">{{if .Einmalzahlung}}{{deEUR .Einmalzahlung}}&nbsp;€{{end}}</td>{{end}}
           {{if $ab.PVGutschrift}}<td class="r" data-l="PV-Gutschrift">{{deEUR .Gutschrift}}&nbsp;€</td>{{end}}
-          <td class="r b" data-l="Saldo kumuliert">{{deEUR .Saldo}}&nbsp;€</td>
+          <td class="r b" data-l="Saldo kumuliert">{{if $ab.Saldo}}{{deEUR .Saldo}}&nbsp;€{{else}}nicht berechenbar{{end}}</td>
         </tr>
         {{end}}
         <tr class="summe">
@@ -363,18 +373,13 @@
           <td class="r" data-l="Fixkosten">{{deEUR $ab.Monatsverlauf.Fixkosten}}&nbsp;€</td>
           <td class="r" data-l="Verbrauchskosten">{{deEUR $ab.Monatsverlauf.Verbrauch}}&nbsp;€</td>
           <td class="r" data-l="Abschlag">{{deEUR $ab.Monatsverlauf.Abschlag}}&nbsp;€</td>
+          {{if $ab.Monatsverlauf.HatEinmalzahlung}}<td class="r" data-l="Einmalzahlung">{{deEUR $ab.Monatsverlauf.Einmalzahlung}}&nbsp;€</td>{{end}}
           {{if $ab.PVGutschrift}}<td class="r" data-l="PV-Gutschrift">{{deEUR $ab.Monatsverlauf.Gutschrift}}&nbsp;€</td>{{end}}
-          <td class="r" data-l="Saldo kumuliert">{{deEUR $ab.Monatsverlauf.Endsaldo}}&nbsp;€</td>
-        </tr>
-        <tr>
-          <td data-l="Monat">davon Jahressaldo (siehe Saldoberechnung)</td>
-          <td></td><td></td><td></td>
-          {{if $ab.PVGutschrift}}<td></td>{{end}}
-          <td class="r" data-l="Jahressaldo">{{.SaldoText}}</td>
+          <td class="r" data-l="Saldo kumuliert">{{if $ab.Saldo}}{{deEUR $ab.Monatsverlauf.Endsaldo}}&nbsp;€{{else}}nicht berechenbar{{end}}</td>
         </tr>
       </tbody>
     </table>
-    <p class="muted klein"><sup>1</sup> Heizung, Wasser und Abwasser{{if $ab.Strom}} sowie der Strom Wohnung {{$.ApartmentID}}{{end}}{{if $ab.Wallbox}}{{if $ab.Strom}} und{{else}} sowie{{end}} die Wallbox{{end}}. {{if $ab.PVGutschrift}}Die PV-Gutschrift erhöht den Saldo. {{end}}Fixkosten: nur umlagefähige Kostenpositionen, jeweils der Anteil der abgerechneten Wohnung.{{with $ab.Monatsverlauf.Uebertrag}}{{if .Vorhanden}} Übertrag Vorjahre: Saldo aus Nebenkostenabschlag minus Kosten der Monate {{monat .Von}} bis {{monat .Bis}}.{{end}}{{end}}</p>
+    <p class="muted klein"><sup>1</sup> Heizung, Wasser und Abwasser{{if $ab.Strom}} sowie der Strom Wohnung {{$.ApartmentID}}{{end}}{{if $ab.Wallbox}}{{if $ab.Strom}} und{{else}} sowie{{end}} die Wallbox{{end}}. {{if $ab.PVGutschrift}}Die PV-Gutschrift erhöht den Saldo. {{end}}Fixkosten: nur umlagefähige Kostenpositionen, jeweils der Anteil der abgerechneten Wohnung.{{with $ab.Monatsverlauf.Uebertrag}}{{if .Vorhanden}} Übertrag Vorjahre: Saldo aus Nebenkostenabschlag{{if .HatEinmalzahlung}} und Einmalzahlung{{end}} minus Kosten der Monate {{monat .Von}} bis {{monat .Bis}}.{{end}}{{end}}</p>
     {{with $ab.Monatsverlauf.Uebertrag.Hinweis}}<p class="klein"><strong>{{.}}</strong></p>{{end}}
     </section>
     <section class="anlage" id="anlage-heizung">

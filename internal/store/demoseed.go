@@ -220,6 +220,7 @@ func ResetDemoData(db *sql.DB, now time.Time) error {
 		`DELETE FROM fixkosten_personen`,
 		`DELETE FROM nebenkosten_abschlaege`,
 		`DELETE FROM mieten`,
+		`DELETE FROM einmalzahlungen`,
 		`DELETE FROM sonderkosten`,
 		// The Berechtigungen: no row means the Standard-Matrix (#549).
 		`DELETE FROM berechtigungen`,

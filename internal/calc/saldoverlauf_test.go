@@ -24,4 +24,13 @@ func TestSaldoverlauf(t *testing.T) {
 			t.Fatalf("saldi=%v", saldi)
 		}
 	})
+	t.Run("Einmalzahlung zählt wie ein Abschlag, Auszahlung senkt", func(t *testing.T) {
+		saldi, end := Saldoverlauf(-240, []SaldoMonat{
+			{Abschlag: 100, Einmalzahlung: 240, Gutschrift: 5.5, Kosten: 80},
+			{Abschlag: 100, Einmalzahlung: -50, Kosten: 90},
+		})
+		if len(saldi) != 2 || saldi[0] != 25.5 || saldi[1] != -14.5 || end != -14.5 {
+			t.Fatalf("saldi=%v end=%v", saldi, end)
+		}
+	})
 }

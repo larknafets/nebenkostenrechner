@@ -101,6 +101,18 @@ CREATE TABLE IF NOT EXISTS mieten (
     UNIQUE(fixkosten_eingabe_id, apartment_id)
 );
 
+-- One-off payment per apartment, recorded on the Fixkosteneingabe (#557).
+-- Positive is a payment of the Mieter:in, negative a payout. No row means 0,
+-- a row never holds 0. Whether it counts depends on the Wohnungsstatus, see
+-- WirksameEinmalzahlung.
+CREATE TABLE IF NOT EXISTS einmalzahlungen (
+    id                    INTEGER PRIMARY KEY,
+    fixkosten_eingabe_id  INTEGER NOT NULL REFERENCES fixkosten_eingaben(id),
+    apartment_id          INTEGER NOT NULL REFERENCES apartments(id),
+    wert                  REAL NOT NULL,
+    UNIQUE(fixkosten_eingabe_id, apartment_id)
+);
+
 -- Berechtigungen (ADR 0003): which rights the cells of the matrix have. rolle
 -- holds the cell: "nicht_angemeldet", "angemeldet_eigene", "angemeldet_fremde"
 -- (#549); rows of the old role "mieter" stay but are not read. Only rows the

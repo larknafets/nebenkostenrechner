@@ -15,6 +15,7 @@ func TestGetBerechtigungen_Defaults(t *testing.T) {
 		RechtWohnung1:             {false, true, false},
 		RechtWohnung2:             {true, true, false},
 		RechtMiete:                {false, false, false},
+		RechtEinmalzahlung:        {false, false, false},
 		RechtWaermepumpe:          {true, true, false},
 		RechtWallboxen:            {false, false, false},
 		RechtPVAnlage:             {false, false, false},
@@ -38,7 +39,7 @@ func TestGetBerechtigungen_Defaults(t *testing.T) {
 }
 
 func TestRechte_SortenWohnungUndHaus(t *testing.T) {
-	for _, recht := range []Recht{RechtWohnung1, RechtWohnung2, RechtMiete} {
+	for _, recht := range []Recht{RechtWohnung1, RechtWohnung2, RechtMiete, RechtEinmalzahlung} {
 		if !IstWohnungsRecht(recht) {
 			t.Errorf("%s ist kein Wohnungs-Recht", recht)
 		}

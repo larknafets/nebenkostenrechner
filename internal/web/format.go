@@ -103,6 +103,17 @@ func formatEuroDE(x float64) string {
 	return groupThousandsDE(strings.ReplaceAll(strconv.FormatFloat(x, 'f', 2, 64), ".", ","))
 }
 
+// formatAbzugDE renders an amount that reduces what the tenant owes (a payment
+// or a credit) in the cost-minus-payment lines of the Saldoberechnung: a
+// positive amount with a leading "- ", a negative one (a payout or a debt)
+// without sign.
+func formatAbzugDE(x float64) string {
+	if x > 0 {
+		return "- " + formatEuroDE(x)
+	}
+	return formatEuroDE(-x)
+}
+
 // formatDecimalDE0 renders a float64 rounded to a whole number, no decimal
 // places at all (preview: the yearly-totals card's apartment-size/
 // property-size badges). Thousands grouped with "." (e.g. "2.345").

@@ -32,11 +32,12 @@
 
   {{/* Abschlag and Miete only exist for apartments with Status Vermietung (#277) */}}
   {{if .Vermietet}}
-  <h3>Nebenkostenabschlag und Miete</h3>
+  <h3>Nebenkostenabschlag, Miete und Einmalzahlung</h3>
   <div class="grid grid-2">
     {{range .Vermietet}}
     <div class="field"><label>Abschlag {{.Name}} <span class="badge">monatlich</span></label><input type="number" step="any" name="abschlag_{{.ID}}" value="{{.Abschlag}}" required></div>
     <div class="field"><label>Miete {{.Name}} <span class="badge">monatlich</span></label><input type="number" step="any" name="miete_{{.ID}}" value="{{.Miete}}" required></div>
+    <div class="field"><label>Einmalzahlung {{.Name}} <span class="badge">optional</span></label><input type="number" step="any" name="einmalzahlung_{{.ID}}" value="{{.Einmalzahlung}}"><div class="muted">Einzahlung der Mieter:in positiv, Auszahlung negativ. Leer oder 0 löscht den Wert.</div></div>
     {{end}}
   </div>
   {{end}}

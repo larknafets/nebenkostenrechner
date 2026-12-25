@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/larknafets/nebenkostenrechner/internal/calc"
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
@@ -96,7 +97,7 @@ func TestBerechne_Statustabelle(t *testing.T) {
 				t.Fatalf("PVGutschrift = %+v, want none", ab.PVGutschrift)
 			}
 
-			if got := ab.Saldo.Wert(); !gleich(got, wantSaldo) {
+			if got := jahressaldoOhneUebertrag(ab); !gleich(got, wantSaldo) {
 				t.Errorf("Jahressaldo = %v, want %v", got, wantSaldo)
 			}
 			v := ab.Monatsverlauf
@@ -212,6 +213,13 @@ func TestBerechne_EinzelzaehlerInDenAnlagen(t *testing.T) {
 			t.Errorf("Verbrauchsübersicht hat %d Zeilen, want %d", len(ab.Verbrauch), len(einzelzaehlerMeters))
 		}
 	})
+}
+
+// jahressaldoOhneUebertrag is the balance of the period alone: the Endsaldo
+// of the Monatsverlauf without the Übertrag (the Ergebnis of an Abrechnung
+// includes it since #558).
+func jahressaldoOhneUebertrag(ab *Jahresabrechnung) float64 {
+	return calc.Round2(ab.Monatsverlauf.Endsaldo - ab.Monatsverlauf.Uebertrag.Betrag)
 }
 
 func gleich(a, b float64) bool {

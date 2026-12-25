@@ -18,10 +18,10 @@
 
 <div class="panel">
   <table class="letzte">
-    <thead><tr><th style="width:40%">Wohnung</th><th>Personen</th><th>Nebenkostenabschlag</th><th>Miete</th></tr></thead>
+    <thead><tr><th style="width:40%">Wohnung</th><th>Personen</th><th>Nebenkostenabschlag</th><th>Miete</th>{{if .EinmalzahlungSpalte}}<th>Einmalzahlung</th>{{end}}</tr></thead>
     <tbody>
       {{range .Wohnungen}}
-      <tr><td>{{.Name}}</td><td>{{de .Personen}}</td><td>{{deEUR .Abschlag}}&nbsp;€</td><td>{{if .Vermietet}}{{if .MieteErfasst}}{{deEUR .Miete}}&nbsp;€{{else}}–{{end}}{{end}}</td></tr>
+      <tr><td>{{.Name}}</td><td>{{de .Personen}}</td><td>{{deEUR .Abschlag}}&nbsp;€</td><td>{{if .Vermietet}}{{if .MieteErfasst}}{{deEUR .Miete}}&nbsp;€{{else}}–{{end}}{{end}}</td>{{if $.EinmalzahlungSpalte}}<td>{{if .HatEinmalzahlung}}{{deEUR .Einmalzahlung}}&nbsp;€{{end}}</td>{{end}}</tr>
       {{end}}
     </tbody>
   </table>

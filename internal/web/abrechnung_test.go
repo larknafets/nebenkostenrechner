@@ -101,6 +101,13 @@ func teiljahrDB(t *testing.T, stromWeiterberechnen bool) *sql.DB {
 	return db
 }
 
+// jahressaldo is the balance of the period alone, the Endsaldo of the
+// Monatsverlauf without the Übertrag. The Ergebnis of an Abrechnung includes
+// the Übertrag since #558, the Dashboard comparison needs the period only.
+func jahressaldo(ab *abr.Jahresabrechnung) float64 {
+	return calc.Round2(ab.Monatsverlauf.Endsaldo - ab.Monatsverlauf.Uebertrag.Betrag)
+}
+
 func zeile(t *testing.T, zeilen []abr.Zeile, position string) []abr.Zeile {
 	t.Helper()
 	var out []abr.Zeile
@@ -318,8 +325,9 @@ func TestBerechneAbrechnung_Monatsverlauf(t *testing.T) {
 		if !nah(v.Abschlag, ab.Vorauszahlungen) {
 			t.Errorf("Summe Abschlag = %v, want %v", v.Abschlag, ab.Vorauszahlungen)
 		}
-		if !nah(v.Endsaldo-v.Uebertrag.Betrag, ab.Saldo.Wert()) {
-			t.Errorf("Endsaldo - Übertrag = %v, want the Jahressaldo %v", v.Endsaldo-v.Uebertrag.Betrag, ab.Saldo.Wert())
+		// The Ergebnis is the Endsaldo including the Übertrag (#558).
+		if ab.Saldo == nil || !nah(v.Endsaldo, ab.Saldo.Wert()) {
+			t.Errorf("Saldo = %v, want the Endsaldo %v", ab.Saldo, v.Endsaldo)
 		}
 	}
 
@@ -693,6 +701,17 @@ func TestBerechneAbrechnung_NichtAbrechenbar(t *testing.T) {
 // and the Fixkosten rounding stay inputs of each view, so this keeps their
 // wiring honest.
 func TestJahressaldo_GleichtDashboardSaldoAufDenCent(t *testing.T) {
+	db := demoDBFuerSaldoVergleich(t)
+	if diffs := jahressaldoGegenDashboard(t, db); len(diffs) > 0 {
+		t.Errorf("Jahressaldo differs from the Dashboard change by whole cents:\n%s", strings.Join(diffs, "\n"))
+	}
+}
+
+// demoDBFuerSaldoVergleich is the demo data with every Kostenposition
+// umlagefähig and every item in the Abrechnung, the setup in which the
+// Jahressaldo and the Dashboard change must agree.
+func demoDBFuerSaldoVergleich(t *testing.T) *sql.DB {
+	t.Helper()
 	db := openTestDB(t)
 	if err := store.SeedDemoData(db, time.Date(2026, time.October, 15, 0, 0, 0, 0, time.UTC)); err != nil {
 		t.Fatalf("SeedDemoData: %v", err)
@@ -708,6 +727,14 @@ func TestJahressaldo_GleichtDashboardSaldoAufDenCent(t *testing.T) {
 	saveStammdaten(t, db, func(s *store.StammdatenSave) {
 		s.Flags = store.StammdatenFlags{Umlagefaehig: all, StromWeiterberechnen: true, WallboxWeiterberechnen: true}
 	})
+	return db
+}
+
+// jahressaldoGegenDashboard lists, for 2023 to 2025 and both apartments,
+// every year in which the Jahressaldo of the Abrechnung is not the change of
+// the Dashboard balance over the year.
+func jahressaldoGegenDashboard(t *testing.T, db *sql.DB) []string {
+	t.Helper()
 	dd, _, _, err := loadDashboardData(db, wunsch{}, 2026)
 	if err != nil {
 		t.Fatalf("loadDashboardData: %v", err)
@@ -727,14 +754,12 @@ func TestJahressaldo_GleichtDashboardSaldoAufDenCent(t *testing.T) {
 				t.Fatalf("%s %d: err %v", apt.Name, jahr, err)
 			}
 			want := calc.Round2(endstand[jahr] - endstand[jahr-1])
-			if got := erg.Abrechnung.Saldo.Wert(); calc.Round2(got) != want {
+			if got := jahressaldo(erg.Abrechnung); calc.Round2(got) != want {
 				diffs = append(diffs, fmt.Sprintf("%s %d: Jahressaldo %.2f, Dashboard-Änderung %.2f", apt.Name, jahr, got, want))
 			}
 		}
 	}
-	if len(diffs) > 0 {
-		t.Errorf("Jahressaldo differs from the Dashboard change by whole cents:\n%s", strings.Join(diffs, "\n"))
-	}
+	return diffs
 }
 
 // saveStammdaten applies mutate to a SaveStammdaten prefilled with the
@@ -805,8 +830,8 @@ func TestBerechneAbrechnung_Teilzeitraum(t *testing.T) {
 	if !nah(a.Heizung.Betrag+b.Heizung.Betrag, ganz.Heizung.Betrag) || !nah(a.Wasser.Betrag+b.Wasser.Betrag, ganz.Wasser.Betrag) {
 		t.Errorf("Heizung/Wasser of the parts do not add up to the whole")
 	}
-	if !nah(a.Saldo.Wert()+b.Saldo.Wert(), ganz.Saldo.Wert()) {
-		t.Errorf("Saldo %v + %v, want %v", a.Saldo.Wert(), b.Saldo.Wert(), ganz.Saldo.Wert())
+	if !nah(jahressaldo(a)+jahressaldo(b), jahressaldo(ganz)) {
+		t.Errorf("Saldo %v + %v, want %v", jahressaldo(a), jahressaldo(b), jahressaldo(ganz))
 	}
 }
 
@@ -864,9 +889,9 @@ func TestBerechneAbrechnung_UebertragStimmtMitDenVorjahrenUeberein(t *testing.T)
 		if !nah(v.Uebertrag.Betrag, vorher) {
 			t.Errorf("%d: Übertrag = %v, want %v (sum of the Jahressaldi before)", jahr, v.Uebertrag.Betrag, vorher)
 		}
-		if !nah(v.Endsaldo, vorher+erg.Abrechnung.Saldo.Wert()) {
-			t.Errorf("%d: Endsaldo = %v, want Übertrag + Jahressaldo = %v", jahr, v.Endsaldo, vorher+erg.Abrechnung.Saldo.Wert())
+		if !nah(v.Endsaldo, vorher+jahressaldo(erg.Abrechnung)) {
+			t.Errorf("%d: Endsaldo = %v, want Übertrag + Jahressaldo = %v", jahr, v.Endsaldo, vorher+jahressaldo(erg.Abrechnung))
 		}
-		vorher += erg.Abrechnung.Saldo.Wert()
+		vorher += jahressaldo(erg.Abrechnung)
 	}
 }

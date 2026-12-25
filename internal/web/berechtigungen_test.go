@@ -48,8 +48,8 @@ func TestStammdaten_BerechtigungenNurFuerDenVermieter(t *testing.T) {
 	if n := strings.Count(voll, `name="recht_angemeldet_eigene_`); n != len(store.Rechte) {
 		t.Errorf("%d Zeilen Angemeldet eigene, want %d", n, len(store.Rechte))
 	}
-	if n := strings.Count(voll, `name="recht_angemeldet_fremde_`); n != 3 {
-		t.Errorf("%d Zeilen Angemeldet fremde, want 3 (nur Wohnungs-Rechte)", n)
+	if n := strings.Count(voll, `name="recht_angemeldet_fremde_`); n != 4 {
+		t.Errorf("%d Zeilen Angemeldet fremde, want 4 (nur Wohnungs-Rechte)", n)
 	}
 	for _, haus := range []string{"wallboxen", "waermepumpe", "stammdaten_ansehen"} {
 		if strings.Contains(voll, `name="recht_angemeldet_fremde_`+haus+`"`) {

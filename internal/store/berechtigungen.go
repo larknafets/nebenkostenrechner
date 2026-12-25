@@ -22,6 +22,7 @@ const (
 	RechtStammdatenAnsehen    Recht = "stammdaten_ansehen"
 	RechtFixkostenAnsehen     Recht = "fixkosten_ansehen"
 	RechtMiete                Recht = "miete"
+	RechtEinmalzahlung        Recht = "einmalzahlung"
 	RechtSonderkostenAnsehen  Recht = "sonderkosten_ansehen"
 	RechtSonderkostenErfassen Recht = "sonderkosten_erfassen"
 )
@@ -54,7 +55,7 @@ const (
 var Zellen = []Zelle{ZelleNichtAngemeldet, ZelleEigene, ZelleFremde}
 
 // RechtInfo describes one right: its label, its kind and the default per
-// Zelle. A Wohnungs-Recht (Wohnung 1, Wohnung 2, Miete) has three cells, a
+// Zelle. A Wohnungs-Recht (Wohnung 1, Wohnung 2, Miete, Einmalzahlung) has three cells, a
 // Haus-Recht two (Nicht angemeldet and one for all logged in).
 type RechtInfo struct {
 	Recht Recht
@@ -80,6 +81,7 @@ var Rechte = []RechtInfo{
 	{RechtStammdatenAnsehen, "Stammdaten ansehen (ohne Personenbezug)", false, true, true, false},
 	{RechtFixkostenAnsehen, "Fixkosten ansehen", false, true, true, false},
 	{RechtMiete, "Miete (Block in der Jahreskarte)", true, false, false, false},
+	{RechtEinmalzahlung, "Einmalzahlung (Fixkosten-Detail)", true, false, false, false},
 	{RechtSonderkostenAnsehen, "Sonderkosten ansehen", false, false, false, false},
 	{RechtSonderkostenErfassen, "Sonderkosten erfassen", false, false, false, false},
 }
