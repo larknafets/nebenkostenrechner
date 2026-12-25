@@ -30,7 +30,7 @@ var fixkostenCsvMieteSpalten = []string{"miete_1", "miete_2"}
 
 // fixkostenCsvEinmalzahlungSpalten are the last columns (#560), also optional
 // for an import: a file without them leaves the stored values alone, an empty
-// cell or 0 stores none. The export leaves the cell of an owner-occupied
+// cell or 0 deletes a stored one. The export leaves the cell of an owner-occupied
 // apartment empty, the import rejects a value other than 0 there.
 var fixkostenCsvEinmalzahlungSpalten = []string{"einmalzahlung_1", "einmalzahlung_2"}
 
@@ -278,14 +278,14 @@ func parseImportFixkostenRow(record []string, colIdx map[string]int, line int) (
 			miete[id] = m
 		}
 
-		// An empty cell is "not recorded" and leaves a stored value alone,
-		// a 0 deletes it (#560).
+		// An empty cell of a present column deletes a stored value like a 0,
+		// a missing column leaves it alone (#560).
 		ezCol := fmt.Sprintf("einmalzahlung_%d", id)
 		ez, ok, err := parseErfasst(cell(ezCol))
 		if err != nil {
 			return fixkostenImportRow{}, fmt.Errorf("Zeile %d: ungültige Einmalzahlung für Wohnung %d: %q", line, id, cell(ezCol))
 		}
-		if ok {
+		if _, da := colIdx[ezCol]; ok || da {
 			einmalzahlung[id] = ez
 		}
 	}

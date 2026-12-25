@@ -158,3 +158,39 @@ func TestFixkostenCSV_ExportEinmalzahlungHinUndZurueck(t *testing.T) {
 		}
 	}
 }
+
+// An empty cell of a present column deletes a stored value (key 0), a missing
+// column leaves it alone (no key). The import itself runs on an empty history
+// only, so the row parser is the seam where the difference is visible (#560).
+func TestParseImportFixkostenRow_EinmalzahlungLeereZelleLoescht(t *testing.T) {
+	mitSpalten := make(map[string]int, len(fixkostenCsvHeader))
+	for i, h := range fixkostenCsvHeader {
+		mitSpalten[h] = i
+	}
+	ohneSpalten := make(map[string]int, len(fixkostenCsvHeader))
+	for h, i := range mitSpalten {
+		ohneSpalten[h] = i
+	}
+	for _, col := range fixkostenCsvEinmalzahlungSpalten {
+		delete(ohneSpalten, col)
+	}
+	record := strings.Split(csvEinmalzahlungRow("", ""), ";")
+
+	row, err := parseImportFixkostenRow(record, mitSpalten, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []int64{1, 2} {
+		if v, ok := row.input.Einmalzahlung[id]; !ok || v != 0 {
+			t.Errorf("leere Zelle Wohnung %d: Einmalzahlung = %v (da %v), want 0 (da true)", id, v, ok)
+		}
+	}
+
+	row, err = parseImportFixkostenRow(record, ohneSpalten, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(row.input.Einmalzahlung) != 0 {
+		t.Errorf("fehlende Spalten: Einmalzahlung = %v, want keine Einträge", row.input.Einmalzahlung)
+	}
+}
