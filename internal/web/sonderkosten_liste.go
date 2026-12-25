@@ -115,6 +115,30 @@ type aufstellungZeile struct {
 	Objekte []float64
 }
 
+// nurObjekte drops the columns of the Objekte for which ok is false, so a
+// hidden Wohnung leaves no 0,00 column. The order of the rest is kept.
+func (a sonderkostenAufstellung) nurObjekte(ok func(objekt string) bool) sonderkostenAufstellung {
+	filter := func(z aufstellungZeile) aufstellungZeile {
+		var objekte []float64
+		for i, o := range store.SonderkostenObjekte {
+			if ok(o.Wert) {
+				objekte = append(objekte, z.Objekte[i])
+			}
+		}
+		z.Objekte = objekte
+		return z
+	}
+	var out sonderkostenAufstellung
+	for _, b := range a.Bloecke {
+		neu := aufstellungBlock{Jahr: b.Jahr, Summe: filter(b.Summe)}
+		for _, z := range b.Zeilen {
+			neu.Zeilen = append(neu.Zeilen, filter(z))
+		}
+		out.Bloecke = append(out.Bloecke, neu)
+	}
+	return out
+}
+
 // baueSonderkostenAufstellung sums the invoice amounts of the entries passing f
 // by Art and Objekt. Only Arten with entries appear, no entries give no block.
 func baueSonderkostenAufstellung(alle []store.Sonderkosten, f sonderkostenFilter) sonderkostenAufstellung {

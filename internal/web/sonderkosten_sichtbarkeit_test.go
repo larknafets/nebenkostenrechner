@@ -59,6 +59,30 @@ func TestSonderkostenListe_NurSichtbareWohnungen(t *testing.T) {
 	}
 }
 
+// The Aufstellung has no column for an invisible Wohnung, not even one with
+// 0,00 (header and cells stay aligned).
+func TestSonderkostenAufstellung_VersteckteWohnungOhneSpalte(t *testing.T) {
+	mux, c := skSichtbarMux(t)
+	body := getMitCookies(t, mux, "/sonderkosten?jahr=alle", c["mieter1"]).Body.String()
+	i := strings.Index(body, `class="panel sk-aufstellung"`)
+	if i < 0 {
+		t.Fatal("Aufstellung fehlt")
+	}
+	panel := body[i:]
+	if strings.Contains(panel, "<th style=\"text-align:right\">Wohnung 2</th>") {
+		t.Error("Kopf der unsichtbaren Wohnung 2 steht in der Aufstellung")
+	}
+	if strings.Contains(panel, ">0,00&nbsp;€<") {
+		t.Error("Aufstellung zeigt eine 0,00-Spalte für die unsichtbare Wohnung")
+	}
+	// Haus and Wohnung 1 only: two amount cells in the Wartung row.
+	row := panel[strings.Index(panel, "<td>Wartung</td>"):]
+	row = row[:strings.Index(row, "</tr>")]
+	if n := strings.Count(row, "<td style="); n != 2 {
+		t.Errorf("Wartung-Zeile hat %d Betragszellen, want 2: %s", n, row)
+	}
+}
+
 // Nothing of an invisible Wohnung shows in list, sums, filter, Aufstellung
 // or year list.
 func TestSonderkostenListe_UnsichtbareWohnungLiefertNichts(t *testing.T) {
