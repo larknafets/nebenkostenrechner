@@ -1010,12 +1010,11 @@ func TestParseImportCSV_RoundTrip(t *testing.T) {
 }
 
 // TestParseImportCSV_RoundTrip_ThousandsSeparator verifies Issue #87: a
-// meter reading (Zählerstand) >= 1000, which formatDecimalDE writes with a
-// "." thousands separator on export (e.g. "1.000"), survives reimport
-// unchanged.
+// meter reading (Zählerstand) >= 1000, which the CSV export writes without a
+// thousands separator (e.g. "1000"), survives reimport unchanged.
 func TestParseImportCSV_RoundTrip_ThousandsSeparator(t *testing.T) {
 	csvText := strings.Join(csvHeader, ";") + "\n" +
-		csvRow("2026-08-01", formatDecimalDE(1000)) + "\n"
+		csvRow("2026-08-01", formatCSVZahl(1000)) + "\n"
 
 	rows, err := parseImportCSV(strings.NewReader(csvText))
 	if err != nil {

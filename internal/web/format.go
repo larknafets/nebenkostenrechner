@@ -54,6 +54,12 @@ func groupThousandsDE(s string) string {
 	return out
 }
 
+// round2String rounds to at most 2 decimal places and renders with "." and no
+// trailing zeros. Shared by formatDecimalDE and formatCSVZahl.
+func round2String(x float64) string {
+	return strconv.FormatFloat(math.Round(x*100)/100, 'f', -1, 64)
+}
+
 // formatDecimalDE renders a float64 the way store.MonatLabel renders a
 // date: German convention, decimal comma instead of point (Ticket #36),
 // rounded to at most 2 decimal places (Ticket #37 - raw calc.go values
@@ -63,8 +69,7 @@ func groupThousandsDE(s string) string {
 // places is wanted (EUR amounts). Thousands grouped with "." (e.g.
 // "2.345,43").
 func formatDecimalDE(x float64) string {
-	rounded := math.Round(x*100) / 100
-	return groupThousandsDE(strings.ReplaceAll(strconv.FormatFloat(rounded, 'f', -1, 64), ".", ","))
+	return groupThousandsDE(strings.Replace(round2String(x), ".", ",", 1))
 }
 
 // inputNumber renders a prefilled meter reading or price for the value= of an
@@ -144,12 +149,11 @@ func formatDatumZeitDE(buildDate string) string {
 	return t.Local().Format("02.01.2006, 15:04")
 }
 
-// parseDecimalDE is formatDecimalDE's inverse: German decimal-comma input
-// ("25,33") to float64. CSV cells always use this convention (Ticket #54).
-// parseDecimalDE is formatDecimalDE/groupThousandsDE's inverse: strips the
-// "." thousands separator from the integer part (Issue #87 - a value ≥
-// 1000 like "1.000" was misparsed as 1.0, treating the grouping dot as a
-// decimal point), then converts the "," decimal separator to ".".
+// parseDecimalDE is formatDecimalDE/groupThousandsDE's inverse, for the web
+// form and display only (the CSV files use the strict parseCSVZahl, #539):
+// strips the "." thousands separator from the integer part (Issue #87 - a
+// value ≥ 1000 like "1.000" was misparsed as 1.0, treating the grouping dot
+// as a decimal point), then converts the "," decimal separator to ".".
 func parseDecimalDE(s string) (float64, error) {
 	s = strings.TrimSpace(s)
 	intPart, dec, hasDec := strings.Cut(s, ",")

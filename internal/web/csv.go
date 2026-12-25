@@ -60,11 +60,11 @@ func formatPeriodCSVRow(p *store.LatestPeriod) []string {
 	row := make([]string, 0, len(csvHeader))
 	row = append(row, p.ReadingDate, p.Monat)
 	for _, key := range store.MeterKeys {
-		row = append(row, formatDecimalDE(p.Readings[key]))
+		row = append(row, formatCSVZahl(p.Readings[key]))
 	}
 	for _, key := range store.OptionalMeterKeys {
 		if v, ok := p.Readings[key]; ok {
-			row = append(row, formatDecimalDE(v))
+			row = append(row, formatCSVZahl(v))
 		} else {
 			row = append(row, "")
 		}
@@ -208,7 +208,7 @@ func parseImportRow(record []string, colIdx map[string]int, line int) (importRow
 
 	readings := make(map[string]float64, len(store.MeterKeys))
 	for _, key := range store.MeterKeys {
-		v, err := parseDecimalDE(cell(key))
+		v, err := parseCSVZahl(cell(key))
 		if err != nil {
 			return importRow{}, fmt.Errorf("Zeile %d: ungültiger Wert für %s: %q", line, key, cell(key))
 		}
@@ -221,7 +221,7 @@ func parseImportRow(record []string, colIdx map[string]int, line int) (importRow
 		if !ok || idx >= len(record) || strings.TrimSpace(record[idx]) == "" {
 			continue
 		}
-		v, err := parseDecimalDE(record[idx])
+		v, err := parseCSVZahl(record[idx])
 		if err != nil {
 			return importRow{}, fmt.Errorf("Zeile %d: ungültiger Wert für %s: %q", line, key, record[idx])
 		}
@@ -280,7 +280,7 @@ func importWarnings(rows []importRow, ids []int64) []string {
 				}
 				if consumption < 0 {
 					warnings = append(warnings, fmt.Sprintf("Zeile %d (%s): negativer Verbrauch bei %s (%s < Vorstand %s)",
-						row.line, row.input.ReadingDate, key, formatDecimalDE(row.input.Readings[key]), formatDecimalDE(prev.Readings[key])))
+						row.line, row.input.ReadingDate, key, formatCSVZahl(row.input.Readings[key]), formatCSVZahl(prev.Readings[key])))
 				}
 			}
 			if avg, ok := outlierAvg(history); ok {
@@ -295,7 +295,7 @@ func importWarnings(rows []importRow, ids []int64) []string {
 					}
 					if math.Abs(consumption-a) > 0.5*math.Abs(a) {
 						warnings = append(warnings, fmt.Sprintf("Zeile %d (%s): Ausreißer bei %s (Verbrauch %s weicht >50%% vom Schnitt der letzten 3 Ablesungen %s ab)",
-							row.line, row.input.ReadingDate, key, formatDecimalDE(consumption), formatDecimalDE(a)))
+							row.line, row.input.ReadingDate, key, formatCSVZahl(consumption), formatCSVZahl(a)))
 					}
 				}
 			}
