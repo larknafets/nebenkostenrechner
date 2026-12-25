@@ -41,6 +41,7 @@ Er erscheint, wenn die Wohnung die Wallbox in der Abrechnung trägt (siehe **Woh
 Jeder Block zeigt auch den PV-Anteil in kWh.
 Zeigt der Zähler von "Wallbox 2" mehr als den Netzbezug-Anteil, ist dieses Mehr ihr PV-Anteil; der Rest des PV-Anteils des Zwischenzählers "Wallboxen" gehört "Wallbox 1".
 Die Blöcke beider Karten ergeben zusammen die haus-weite Karte "Wallboxen", solange eine Wohnung selbst genutzt wird.
+Was nicht der Wohnung der Karte zugeordnet ist, sieht nur, wer das Recht "Wallboxen" hat, der Ladepunkt der anderen Wohnung zeigt sich auch mit dem Recht für diese Wohnung.
 Wird die Wallbox einer vermieteten Wohnung nicht weiterberechnet, tragen sie die Vermieter:innen: ihr Block steht dann auf der Karte der selbst genutzten Wohnung, in deren Summen und Saldo sie nicht zählt.
 Sonst hat Wohnung 2 nur "Wallbox 2", Monate mit **Wallboxen vollständig Wohnung 1** zählen bei ihr nicht.
 In diesen Monaten ist bei Wohnung 1 "Wallbox 2" der Wert ihres Einzelzählers (höchstens der Netzbezug-Anteil) und "Wallbox 1" der Rest.
