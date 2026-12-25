@@ -59,11 +59,11 @@ func fixkostenCSVRow(monat string, wert string) string {
 		cells = append(cells, kd.Logik, kd.Typ, wert)
 	}
 	cells = append(cells, "2", "1", "150", "90", "", "800")
-	return strings.Join(cells, ";") + ";" + fixkostenCSVPreiseTail
+	return strings.Join(cells, ";") + ";" + fixkostenCSVPreiseTail + ";;"
 }
 
-// fixkostenCSVPreiseTail are the six trailing cells (four prices, two
-// switches) of a fixkostenCSVRow.
+// fixkostenCSVPreiseTail are the six cells (four prices, two switches) before
+// the two empty Einmalzahlung cells at the end of a fixkostenCSVRow.
 const fixkostenCSVPreiseTail = "0,3;0,08;1,5;2;0;1"
 
 func fixkostenCSVUploadRequest(t *testing.T, csvText string) *http.Request {

@@ -231,6 +231,7 @@ _Avoid_: Abschlag ohne "Nebenkosten"-Präfix (zu unspezifisch), Vorauszahlung
 Ein optionaler Betrag je vermieteter Wohnung (Tabelle `einmalzahlungen`), an der Fixkosteneingabe für den Monat erfasst, in dem gezahlt wurde. Positiv ist eine Einzahlung der Mieter:in (wie ein Abschlag), negativ eine Auszahlung an die Mieter:in. Gedacht für den Ausgleich eines Saldos aus einem Vorjahr.
 Format wie der Abschlag (negativ erlaubt), aber nie vorbelegt und kein Pflichtfeld: ein leeres Feld oder 0 (nach Rundung auf 2 Stellen) löscht den gespeicherten Wert, fehlt das Feld ganz, bleibt er. Ein fehlender Eintrag zählt als 0. Die Betragsprüfung ist dieselbe wie bei den anderen Zahlenfeldern (endlich, höchstens 1.000.000).
 Nur bei Status Vermietung: Bei Eigennutzung gibt es kein Feld, ein gespeicherter Wert zählt nirgends, bleibt aber unverändert in der Datenbank und gilt wieder, sobald die Wohnung vermietet ist. Die Regel steht an einer Stelle im Code (`store.WirksameEinmalzahlung`).
+Im CSV die letzten zwei Spalten `einmalzahlung_1`, `einmalzahlung_2` (nach den Preisen und Häkchen), Zahlenformat wie bei den anderen CSV-Zahlen. Der Export lässt die Zelle einer eigengenutzten Wohnung leer. Der Import liest die Spalten, wenn sie da sind (eine ältere Datei ohne sie bleibt gültig), eine leere Zelle oder 0 legt nichts an, und lehnt einen Wert ungleich 0 für eine Wohnung mit Eigennutzung mit der Meldung ab, dass die Stammdaten zuerst wiederhergestellt werden müssen.
 _Avoid_: Sonderzahlung, Nachzahlung (so heißt das Ergebnis einer Abrechnung)
 
 **Miete**:

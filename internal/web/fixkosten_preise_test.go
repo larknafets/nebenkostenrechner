@@ -214,17 +214,17 @@ func TestFixkostenCSV_PreiseImportMitUndOhneSpalten(t *testing.T) {
 	ex := httptest.NewRecorder()
 	handleExportFixkostenCSV()(ex, requestWithDB(httptest.NewRequest(http.MethodGet, "/fixkosten/export.csv", nil), db))
 	lines := strings.Split(strings.TrimSpace(strings.TrimPrefix(ex.Body.String(), "\xEF\xBB\xBF")), "\n")
-	if !strings.HasSuffix(lines[0], ";strompreis;einspeisung_preis;frischwasser_preis;abwasser_preis;wallbox_komplett_wohnung1;pv_gutschrift_wohnung1") {
+	if !strings.HasSuffix(lines[0], ";strompreis;einspeisung_preis;frischwasser_preis;abwasser_preis;wallbox_komplett_wohnung1;pv_gutschrift_wohnung1;einmalzahlung_1;einmalzahlung_2") {
 		t.Errorf("Kopfzeile: %s", lines[0])
 	}
-	if !strings.HasSuffix(strings.TrimSpace(lines[1]), ";0,3;0,08;1,5;2;0;1") {
+	if !strings.HasSuffix(strings.TrimSpace(lines[1]), ";0,3;0,08;1,5;2;0;1;;") {
 		t.Errorf("Datenzeile: %s", lines[1])
 	}
 
 	// Without the six columns: price = nicht erfasst, switch = aus.
 	db = openTestDB(t)
-	alt := fixkostenCsvHeader[:len(fixkostenCsvHeader)-6]
-	altRow := strings.TrimSuffix(fixkostenCSVRow("2026-06-01", "100"), ";"+fixkostenCSVPreiseTail)
+	alt := fixkostenCsvHeader[:len(fixkostenCsvHeader)-6-2]
+	altRow := strings.TrimSuffix(fixkostenCSVRow("2026-06-01", "100"), ";"+fixkostenCSVPreiseTail+";;")
 	w = httptest.NewRecorder()
 	handleImportFixkostenCSV()(w, requestWithDB(fixkostenCSVUploadRequest(t, strings.Join(alt, ";")+"\n"+altRow+"\n"), db))
 	if w.Code != http.StatusFound {
@@ -238,7 +238,7 @@ func TestFixkostenCSV_PreiseImportMitUndOhneSpalten(t *testing.T) {
 
 	// Empty cells inside the columns read the same.
 	db = openTestDB(t)
-	leer := strings.TrimSuffix(fixkostenCSVRow("2026-06-01", "100"), fixkostenCSVPreiseTail) + ";;;;;"
+	leer := strings.TrimSuffix(fixkostenCSVRow("2026-06-01", "100"), fixkostenCSVPreiseTail+";;") + ";;;;;;;"
 	w = httptest.NewRecorder()
 	handleImportFixkostenCSV()(w, requestWithDB(fixkostenCSVUploadRequest(t, strings.Join(fixkostenCsvHeader, ";")+"\n"+leer+"\n"), db))
 	if w.Code != http.StatusFound {
@@ -258,7 +258,7 @@ func TestFixkostenCSV_UngueltigePreiseWerdenAbgelehnt(t *testing.T) {
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			db := openTestDB(t)
-			row := strings.TrimSuffix(fixkostenCSVRow("2026-06-01", "100"), fixkostenCSVPreiseTail) + c.tail
+			row := strings.TrimSuffix(fixkostenCSVRow("2026-06-01", "100"), fixkostenCSVPreiseTail+";;") + c.tail + ";;"
 			w := httptest.NewRecorder()
 			handleImportFixkostenCSV()(w, requestWithDB(fixkostenCSVUploadRequest(t, strings.Join(fixkostenCsvHeader, ";")+"\n"+row+"\n"), db))
 			if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), c.want) {
@@ -330,10 +330,10 @@ func TestFixkostenCSV_ImportAlteSpaltenreihenfolge(t *testing.T) {
 		}
 	}
 	neu := fixkostenCSVRow("2026-06-01", "100")
-	if !strings.HasSuffix(neu, fixkostenCSVPreiseTail) {
+	if !strings.HasSuffix(neu, fixkostenCSVPreiseTail+";;") {
 		t.Fatalf("Zeile endet nicht auf %q: %q", fixkostenCSVPreiseTail, neu)
 	}
-	row := strings.TrimSuffix(neu, fixkostenCSVPreiseTail) + "0,3;1,5;2;0,08;0;1"
+	row := strings.TrimSuffix(neu, fixkostenCSVPreiseTail+";;") + "0,3;1,5;2;0,08;0;1;;"
 	w := httptest.NewRecorder()
 	handleImportFixkostenCSV()(w, requestWithDB(fixkostenCSVUploadRequest(t, strings.Join(header, ";")+"\n"+row+"\n"), db))
 	if w.Code != http.StatusFound {

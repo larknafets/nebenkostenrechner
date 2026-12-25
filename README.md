@@ -44,6 +44,7 @@ Alle Bilder stammen aus dem [Demo-Modus](#demo-modus), die Daten sind erfunden.
 - **Stammdaten:** Wohnungsgrößen, Wohnungsstatus (Vermietung oder Eigennutzung), Namen und Anschriften, Heizungsgewichtung, Reihenfolge und Umlagefähigkeit der Kostenpositionen.
 - **CSV:** Export und Import von Ablesungen, Fixkosten und Sonderkosten (Sonderkosten nur für Vermieter:innen, der Import nur, solange noch keine Sonderkosten existieren).
   Zahlen im CSV haben keinen Tausenderpunkt: Der Export schreibt sie mit Komma auf zwei Stellen gerundet (`2345,43`), der Import liest Punkt oder Komma als Dezimaltrenner (`12,50` und `12.50` ergeben 12,5).
+  Der Fixkosten-CSV hat am Ende die Spalten `einmalzahlung_1` und `einmalzahlung_2`. Eine ältere Datei ohne sie lässt sich weiter importieren, für eine eigengenutzte Wohnung lehnt der Import einen Wert ungleich 0 ab (Stammdaten zuerst wiederherstellen).
   Zahlen mit Tausenderpunkt (`1.234,50`), mehreren Trennern, Exponent (`1e3`), `NaN`, `Inf` oder Leerzeichen in der Zahl werden mit Zeile, Feld und Wert abgelehnt, dann wird nichts importiert.
   Alte Dateien mit Tausenderpunkt ohne Komma (`1.200`) werden als 1,2 gelesen und sind vor dem Import zu prüfen.
 - **Rollen:** Vermieter:in, Mieter:in und nicht angemeldet mit einstellbaren Berechtigungen.
