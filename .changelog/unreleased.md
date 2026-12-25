@@ -42,6 +42,7 @@ Keep every section, an empty one included. Do not change the headings.
 ## Neue Funktionen
 
 - Der Versionspunkt im Seitenfuß zeigt jetzt den Stand der Version: rot und pulsierend bei einem verfügbaren Update (ohne Bewegung bei eingeschalteter Option „Bewegung reduzieren“), grün wenn die Version aktuell ist, kein Punkt wenn der Stand unbekannt ist (#501, #502).
+- Demo: Das Anmeldeformular bietet jetzt „Demo Vermieter:in“, „Demo Mieter:in Wohnung 1“ und „Demo Mieter:in Wohnung 2“, alle ohne Kennwort und auf denselben Demodaten. Nur „Demo Vermieter:in“ setzt die Demodaten zurück. Ein Browser hat immer genau eine Rolle, jede neue Anmeldung ersetzt die bisherige (#548).
 
 ## Verbesserungen
 

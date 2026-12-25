@@ -46,11 +46,11 @@ func TestLoginOptionen(t *testing.T) {
 		mieter    [anzahlWohnungen]string
 		want      []string
 	}{
-		{"ohne Kennwörter: nur Demo", "", [2]string{}, []string{"demo"}},
-		{"nur Vermieter", "v", [2]string{}, []string{"vermieter", "demo"}},
-		{"beide Wohnungen", "v", [2]string{"a", "b"}, []string{"mieter_wohnung1", "mieter_wohnung2", "vermieter", "demo"}},
-		{"nur Wohnung 2", "v", [2]string{"", "b"}, []string{"mieter_wohnung2", "vermieter", "demo"}},
-		{"Wohnungen ohne Vermieter: ignoriert", "", [2]string{"a", "b"}, []string{"demo"}},
+		{"ohne Kennwörter: nur Demo", "", [2]string{}, []string{"demo", "demo_mieter_wohnung1", "demo_mieter_wohnung2"}},
+		{"nur Vermieter", "v", [2]string{}, []string{"vermieter", "demo", "demo_mieter_wohnung1", "demo_mieter_wohnung2"}},
+		{"beide Wohnungen", "v", [2]string{"a", "b"}, []string{"mieter_wohnung1", "mieter_wohnung2", "vermieter", "demo", "demo_mieter_wohnung1", "demo_mieter_wohnung2"}},
+		{"nur Wohnung 2", "v", [2]string{"", "b"}, []string{"mieter_wohnung2", "vermieter", "demo", "demo_mieter_wohnung1", "demo_mieter_wohnung2"}},
+		{"Wohnungen ohne Vermieter: ignoriert", "", [2]string{"a", "b"}, []string{"demo", "demo_mieter_wohnung1", "demo_mieter_wohnung2"}},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			var got []string
@@ -175,7 +175,7 @@ func TestLoginFormular_ZeigtAuswahlJeNachKennwoertern(t *testing.T) {
 	for _, s := range []string{
 		`<select name="rolle" id="login-rolle">`,
 		`<option value="mieter_wohnung1">Mieter:in Wohnung 1</option>`, `<option value="mieter_wohnung2">Mieter:in Wohnung 2</option>`,
-		`<option value="vermieter">Vermieter:in</option>`, `<option value="demo">Demo</option>`,
+		`<option value="vermieter">Vermieter:in</option>`, `<option value="demo">Demo Vermieter:in</option>`, `<option value="demo_mieter_wohnung1">Demo Mieter:in Wohnung 1</option>`, `<option value="demo_mieter_wohnung2">Demo Mieter:in Wohnung 2</option>`,
 	} {
 		if !strings.Contains(body, s) {
 			t.Errorf("Login-Formular ohne %q", s)

@@ -265,8 +265,10 @@ func (z *Zugang) bauen(r *http.Request) Zugriff {
 // (Ticket #112).
 func (a auth) Rolle(r *http.Request) (rolle store.Rolle, demo, hatSitzung bool) {
 	kind, _ := a.resolveSession(r)
-	demo, hatSitzung = kind == sitzungDemo, kind != sitzungKeine
+	demo, hatSitzung = kind == sitzungDemo || kind == sitzungDemoMieter, kind != sitzungKeine
 	switch {
+	case kind == sitzungDemoMieter:
+		return store.RolleMieter, demo, hatSitzung
 	case kind == sitzungDemo, kind == sitzungVermieter, a.vermieter == "":
 		return RolleVermieter, demo, hatSitzung
 	case kind == sitzungMieter:
@@ -276,10 +278,10 @@ func (a auth) Rolle(r *http.Request) (rolle store.Rolle, demo, hatSitzung bool) 
 }
 
 // Wohnung returns the apartment ID of the Mieter login of r, 0 for the Gast,
-// the Vermieter and the demo session.
+// the Vermieter and the Demo Vermieter:in.
 func (a auth) Wohnung(r *http.Request) int64 {
 	kind, n := a.resolveSession(r)
-	if kind != sitzungMieter {
+	if kind != sitzungMieter && kind != sitzungDemoMieter {
 		return 0
 	}
 	return int64(n)
