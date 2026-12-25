@@ -110,7 +110,7 @@ func TestSonderkostenErfassen_PersonenMitFixkosteneingabe(t *testing.T) {
 func TestSonderkostenErfassen_MaskeUndHinweisNurMitRecht(t *testing.T) {
 	mux, db := sonderkostenMux(t)
 	vermieter := loginCookies(t, mux, "vermieter", "geheim")
-	mieter := loginCookies(t, mux, "mieter", "mieter")
+	mieter := loginCookies(t, mux, "mieter_wohnung1", "mieter")
 
 	body := getMitCookies(t, mux, "/sonderkosten", vermieter).Body.String()
 	for _, want := range []string{

@@ -62,5 +62,6 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Wartung
 
+- Anmeldung: Jede Wohnung hat jetzt ein eigenes Mieter:in-Login, das Haus-Login entfällt. Die Kennwörter heißen `MIETER_WOHNUNG1_PASSWORD` und `MIETER_WOHNUNG2_PASSWORD` (Home Assistant: `mieter_wohnung1_password`, `mieter_wohnung2_password`), `MIETER_PASSWORD` und `mieter_password` werden nicht mehr gelesen, beim Start steht eine Warnung im Log. Bestehende Mieter:innen können sich nicht mehr anmelden, bis die neuen Kennwörter gesetzt sind. Ein Kennwortwechsel meldet nur diese Wohnung ab, die Cookies gelten 30 Tage ohne Widerruf. Empfohlen ist ein eigenes Kennwort je Rolle (#530, #546).
 - Sicherheitsupdate: Die App wird mit Go 1.27.5 gebaut. Es schließt eine Lücke in der Standardbibliothek (GO-2026-7037, GO-2026-7038, GO-2026-7039, GO-2026-7049, GO-2026-7051, GO-2026-7052)
 - CSV-Import: Zahlen in älteren CSV-Dateien werden anders gelesen. Ein Wert mit Tausenderpunkt ohne Komma, z. B. „1.200“, ergibt jetzt 1,2 statt 1200, und „12.50“ ergibt 12,5 statt 1250. Dateien aus älteren Versionen vor dem Import prüfen (#520, #539).

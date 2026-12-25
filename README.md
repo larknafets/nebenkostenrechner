@@ -97,7 +97,8 @@ Die Image-Tags folgen den [Releases](https://github.com/larknafets/nebenkostenre
 | `DB_PATH` | `/data/nebenkosten.db` | Pfad zur SQLite-Datenbankdatei |
 | `LISTEN_ADDR` | `:8080` | Listen-Adresse des HTTP-Servers |
 | `VERMIETER_PASSWORD` | *(leer)* | Kennwort der Vermieter:innen. Leer = alles offen, alle sind Vermieter:innen. |
-| `MIETER_PASSWORD` | *(leer)* | Kennwort der Mieter:innen. Wirkt nur zusammen mit `VERMIETER_PASSWORD`. |
+| `MIETER_WOHNUNG1_PASSWORD` | *(leer)* | Kennwort der Mieter:in von Wohnung 1. Wirkt nur zusammen mit `VERMIETER_PASSWORD`. Ohne Kennwort fehlt die Wohnung in der Anmeldung. |
+| `MIETER_WOHNUNG2_PASSWORD` | *(leer)* | Kennwort der Mieter:in von Wohnung 2, sonst wie `MIETER_WOHNUNG1_PASSWORD`. |
 
 ### Anmeldung und Rollen
 

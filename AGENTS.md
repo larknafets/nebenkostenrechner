@@ -4,8 +4,8 @@ Web app for monthly utility cost billing for a two-family house with heat pump a
 
 ## Commands and layout
 
-- Run: `DB_PATH=./nk.db go run ./cmd/nebenkostenrechner` (`VERMIETER_PASSWORD` and `MIETER_PASSWORD` optional, other variables: `cmd/nebenkostenrechner/main.go`)
-- Look at it in the browser: `scripts/dev-server` (log in as Vermieter with password `dev`, a private window shows the not-logged-in view)
+- Run: `DB_PATH=./nk.db go run ./cmd/nebenkostenrechner` (`VERMIETER_PASSWORD`, `MIETER_WOHNUNG1_PASSWORD` and `MIETER_WOHNUNG2_PASSWORD` optional, other variables: `cmd/nebenkostenrechner/main.go`)
+- Look at it in the browser: `scripts/dev-server` (`scripts/dev-server` sets `VERMIETER_PASSWORD=dev`, `MIETER_WOHNUNG1_PASSWORD=dev1`, `MIETER_WOHNUNG2_PASSWORD=dev2`; log in as Vermieter with `dev`, a private window shows the not-logged-in view)
 - `cmd/nebenkostenrechner`: main, wiring through environment variables
 - `internal/calc`: pure cost calculation (Strom, Wasser, Heizung, Einspeisung, Fixkosten), no HTTP
 - `internal/store`: SQLite (modernc), `schema.sql`, Ablesungen, Fixkosteneingaben, Stammdaten. A test that needs a database gets it from `internal/store/storetest` (`openTestDB` in `store`, `calc` and `web`): a copy of a template, much faster than `store.Open` per test. Use `store.Open` only when the test is about opening or migrating

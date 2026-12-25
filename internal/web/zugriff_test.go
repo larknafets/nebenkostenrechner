@@ -262,7 +262,8 @@ func TestNavData_Einstiegspunkte(t *testing.T) {
 
 func TestSitzungenCookieAdapter_Rolle(t *testing.T) {
 	vermieter := &http.Cookie{Name: sessionCookieName, Value: signSession("v", farFuture())}
-	mieter := &http.Cookie{Name: mieterSessionCookieName, Value: signSession("m", farFuture())}
+	mieterA := auth{vermieter: "v", mieter: [2]string{"m", "n"}}
+	mieter := &http.Cookie{Name: wohnungCookieName(1), Value: signSession(mieterA.wohnungKind(1).secret, farFuture())}
 	demo := &http.Cookie{Name: demoSessionCookieName, Value: signSession(demoSessionSecret, farFuture())}
 	tests := []struct {
 		name    string
@@ -275,9 +276,9 @@ func TestSitzungenCookieAdapter_Rolle(t *testing.T) {
 		{"ohne Kennwort, ohne Cookie", auth{}, nil, RolleVermieter, false, false},
 		{"mit Kennwort, ohne Cookie", auth{vermieter: "v"}, nil, store.RolleNichtAngemeldet, false, false},
 		{"Vermieter-Cookie", auth{vermieter: "v"}, []*http.Cookie{vermieter}, RolleVermieter, false, true},
-		{"Mieter-Cookie", auth{vermieter: "v", mieter: "m"}, []*http.Cookie{mieter}, store.RolleMieter, false, true},
+		{"Mieter-Cookie", mieterA, []*http.Cookie{mieter}, store.RolleMieter, false, true},
 		{"Demo-Cookie", auth{vermieter: "v"}, []*http.Cookie{demo}, RolleVermieter, true, true},
-		{"Demo vor Mieter", auth{vermieter: "v", mieter: "m"}, []*http.Cookie{mieter, demo}, RolleVermieter, true, true},
+		{"Demo vor Mieter", mieterA, []*http.Cookie{mieter, demo}, RolleVermieter, true, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

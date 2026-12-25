@@ -95,7 +95,7 @@ func TestSonderkostenLoeschen_MitBestaetigungUndHinweis(t *testing.T) {
 
 func TestSonderkostenKorrigierenLoeschen_NurVermieter(t *testing.T) {
 	mux, db := sonderkostenMux(t, beispielSonderkosten...)
-	m := loginCookies(t, mux, "mieter", "mieter")
+	m := loginCookies(t, mux, "mieter_wohnung1", "mieter")
 	alle, _ := store.AllSonderkosten(db)
 	id := strconv.FormatInt(alle[0].ID, 10)
 	for _, pfad := range []string{"/sonderkosten/" + id, "/sonderkosten/" + id + "/loeschen"} {

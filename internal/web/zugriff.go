@@ -30,6 +30,12 @@ type Sitzungen interface {
 	Rolle(r *http.Request) (rolle store.Rolle, demo, hatSitzung bool)
 }
 
+// wohnungSitzungen is the optional part of Sitzungen that knows the Wohnung of
+// a Mieter login (the test adapters with a fixed role have none).
+type wohnungSitzungen interface {
+	Wohnung(r *http.Request) int64
+}
+
 // Matrix is the seam that delivers the saved Berechtigungen (production: the
 // store with the database of the request; tests: a map with an injectable
 // error).
@@ -137,6 +143,9 @@ type Zugriff struct {
 	// valid (also without Vermieter password, where everyone is Vermieter).
 	Demo       bool
 	HatSitzung bool
+	// Wohnung is the apartment ID of the Mieter login, 0 for the Gast and the
+	// Vermieter.
+	Wohnung int64
 	// The rights that decide which pages and buttons the navigation and the
 	// pages show (#311), computed once when the Zugriff is built (not on
 	// demand). The Vermieter has all of them.
@@ -236,6 +245,9 @@ func (z *Zugang) Zugriff(r *http.Request) Zugriff {
 func (z *Zugang) bauen(r *http.Request) Zugriff {
 	rolle, demo, hatSitzung := z.sitzungen.Rolle(r)
 	zg := Zugriff{Rolle: rolle, Vermieter: rolle == RolleVermieter, Demo: demo, HatSitzung: hatSitzung}
+	if w, ok := z.sitzungen.(wohnungSitzungen); ok {
+		zg.Wohnung = w.Wohnung(r)
+	}
 	if !zg.Vermieter {
 		zg.lade = &matrixLauf{m: z.matrix, ctx: r.Context()}
 	}
@@ -252,7 +264,7 @@ func (z *Zugang) bauen(r *http.Request) Zugriff {
 // Mieter (resolveSession); without a Vermieter password everyone is Vermieter
 // (Ticket #112).
 func (a auth) Rolle(r *http.Request) (rolle store.Rolle, demo, hatSitzung bool) {
-	kind := a.resolveSession(r)
+	kind, _ := a.resolveSession(r)
 	demo, hatSitzung = kind == sitzungDemo, kind != sitzungKeine
 	switch {
 	case kind == sitzungDemo, kind == sitzungVermieter, a.vermieter == "":
@@ -261,6 +273,16 @@ func (a auth) Rolle(r *http.Request) (rolle store.Rolle, demo, hatSitzung bool) 
 		return store.RolleMieter, demo, hatSitzung
 	}
 	return store.RolleNichtAngemeldet, demo, hatSitzung
+}
+
+// Wohnung returns the apartment ID of the Mieter login of r, 0 for the Gast,
+// the Vermieter and the demo session.
+func (a auth) Wohnung(r *http.Request) int64 {
+	kind, n := a.resolveSession(r)
+	if kind != sitzungMieter {
+		return 0
+	}
+	return int64(n)
 }
 
 // Gate gates next behind a. Without it a Mieter gets the page "Nur für den

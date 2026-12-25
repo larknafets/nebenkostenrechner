@@ -41,7 +41,7 @@ func TestSonderkostenExport_AlleEintraegeNachMonat(t *testing.T) {
 
 func TestSonderkostenExport_NurVermieter(t *testing.T) {
 	mux, _ := sonderkostenMux(t, beispielSonderkosten...)
-	m := loginCookies(t, mux, "mieter", "mieter")
+	m := loginCookies(t, mux, "mieter_wohnung1", "mieter")
 	if w := getMitCookies(t, mux, "/sonderkosten/export.csv", m); w.Code == http.StatusOK {
 		t.Errorf("Mieter:in erhält den Export (status %d)", w.Code)
 	}

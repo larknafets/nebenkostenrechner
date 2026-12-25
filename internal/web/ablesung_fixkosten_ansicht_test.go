@@ -80,10 +80,10 @@ func TestAblesungsDetail_FixkostenFehlen(t *testing.T) {
 	db := openTestDB(t)
 	_, nov, _ := ablesungenMitOffenemMonat(t, db)
 	t.Setenv("VERMIETER_PASSWORD", "geheim")
-	t.Setenv("MIETER_PASSWORD", "mieter")
+	t.Setenv("MIETER_WOHNUNG1_PASSWORD", "mieter")
 	mux := NewMux(db, openTestDB(t), "", "")
 	vermieter := loginCookies(t, mux, "vermieter", "geheim")
-	mieter := loginCookies(t, mux, "mieter", "mieter")
+	mieter := loginCookies(t, mux, "mieter_wohnung1", "mieter")
 	pfad := fmt.Sprintf("/ablesungen/%d", nov)
 
 	voll := getMitCookies(t, mux, pfad, vermieter)

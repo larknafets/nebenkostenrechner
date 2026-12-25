@@ -11,7 +11,7 @@ import (
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
-// loginCookies logs in as the given role ("demo", "vermieter", "mieter") with
+// loginCookies logs in as the given role ("demo", "vermieter", "mieter_wohnung1") with
 // the given password against mux and returns the resulting Set-Cookie values,
 // ready to attach to a follow-up request.
 func loginCookies(t *testing.T, mux *http.ServeMux, rolle, password string) []*http.Cookie {
