@@ -635,14 +635,22 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 		}
 
 		wohnungen := make([]fixkostenDetailApartment, 0, len(apartments))
-		for _, ap := range apartments {
+		zugriff := z.Zugriff(r)
+		for _, kandidat := range apartments {
+			// Only the row of a visible apartment, matched by id (#541).
+			ap, sichtbar := sichtbareWohnungPerID(zugriff, apartments, kandidat.ID)
+			if !sichtbar {
+				continue
+			}
 			w := fixkostenDetailApartment{
 				Name:      ap.Name,
 				Personen:  eingabe.Personen[ap.ID],
 				Abschlag:  eingabe.Abschlag[ap.ID],
-				Vermietet: store.NewWohnungsregelnOhneHaus(ap).FixkostenDetailMiete(),
+				Vermietet: store.NewWohnungsregelnOhneHaus(ap).FixkostenDetailMiete() && zugriff.Darf(store.RechtMiete),
 			}
-			w.Miete, w.MieteErfasst = eingabe.Miete[ap.ID]
+			if w.Vermietet {
+				w.Miete, w.MieteErfasst = eingabe.Miete[ap.ID]
+			}
 			wohnungen = append(wohnungen, w)
 		}
 

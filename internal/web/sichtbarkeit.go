@@ -53,6 +53,22 @@ func wohnungEntitaet(id int64) entitaet {
 	return entitaet{Art: entitaetWohnung, ApartmentID: id}
 }
 
+// sichtbareWohnungPerID returns the apartment with the given id from
+// apartments if z may see it (Zugriff.Sichtbar). The match is by id, never by
+// position; ok is false for an unknown id and for an apartment z may not see.
+// Pages use it to filter apartments server-side before a template gets them.
+func sichtbareWohnungPerID(z Zugriff, apartments []store.Apartment, id int64) (store.Apartment, bool) {
+	if !z.Sichtbar(wohnungEntitaet(id)) {
+		return store.Apartment{}, false
+	}
+	for _, a := range apartments {
+		if a.ID == id {
+			return a, true
+		}
+	}
+	return store.Apartment{}, false
+}
+
 // rechtFuer is the right that lets a Mieter or a visitor who is not logged in
 // see e; ok is false for an entity no right exists for.
 func (e entitaet) rechtFuer() (recht store.Recht, ok bool) {
