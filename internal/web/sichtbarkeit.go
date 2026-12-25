@@ -69,6 +69,18 @@ func sichtbareWohnungPerID(z Zugriff, apartments []store.Apartment, id int64) (s
 	return store.Apartment{}, false
 }
 
+// sichtbareWohnungen returns the apartments z may see, in the order of
+// apartments, each checked by id through sichtbareWohnungPerID.
+func sichtbareWohnungen(z Zugriff, apartments []store.Apartment) []store.Apartment {
+	var sichtbar []store.Apartment
+	for _, k := range apartments {
+		if a, ok := sichtbareWohnungPerID(z, apartments, k.ID); ok {
+			sichtbar = append(sichtbar, a)
+		}
+	}
+	return sichtbar
+}
+
 // rechtFuer is the right that lets a Mieter or a visitor who is not logged in
 // see e; ok is false for an entity no right exists for.
 func (e entitaet) rechtFuer() (recht store.Recht, ok bool) {

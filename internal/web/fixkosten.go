@@ -509,21 +509,8 @@ type fixkostenListItem struct {
 	ID    int64
 	Label string
 	// Summen holds the Summe of each visible apartment, in the order of
-	// fixkostenListeSpalten (list only; the detail dropdown leaves it empty).
+	// handleFixkostenListe (list only; the detail dropdown leaves it empty).
 	Summen []float64
-}
-
-// fixkostenSummeJeWohnung picks the Summe of the apartment with this id from
-// a Fixkosten result. calc names the two apartments by id (1 and 2), so the
-// match is by id, never by the position of an apartment in a list.
-func fixkostenSummeJeWohnung(erg *calc.FixkostenErgebnis, id int64) (summe float64, ok bool) {
-	switch id {
-	case 1:
-		return erg.KostenW1, true
-	case 2:
-		return erg.KostenW2, true
-	}
-	return 0, false
 }
 
 // handleFixkostenListe lists every recorded Fixkosteneingabe. ImportedCount
@@ -560,11 +547,9 @@ func handleFixkostenListe(z *Zugang) http.HandlerFunc {
 		zugriff := z.Zugriff(r)
 		var spalten []string
 		var spaltenIDs []int64
-		for _, kandidat := range apartments {
-			if ap, ok := sichtbareWohnungPerID(zugriff, apartments, kandidat.ID); ok {
-				spalten = append(spalten, ap.Name)
-				spaltenIDs = append(spaltenIDs, ap.ID)
-			}
+		for _, a := range sichtbareWohnungen(zugriff, apartments) {
+			spalten = append(spalten, a.Name)
+			spaltenIDs = append(spaltenIDs, a.ID)
 		}
 
 		neueste := reihe.Neueste()
@@ -572,8 +557,7 @@ func handleFixkostenListe(z *Zugang) http.HandlerFunc {
 		for _, m := range neueste {
 			item := fixkostenListItem{ID: m.Eingabe.ID, Label: store.MonatLabel(m.Eingabe.Monat)}
 			for _, id := range spaltenIDs {
-				summe, _ := fixkostenSummeJeWohnung(m.Ergebnis, id)
-				item.Summen = append(item.Summen, summe)
+				item.Summen = append(item.Summen, m.Ergebnis.KostenFor(id))
 			}
 			items = append(items, item)
 		}
@@ -670,12 +654,8 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 		for i, p := range erg.Positionen {
 			positionen[i] = fixkostenDetailPosition{Label: p.Label, LogikLabel: calc.LogikLabels[p.Logik]}
 		}
-		for _, kandidat := range apartments {
+		for _, ap := range sichtbareWohnungen(zugriff, apartments) {
 			// Only the row of a visible apartment, matched by id (#541).
-			ap, sichtbar := sichtbareWohnungPerID(zugriff, apartments, kandidat.ID)
-			if !sichtbar {
-				continue
-			}
 			w := fixkostenDetailApartment{
 				Name:      ap.Name,
 				Personen:  eingabe.Personen[ap.ID],
