@@ -248,10 +248,9 @@ type Jahresabrechnung struct {
 	// Strom is nil for a rented apartment unless the Stammdaten flag
 	// "Stromverbrauch weiterberechnen" is on (Eigennutzung always shows it).
 	Strom *Strom
-	// Wallbox is the apartment's Wallbox share (#228). It is nil unless the
-	// Wohnungsstatus table shows it (Eigennutzung always, Vermietung only
-	// with the flag "Wallbox weiterberechnen") and the costs are assigned to
-	// the apartments in the period.
+	// Wallbox is the apartment's Wallbox share (#228): what the months of the
+	// period assign to it, whatever its Wohnungsstatus (#567). It is nil if
+	// that is nothing.
 	Wallbox *Wallbox
 	// PVGutschrift is nil unless Wohnung 1 is settled, in Eigennutzung, and
 	// the period has a PV-Gutschrift.
@@ -367,7 +366,6 @@ func Berechne(d BerechnungsDaten, jahr int, bereich Monatsbereich, apartmentID i
 	heizungIdx := map[string]int{}
 	var strom Strom
 	var wallbox Wallbox
-	var wallboxVerteilt bool
 	var pvGutschrift float64
 	ab.Heizung = Zeile{Position: "Heizung und Warmwasser", Schluessel: heizungSchluessel(haus.HeizungWaermeGewichtung)}
 	ab.Wasser = Zeile{Position: "Wasser und Abwasser", Schluessel: GemessenerVerbrauch}
@@ -381,7 +379,6 @@ func Berechne(d BerechnungsDaten, jahr int, bereich Monatsbereich, apartmentID i
 		strom.Kosten += anteil.StromKosten
 		wallbox.VerbrauchKWh += anteil.WallboxKWh
 		wallbox.Kosten += anteil.WallboxKosten
-		wallboxVerteilt = wallboxVerteilt || a.Kosten.Strom.WallboxVerteilt
 		pvGutschrift += anteil.PVGutschrift
 		ab.Heizung.Gesamt += heizungGesamt
 		ab.Heizung.Betrag += heizungAnteil
@@ -414,7 +411,7 @@ func Berechne(d BerechnungsDaten, jahr int, bereich Monatsbereich, apartmentID i
 	if p.AbrechnungStrom() {
 		ab.Strom = &Strom{VerbrauchKWh: strom.VerbrauchKWh, Kosten: calc.Round2(strom.Kosten)}
 	}
-	if p.AbrechnungWallbox() && wallboxVerteilt {
+	if wallbox.VerbrauchKWh != 0 || calc.Round2(wallbox.Kosten) != 0 {
 		ab.Wallbox = &Wallbox{VerbrauchKWh: wallbox.VerbrauchKWh, Kosten: calc.Round2(wallbox.Kosten)}
 	}
 	if p.AbrechnungPVGutschrift() && pvGutschrift != 0 {
@@ -511,7 +508,7 @@ func faltMonate(d BerechnungsDaten, von, bis time.Time, apartmentID int64, s sto
 		}
 	}
 	f.werte = calc.Monatswerte(apartmentID, kosten, fixkosten, calc.Posten{
-		Strom: s.AbrechnungStrom(), Wallbox: s.AbrechnungWallbox(), PVGutschrift: s.AbrechnungPVGutschrift(),
+		Strom: s.AbrechnungStrom(), PVGutschrift: s.AbrechnungPVGutschrift(),
 		Fixkosten:    func(key string) bool { return umlagefaehig[key] },
 		Sonderkosten: f.sonderkosten,
 	})

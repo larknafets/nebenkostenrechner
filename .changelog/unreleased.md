@@ -39,13 +39,16 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Vor dem Update
 
+**Vor dem Update:** „Wallbox weiterberechnen“ entfällt, es zählt nur noch „Wallboxen vollständig Wohnung 1“ je Monat. War das alte Häkchen aus und nur Wohnung 2 vermietet, trägt Wohnung 1 in allen erfassten Monaten beide Wallboxen, ihre Abrechnung und der Dashboard-Saldo von Wohnung 2 ändern sich. War es aus und Wohnung 1 vermietet, steht die Wallbox künftig auch für alte Monate in den Abrechnungen.
+
 ## Neue Funktionen
 
 - Dashboard: Die Jahreskarte zeigt je Wohnung als Bubble, ob sie „Vermietet“ ist oder in „Eigennutzung“.
 
 ## Verbesserungen
 
-- Dashboard: Die Jahreskarte zeigt „Wallbox 1“ und „Wallbox 2“ getrennt, auch wenn Wohnung 1 beide trägt. Jeder Block zeigt auch den PV-Anteil, und Monate ohne Zuordnung stehen bei der selbst genutzten Wohnung. Fehlt dafür der Zählerwert von Wallbox 2, steht der Betrag als „Wallboxen“ oder „Nicht aufgeteilt“ mit Hinweis auf die Monate. Ist „Wallbox weiterberechnen“ aus, steht die Wallbox der vermieteten Wohnung bei der selbst genutzten. Werte, die nicht zur eigenen Karte gehören, sieht nur, wer das Recht „Wallboxen“ hat, bei der Wallbox der anderen Wohnung reicht auch das Recht für diese Wohnung.
+- Wallbox: Nur noch das Häkchen „Wallboxen vollständig Wohnung 1“ der Fixkosteneingabe entscheidet je Monat, wer zahlt, in Dashboard und Jahresabrechnung gleich, auch bei Vermietung. „Wallbox weiterberechnen“ in den Stammdaten entfällt, ohne Anteil zeigt die Abrechnung keinen Wallbox-Block (#567).
+- Dashboard: Die Jahreskarte zeigt „Wallbox 1“ und „Wallbox 2“ getrennt, auch wenn Wohnung 1 beide trägt. Jeder Block zeigt auch den PV-Anteil, und Monate ohne Zuordnung stehen bei der selbst genutzten Wohnung. Fehlt dafür der Zählerwert von Wallbox 2, steht der Betrag als „Wallboxen“ oder „Nicht aufgeteilt“ mit Hinweis auf die Monate. Beträge ohne Zuordnung sieht nur, wer das Recht „Wallboxen“ hat.
 - Dashboard: Guthaben oder Nachzahlung steht in der Jahreskarte nur noch bei Vermietung. Der Reiter „Abschlag“ im Monatsverlauf zeigt den Saldo weiter für jede Wohnung.
 
 ## Fehlerkorrekturen
@@ -53,3 +56,5 @@ Keep every section, an empty one included. Do not change the headings.
 - „Wie wird gerechnet?“: Die Seite beschreibt jetzt, wie die Wallbox-Kosten und die PV auf Wallbox 1 und 2 verteilt werden. Der Hinweis, die Wallboxen hätten keine Zuordnung zu den Wohnungen, ist entfallen.
 
 ## Wartung
+
+- Beim ersten Start entfernt die App die Datenbankspalte für „Wallbox weiterberechnen“. War das Häkchen aus und nur Wohnung 2 vermietet, setzt sie vorher „Wallboxen vollständig Wohnung 1“ in allen Fixkosteneingaben (#567).

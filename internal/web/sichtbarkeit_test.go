@@ -16,9 +16,8 @@ import (
 // viewer may see them.
 func TestSichtbareAnsicht_JeRolle(t *testing.T) {
 	dd := dashboardData{
-		HasAnyData:             true,
-		monatsauswahl:          monatsauswahl{Jahr: 2026},
-		WallboxWeiterberechnen: true,
+		HasAnyData:    true,
+		monatsauswahl: monatsauswahl{Jahr: 2026},
 		Apartments: []store.Apartment{
 			{ID: 1, Name: "Wohnung 1", Status: store.StatusVermietet},
 			{ID: 2, Name: "Wohnung 2", Status: store.StatusVermietet},
@@ -69,47 +68,6 @@ func TestSichtbareAnsicht_JeRolle(t *testing.T) {
 	}
 }
 
-// The Wallboxen card for a logged-in user follows the Abrechnung rule (#297):
-// Eigennutzung always, Vermietung only with "Wallbox weiterberechnen".
-func TestSichtbareAnsicht_WallboxKarteNachWohnungsstatus(t *testing.T) {
-	eigen, miet := store.StatusEigennutzung, store.StatusVermietet
-	tests := []struct {
-		name     string
-		w1, w2   string
-		flag     bool
-		sichtbar bool
-	}{
-		{"beide vermietet, Flag aus", miet, miet, false, false},
-		{"beide vermietet, Flag an", miet, miet, true, true},
-		{"Wohnung 1 Eigennutzung, Flag aus", eigen, miet, false, true},
-		{"Wohnung 2 Eigennutzung, Flag aus", miet, eigen, false, true},
-		{"beide Eigennutzung, Flag aus", eigen, eigen, false, true},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			dd := dashboardData{
-				HasAnyData:             true,
-				monatsauswahl:          monatsauswahl{Jahr: 2026},
-				WallboxWeiterberechnen: tt.flag,
-				Apartments: []store.Apartment{
-					{ID: 1, Name: "Wohnung 1", Status: tt.w1},
-					{ID: 2, Name: "Wohnung 2", Status: tt.w2},
-				},
-			}
-			got := sichtbareAnsicht(zugriffMitDefaults(RolleVermieter), dd, nil, nil)
-			if (got.haus("wallbox") != nil) != tt.sichtbar {
-				t.Errorf("Wallbox sichtbar = %v, want %v", got.haus("wallbox") != nil, tt.sichtbar)
-			}
-			if got.haus("waermepumpe") == nil || got.haus("pv") == nil {
-				t.Errorf("WP/PV present = %v/%v, want both", got.haus("waermepumpe") != nil, got.haus("pv") != nil)
-			}
-			if anon := sichtbareAnsicht(zugriffMitDefaults(store.RolleNichtAngemeldet), dd, nil, nil); anon.haus("wallbox") != nil || anon.haus("waermepumpe") == nil {
-				t.Errorf("anonym Wallbox/WP = %v/%v, want nil/present", anon.haus("wallbox") != nil, anon.haus("waermepumpe") != nil)
-			}
-		})
-	}
-}
-
 // loadDashboardData hands the Miete over as a projection of the loaded
 // Datenstand (Abrechnungsmonat and Miete per apartment, #294), so the
 // dashboard needs no second query for it.
@@ -136,9 +94,8 @@ func TestLoadDashboardData_LiefertMieteProjektion(t *testing.T) {
 // order; with one entry only the template shows no dropdown (#306).
 func TestVerlaufAuswahl(t *testing.T) {
 	dd := dashboardData{
-		HasAnyData:             true,
-		monatsauswahl:          monatsauswahl{Jahr: 2026},
-		WallboxWeiterberechnen: true,
+		HasAnyData:    true,
+		monatsauswahl: monatsauswahl{Jahr: 2026},
 		Apartments: []store.Apartment{
 			{ID: 1, Name: "Wohnung 1", Status: store.StatusVermietet},
 			{ID: 2, Name: "Wohnung 2", Status: store.StatusVermietet},

@@ -69,14 +69,13 @@ func TestStammdatenAusFormular_Felder(t *testing.T) {
 
 func TestStammdatenAusFormular_Flags(t *testing.T) {
 	cases := []struct {
-		name                       string
-		extra                      url.Values
-		strom, wallbox, kp10, kp11 bool
+		name              string
+		extra             url.Values
+		strom, kp10, kp11 bool
 	}{
-		{"alle unmarkiert", nil, false, false, false, false},
-		{"alle markiert", url.Values{"strom_weiterberechnen": {"1"}, "wallbox_weiterberechnen": {"1"}, "umlagefaehig_10": {"1"}, "umlagefaehig_11": {"1"}}, true, true, true, true},
-		{"nur Wallbox", url.Values{"wallbox_weiterberechnen": {"1"}}, false, true, false, false},
-		{"anderer Wert als 1 heisst Nein", url.Values{"strom_weiterberechnen": {"on"}, "umlagefaehig_10": {"0"}}, false, false, false, false},
+		{"alle unmarkiert", nil, false, false, false},
+		{"alle markiert", url.Values{"strom_weiterberechnen": {"1"}, "umlagefaehig_10": {"1"}, "umlagefaehig_11": {"1"}}, true, true, true},
+		{"anderer Wert als 1 heisst Nein", url.Values{"strom_weiterberechnen": {"on"}, "umlagefaehig_10": {"0"}}, false, false, false},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -85,7 +84,7 @@ func TestStammdatenAusFormular_Flags(t *testing.T) {
 				t.Fatal(err)
 			}
 			f := got.Flags
-			if f.StromWeiterberechnen != c.strom || f.WallboxWeiterberechnen != c.wallbox || f.Umlagefaehig[10] != c.kp10 || f.Umlagefaehig[11] != c.kp11 {
+			if f.StromWeiterberechnen != c.strom || f.Umlagefaehig[10] != c.kp10 || f.Umlagefaehig[11] != c.kp11 {
 				t.Errorf("flags = %+v", f)
 			}
 		})

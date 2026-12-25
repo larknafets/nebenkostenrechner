@@ -20,9 +20,9 @@ func NewWohnungsregeln(a Apartment, h Haus) Wohnungsregeln {
 
 // NewWohnungsregelnOhneHaus builds the rules for callers that have no Haus
 // at hand and only ask Haus-free questions (FixkostenAbschlagMiete,
-// FixkostenDetailMiete, Mieteinnahmen, AbrechnungPVGutschrift). A question
-// that depends on a Haus flag (AbrechnungStrom, AbrechnungWallbox) panics on
-// these rules: a programming error, not a silent "flag off".
+// FixkostenDetailMiete, Mieteinnahmen, AbrechnungPVGutschrift,
+// DashboardSaldo). A question that depends on a Haus flag (AbrechnungStrom)
+// panics on these rules: a programming error, not a silent "flag off".
 func NewWohnungsregelnOhneHaus(a Apartment) Wohnungsregeln {
 	return Wohnungsregeln{apartment: a}
 }
@@ -42,14 +42,6 @@ func (s Wohnungsregeln) flags() Haus {
 func (s Wohnungsregeln) AbrechnungStrom() bool {
 	h := s.flags()
 	return !s.apartment.Vermietet() || h.StromWeiterberechnen
-}
-
-// AbrechnungWallbox reports whether the Wallbox block stands in the
-// Jahresabrechnung. Eigennutzung: always. Vermietung: only with the flag
-// "Wallbox weiterberechnen".
-func (s Wohnungsregeln) AbrechnungWallbox() bool {
-	h := s.flags()
-	return !s.apartment.Vermietet() || h.WallboxWeiterberechnen
 }
 
 // FixkostenAbschlagMiete reports whether the Fixkosten form shows and reads

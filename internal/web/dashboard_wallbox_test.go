@@ -195,38 +195,10 @@ func TestJahreskarte_WallboxBloeckeJeLadepunkt(t *testing.T) {
 	}
 }
 
-// A charger that is not passed on to its rented Wohnung shows on the card of
-// the owner-occupied one, whichever it is.
-func TestJahreskarte_NichtWeiterberechneteWallboxBeiEigennutzung(t *testing.T) {
-	db := openTestDB(t)
-	wallboxPVAblesungen(t, db, false)
-	for _, eigen := range []int64{1, 2} {
-		dd := mustLoadDashboard(t, db)
-		dd.zugriff = Zugriff{Vermieter: true}
-		dd.WallboxWeiterberechnen = false
-		for i, a := range dd.Apartments {
-			dd.Apartments[i].Status = store.StatusVermietet
-			if a.ID == eigen {
-				dd.Apartments[i].Status = store.StatusEigennutzung
-			}
-		}
-		for apt, want := range map[int64][]string{eigen: {"Wallbox 1", "Wallbox 2"}, 3 - eigen: nil} {
-			card, _ := buildEntityView(dd, nil, apt)
-			var got []string
-			for _, b := range card.Wallboxen {
-				got = append(got, b.Name)
-			}
-			if !slices.Equal(got, want) {
-				t.Errorf("Eigennutzung Wohnung %d, Karte %d: Blöcke = %v, want %v", eigen, apt, got, want)
-			}
-		}
-	}
-}
-
-// Figures that are not the card's own show only with the right "Wallboxen",
-// those of the other Wohnung's charger also with the right for that Wohnung.
+// What no month assigned to a Wohnung is not the card's own figure: it shows
+// only with the right "Wallboxen". The other Wohnung's charger never shows.
 // Without a login only the card of Wohnung 2 is visible by default.
-func TestJahreskarte_FremdeWallboxNurMitRecht(t *testing.T) {
+func TestJahreskarte_NichtZugeordnetNurMitRecht(t *testing.T) {
 	einzelW2 := 15.0
 	for _, c := range []struct {
 		name     string
@@ -235,8 +207,7 @@ func TestJahreskarte_FremdeWallboxNurMitRecht(t *testing.T) {
 		want     []string
 	}{
 		{"Voreinstellung", &einzelW2, "", []string{"Wallbox 2"}},
-		{"Recht Wallboxen", &einzelW2, store.RechtWallboxen, []string{"Wallbox 1", "Wallbox 2"}},
-		{"Recht Wohnung 1", &einzelW2, store.RechtWohnung1, []string{"Wallbox 1", "Wallbox 2"}},
+		{"Recht Wallboxen", &einzelW2, store.RechtWallboxen, []string{"Wallbox 2"}},
 		{"ohne Zuordnung, Voreinstellung", nil, "", nil},
 		{"ohne Zuordnung, Recht Wallboxen", nil, store.RechtWallboxen, []string{"Wallboxen"}},
 		{"ohne Zuordnung, Recht Wohnung 1", nil, store.RechtWohnung1, nil},
@@ -245,7 +216,6 @@ func TestJahreskarte_FremdeWallboxNurMitRecht(t *testing.T) {
 			db := openTestDB(t)
 			wallboxAblesungen(t, db, nil, c.einzelW2, false)
 			dd := mustLoadDashboard(t, db)
-			dd.WallboxWeiterberechnen = false
 			for i, a := range dd.Apartments {
 				dd.Apartments[i].Status = store.StatusVermietet
 				if a.ID == 2 {
@@ -272,8 +242,7 @@ func TestJahreskarte_FremdeWallboxNurMitRecht(t *testing.T) {
 	}
 }
 
-// The blocks of both cards add up to the house-wide Wallboxen card, with and
-// without the pass-on flag. The demo has a first month without assignment and
+// The blocks of both cards add up to the house-wide Wallboxen card. The demo has a first month without assignment and
 // months in which charger 2 takes PV.
 func TestJahreskarte_WallboxBloeckeErgebenHausSumme(t *testing.T) {
 	db := openTestDB(t)
@@ -295,20 +264,17 @@ func TestJahreskarte_WallboxBloeckeErgebenHausSumme(t *testing.T) {
 			pv += pk.K.Strom.PVAnteilWallboxKWh
 		}
 	}
-	for _, weiter := range []bool{true, false} {
-		dd.WallboxWeiterberechnen = weiter
-		var gotEUR, gotKWh, gotPV float64
-		for _, apt := range []int64{1, 2} {
-			card, _ := buildEntityView(dd, nil, apt)
-			for _, b := range card.Wallboxen {
-				gotEUR += b.Segmente[0].Kosten
-				gotKWh += b.Segmente[0].Verbrauch
-				gotPV += b.Segmente[1].Verbrauch
-			}
+	var gotEUR, gotKWh, gotPV float64
+	for _, apt := range []int64{1, 2} {
+		card, _ := buildEntityView(dd, nil, apt)
+		for _, b := range card.Wallboxen {
+			gotEUR += b.Segmente[0].Kosten
+			gotKWh += b.Segmente[0].Verbrauch
+			gotPV += b.Segmente[1].Verbrauch
 		}
-		if math.Abs(gotEUR-eur) > 0.005 || math.Abs(gotKWh-kWh) > 0.001 || math.Abs(gotPV-pv) > 0.001 {
-			t.Errorf("weiterberechnen=%v: Blöcke %.2f EUR %.1f kWh %.1f PV, Haus %.2f EUR %.1f kWh %.1f PV", weiter, gotEUR, gotKWh, gotPV, eur, kWh, pv)
-		}
+	}
+	if math.Abs(gotEUR-eur) > 0.005 || math.Abs(gotKWh-kWh) > 0.001 || math.Abs(gotPV-pv) > 0.001 {
+		t.Errorf("Blöcke %.2f EUR %.1f kWh %.1f PV, Haus %.2f EUR %.1f kWh %.1f PV", gotEUR, gotKWh, gotPV, eur, kWh, pv)
 	}
 }
 

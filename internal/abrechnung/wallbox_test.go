@@ -16,7 +16,7 @@ import (
 // Einspeisung 10 kWh. At 0,22 EUR/kWh and 0,08 EUR/kWh Einspeisung that is per
 // month: Wallbox Wohnung 2 4,40 EUR (20 kWh), Wallbox Wohnung 1 the rest 4,40
 // EUR (20 kWh), PV-Gutschrift 0,80 EUR; per year 52,80 EUR, 52,80 EUR, 9,60 EUR.
-func wallboxDaten(statusW1, statusW2 string, wallboxWeiterberechnen, pvSchalter bool) BerechnungsDaten {
+func wallboxDaten(statusW1, statusW2 string, komplettW1, pvSchalter bool) BerechnungsDaten {
 	d := uebertragDaten(monat(2026, time.October), monat(2026, time.November), nil, nil)
 	for k, p := range d.Pruef.Periods {
 		p.Readings["strom_gesamt"] = 100 * float64(k)
@@ -25,46 +25,45 @@ func wallboxDaten(statusW1, statusW2 string, wallboxWeiterberechnen, pvSchalter 
 		p.Readings[store.MeterKeyWallboxWohnung2] = 20 * float64(k)
 	}
 	for _, m := range d.Fixkosten.Neueste() {
+		m.Eingabe.WallboxKomplettW1 = komplettW1
 		m.Eingabe.PVGutschriftW1 = pvSchalter
 	}
 	d.Pruef.Apartments[0].Status, d.Pruef.Apartments[1].Status = statusW1, statusW2
 	// A rented apartment needs its tenant data, or the Prüfung finds a Mangel.
 	d.Pruef.Apartments[0].MieterName, d.Pruef.Apartments[0].MieterAnschrift = "Paul Beispiel", "Beispielweg 1\n12345 Musterstadt"
-	d.Pruef.Haus.WallboxWeiterberechnen = wallboxWeiterberechnen
 	d.Kosten = verbrauchskostenVon(d)
 	return d
 }
 
-// TestBerechne_Statustabelle runs the table of the Wohnungsstatus (Block
-// "Wallbox" and "PV-Gutschrift" per status, flag and switch) and checks that
-// the Jahressaldo and the Endsaldo of the Monatsverlauf count exactly the
-// shown items: Vorauszahlungen minus Betriebskosten minus Wallbox plus
-// PV-Gutschrift.
+// TestBerechne_Statustabelle runs the Wallbox and PV-Gutschrift per
+// Wohnungsstatus and monthly switch and checks that the Jahressaldo and the
+// Endsaldo of the Monatsverlauf count exactly the shown items:
+// Vorauszahlungen minus Betriebskosten minus Wallbox plus PV-Gutschrift. Each
+// apartment pays what its months assign to it, rented or not (#567); paying
+// nothing means no Wallbox block.
 func TestBerechne_Statustabelle(t *testing.T) {
 	eigen, miete := store.StatusEigennutzung, store.StatusVermietet
 
 	tests := []struct {
-		name           string
-		statusW1       string
-		statusW2       string
-		flag, schalter bool
-		wohnung        int64
-		wantWallbox    bool
-		wantPV         bool
+		name     string
+		statusW1 string
+		statusW2 string
+		komplett bool
+		wohnung  int64
+		monate   float64 // months of charger 1's 4,40 EUR the apartment pays
+		wantPV   bool
 	}{
-		{"Wohnung 2 vermietet, Flag an", eigen, miete, true, true, 2, true, false},
-		{"Wohnung 2 vermietet, Flag aus", eigen, miete, false, true, 2, false, false},
-		{"Wohnung 2 Eigennutzung, Flag aus gilt nicht", eigen, eigen, false, true, 2, true, false},
-		{"Wohnung 1 Eigennutzung, Flag aus, Schalter an", eigen, miete, false, true, 1, true, true},
-		{"Wohnung 1 Eigennutzung, Flag an, Schalter aus", eigen, miete, true, false, 1, true, false},
-		{"Wohnung 1 vermietet, Flag an: Wallbox ja, Gutschrift nie", miete, miete, true, true, 1, true, false},
-		{"Wohnung 1 vermietet, Flag aus: nichts", miete, miete, false, true, 1, false, false},
-		{"beide vermietet, Flag aus: Wohnung 2 ohne Wallbox", miete, miete, false, true, 2, false, false},
-		{"Wohnung 1 vermietet, Wohnung 2 Eigennutzung: Gutschrift folgt Wohnung 1", miete, eigen, false, true, 2, true, false},
+		{"Wohnung 2 vermietet", eigen, miete, false, 2, 1, false},
+		{"Wohnung 2 vermietet, Schalter an: kein Block", eigen, miete, true, 2, 0, false},
+		{"Wohnung 2 Eigennutzung", eigen, eigen, false, 2, 1, false},
+		{"Wohnung 1 Eigennutzung", eigen, miete, false, 1, 1, true},
+		{"Wohnung 1 Eigennutzung, Schalter an: beide Wallboxen", eigen, miete, true, 1, 2, true},
+		{"Wohnung 1 vermietet: Wallbox ja, Gutschrift nie", miete, miete, false, 1, 1, false},
+		{"Wohnung 1 vermietet, Schalter an: beide Wallboxen", miete, miete, true, 1, 2, false},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			d := wallboxDaten(tc.statusW1, tc.statusW2, tc.flag, tc.schalter)
+			d := wallboxDaten(tc.statusW1, tc.statusW2, tc.komplett, true)
 			erg, err := Berechne(d, 2027, GanzesJahr, tc.wohnung)
 			if err != nil || erg.Abrechnung == nil {
 				t.Fatalf("Berechne: err %v, Maengel %v", err, maengelTexte(erg.Pruefung))
@@ -80,11 +79,12 @@ func TestBerechne_Statustabelle(t *testing.T) {
 				// is on. Wohnung 2 has no Zwischenzähler here, so 0.
 				wantSaldo -= 12 * 13.20
 			}
-			if tc.wantWallbox {
-				if ab.Wallbox == nil || ab.Wallbox.Kosten != 52.80 || ab.Wallbox.VerbrauchKWh != 240 {
-					t.Fatalf("Wallbox = %+v, want 240 kWh and 52,80 EUR", ab.Wallbox)
+			jeMonat := tc.monate * 4.40
+			if tc.monate > 0 {
+				if ab.Wallbox == nil || !gleich(ab.Wallbox.Kosten, 12*jeMonat) || ab.Wallbox.VerbrauchKWh != 240*tc.monate {
+					t.Fatalf("Wallbox = %+v, want %v kWh and %.2f EUR", ab.Wallbox, 240*tc.monate, 12*jeMonat)
 				}
-				wantSaldo -= 52.80
+				wantSaldo -= 12 * jeMonat
 			} else if ab.Wallbox != nil {
 				t.Fatalf("Wallbox = %+v, want none", ab.Wallbox)
 			}
@@ -102,14 +102,11 @@ func TestBerechne_Statustabelle(t *testing.T) {
 			}
 			v := ab.Monatsverlauf
 			// Übertrag: November and Dezember 2026, same items per month.
-			wantUebertrag := 0.0
+			wantUebertrag := -2 * jeMonat
 			if tc.wohnung == 2 {
-				wantUebertrag = 2 * (90 - 100)
+				wantUebertrag += 2 * (90 - 100)
 			} else {
 				wantUebertrag -= 2 * 13.20
-			}
-			if tc.wantWallbox {
-				wantUebertrag -= 2 * 4.40
 			}
 			if tc.wantPV {
 				wantUebertrag += 2 * 0.80
@@ -158,7 +155,7 @@ func TestBerechne_EinzelzaehlerInDenAnlagen(t *testing.T) {
 	}
 
 	t.Run("beide Einzelzähler stehen direkt unter Wallboxen", func(t *testing.T) {
-		d := wallboxDaten(store.StatusEigennutzung, store.StatusVermietet, true, false)
+		d := wallboxDaten(store.StatusEigennutzung, store.StatusVermietet, false, false)
 		for _, p := range d.Pruef.Periods {
 			p.Readings[store.MeterKeyWallboxWohnung1] = p.Readings[store.MeterKeyWallboxWohnung2] * 2
 		}
@@ -183,7 +180,7 @@ func TestBerechne_EinzelzaehlerInDenAnlagen(t *testing.T) {
 	})
 
 	t.Run("fehlender Stand wird als fehlend markiert, nicht als 0", func(t *testing.T) {
-		d := wallboxDaten(store.StatusEigennutzung, store.StatusVermietet, true, false)
+		d := wallboxDaten(store.StatusEigennutzung, store.StatusVermietet, false, false)
 		delete(d.Pruef.Periods[2].Readings, store.MeterKeyWallboxWohnung2) // Dezember 2026, the Ausgangsstand of 2027
 		ab := berechne(t, d)
 		if got := spaltenNamen(ab.Zaehlerstaende); !reflect.DeepEqual(got, []string{"Strom gesamt", "Wallboxen", "Wallbox Whg 2", "Wasser gesamt"}) {
@@ -201,7 +198,7 @@ func TestBerechne_EinzelzaehlerInDenAnlagen(t *testing.T) {
 	})
 
 	t.Run("ohne jeden Stand im Zeitraum entfallen die Zeilen", func(t *testing.T) {
-		d := wallboxDaten(store.StatusEigennutzung, store.StatusVermietet, true, false)
+		d := wallboxDaten(store.StatusEigennutzung, store.StatusVermietet, false, false)
 		for _, p := range d.Pruef.Periods {
 			delete(p.Readings, store.MeterKeyWallboxWohnung2)
 		}

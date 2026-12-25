@@ -173,9 +173,8 @@ func stammdatenAusFormular(form url.Values, wohnungen []store.Apartment, kostenp
 	// An unchecked checkbox is simply absent from the form, so a missing
 	// field means "No".
 	flags := store.StammdatenFlags{
-		Umlagefaehig:           make(map[int64]bool, len(kostenpositionen)),
-		StromWeiterberechnen:   form.Get("strom_weiterberechnen") == "1",
-		WallboxWeiterberechnen: form.Get("wallbox_weiterberechnen") == "1",
+		Umlagefaehig:         make(map[int64]bool, len(kostenpositionen)),
+		StromWeiterberechnen: form.Get("strom_weiterberechnen") == "1",
 	}
 	for _, kp := range kostenpositionen {
 		flags.Umlagefaehig[kp.ID] = form.Get("umlagefaehig_"+strconv.FormatInt(kp.ID, 10)) == "1"

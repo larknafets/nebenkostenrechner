@@ -722,10 +722,9 @@ func demoDBFuerSaldoVergleich(t *testing.T) *sql.DB {
 		all[kp.ID] = true
 	}
 	// The Dashboard counts every item, so the Jahressaldo equals its change
-	// only if the Wohnungsstatus table shows every item: Wohnung 2 is rented,
-	// so "Wallbox weiterberechnen" must be on (Wohnung 1 is Eigennutzung).
+	// only if the Abrechnung shows every item.
 	saveStammdaten(t, db, func(s *store.StammdatenSave) {
-		s.Flags = store.StammdatenFlags{Umlagefaehig: all, StromWeiterberechnen: true, WallboxWeiterberechnen: true}
+		s.Flags = store.StammdatenFlags{Umlagefaehig: all, StromWeiterberechnen: true}
 	})
 	return db
 }
@@ -773,7 +772,7 @@ func saveStammdaten(t *testing.T, db *sql.DB, mutate func(s *store.StammdatenSav
 		t.Fatalf("GetHaus: %v", err)
 	}
 	s := store.StammdatenSave{
-		Flags:                   store.StammdatenFlags{StromWeiterberechnen: haus.StromWeiterberechnen, WallboxWeiterberechnen: haus.WallboxWeiterberechnen},
+		Flags:                   store.StammdatenFlags{StromWeiterberechnen: haus.StromWeiterberechnen},
 		HeizungWaermeGewichtung: haus.HeizungWaermeGewichtung,
 		Haus: store.HausDetails{
 			VermieterName: haus.VermieterName, VermieterAnschrift: haus.VermieterAnschrift,

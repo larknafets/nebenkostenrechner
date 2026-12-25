@@ -38,18 +38,18 @@ func TestMonatswerte(t *testing.T) {
 		if len(w) != 3 || w[0].Monat != "2026-01-01" || w[1].Monat != "2026-02-01" || w[2].Monat != "2026-03-01" {
 			t.Fatalf("Monate = %+v", w)
 		}
-		if w[1].Verbrauch != 22 || !w[1].HatVerbrauch {
-			t.Errorf("Februar Verbrauch = %v (%v), want 22 (zwei Ablesungen)", w[1].Verbrauch, w[1].HatVerbrauch)
+		if w[1].Verbrauch != 26 || !w[1].HatVerbrauch {
+			t.Errorf("Februar Verbrauch = %v (%v), want 26 (zwei Ablesungen)", w[1].Verbrauch, w[1].HatVerbrauch)
 		}
 		if w[2].HatVerbrauch {
 			t.Errorf("März hat keine Ablesung, HatVerbrauch = true")
 		}
 	})
-	t.Run("Posten: Wallbox und PV-Gutschrift zählen nur, wenn gewählt", func(t *testing.T) {
+	t.Run("Posten: die PV-Gutschrift zählt nur, wenn gewählt, die Wallbox immer", func(t *testing.T) {
 		ohne := Monatswerte(1, kosten, nil, Posten{})
-		mit := Monatswerte(1, kosten, nil, Posten{Wallbox: true, PVGutschrift: true})
-		if ohne[1].Verbrauch != 22 || ohne[1].Gutschrift != 0 {
-			t.Errorf("ohne Posten: Verbrauch %v, Gutschrift %v, want 22 und 0", ohne[1].Verbrauch, ohne[1].Gutschrift)
+		mit := Monatswerte(1, kosten, nil, Posten{PVGutschrift: true})
+		if ohne[1].Verbrauch != 26 || ohne[1].Gutschrift != 0 {
+			t.Errorf("ohne Posten: Verbrauch %v, Gutschrift %v, want 26 und 0", ohne[1].Verbrauch, ohne[1].Gutschrift)
 		}
 		if mit[1].Verbrauch != 26 || mit[1].Gutschrift != 6 {
 			t.Errorf("mit Posten: Verbrauch %v, Gutschrift %v, want 26 und 6", mit[1].Verbrauch, mit[1].Gutschrift)

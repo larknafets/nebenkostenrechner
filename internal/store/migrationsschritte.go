@@ -330,19 +330,6 @@ func ensureHausDetailsColumns(db *sql.DB) error {
 	return nil
 }
 
-// ensureHausWallboxWeiterberechnenColumn adds the flag "Wallbox
-// weiterberechnen" (#228) to a haus table that predates it. Existing
-// databases get 1 (on), so a rented apartment keeps seeing the Wallbox costs
-// once they are assigned.
-func ensureHausWallboxWeiterberechnenColumn(db *sql.DB) error {
-	has, err := hasColumn(db, "haus", "wallbox_weiterberechnen")
-	if err != nil || has {
-		return err
-	}
-	_, err = db.Exec(`ALTER TABLE haus ADD COLUMN wallbox_weiterberechnen INTEGER NOT NULL DEFAULT 1`)
-	return err
-}
-
 // migrateHeizungGewichtungToHaus moves the Heizungs-Gewichtung from every
 // Ablesung (periods.heizung_waerme_gewichtung) to a single Stammdaten value
 // (haus.heizung_waerme_gewichtung, Issue #162): the contract fixes the
@@ -938,6 +925,34 @@ func migrateMieterRechteInZellen(db *sql.DB) error {
 				return fmt.Errorf("copy mieter right %s: %w", g.recht, err)
 			}
 		}
+	}
+	return tx.Commit()
+}
+
+// dropHausWallboxWeiterberechnen removes the house flag "Wallbox
+// weiterberechnen" (#567). With the flag off and only Wohnung 2 rented, its
+// tenant never paid the Wallbox: the monthly switch "Wallboxen vollständig
+// Wohnung 1" takes that over for all months. A rented Wohnung 1 cannot be
+// spared by the switch, so nothing is converted then. One transaction: the
+// column is the mark that the conversion is still due.
+func dropHausWallboxWeiterberechnen(db *sql.DB) error {
+	has, err := hasColumn(db, "haus", "wallbox_weiterberechnen")
+	if err != nil || !has {
+		return err
+	}
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if _, err := tx.Exec(`UPDATE fixkosten_eingaben SET wallbox_komplett_w1 = 1
+		WHERE EXISTS (SELECT 1 FROM haus WHERE wallbox_weiterberechnen = 0)
+		AND EXISTS (SELECT 1 FROM apartments WHERE id = 2 AND status = ?)
+		AND NOT EXISTS (SELECT 1 FROM apartments WHERE id = 1 AND status = ?)`, StatusVermietet, StatusVermietet); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(`ALTER TABLE haus DROP COLUMN wallbox_weiterberechnen`); err != nil {
+		return err
 	}
 	return tx.Commit()
 }
