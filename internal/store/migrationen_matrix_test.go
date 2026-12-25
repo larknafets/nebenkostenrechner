@@ -76,7 +76,7 @@ func TestOpen_Schema8KopiertMieterRechteInZellen(t *testing.T) {
 		{ZelleNichtAngemeldet, RechtWohnung2, false},
 		{ZelleNichtAngemeldet, RechtWohnung1, true},
 		{ZelleEigene, RechtMiete, true},
-		{ZelleFremde, RechtMiete, false}, // Miete hat keine Zelle fremde
+		{ZelleFremde, RechtMiete, false}, // Miete has no cell "fremde"
 		// never saved: the new default
 		{ZelleEigene, RechtFixkostenAnsehen, true},
 		{ZelleFremde, RechtFixkostenAnsehen, false},
