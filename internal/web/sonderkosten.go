@@ -195,8 +195,9 @@ func handleSonderkostenSpeichern(z *Zugang) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Server side, whatever the form offered: a Mieter writes only Haus or
 		// the own Wohnung, also with "fremde Wohnung" on. Checked before any
-		// validation, so a hidden Objekt never gets a 400 with details.
-		if !sonderkostenErfassbar(z.Zugriff(r), r.FormValue("objekt")) {
+		// validation, so a hidden Objekt never gets a 400 with details. No
+		// Objekt at all is left to the validation, which reports it.
+		if objekt := r.FormValue("objekt"); objekt != "" && !sonderkostenErfassbar(z.Zugriff(r), objekt) {
 			http.Error(w, "Für dieses Objekt darfst du keine Sonderkosten erfassen.", http.StatusForbidden)
 			return
 		}
