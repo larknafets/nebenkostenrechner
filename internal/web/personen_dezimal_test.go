@@ -19,7 +19,7 @@ func TestAblesung_PersonenDezimal_Warmwasseranteil(t *testing.T) {
 	first.Set("reading_date", "2026-10-01")
 	first.Set("monat", "2026-10")
 	w := httptest.NewRecorder()
-	handleCreateAblesung()(w, requestWithDB(formRequest(t, first), db))
+	handleCreateAblesung(newZugang("", nil))(w, requestWithDB(formRequest(t, first), db))
 	if w.Code != http.StatusFound {
 		t.Fatalf("first create status = %d (body: %s)", w.Code, w.Body.String())
 	}
@@ -35,7 +35,7 @@ func TestAblesung_PersonenDezimal_Warmwasseranteil(t *testing.T) {
 		second.Set(key, "11")
 	}
 	w = httptest.NewRecorder()
-	handleCreateAblesung()(w, requestWithDB(formRequest(t, second), db))
+	handleCreateAblesung(newZugang("", nil))(w, requestWithDB(formRequest(t, second), db))
 	if w.Code != http.StatusFound {
 		t.Fatalf("second create status = %d (body: %s)", w.Code, w.Body.String())
 	}

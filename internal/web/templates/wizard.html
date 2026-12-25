@@ -40,18 +40,20 @@
     <div class="grid grid-2">
       <div class="field"><label>Netzbezug 1.8.0 (kWh)</label><input type="number" step="any" name="strom_gesamt" {{if hasReading $.EditReadings "strom_gesamt"}}value="{{inputNumber (index $.EditReadings "strom_gesamt")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "strom_gesamt"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "strom_gesamt"}}"{{end}}><div class="warning" id="warn-strom_gesamt"></div></div>
       <div class="field"><label>Einspeisung 2.8.0 (kWh)</label><input type="number" step="any" name="strom_einspeisung" {{if hasReading $.EditReadings "strom_einspeisung"}}value="{{inputNumber (index $.EditReadings "strom_einspeisung")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "strom_einspeisung"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "strom_einspeisung"}}"{{end}}><div class="warning" id="warn-strom_einspeisung"></div></div>
+      {{if index $.Schreibbar "strom_wohnung2"}}
       <div class="field"><label>Wohnung 2 (kWh)</label><input type="number" step="any" name="strom_wohnung2" {{if hasReading $.EditReadings "strom_wohnung2"}}value="{{inputNumber (index $.EditReadings "strom_wohnung2")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "strom_wohnung2"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "strom_wohnung2"}}"{{end}}><div class="warning" id="warn-strom_wohnung2"></div></div>
+      {{end}}
       <div class="field"><label>Wärmepumpe (kWh)</label><input type="number" step="any" name="strom_waermepumpe" {{if hasReading $.EditReadings "strom_waermepumpe"}}value="{{inputNumber (index $.EditReadings "strom_waermepumpe")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "strom_waermepumpe"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "strom_waermepumpe"}}"{{end}}><div class="warning" id="warn-strom_waermepumpe"></div></div>
       <div class="field"><label>Wallboxen (kWh)</label><input type="number" step="any" name="strom_wallbox" {{if hasReading $.EditReadings "strom_wallbox"}}value="{{inputNumber (index $.EditReadings "strom_wallbox")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "strom_wallbox"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "strom_wallbox"}}"{{end}}><div class="warning" id="warn-strom_wallbox"></div></div>
     </div>
     {{/* Optional Wallbox-Einzelzähler (#224): data-optional keeps them out of the Teilstand progress; data-prev only with a previous reading, never a comparison against 0. */}}
     <div class="grid grid-2" style="margin-left:1.5rem">
-      {{range .EinzelzaehlerFelder}}{{$key := .Key}}
+      {{range .EinzelzaehlerFelder}}{{$key := .Key}}{{if index $.Schreibbar $key}}
       <div class="field"><label>{{.Label}} (kWh)</label><input type="number" step="any" name="{{$key}}" data-optional {{if hasReading $.EditReadings $key}}value="{{inputNumber (index $.EditReadings $key)}}"{{end}} {{if hasReading $.PreviousReadings $key}}data-prev="{{index $.PreviousReadings $key}}"{{end}} {{if hasReading $.OutlierAvg $key}}data-outlier-avg="{{index $.OutlierAvg $key}}"{{end}}><div class="warning" id="warn-{{$key}}"></div></div>
-      {{end}}
+      {{end}}{{end}}
     </div>
     {{/* The switch "Wallboxen vollständig Wohnung 1" is part of the Fixkosteneingabe of the month (#359), the wizard only shows its state. */}}
-    <div class="field" style="margin-left:1.5rem"><div class="muted" id="wallbox-hinweis" data-hinweise="{{.WallboxHinweisJSON}}">{{.WallboxHinweis}}</div></div>
+    {{if .WallboxHinweisSichtbar}}<div class="field" style="margin-left:1.5rem"><div class="muted" id="wallbox-hinweis" data-hinweise="{{.WallboxHinweisJSON}}">{{.WallboxHinweis}}</div></div>{{end}}
   </div>
 
   <div class="c-pane" data-step="2">
@@ -66,7 +68,9 @@
   <div class="c-pane" data-step="3">
     <div class="grid grid-3">
       <div class="field"><label>Gesamt (m³)</label><input type="number" step="any" name="wasser_gesamt" {{if hasReading $.EditReadings "wasser_gesamt"}}value="{{inputNumber (index $.EditReadings "wasser_gesamt")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "wasser_gesamt"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "wasser_gesamt"}}"{{end}}><div class="warning" id="warn-wasser_gesamt"></div></div>
+      {{if index $.Schreibbar "wasser_wohnung2"}}
       <div class="field"><label>Wohnung 2 (m³)</label><input type="number" step="any" name="wasser_wohnung2" {{if hasReading $.EditReadings "wasser_wohnung2"}}value="{{inputNumber (index $.EditReadings "wasser_wohnung2")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "wasser_wohnung2"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "wasser_wohnung2"}}"{{end}}><div class="warning" id="warn-wasser_wohnung2"></div></div>
+      {{end}}
       <div class="field"><label>Warmwasseraufbereitung (m³)</label><input type="number" step="any" name="wasser_warmwasseraufbereitung" {{if hasReading $.EditReadings "wasser_warmwasseraufbereitung"}}value="{{inputNumber (index $.EditReadings "wasser_warmwasseraufbereitung")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "wasser_warmwasseraufbereitung"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "wasser_warmwasseraufbereitung"}}"{{end}}><div class="warning" id="warn-wasser_warmwasseraufbereitung"></div></div>
     </div>
   </div>

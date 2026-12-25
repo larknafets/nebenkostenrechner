@@ -33,14 +33,14 @@ func routen(z *Zugang, version, buildDate string) []route {
 		// Creating a reading is a Recht of its own, so a Mieter or a visitor
 		// can be allowed to record a reading (Ticket #129).
 		{http.MethodGet, "/ablesungen/neu", Braucht(store.RechtAblesungAnlegen), handleWizardForm(z)},
-		{http.MethodPost, "/ablesungen", Braucht(store.RechtAblesungAnlegen), handleCreateAblesung()},
+		{http.MethodPost, "/ablesungen", Braucht(store.RechtAblesungAnlegen), handleCreateAblesung(z)},
 		{http.MethodPost, "/ablesungen/import", NurVermieter, handleImportCSV()},
 		{http.MethodGet, "/ablesungen/{id}", Braucht(store.RechtAblesungenAnsehen), handleAblesungDetail(z)},
 		// Completing a Teilstand needs only the Recht to create a reading,
 		// just as creating it did (Ticket #130). A complete reading stays
 		// for the Vermieter. A missing id answers 404 before the check.
 		{http.MethodGet, "/ablesungen/{id}/bearbeiten", AnlegenOderVermieter, handleEditWizardForm(z)},
-		{http.MethodPost, "/ablesungen/{id}", AnlegenOderVermieter, handleUpdateAblesung()},
+		{http.MethodPost, "/ablesungen/{id}", AnlegenOderVermieter, handleUpdateAblesung(z)},
 		{http.MethodPost, "/ablesungen/{id}/loeschen", NurVermieter, handleDeleteAblesung()},
 
 		// Offen: every role sees its own Dashboard, what the cards show

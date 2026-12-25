@@ -62,6 +62,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Fixkosten-Detailseite: Die Spalten „Wohnung 1“ und „Wohnung 2“ der Positionstabelle samt Summenzeile und die Einstellungen „Wallboxen vollständig Wohnung 1“ und „PV-Gutschrift Wohnung 1“ erscheinen nur noch mit dem Recht für diese Wohnung. Vorher sahen Mieter:innen und Gäste ohne Anmeldung alle Beträge beider Wohnungen auch ohne Recht (#521, #542).
 - Fixkosten-Liste: Die Spalte „Summe“ einer Wohnung erscheint nur noch mit dem Recht für diese Wohnung. Vorher sahen Mieter:innen und Gäste ohne Anmeldung die Summen beider Wohnungen auch ohne Recht. Die Vermieter:in sieht weiter alle (#521, #543).
 - Anmeldung: Die Drosselung (10 Fehlversuche pro Minute) zählt jeden Versuch vor der Prüfung des Kennworts. Vorher konnten gleichzeitige Anfragen das Limit umgehen. Ein erfolgreicher Versuch nimmt nur sich selbst zurück und setzt den Zähler nicht zurück (#547).
+- Ablesung anlegen und Teilstand vervollständigen: Mieter:innen können nur Zähler der eigenen Wohnung und des Hauses eintragen, auch wenn sie mit „fremde Wohnung“ die andere Wohnung sehen. Der Assistent bietet fremde Zähler nicht an, zeigt dafür keine Vorwerte oder Warnungen und das Wallbox-Häkchen samt Hinweis nur für sichtbare Wohnungen. Ein von Hand gesendetes Formular mit fremdem Zähler lehnt der Server ab, bestehende Stände der anderen Wohnung bleiben beim Speichern erhalten. Vorher durfte jede Person mit dem Recht alle Zähler beider Wohnungen schreiben (#530, #552).
 
 ## Wartung
 

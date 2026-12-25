@@ -159,7 +159,7 @@ func TestAblesung_OhnePreiseAnlegenAendernVervollstaendigen(t *testing.T) {
 	form.Set("strompreis", "9")
 	form.Set("personen_1", "7")
 	w := httptest.NewRecorder()
-	handleCreateAblesung()(w, requestWithDB(formRequest(t, form), db))
+	handleCreateAblesung(newZugang("", nil))(w, requestWithDB(formRequest(t, form), db))
 	if w.Code != http.StatusFound {
 		t.Fatalf("anlegen: status = %d, want 302 (body: %s)", w.Code, w.Body.String())
 	}
@@ -179,7 +179,7 @@ func TestAblesung_OhnePreiseAnlegenAendernVervollstaendigen(t *testing.T) {
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.SetPathValue("id", strconv.FormatInt(latest.ID, 10))
 	w = httptest.NewRecorder()
-	handleUpdateAblesung()(w, requestWithDB(req, db))
+	handleUpdateAblesung(newZugang("", nil))(w, requestWithDB(req, db))
 	if w.Code != http.StatusFound {
 		t.Fatalf("ändern: status = %d, want 302 (body: %s)", w.Code, w.Body.String())
 	}
@@ -187,7 +187,7 @@ func TestAblesung_OhnePreiseAnlegenAendernVervollstaendigen(t *testing.T) {
 	// Complete a Teilstand: a form with only date and month, then the rest.
 	teil := url.Values{"reading_date": {"2026-12-01"}, "monat": {"2026-12"}}
 	w = httptest.NewRecorder()
-	handleCreateAblesung()(w, requestWithDB(formRequest(t, teil), db))
+	handleCreateAblesung(newZugang("", nil))(w, requestWithDB(formRequest(t, teil), db))
 	if w.Code != http.StatusFound {
 		t.Fatalf("Teilstand anlegen: status = %d (body: %s)", w.Code, w.Body.String())
 	}
@@ -202,7 +202,7 @@ func TestAblesung_OhnePreiseAnlegenAendernVervollstaendigen(t *testing.T) {
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.SetPathValue("id", strconv.FormatInt(open.ID, 10))
 	w = httptest.NewRecorder()
-	handleUpdateAblesung()(w, requestWithDB(req, db))
+	handleUpdateAblesung(newZugang("", nil))(w, requestWithDB(req, db))
 	if w.Code != http.StatusFound {
 		t.Fatalf("vervollständigen: status = %d (body: %s)", w.Code, w.Body.String())
 	}
