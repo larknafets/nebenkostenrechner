@@ -625,6 +625,11 @@ type fixkostenDetailApartment struct {
 	Vermietet    bool
 	MieteErfasst bool
 	Miete        float64
+	// Einmalzahlung is set only when the handler decided the viewer may see
+	// it (#561); otherwise it stays zero and the template never gets it.
+	Einmalzahlung float64
+	// HatEinmalzahlung is true for a visible Einmalzahlung of the row.
+	HatEinmalzahlung bool
 }
 
 // fixkostenDetailPosition is one cost position's row on the detail view.
@@ -676,6 +681,8 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 		for i, p := range erg.Positionen {
 			positionen[i] = fixkostenDetailPosition{Label: p.Label, LogikLabel: calc.LogikLabels[p.Logik]}
 		}
+		wirksam := store.WirksameEinmalzahlung(eingabe, apartments)
+		var einmalzahlungSpalte bool
 		for _, ap := range sichtbareWohnungen(zugriff, apartments) {
 			// Only the row of a visible apartment, matched by id (#541).
 			w := fixkostenDetailApartment{
@@ -686,6 +693,13 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 			}
 			if w.Vermietet {
 				w.Miete, w.MieteErfasst = eingabe.Miete[ap.ID]
+			}
+			// The Einmalzahlung is decided here: the Vermieter sees it always,
+			// anybody else with the right Einmalzahlung for this apartment
+			// (the Wohnungsrecht is given by the visible row).
+			if v, ok := wirksam[ap.ID]; ok && zugriff.Darf(store.RechtEinmalzahlung, ap.ID) {
+				w.Einmalzahlung, w.HatEinmalzahlung = v, true
+				einmalzahlungSpalte = true
 			}
 			wohnungen = append(wohnungen, w)
 			spalten = append(spalten, ap.Name)
@@ -717,6 +731,8 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 			Haekchen      []fixkostenDetailHaekchen
 			Spalten       []string
 			Summen        []float64
+			// EinmalzahlungSpalte is true if a visible row has one.
+			EinmalzahlungSpalte bool
 		}{
 			navData:       z.NavData(r),
 			Aktuell:       "fixkosten-detail",
@@ -729,6 +745,8 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 			Positionen:    positionen,
 			Spalten:       spalten,
 			Summen:        summen,
+
+			EinmalzahlungSpalte: einmalzahlungSpalte,
 		}
 		data.Preise, data.Haekchen = buildFixkostenDetailPreise(eingabe, func(id int64) bool {
 			_, ok := sichtbareWohnungPerID(zugriff, apartments, id)
