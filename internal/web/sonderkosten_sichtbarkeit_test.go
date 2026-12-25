@@ -2,6 +2,7 @@ package web
 
 import (
 	"net/http"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -200,5 +201,17 @@ func TestSonderkostenListe_FremdeAnZeigtPostenAberBietetNichtAn(t *testing.T) {
 	i := strings.Index(body, `id="sk-objekt"`)
 	if sel := body[i : i+strings.Index(body[i:], "</select>")]; strings.Contains(sel, `value="wohnung2"`) {
 		t.Error("Maske bietet fremde Wohnung 2 an")
+	}
+}
+
+// The Objekt check runs before the validation: an unwritable Objekt is 403
+// even when the form is otherwise invalid.
+func TestSonderkostenErfassen_ObjektVorValidierung(t *testing.T) {
+	mux, c := skSichtbarMux(t)
+	for _, wer := range []string{"gast", "mieter1"} {
+		w := postSonderkosten(t, mux, c[wer], url.Values{"objekt": {"wohnung2"}})
+		if w.Code != http.StatusForbidden {
+			t.Errorf("%s: status = %d, want 403", wer, w.Code)
+		}
 	}
 }
