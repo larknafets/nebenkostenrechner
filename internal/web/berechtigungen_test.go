@@ -414,6 +414,7 @@ func TestRechte_TeilstandVervollstaendigenBrauchtAnlegen(t *testing.T) {
 // apartment on, the foreign one off, Wärmepumpe as Haus-Recht on.
 func TestRechte_DashboardMieterJeBeziehung(t *testing.T) {
 	mux, db := rechteMux(t)
+	setStatus(t, db, 1, store.StatusEigennutzung) // the demo rents out both Wohnungen
 	mieter := loginCookies(t, mux, "mieter_wohnung1", "mieter")
 	zeige := func() string { return getMitCookies(t, mux, "/dashboard", mieter).Body.String() }
 
