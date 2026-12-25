@@ -111,7 +111,7 @@ _Avoid_: Mieter:in (ohne Wohnung), Haus-Login
 Ein Recht ohne Bezug zu einer Wohnung (Wärmepumpe, Wallboxen, PV-Anlage, Ablesungen, Stammdaten, Fixkosten ansehen, Sonderkosten). Die Matrix hat zwei Zellen: Nicht angemeldet und ein Häkchen für alle Angemeldeten, die Unterspalte "fremde Wohnung" ist ein Strich.
 
 **Wohnungs-Recht**:
-Ein Recht, das an eine Wohnung hängt (Wohnung 1, Wohnung 2, Miete). Die Matrix hat drei Zellen: Nicht angemeldet, Angemeldet mit eigener Wohnung, Angemeldet mit fremder Wohnung. Welche gilt, hängt von der Beziehung der Rolle zur Wohnung des Gegenstands ab.
+Ein Recht, das an eine Wohnung hängt (Wohnung 1, Wohnung 2, Miete, Einmalzahlung). Die Matrix hat drei Zellen: Nicht angemeldet, Angemeldet mit eigener Wohnung, Angemeldet mit fremder Wohnung. Welche gilt, hängt von der Beziehung der Rolle zur Wohnung des Gegenstands ab.
 
 ## Heizung & Warmwasser
 
@@ -231,6 +231,7 @@ _Avoid_: Abschlag ohne "Nebenkosten"-Präfix (zu unspezifisch), Vorauszahlung
 Ein optionaler Betrag je vermieteter Wohnung (Tabelle `einmalzahlungen`), an der Fixkosteneingabe für den Monat erfasst, in dem gezahlt wurde. Positiv ist eine Einzahlung der Mieter:in (wie ein Abschlag), negativ eine Auszahlung an die Mieter:in. Gedacht für den Ausgleich eines Saldos aus einem Vorjahr.
 Format wie der Abschlag (negativ erlaubt), aber nie vorbelegt und kein Pflichtfeld: ein leeres Feld oder 0 (nach Rundung auf 2 Stellen) löscht den gespeicherten Wert, fehlt das Feld ganz, bleibt er. Ein fehlender Eintrag zählt als 0. Die Betragsprüfung ist dieselbe wie bei den anderen Zahlenfeldern (endlich, höchstens 1.000.000).
 Nur bei Status Vermietung: Bei Eigennutzung gibt es kein Feld, ein gespeicherter Wert zählt nirgends, bleibt aber unverändert in der Datenbank und gilt wieder, sobald die Wohnung vermietet ist. Die Regel steht an einer Stelle im Code (`store.WirksameEinmalzahlung`).
+Sichtbarkeit: Die Vermieter:in sieht die Einmalzahlung immer. Nicht angemeldete und Mieter:innen sehen sie im Fixkosten-Detail nur, wenn die Zelle des Wohnungs-Rechts "Einmalzahlung" für ihre Beziehung zur Wohnung (Nicht angemeldet, eigene, fremde) und das Wohnungsrecht dieser Wohnung an sind, Standard überall aus. Grenze: Die Wirkung im Saldo (Dashboard) bleibt für jeden sichtbar, der das Dashboard sieht, und wer den Abschlag kennt, kann den Betrag daraus ableiten. Die Berechtigung verbirgt nur die direkte Anzeige.
 _Avoid_: Sonderzahlung, Nachzahlung (so heißt das Ergebnis einer Abrechnung)
 
 **Miete**:
