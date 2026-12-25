@@ -28,7 +28,7 @@ func stammdatenSeite(t *testing.T, mux *http.ServeMux, cookies []*http.Cookie) s
 func TestStammdaten_BerechtigungenNurFuerDenVermieter(t *testing.T) {
 	mux := rollenMux(t, "geheim", "mieter")
 	vermieter := loginCookies(t, mux, "vermieter", "geheim")
-	mieter := loginCookies(t, mux, "mieter", "mieter")
+	mieter := loginCookies(t, mux, "mieter_wohnung1", "mieter")
 
 	voll := stammdatenSeite(t, mux, vermieter)
 	if !strings.Contains(voll, `id="berechtigungen"`) {
@@ -171,7 +171,7 @@ func TestStammdaten_OhneTabelleLiestKeineBerechtigungen(t *testing.T) {
 func rechteMux(t *testing.T) (*http.ServeMux, *sql.DB) {
 	t.Helper()
 	t.Setenv("VERMIETER_PASSWORD", "geheim")
-	t.Setenv("MIETER_PASSWORD", "mieter")
+	t.Setenv("MIETER_WOHNUNG1_PASSWORD", "mieter")
 	db := openTestDB(t)
 	if err := store.SeedDemoData(db, time.Date(2026, time.October, 15, 0, 0, 0, 0, time.UTC)); err != nil {
 		t.Fatalf("SeedDemoData: %v", err)
@@ -194,7 +194,7 @@ func rollenCookies(t *testing.T, mux *http.ServeMux) map[string][]*http.Cookie {
 	t.Helper()
 	return map[string][]*http.Cookie{
 		"nicht angemeldet": nil,
-		"mieter":           loginCookies(t, mux, "mieter", "mieter"),
+		"mieter":           loginCookies(t, mux, "mieter_wohnung1", "mieter"),
 		"vermieter":        loginCookies(t, mux, "vermieter", "geheim"),
 	}
 }

@@ -154,7 +154,7 @@ func TestSonderkostenImport_FormularNurFuerVermieterBeiLeererListe(t *testing.T)
 	if body := getMitCookies(t, mux, "/sonderkosten", v).Body.String(); !strings.Contains(body, `action="/sonderkosten/import"`) {
 		t.Error("Vermieter:in sieht das Import-Formular nicht")
 	}
-	m := loginCookies(t, mux, "mieter", "mieter")
+	m := loginCookies(t, mux, "mieter_wohnung1", "mieter")
 	if w := postSonderkostenImport(t, mux, m, skKopf+"\n"); w.Code == http.StatusFound || w.Code == http.StatusBadRequest {
 		t.Errorf("Mieter:in erreicht den Import (status %d)", w.Code)
 	}
