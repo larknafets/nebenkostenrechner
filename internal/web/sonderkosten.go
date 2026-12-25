@@ -314,7 +314,7 @@ func handleSonderkostenListe(z *Zugang) http.HandlerFunc {
 			FixMonate    []string // months ("YYYY-MM") with a Fixkosteneingabe, for the Personen option
 		}{
 			navData: z.NavData(r), Aktuell: "sonderkosten", sonderkostenListe: liste,
-			Aufstellung: baueSonderkostenAufstellung(alle, filter),
+			Aufstellung: baueSonderkostenAufstellung(alle, filter).nurObjekte(func(o string) bool { return sonderkostenSichtbar(zg, o) }),
 			Jahr:        filter.Jahr, AlleJahre: filter.AlleJahre, Jahre: jahre,
 			Arten: store.SonderkostenArten, Art: filter.Art, Objekte: sonderkostenObjekteFuer(func(o string) bool { return sonderkostenSichtbar(zg, o) }), Objekt: filter.Objekt, HatEintraege: len(alle) > 0,
 			NeuMonat: heute.Format("2006-01"), FixMonate: fixMonate,
