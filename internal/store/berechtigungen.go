@@ -46,8 +46,8 @@ const (
 	// ZelleEigene is "Angemeldet, eigene Wohnung". For a Haus-Recht it is the
 	// one checkbox for every logged-in Mieter:in.
 	ZelleEigene Zelle = "angemeldet_eigene"
-	// ZelleFremde is "Angemeldet, fremde Wohnung". A Haus-Recht has no such
-	// cell: it is always false and never stored.
+	// ZelleFremde is "Angemeldet, fremde Wohnung". A Haus-Recht and a right with
+	// NurEigene have no such cell: it is always false and never stored.
 	ZelleFremde Zelle = "angemeldet_fremde"
 )
 
@@ -55,8 +55,9 @@ const (
 var Zellen = []Zelle{ZelleNichtAngemeldet, ZelleEigene, ZelleFremde}
 
 // RechtInfo describes one right: its label, its kind and the default per
-// Zelle. A Wohnungs-Recht (Wohnung 1, Wohnung 2, Miete, Einmalzahlung) has three cells, a
-// Haus-Recht two (Nicht angemeldet and one for all logged in).
+// Zelle. A Wohnungs-Recht (Wohnung 1, Wohnung 2, Miete, Einmalzahlung) belongs
+// to an apartment and has three cells, or two with NurEigene. A Haus-Recht has
+// two (Nicht angemeldet and one for all logged in).
 type RechtInfo struct {
 	Recht Recht
 	Label string
@@ -89,7 +90,7 @@ var Rechte = []RechtInfo{
 	{RechtSonderkostenErfassen, "Sonderkosten erfassen", false, false, false, false, false},
 }
 
-// IstWohnungsRecht reports whether recht is a Wohnungs-Recht (three cells).
+// IstWohnungsRecht reports whether recht is a Wohnungs-Recht.
 // An unknown right is none.
 func IstWohnungsRecht(recht Recht) bool {
 	for _, i := range Rechte {
@@ -114,8 +115,8 @@ func WohnungRecht(apartmentID int64) (recht Recht, ok bool) {
 	return recht, ok
 }
 
-// Hat reports whether the right exists in the cell: a Haus-Recht has no cell
-// "fremde Wohnung".
+// Hat reports whether the right exists in the cell: a Haus-Recht and a right
+// with NurEigene have no cell "fremde Wohnung".
 func (i RechtInfo) Hat(z Zelle) bool {
 	return z != ZelleFremde || (i.Wohnung && !i.NurEigene)
 }
@@ -185,8 +186,7 @@ func getBerechtigungen(q querier) (Berechtigungen, error) {
 	return b, rows.Err()
 }
 
-// istZelle reports whether the right has a cell z (a Haus-Recht has no
-// "fremde").
+// istZelle reports whether the right has a cell z (see RechtInfo.Hat).
 func istZelle(z Zelle, recht Recht) bool {
 	for _, i := range Rechte {
 		if i.Recht == recht {

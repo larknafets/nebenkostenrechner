@@ -76,8 +76,9 @@ func TestDashboard_EinmalzahlungBalkenNurMitRecht(t *testing.T) {
 		sicht bool
 	}{
 		{"Vermieter", zugangMit(RolleVermieter), true},
-		{"Mieter ohne Recht", zugangMit(store.RolleMieter, store.RechtWohnung2), false},
-		{"Mieter mit Recht", zugangMit(store.RolleMieter, store.RechtWohnung2, store.RechtEinmalzahlung), true},
+		{"eigene Wohnung ohne Recht", mieterVon(2, store.RechtWohnung2), false},
+		{"eigene Wohnung mit Recht", mieterVon(2, store.RechtWohnung2, store.RechtEinmalzahlung), true},
+		{"fremde Wohnung mit Recht", mieterVon(1, store.RechtWohnung2, store.RechtEinmalzahlung), false},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			body := dashboardHTMLMitAuth(t, db, tt.a)
@@ -88,4 +89,9 @@ func TestDashboard_EinmalzahlungBalkenNurMitRecht(t *testing.T) {
 			}
 		})
 	}
+}
+
+// mieterVon is the Zugang of the Mieter of the given apartment.
+func mieterVon(wohnung int64, rechte ...store.Recht) *Zugang {
+	return NewZugang(festeRolle{rolle: store.RolleMieter, sitz: true, wohnung: wohnung}, matrixAus{b: berechtigtMit(store.RolleMieter, rechte...)})
 }
