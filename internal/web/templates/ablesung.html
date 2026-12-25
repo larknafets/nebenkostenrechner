@@ -22,8 +22,10 @@
   <p><strong>Ablesedatum:</strong> {{deDatum .Period.ReadingDate}}</p>
   <p><strong>Zeitraum:</strong> {{if .ZeitraumStart}}{{deDatum .ZeitraumStart}} – {{deDatum .Period.ReadingDate}}{{else}}bis {{deDatum .Period.ReadingDate}} (keine Vorperiode){{end}}</p>
   <p><strong>Abrechnungsmonat:</strong> {{if .MonatErfasst}}{{.MonatLabel}}{{else}}<span class="text-warning">noch offen</span>{{end}}</p>
+  {{if .SiehtW1}}
   <p><strong>Wallboxen vollständig Wohnung 1:</strong> {{if .Fix.Vorhanden}}{{if .Fix.WallboxKomplettW1}}Ja{{else}}Nein{{end}}{{else}}<span class="text-warning">Fixkosten fehlen</span>{{end}}</p>
   <p><strong>PV-Gutschrift Wohnung 1:</strong> {{if .Fix.Vorhanden}}{{if .Fix.PVGutschriftW1}}Ja{{else}}Nein{{end}}{{else}}<span class="text-warning">Fixkosten fehlen</span>{{end}}</p>
+  {{end}}
   <p><strong>Preise:</strong>
     {{if .Fix.Vorhanden}}{{range $i, $p := .Fix.Preise}}{{if $i}} · {{end}}{{$p.Label}} {{if $p.Erfasst}}{{dePreis $p.Wert}}&nbsp;{{$p.Einheit}}{{else}}<span class="muted">nicht erfasst</span>{{end}}{{end}}
     {{if .KannFixkostenAnsehen}}<a href="{{.Base}}/fixkosten/{{.Fix.EingabeID}}">Fixkosten ansehen</a>{{end}}
@@ -40,6 +42,7 @@
     </tbody>
   </table>
 
+  {{if .Apartments}}
   <table class="letzte" style="margin-top:1rem">
     <thead><tr><th>Wohnung</th><th>Wohnungsgröße</th></tr></thead>
     <tbody>
@@ -48,6 +51,7 @@
       {{end}}
     </tbody>
   </table>
+  {{end}}
 
   {{if .Kaskade}}
   <h3 style="margin-top:1.25rem">Stromverbrauch und PV-Zuteilung</h3>
@@ -77,54 +81,58 @@
   <table class="letzte">
     <thead><tr><th>Position</th><th>Menge</th><th>Kosten</th></tr></thead>
     <tbody>
-      <tr><td>Wohnung 1</td><td>{{de2 .Strom.W1RestKWh}}&nbsp;kWh</td><td><strong>{{deEUR .Strom.KostenW1}}&nbsp;EUR</strong></td></tr>
-      <tr><td>Wohnung 2</td><td>{{de2 .Strom.W2AnteilKWh}}&nbsp;kWh</td><td><strong>{{deEUR .Strom.KostenW2}}&nbsp;EUR</strong></td></tr>
+      {{if .SiehtW1}}<tr><td>Wohnung 1</td><td>{{de2 .Strom.W1RestKWh}}&nbsp;kWh</td><td><strong>{{deEUR .Strom.KostenW1}}&nbsp;EUR</strong></td></tr>{{end}}
+      {{if .SiehtW2}}<tr><td>Wohnung 2</td><td>{{de2 .Strom.W2AnteilKWh}}&nbsp;kWh</td><td><strong>{{deEUR .Strom.KostenW2}}&nbsp;EUR</strong></td></tr>{{end}}
       <tr><td>Wärmepumpe (Basis Heizungskosten)</td><td>{{de2 .Strom.WPAnteilKWh}}&nbsp;kWh</td><td><strong>{{deEUR .Strom.KostenWPGesamtUnrounded}}&nbsp;EUR</strong></td></tr>
       <tr><td>Wallboxen</td><td>{{de2 .Strom.WallboxAnteilKWh}}&nbsp;kWh</td><td><strong>{{deEUR .Strom.KostenWallbox}}&nbsp;EUR</strong></td></tr>
       {{if .Strom.WallboxVerteilt}}
-      <tr><td style="padding-left:1.5rem">davon Wohnung 1</td><td>{{de2 .Strom.WallboxW1KWh}}&nbsp;kWh</td><td>{{deEUR .Strom.KostenWallboxW1}}&nbsp;EUR</td></tr>
-      <tr><td style="padding-left:1.5rem">davon Wohnung 2</td><td>{{de2 .Strom.WallboxW2KWh}}&nbsp;kWh</td><td>{{deEUR .Strom.KostenWallboxW2}}&nbsp;EUR</td></tr>
+      {{if .SiehtW1}}<tr><td style="padding-left:1.5rem">davon Wohnung 1</td><td>{{de2 .Strom.WallboxW1KWh}}&nbsp;kWh</td><td>{{deEUR .Strom.KostenWallboxW1}}&nbsp;EUR</td></tr>{{end}}
+      {{if .SiehtW2}}<tr><td style="padding-left:1.5rem">davon Wohnung 2</td><td>{{de2 .Strom.WallboxW2KWh}}&nbsp;kWh</td><td>{{deEUR .Strom.KostenWallboxW2}}&nbsp;EUR</td></tr>{{end}}
       {{end}}
     </tbody>
   </table>
   {{if not .Strom.WallboxVerteilt}}
   <p class="muted">Die Wallbox-Kosten sind keiner Wohnung zugeordnet (weder Schalter "Wallboxen vollständig Wohnung 1" noch Einzelzähler Wallbox Wohnung 2 mit Verbrauch), sie bleiben informativ.</p>
   {{end}}
-  {{if .Strom.WallboxEinzelAuffaellig}}
+  {{if and .Strom.WallboxEinzelAuffaellig .SiehtW1 .SiehtW2}}
   <p class="text-warning">Plausibilität Wallbox-Einzelzähler: Die Summe der Einzelzähler ({{de2 .Strom.WallboxEinzelSumme}}&nbsp;kWh) weicht um mehr als 5&nbsp;% oder 2&nbsp;kWh vom Verbrauch des Zwischenzählers Wallboxen ab. Bitte die Zählerstände prüfen, die Berechnung bleibt davon unberührt.</p>
   {{end}}
   {{end}}
 
+  {{if or .SiehtW1 .SiehtW2}}
   <h3 style="margin-top:1.25rem">Wasserkosten</h3>
   {{if .KostenNote}}
   <p class="muted">{{.KostenNote}}</p>
   {{else if .Wasser}}
   <table class="letzte">
-    <thead><tr><th></th><th>Wohnung 1</th><th>Wohnung 2</th></tr></thead>
+    <thead><tr><th></th>{{if .SiehtW1}}<th>Wohnung 1</th>{{end}}{{if .SiehtW2}}<th>Wohnung 2</th>{{end}}</tr></thead>
     <tbody>
-      <tr><td>Personen</td><td>{{de .Wasser.PersonenW1}}</td><td>{{de .Wasser.PersonenW2}}</td></tr>
-      <tr><td>Warmwasseraufbereitung-Anteil</td><td>{{de2 .Wasser.WWAnteilW1}}&nbsp;m³</td><td>{{de2 .Wasser.WWAnteilW2}}&nbsp;m³</td></tr>
-      <tr><td>Frischwasser</td><td>{{de2 .Wasser.FrischwasserW1}}&nbsp;m³</td><td>{{de2 .Wasser.FrischwasserW2}}&nbsp;m³</td></tr>
-      <tr><td>Abwasser</td><td>{{de2 .Wasser.AbwasserW1}}&nbsp;m³</td><td>{{de2 .Wasser.AbwasserW2}}&nbsp;m³</td></tr>
-      <tr><td><strong>Kosten Frischwasser</strong></td><td><strong>{{deEUR .Wasser.KostenFrischwasserW1}}&nbsp;EUR</strong></td><td><strong>{{deEUR .Wasser.KostenFrischwasserW2}}&nbsp;EUR</strong></td></tr>
-      <tr><td><strong>Kosten Abwasser</strong></td><td><strong>{{deEUR .Wasser.KostenAbwasserW1}}&nbsp;EUR</strong></td><td><strong>{{deEUR .Wasser.KostenAbwasserW2}}&nbsp;EUR</strong></td></tr>
+      <tr><td>Personen</td>{{if .SiehtW1}}<td>{{de .Wasser.PersonenW1}}</td>{{end}}{{if .SiehtW2}}<td>{{de .Wasser.PersonenW2}}</td>{{end}}</tr>
+      <tr><td>Warmwasseraufbereitung-Anteil</td>{{if .SiehtW1}}<td>{{de2 .Wasser.WWAnteilW1}}&nbsp;m³</td>{{end}}{{if .SiehtW2}}<td>{{de2 .Wasser.WWAnteilW2}}&nbsp;m³</td>{{end}}</tr>
+      <tr><td>Frischwasser</td>{{if .SiehtW1}}<td>{{de2 .Wasser.FrischwasserW1}}&nbsp;m³</td>{{end}}{{if .SiehtW2}}<td>{{de2 .Wasser.FrischwasserW2}}&nbsp;m³</td>{{end}}</tr>
+      <tr><td>Abwasser</td>{{if .SiehtW1}}<td>{{de2 .Wasser.AbwasserW1}}&nbsp;m³</td>{{end}}{{if .SiehtW2}}<td>{{de2 .Wasser.AbwasserW2}}&nbsp;m³</td>{{end}}</tr>
+      <tr><td><strong>Kosten Frischwasser</strong></td>{{if .SiehtW1}}<td><strong>{{deEUR .Wasser.KostenFrischwasserW1}}&nbsp;EUR</strong></td>{{end}}{{if .SiehtW2}}<td><strong>{{deEUR .Wasser.KostenFrischwasserW2}}&nbsp;EUR</strong></td>{{end}}</tr>
+      <tr><td><strong>Kosten Abwasser</strong></td>{{if .SiehtW1}}<td><strong>{{deEUR .Wasser.KostenAbwasserW1}}&nbsp;EUR</strong></td>{{end}}{{if .SiehtW2}}<td><strong>{{deEUR .Wasser.KostenAbwasserW2}}&nbsp;EUR</strong></td>{{end}}</tr>
     </tbody>
   </table>
   {{end}}
+  {{end}}
 
+  {{if or .SiehtW1 .SiehtW2}}
   <h3 style="margin-top:1.25rem">Heizungskosten (70/30-Split)</h3>
   {{if .KostenNote}}
   <p class="muted">{{.KostenNote}}</p>
   {{else if .Heizung}}
   <table class="letzte">
-    <thead><tr><th></th><th>Wohnung 1</th><th>Wohnung 2</th></tr></thead>
+    <thead><tr><th></th>{{if .SiehtW1}}<th>Wohnung 1</th>{{end}}{{if .SiehtW2}}<th>Wohnung 2</th>{{end}}</tr></thead>
     <tbody>
-      <tr><td>Wärmeverbrauch</td><td>{{de2 .Heizung.WaermeW1MWh}}&nbsp;MWh</td><td>{{de2 .Heizung.WaermeW2MWh}}&nbsp;MWh</td></tr>
-      <tr><td>Wohnungsgröße</td><td>{{de .Heizung.QMW1}}&nbsp;m²</td><td>{{de .Heizung.QMW2}}&nbsp;m²</td></tr>
-      <tr><td>Wärmepumpe-Strom (Heizung + Warmwasser)</td><td>{{de2 .Heizung.WPAnteilW1KWh}}&nbsp;kWh</td><td>{{de2 .Heizung.WPAnteilW2KWh}}&nbsp;kWh</td></tr>
-      <tr><td><strong>Kosten Heizung/Warmwasser</strong></td><td><strong>{{deEUR .Heizung.KostenHeizungW1}}&nbsp;EUR</strong></td><td><strong>{{deEUR .Heizung.KostenHeizungW2}}&nbsp;EUR</strong></td></tr>
+      <tr><td>Wärmeverbrauch</td>{{if .SiehtW1}}<td>{{de2 .Heizung.WaermeW1MWh}}&nbsp;MWh</td>{{end}}{{if .SiehtW2}}<td>{{de2 .Heizung.WaermeW2MWh}}&nbsp;MWh</td>{{end}}</tr>
+      <tr><td>Wohnungsgröße</td>{{if .SiehtW1}}<td>{{de .Heizung.QMW1}}&nbsp;m²</td>{{end}}{{if .SiehtW2}}<td>{{de .Heizung.QMW2}}&nbsp;m²</td>{{end}}</tr>
+      <tr><td>Wärmepumpe-Strom (Heizung + Warmwasser)</td>{{if .SiehtW1}}<td>{{de2 .Heizung.WPAnteilW1KWh}}&nbsp;kWh</td>{{end}}{{if .SiehtW2}}<td>{{de2 .Heizung.WPAnteilW2KWh}}&nbsp;kWh</td>{{end}}</tr>
+      <tr><td><strong>Kosten Heizung/Warmwasser</strong></td>{{if .SiehtW1}}<td><strong>{{deEUR .Heizung.KostenHeizungW1}}&nbsp;EUR</strong></td>{{end}}{{if .SiehtW2}}<td><strong>{{deEUR .Heizung.KostenHeizungW2}}&nbsp;EUR</strong></td>{{end}}</tr>
     </tbody>
   </table>
+  {{end}}
   {{end}}
 
   <h3 style="margin-top:1.25rem">Einspeisevergütung (PV)</h3>
@@ -135,7 +143,7 @@
     <tbody>
       <tr><td>Einspeisung</td><td>{{de2 .Einspeisung.EinspeisungKWh}}&nbsp;kWh</td></tr>
       <tr><td><strong>Ertrag</strong></td><td><strong>{{deEUR .Einspeisung.Ertrag}}&nbsp;EUR</strong></td></tr>
-      {{if .Fix.PVGutschriftW1}}<tr><td>Davon PV-Gutschrift Wohnung 1</td><td>{{deEUR .Einspeisung.Ertrag}}&nbsp;EUR</td></tr>{{end}}
+      {{if and .Fix.PVGutschriftW1 .SiehtW1}}<tr><td>Davon PV-Gutschrift Wohnung 1</td><td>{{deEUR .Einspeisung.Ertrag}}&nbsp;EUR</td></tr>{{end}}
     </tbody>
   </table>
   {{end}}
