@@ -940,6 +940,21 @@ func dropHausWallboxWeiterberechnen(db *sql.DB) error {
 	if err != nil || !has {
 		return err
 	}
+	return wandleWallboxFlagUm(db)
+}
+
+// wandleWallboxFlagUm converts the flag and drops its column. Two processes
+// can both pass the column check above (see alterSonderkosten): if the column
+// is gone after a failure, the other one was first and the step is done.
+func wandleWallboxFlagUm(db *sql.DB) (err error) {
+	defer func() {
+		if err == nil {
+			return
+		}
+		if noch, e := hasColumn(db, "haus", "wallbox_weiterberechnen"); e == nil && !noch {
+			err = nil
+		}
+	}()
 	tx, err := db.Begin()
 	if err != nil {
 		return err

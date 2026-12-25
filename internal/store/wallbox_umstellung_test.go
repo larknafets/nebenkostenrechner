@@ -87,3 +87,11 @@ func TestOpen_WallboxFlagUmstellung(t *testing.T) {
 		})
 	}
 }
+
+// Two processes opening the same old database both pass the column check, the
+// second one then finds the column gone: the work is done, not an error.
+func TestWandleWallboxFlagUm_ZweiterStart(t *testing.T) {
+	if err := wandleWallboxFlagUm(openTestDB(t)); err != nil {
+		t.Errorf("conversion after another process did it: %v", err)
+	}
+}
