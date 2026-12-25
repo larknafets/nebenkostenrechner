@@ -101,6 +101,7 @@ Dasselbe Kennwort gilt für das ganze Haus.
 
 **Login für Mieter:innen**:
 Die Anmeldung als Mieter:in einer Wohnung mit dem Kennwort dieser Wohnung (`MIETER_WOHNUNG1_PASSWORD`, `MIETER_WOHNUNG2_PASSWORD`). Jedes Login gehört zu genau einer Wohnung, ein Haus-Login gibt es nicht mehr. Es gibt ihn nur, wenn das Kennwort der Wohnung und das der Vermieter:innen gesetzt sind.
+Nicht zu verwechseln mit den **Angaben zu den Mieter:innen** (Name, Anschrift je Wohnung, siehe Wohnungsstatus).
 
 **Mieter:in Wohnung N**:
 Die Rolle einer Person, die sich mit dem Kennwort von Wohnung 1 oder Wohnung 2 angemeldet hat. Ihre **eigene Wohnung** ist die Wohnung des Logins, die andere ist die **fremde Wohnung**. Ein Browser hat immer genau eine Rolle.
@@ -111,7 +112,6 @@ Ein Recht ohne Bezug zu einer Wohnung (Wärmepumpe, Wallboxen, PV-Anlage, Ablesu
 
 **Wohnungs-Recht**:
 Ein Recht, das an eine Wohnung hängt (Wohnung 1, Wohnung 2, Miete). Die Matrix hat drei Zellen: Nicht angemeldet, Angemeldet mit eigener Wohnung, Angemeldet mit fremder Wohnung. Welche gilt, hängt von der Beziehung der Rolle zur Wohnung des Gegenstands ab.
-Nicht zu verwechseln mit den **Angaben zu den Mieter:innen** (Name, Anschrift je Wohnung, siehe Wohnungsstatus).
 
 ## Heizung & Warmwasser
 
