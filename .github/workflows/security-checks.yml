@@ -117,7 +117,7 @@ jobs:
 
           - Geändert: die \`go\`-Zeile in \`go.mod\` (${current} nach ${latest}) und eine Wartungszeile im Changelog.
           - CI läuft für diesen PR nicht von selbst (ein Bot-PR startet keine Workflows). Zum Starten den PR schließen und wieder öffnen.
-          - Nicht automatisch: Merge und Release. Der Linter-Pin in \`ci.yml\` bleibt, die Minor-Version ist dieselbe.
+          - Nicht automatisch: Merge und Release. Der Linter-Pin in \`.golangci-lint-version\` bleibt, die Minor-Version ist dieselbe.
           EOF
           gh pr create --base main --head "$branch" --title "$title" --body-file body.md
 
