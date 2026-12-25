@@ -137,11 +137,12 @@ func TestFixkostenFormular_UnvollstaendigeEingabeLaesstSichVervollstaendigen(t *
 }
 
 func TestFixkostenDetail_ZeigtPreiseUndHaekchen(t *testing.T) {
+	// The switches belong to Wohnung 1, so every role needs its Wohnungsrecht
+	// to see them (#542).
 	zugaenge := map[string]*Zugang{
-		"nicht angemeldet": newZugang("", nil),
-		"mieter": NewZugang(festeRolle{rolle: store.RolleMieter},
-			matrixAus{b: berechtigtMit(store.RolleMieter, store.RechtFixkostenAnsehen)}),
-		"vermieter": newZugang("pw", nil),
+		"nicht angemeldet": zugangMit(store.RolleNichtAngemeldet, store.RechtWohnung1),
+		"mieter":           zugangMit(store.RolleMieter, store.RechtFixkostenAnsehen, store.RechtWohnung1),
+		"vermieter":        zugangMit(RolleVermieter),
 	}
 	for name, z := range zugaenge {
 		t.Run(name, func(t *testing.T) {

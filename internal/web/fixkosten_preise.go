@@ -97,7 +97,7 @@ type fixkostenDetailHaekchen struct {
 	An    bool
 }
 
-func buildFixkostenDetailPreise(f *store.FixkostenEingabeDetails) ([]fixkostenDetailPreis, []fixkostenDetailHaekchen) {
+func buildFixkostenDetailPreise(f *store.FixkostenEingabeDetails, sichtbar func(wohnungID int64) bool) ([]fixkostenDetailPreis, []fixkostenDetailHaekchen) {
 	preise := make([]fixkostenDetailPreis, 0, len(store.Preise))
 	for _, p := range store.Preise {
 		row := fixkostenDetailPreis{Label: p.Label, Einheit: p.Einheit}
@@ -108,6 +108,10 @@ func buildFixkostenDetailPreise(f *store.FixkostenEingabeDetails) ([]fixkostenDe
 	}
 	haekchen := make([]fixkostenDetailHaekchen, 0, len(store.Switches))
 	for _, s := range store.Switches {
+		// A switch of an apartment the role may not see stays out (#542).
+		if !sichtbar(s.WohnungID) {
+			continue
+		}
 		haekchen = append(haekchen, fixkostenDetailHaekchen{Label: s.Label, An: *s.FixkostenDetail(f)})
 	}
 	return preise, haekchen

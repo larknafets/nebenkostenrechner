@@ -590,8 +590,9 @@ type fixkostenDetailApartment struct {
 type fixkostenDetailPosition struct {
 	Label      string
 	LogikLabel string
-	KostenW1   float64
-	KostenW2   float64
+	// Kosten holds one amount per visible apartment, in the order of
+	// Spalten of the page.
+	Kosten []float64
 }
 
 func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
@@ -624,18 +625,16 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 			allItems[i] = fixkostenListItem{ID: m.Eingabe.ID, Label: store.MonatLabel(m.Eingabe.Monat)}
 		}
 
-		positionen := make([]fixkostenDetailPosition, 0, len(erg.Positionen))
-		for _, p := range erg.Positionen {
-			positionen = append(positionen, fixkostenDetailPosition{
-				Label:      p.Label,
-				LogikLabel: calc.LogikLabels[p.Logik],
-				KostenW1:   p.KostenW1,
-				KostenW2:   p.KostenW2,
-			})
-		}
-
 		wohnungen := make([]fixkostenDetailApartment, 0, len(apartments))
 		zugriff := z.Zugriff(r)
+		// Columns, Summenzeile and switches follow the visible apartments,
+		// matched by id (#542).
+		var spalten []string
+		var summen []float64
+		positionen := make([]fixkostenDetailPosition, len(erg.Positionen))
+		for i, p := range erg.Positionen {
+			positionen[i] = fixkostenDetailPosition{Label: p.Label, LogikLabel: calc.LogikLabels[p.Logik]}
+		}
 		for _, kandidat := range apartments {
 			// Only the row of a visible apartment, matched by id (#541).
 			ap, sichtbar := sichtbareWohnungPerID(zugriff, apartments, kandidat.ID)
@@ -652,6 +651,11 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 				w.Miete, w.MieteErfasst = eingabe.Miete[ap.ID]
 			}
 			wohnungen = append(wohnungen, w)
+			spalten = append(spalten, ap.Name)
+			summen = append(summen, erg.KostenFor(ap.ID))
+			for i, p := range erg.Positionen {
+				positionen[i].Kosten = append(positionen[i].Kosten, p.KostenFor(ap.ID))
+			}
 		}
 
 		v := calc.KostenAus(ds)
@@ -674,8 +678,8 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 			Positionen    []fixkostenDetailPosition
 			Preise        []fixkostenDetailPreis
 			Haekchen      []fixkostenDetailHaekchen
-			KostenW1      float64
-			KostenW2      float64
+			Spalten       []string
+			Summen        []float64
 		}{
 			navData:       z.NavData(r),
 			Aktuell:       "fixkosten-detail",
@@ -686,10 +690,13 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 			AllEingaben:   allItems,
 			Wohnungen:     wohnungen,
 			Positionen:    positionen,
-			KostenW1:      erg.KostenW1,
-			KostenW2:      erg.KostenW2,
+			Spalten:       spalten,
+			Summen:        summen,
 		}
-		data.Preise, data.Haekchen = buildFixkostenDetailPreise(eingabe)
+		data.Preise, data.Haekchen = buildFixkostenDetailPreise(eingabe, func(id int64) bool {
+			_, ok := sichtbareWohnungPerID(zugriff, apartments, id)
+			return ok
+		})
 
 		if err := fixkostenDetailTemplate.ExecuteTemplate(w, "layout", data); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
