@@ -16,7 +16,7 @@ import (
 // kannZaehlerSchreiben reports whether z may write the reading of meter key.
 // A house meter (no apartment) is always allowed once the gate let the
 // request through. An apartment meter needs that apartment to be visible and,
-// for a Mieter, to be the own one.
+// for anyone but the Vermieter, to be the own one (the Gast has none).
 func (z Zugriff) kannZaehlerSchreiben(key string) bool {
 	m, ok := store.MeterByKey(key)
 	if !ok {
@@ -28,7 +28,7 @@ func (z Zugriff) kannZaehlerSchreiben(key string) bool {
 	if !z.Sichtbar(wohnungEntitaet(m.ApartmentID)) {
 		return false
 	}
-	return z.Rolle != store.RolleMieter || z.Wohnung == m.ApartmentID
+	return z.Vermieter || z.Wohnung == m.ApartmentID
 }
 
 // schreibbareZaehler lists the meter keys z may write.

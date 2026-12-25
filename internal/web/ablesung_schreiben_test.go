@@ -154,3 +154,34 @@ func TestWizard_NurSichtbareZaehlerUndWallboxHinweis(t *testing.T) {
 		t.Error("Feld waerme_wohnung1 für Mieter 2")
 	}
 }
+
+func TestAblesungAnlegen_GastSchreibtKeineWohnungszaehler(t *testing.T) {
+	b := berechtigtMit(store.RolleNichtAngemeldet, store.RechtAblesungAnlegen,
+		store.RechtAblesungenAnsehen, store.RechtWohnung2)
+	gast := NewZugang(festeRolle{rolle: store.RolleNichtAngemeldet}, matrixAus{b: b})
+	for _, k := range []string{"strom_wohnung2", "wasser_wohnung2", "waerme_wohnung2"} {
+		t.Run(k, func(t *testing.T) {
+			db := openTestDB(t)
+			w := httptest.NewRecorder()
+			form := teilFormular(map[string]string{"strom_gesamt": "5", k: "7"})
+			handleCreateAblesung(gast)(w, requestWithDB(formRequest(t, form), db))
+			if w.Code != http.StatusForbidden {
+				t.Fatalf("status = %d, want 403 (body: %s)", w.Code, w.Body.String())
+			}
+			if all, _ := store.AllPeriods(db); len(all) != 0 {
+				t.Errorf("AllPeriods = %d, want 0", len(all))
+			}
+		})
+	}
+}
+
+func TestAblesungAnlegen_VermieterSchreibtWohnungszaehler(t *testing.T) {
+	vermieter := NewZugang(festeRolle{rolle: RolleVermieter, sitz: true}, matrixAus{b: store.Berechtigungen{}})
+	db := openTestDB(t)
+	w := httptest.NewRecorder()
+	form := teilFormular(map[string]string{"strom_gesamt": "5", "strom_wohnung2": "7"})
+	handleCreateAblesung(vermieter)(w, requestWithDB(formRequest(t, form), db))
+	if w.Code != http.StatusFound {
+		t.Fatalf("status = %d, want 302 (body: %s)", w.Code, w.Body.String())
+	}
+}
