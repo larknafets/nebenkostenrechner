@@ -87,9 +87,9 @@ func formText(form url.Values, name string) string {
 }
 
 // berechtigungZeile is one row of the Berechtigungen table on /stammdaten: a
-// right with its checkbox state per cell. A Haus-Recht has one checkbox for
-// all logged in (Eigene, spanning both sub-columns) and a dash for "fremde
-// Wohnung" (Wohnung false).
+// right with its checkbox state per cell. A Haus-Recht has one checkbox in the
+// sub-column "eigene Wohnung" that stands for all logged in, and a dash in the
+// sub-column "fremde Wohnung" (Wohnung false), as the spec words it.
 type berechtigungZeile struct {
 	Recht           string
 	Label           string
