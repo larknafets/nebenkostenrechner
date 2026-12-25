@@ -61,6 +61,7 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Fehlerkorrekturen
 
+- Stammdaten: Die Auswahlknöpfe der Heizung/Warmwasser-Gewichtung sind wieder rund. Vorher waren sie zu einem Oval und zu Strichen gequetscht.
 - Abrechnung: Vorgewählt wird nicht mehr ein Zukunftsjahr, nur weil es einzelne Einträge hat (z. B. Fixkosten für Januar des nächsten Jahres). Vorher zeigte die Seite dann „Abrechnung nicht möglich“ mit lauter scheinbar fehlenden Daten (#510).
 - Abrechnung: Die Wohnung wählst du jetzt in einem Auswahlfeld „Wohnung“ unter „Jahr“ und sie wirkt wie Jahr und Zeitraum erst mit „Anzeigen“. Vorher sahen die Wohnungs-Schaltflächen wie ein Umschalter aus und sendeten sofort ab. „Anzeigen“ und „Drucken“ stehen jetzt linksbündig (#512, #518).
 - Abrechnung: Prozentwerte in der Spalte „Anteil“ stehen jetzt als ganze Zahl, kaufmännisch gerundet (z. B. „100 %“ statt „100,4 %“). Beträge, Summen und Saldo bleiben unverändert (#513, #531).
