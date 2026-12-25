@@ -265,8 +265,9 @@ Wechselt die Berechnungslogik einer Position im Zeitraum, gibt es je zusammenhä
 Eine Position, für die die abgerechnete Wohnung nichts zahlt (z. B. voll der anderen Wohnung zugerechnet), erscheint nicht.
 
 **Übertrag Vorjahre**:
-Der Saldo (Nebenkostenabschlag minus Kosten nach Abrechnungs-Logik) aller Monate vom Startmonat bis zum Monat vor dem Zeitraum der Jahresabrechnung, Anfangswert des kumulierten Saldos der Monatstabelle.
+Der Saldo (Nebenkostenabschlag plus **Einmalzahlung** minus Kosten nach Abrechnungs-Logik) aller Monate vom Startmonat bis zum Monat vor dem Zeitraum der Jahresabrechnung, Anfangswert des kumulierten Saldos der Monatstabelle.
 Startmonat ist der spätere von "Mieter:innen seit" (nur bei Vermietung) und dem Monat der ersten Ablesung.
+Er geht immer in das **Ergebnis** ein. Ein bezahlter früherer Saldo ist als Einmalzahlung zu erfassen, sonst bleibt er im Übertrag stehen (die Tabelle nennt das neben der Zeile).
 Hat ein Monat dieses Bereichs einen Mangel, ist er nicht berechenbar und entfällt mit Hinweis.
 Nicht der Dashboard-Saldo: Der zählt auch nicht umlagefähige Positionen.
 Im Code `abrechnung.Berechne` (`internal/abrechnung/berechnung.go`): Übertrag und Jahresabrechnung falten ihre Monate gleich (`calc.Monatswerte`) und summieren mit `calc.Verlauf`, der Übertrag ist dessen Startwert.
@@ -276,11 +277,17 @@ _Avoid_: Vortrag, Saldovortrag
 Ein nummerierter Teil des Anhangs der Jahresabrechnung (1 Verteilerschlüssel bis 7 Zählerstände, 8 Sonderkosten nur mit umlegbaren Sonderkosten), aufgelistet auf Seite 1 und im Druck nicht umbrechend. Anlage 7 steht allein im Querformat, Anlage 8 folgt dahinter.
 
 **Jahressaldo**:
-Vorauszahlungen (Nebenkostenabschläge des Abrechnungszeitraums, ein fehlender zählt als 0) minus die Betriebskosten der Jahresabrechnung minus den Strom der Wohnung minus die Wallbox plus die PV-Gutschrift, jeweils nur, wenn der Posten laut Tabelle unter **Wohnungsstatus** in der Abrechnung steht.
-Der Übertrag Vorjahre zählt dieselben Posten.
-Positiv Guthaben, negativ Nachzahlung, null Ausgeglichen.
-Nicht der fortlaufend kumulierte Saldo des Dashboards, aber bei lückenlosen Daten und lauter umlagefähigen Positionen gleich dessen Änderung über das Jahr.
+Der Saldo des Abrechnungszeitraums allein, ohne Übertrag: Vorauszahlungen (Nebenkostenabschläge des Zeitraums, ein fehlender zählt als 0) plus die **Einmalzahlung** des Zeitraums minus die Betriebskosten der Jahresabrechnung minus den Strom der Wohnung minus die Wallbox plus die PV-Gutschrift, jeweils nur, wenn der Posten laut Tabelle unter **Wohnungsstatus** in der Abrechnung steht.
+Er ist kein eigener Wert der Abrechnung mehr und steht nirgends auf der Seite: Das **Ergebnis** oben ist der Endsaldo.
+Er ist die Änderung des Saldos über den Zeitraum (Endsaldo minus Übertrag Vorjahre) und bei lückenlosen Daten und lauter umlagefähigen Positionen gleich der Änderung des Dashboard-Saldos über das Jahr.
 _Avoid_: Jahresergebnis
+
+**Ergebnis** (der Jahresabrechnung):
+Der Saldo oben auf der Abrechnung (Guthaben, Nachzahlung oder Ausgeglichen): der Endsaldo der Monatstabelle, also derselbe Wert wie in ihrer Summenzeile. Er umfasst den **Übertrag Vorjahre**, alle Vorauszahlungen und **Einmalzahlungen** des Zeitraums, die Kosten und die PV-Gutschrift, die Saldoberechnung neben dem Ergebnis listet diese Posten.
+Ein bezahlter früherer Saldo gleicht den Übertrag nur aus, wenn er als Einmalzahlung erfasst ist.
+Ist der Übertrag nicht berechenbar, zeigt das Ergebnis "nicht berechenbar" mit dem Grund, ohne Zahlungsaufforderung (Frist, Bankverbindung).
+Im Code `Jahresabrechnung.Saldo` (nil bei nicht berechenbarem Übertrag) und `Monatsverlauf.Endsaldo` (`internal/abrechnung/berechnung.go`), die Saldoreihe `calc.Saldoverlauf` (`internal/calc/saldoverlauf.go`).
+_Avoid_: Jahressaldo (so heißt der Saldo des Zeitraums ohne Übertrag)
 
 **Guthaben / Nachzahlung**:
 Der fortlaufend seit Erfassungsbeginn kumulierte Saldo aus Nebenkostenabschlag minus Fixkosten minus Verbräuche einer Wohnung (kein Reset zum Jahreswechsel).
