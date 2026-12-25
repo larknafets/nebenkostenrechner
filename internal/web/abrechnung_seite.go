@@ -198,7 +198,9 @@ func handleAbrechnung(z *Zugang, jahrJetzt func() int) http.HandlerFunc {
 		data.Erstellt = time.Now().Format("2006-01-02")
 		if ab := data.Ergebnis.Abrechnung; ab != nil {
 			data.Von, data.Bis = ab.Zeitraum.Von.Format("2006-01-02"), ab.Zeitraum.Bis.Format("2006-01-02")
-			data.SaldoText = saldoText(ab.Saldo)
+			if ab.Saldo != nil {
+				data.SaldoText = saldoText(ab.Saldo)
+			}
 			data.GewichtungWaerme = int(math.Round(ab.Gewichtung * 100))
 			data.GewichtungFlaeche = 100 - data.GewichtungWaerme
 			data.Hinweise = abrechnungHinweise(ab, data.Eigennutzung)
@@ -232,7 +234,9 @@ func abrechnungHinweise(ab *abr.Jahresabrechnung, eigennutzung bool) []string {
 		return nil
 	}
 	var out []string
-	if ab.Saldo.Nachzahlung() {
+	// Without a Ergebnis (Übertrag not calculable) there is no Nachzahlung to
+	// demand, so no Frist.
+	if ab.Saldo != nil && ab.Saldo.Nachzahlung() {
 		frist := time.Date(ab.Zeitraum.Bis.Year()+1, ab.Zeitraum.Bis.Month()+1, 0, 0, 0, 0, 0, time.UTC)
 		out = append(out, fmt.Sprintf("Frist: Die Abrechnung muss den Mieter:innen bis zum %s zugehen, sonst ist eine Nachforderung ausgeschlossen (§ 556 Abs. 3 BGB).", frist.Format("02.01.2006")))
 	}

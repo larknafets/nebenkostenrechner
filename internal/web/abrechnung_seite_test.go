@@ -484,26 +484,28 @@ func TestAbrechnungSeite_VerteilerschluesselJeZeile(t *testing.T) {
 }
 
 // TestAbrechnungSeite_Monatsverlauf checks that the Monatsverlauf (Anlage 4)
-// is rendered with its rows, the sum row and the Jahressaldo.
+// is rendered with its rows and the sum row, without a second "Jahressaldo".
 func TestAbrechnungSeite_Monatsverlauf(t *testing.T) {
 	mux := demoMux(t)
 	_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
 
 	mustContain(t, body,
 		"<h3>Anlage 4: Monatsverlauf und Saldo</h3>",
-		`data-l="Saldo kumuliert"`, "davon Jahressaldo", "Januar 2025", "Dezember 2025",
+		`data-l="Saldo kumuliert"`, "Januar 2025", "Dezember 2025",
 		"sowie der Strom Wohnung 2")
 	// The Monatsverlauf is directly followed by the Heizung Anlage.
 	if strings.Index(body, "Anlage 4: Monatsverlauf") > strings.Index(body, "Anlage 5: Heizung") {
 		t.Error("Anlage 4 steht nicht vor Anlage 5")
 	}
-	// The last cumulative balance is the Jahressaldo of the Saldoberechnung
-	// (no carry-over yet), so the page shows it twice in the table.
+	mustNotContain(t, body, "Jahressaldo")
+	// The Ergebnis is the Endsaldo including the Übertrag from 2023 and 2024
+	// (#558), so the page shows it in the Ergebnis on top, in the
+	// Saldoberechnung and in the sum row of the table.
 	// The demo data has PV self-consumption in summer, which lowers the grid draw.
 	// The Warmwasser split of the months with one person in Wohnung 2 in the
 	// Ablesung now follows the two persons of their Fixkosteneingabe (#359).
-	if got := strings.Count(body, "- 318,34"); got < 2 {
-		t.Errorf("Jahressaldo - 318,34 € erscheint %d Mal, want at least 2 (Saldoberechnung and Monatsverlauf)", got)
+	if got := strings.Count(body, "564,47"); got < 3 {
+		t.Errorf("Endsaldo - 564,47 € erscheint %d Mal, want at least 3 (Ergebnis, Saldoberechnung, Summenzeile)", got)
 	}
 }
 

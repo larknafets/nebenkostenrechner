@@ -176,7 +176,10 @@ type MonatZeile struct {
 	// Gutschrift is the PV-Gutschrift of the month (#228), 0 if it is not
 	// part of this Abrechnung.
 	Gutschrift float64
-	// Saldo is the running balance (Abschlag plus Gutschrift minus costs)
+	// Einmalzahlung is the one-off payment of the month, counted in the
+	// balance like an Abschlag.
+	Einmalzahlung float64
+	// Saldo is the running balance (Abschlag plus Einmalzahlung plus Gutschrift minus costs)
 	// from the first month of the period; positive Guthaben, negative
 	// Nachzahlung.
 	Saldo float64
@@ -190,7 +193,10 @@ type Monatsverlauf struct {
 	Uebertrag Uebertrag
 	// Fixkosten, Verbrauch and Abschlag are the column sums of the period,
 	// Endsaldo the balance of the last month (including the Übertrag).
-	Fixkosten, Verbrauch, Abschlag, Gutschrift, Endsaldo float64
+	Fixkosten, Verbrauch, Abschlag, Gutschrift, Einmalzahlung, Endsaldo float64
+	// HatEinmalzahlung is true if a month of the period or of the Übertrag
+	// has an Einmalzahlung: only then the table shows its column.
+	HatEinmalzahlung bool
 }
 
 // Uebertrag is the "Übertrag Vorjahre" of the Monatsverlauf: the
@@ -211,6 +217,13 @@ type Uebertrag struct {
 	// a Mangel in a month before the period, or a "Mieter seit" after the
 	// start of the period.
 	Hinweis string
+	// NichtBerechenbar is true if a Mangel in a month before the period
+	// stops the carry-over (Hinweis names it). The Endsaldo, and so the
+	// Saldo of the Abrechnung, is then unknown.
+	NichtBerechenbar bool
+	// HatEinmalzahlung is true if a summed month has an Einmalzahlung (it is
+	// part of Betrag).
+	HatEinmalzahlung bool
 }
 
 // Jahresabrechnung is the computed Jahresabrechnung of one apartment and year.
@@ -246,10 +259,15 @@ type Jahresabrechnung struct {
 	// Vorauszahlungen is the sum of the Nebenkostenabschläge of the period
 	// (a month without a recorded Abschlag counts as 0).
 	Vorauszahlungen float64
-	// Saldo is Vorauszahlungen minus Betriebskosten minus the passed-on
-	// electricity minus Wallbox plus PV-Gutschrift, exactly the items shown:
-	// positive Guthaben, negative Nachzahlung. Not the cumulative balance of
-	// the Dashboard.
+	// Einmalzahlungen is the sum of the Einmalzahlungen of the period, a
+	// separate item beside the Vorauszahlungen.
+	Einmalzahlungen float64
+	// Saldo is the Ergebnis: the Endsaldo of the Monatsverlauf, so
+	// Vorauszahlungen plus Einmalzahlungen plus PV-Gutschrift minus
+	// Betriebskosten, Strom and Wallbox, plus the Übertrag Vorjahre:
+	// positive Guthaben, negative Nachzahlung. It is nil if the Übertrag
+	// cannot be calculated (Monatsverlauf.Uebertrag.NichtBerechenbar). Not the
+	// cumulative balance of the Dashboard, which counts every item.
 	Saldo *calc.AbschlagSaldo
 
 	// Anhang data.
@@ -323,6 +341,7 @@ func Berechne(d BerechnungsDaten, jahr int, bereich Monatsbereich, apartmentID i
 	for _, m := range f.monate {
 		if fm, ok := f.fixkosten[m]; ok {
 			ab.Vorauszahlungen += fm.Eingabe.Abschlag[apartmentID]
+			ab.Einmalzahlungen += store.WirksameEinmalzahlung(fm.Eingabe, apartments)[apartmentID]
 		}
 	}
 	for _, kp := range kostenpositionen {
@@ -406,23 +425,17 @@ func Berechne(d BerechnungsDaten, jahr int, bereich Monatsbereich, apartmentID i
 	}
 	ab.Betriebskosten = calc.Round2(ab.Betriebskosten)
 	ab.Vorauszahlungen = calc.Round2(ab.Vorauszahlungen)
-	// The Jahressaldo is one period of the same fold the Monatsverlauf uses.
-	periode := calc.SaldoMonat{Abschlag: ab.Vorauszahlungen, Kosten: ab.Betriebskosten}
-	if ab.Strom != nil {
-		periode.Kosten += ab.Strom.Kosten
-	}
-	if ab.Wallbox != nil {
-		periode.Kosten += ab.Wallbox.Kosten
-	}
-	if ab.PVGutschrift != nil {
-		periode.Gutschrift = ab.PVGutschrift.Betrag
-	}
-	_, jahressaldo := calc.Saldoverlauf(0, []calc.SaldoMonat{periode})
-	ab.Saldo = calc.NewAbschlagSaldo(jahressaldo)
+	ab.Einmalzahlungen = calc.Round2(ab.Einmalzahlungen)
 
+	// The Ergebnis is the Endsaldo of the Monatsverlauf, which starts at the
+	// Übertrag: there is no second balance beside it.
 	uebertrag := berechneUebertrag(d, z, apartment, p)
 	ab.Monatsverlauf = f.verlauf(uebertrag.Betrag)
 	ab.Monatsverlauf.Uebertrag = uebertrag
+	ab.Monatsverlauf.HatEinmalzahlung = ab.Monatsverlauf.HatEinmalzahlung || uebertrag.HatEinmalzahlung
+	if !uebertrag.NichtBerechenbar {
+		ab.Saldo = calc.NewAbschlagSaldo(ab.Monatsverlauf.Endsaldo)
+	}
 	ab.Verbrauch = verbrauchUebersicht(periods, meters, f.imBereich, apartmentID)
 	ab.Zaehlerstaende = zaehlerstaende(periods, meters, f.imBereich, apartmentID)
 	ab.Bezugsgroessen = bezugsgroessen(apartments)
@@ -477,7 +490,7 @@ func faltMonate(d BerechnungsDaten, von, bis time.Time, apartmentID int64, s sto
 	var fixkosten []calc.MonatsFixkosten
 	for _, m := range f.monate {
 		if fm, ok := f.fixkosten[m]; ok {
-			fixkosten = append(fixkosten, calc.MonatsFixkosten{Monat: m, Ergebnis: fm.Ergebnis, Abschlag: fm.Eingabe.Abschlag})
+			fixkosten = append(fixkosten, calc.MonatsFixkosten{Monat: m, Ergebnis: fm.Ergebnis, Abschlag: fm.Eingabe.Abschlag, Einmalzahlung: store.WirksameEinmalzahlung(fm.Eingabe, d.Pruef.Apartments)})
 		}
 	}
 	umlagefaehig := map[string]bool{}
@@ -555,14 +568,14 @@ func berechneUebertrag(d BerechnungsDaten, z Zeitraum, apartment store.Apartment
 				erster = m
 			}
 		}
-		return Uebertrag{Hinweis: "Übertrag nicht berechenbar: " + erster.Text}
+		return Uebertrag{Hinweis: "Übertrag nicht berechenbar: " + erster.Text, NichtBerechenbar: true}
 	}
 
 	v := faltMonate(d, start, letzter, apartment.ID, p).verlauf(0)
 	if len(v.Zeilen) == 0 {
 		return Uebertrag{} // only the month of the Ausgangsstand, no costs yet
 	}
-	return Uebertrag{Vorhanden: true, Betrag: v.Endsaldo, Von: v.Zeilen[0].Monat, Bis: v.Zeilen[len(v.Zeilen)-1].Monat}
+	return Uebertrag{Vorhanden: true, Betrag: v.Endsaldo, Von: v.Zeilen[0].Monat, Bis: v.Zeilen[len(v.Zeilen)-1].Monat, HatEinmalzahlung: v.HatEinmalzahlung}
 }
 
 // verlauf builds the Monatsverlauf (Anlage 4), its balance starting at
@@ -574,13 +587,15 @@ func (f monatsfaltung) verlauf(uebertrag float64) Monatsverlauf {
 	zeilen, endsaldo := calc.Verlauf(uebertrag, f.werte)
 	v := Monatsverlauf{Endsaldo: endsaldo}
 	for _, z := range zeilen {
-		v.Zeilen = append(v.Zeilen, MonatZeile{Monat: z.Monat, Verbrauch: z.Verbrauch, Fixkosten: z.Fixkosten, Abschlag: z.Abschlag, Gutschrift: z.Gutschrift, Saldo: z.Saldo})
+		v.Zeilen = append(v.Zeilen, MonatZeile{Monat: z.Monat, Verbrauch: z.Verbrauch, Fixkosten: z.Fixkosten, Abschlag: z.Abschlag, Gutschrift: z.Gutschrift, Einmalzahlung: z.Einmalzahlung, Saldo: z.Saldo})
 		v.Fixkosten += z.Fixkosten
 		v.Verbrauch += z.Verbrauch
 		v.Abschlag += z.Abschlag
 		v.Gutschrift += z.Gutschrift
+		v.Einmalzahlung += z.Einmalzahlung
+		v.HatEinmalzahlung = v.HatEinmalzahlung || z.Einmalzahlung != 0
 	}
-	v.Fixkosten, v.Verbrauch, v.Abschlag, v.Gutschrift = calc.Round2(v.Fixkosten), calc.Round2(v.Verbrauch), calc.Round2(v.Abschlag), calc.Round2(v.Gutschrift)
+	v.Fixkosten, v.Verbrauch, v.Abschlag, v.Gutschrift, v.Einmalzahlung = calc.Round2(v.Fixkosten), calc.Round2(v.Verbrauch), calc.Round2(v.Abschlag), calc.Round2(v.Gutschrift), calc.Round2(v.Einmalzahlung)
 	return v
 }
 

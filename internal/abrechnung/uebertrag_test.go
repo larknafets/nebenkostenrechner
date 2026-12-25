@@ -137,12 +137,12 @@ func TestBerechne_Uebertrag(t *testing.T) {
 		{
 			name:        "Fixkosteneingabe fehlt im Vorjahr",
 			ablesungVon: oktober2026, ohneEingabe: map[string]bool{"2026-12-01": true}, status: store.StatusEigennutzung,
-			want: Uebertrag{Hinweis: "Übertrag nicht berechenbar: Fixkosteneingabe fehlt: Dezember 2026"},
+			want: Uebertrag{Hinweis: "Übertrag nicht berechenbar: Fixkosteneingabe fehlt: Dezember 2026", NichtBerechenbar: true},
 		},
 		{
 			name:        "frueheste Mangel gewinnt",
 			ablesungVon: oktober2026, ohneAblesung: map[string]bool{"2026-11-01": true}, ohneEingabe: map[string]bool{"2026-12-01": true}, status: store.StatusEigennutzung,
-			want: Uebertrag{Hinweis: "Übertrag nicht berechenbar: Ablesung fehlt: November 2026"},
+			want: Uebertrag{Hinweis: "Übertrag nicht berechenbar: Ablesung fehlt: November 2026", NichtBerechenbar: true},
 		},
 	}
 
@@ -171,8 +171,16 @@ func TestBerechne_Uebertrag(t *testing.T) {
 			if want := got.Betrag + jahressaldo; v.Endsaldo != want {
 				t.Errorf("Endsaldo = %v, want Übertrag %v + Jahressaldo %v = %v", v.Endsaldo, got.Betrag, jahressaldo, want)
 			}
-			if erg.Abrechnung.Saldo.Wert() != jahressaldo {
-				t.Errorf("Jahressaldo = %v, want %v", erg.Abrechnung.Saldo.Wert(), jahressaldo)
+			if got := jahressaldoOhneUebertrag(erg.Abrechnung); got != jahressaldo {
+				t.Errorf("Endsaldo ohne Übertrag = %v, want %v", got, jahressaldo)
+			}
+			// The Ergebnis is the Endsaldo including the Übertrag (#558).
+			if saldo := erg.Abrechnung.Saldo; got.NichtBerechenbar {
+				if saldo != nil {
+					t.Errorf("Saldo = %v, want none for an Übertrag that cannot be calculated", saldo.Wert())
+				}
+			} else if saldo == nil || saldo.Wert() != v.Endsaldo {
+				t.Errorf("Saldo = %v, want the Endsaldo %v", saldo, v.Endsaldo)
 			}
 			if len(v.Zeilen) != 12 {
 				t.Fatalf("Zeilen = %d, want 12", len(v.Zeilen))
