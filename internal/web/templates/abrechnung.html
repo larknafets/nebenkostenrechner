@@ -115,14 +115,14 @@
 <form method="get" action="{{.Base}}/abrechnung" class="no-print">
   <div class="panel">
     <div class="field" style="max-width:200px">
-      <label>Jahr</label>
-      <select name="jahr">
+      <label for="f-jahr">Jahr</label>
+      <select id="f-jahr" name="jahr">
         {{range .Jahre}}<option value="{{.}}" {{if eq . $.Jahr}}selected{{end}}>{{.}}</option>{{end}}
       </select>
     </div>
     <div class="field" style="max-width:200px">
-      <label>Wohnung</label>
-      <select name="wohnung">
+      <label for="f-wohnung">Wohnung</label>
+      <select id="f-wohnung" name="wohnung">
         {{range .Apartments}}<option value="{{.ID}}" {{if eq .ID $.ApartmentID}}selected{{end}}>{{.Name}} ({{if .Vermietet}}Vermietung{{else}}Eigennutzung{{end}})</option>{{end}}
       </select>
     </div>
@@ -130,10 +130,10 @@
       <label><input type="checkbox" name="teil" value="1" {{if .Teilzeitraum}}checked{{end}} onchange="document.getElementById('zeitraum-felder').hidden=!this.checked"> Abweichender Zeitraum (z. B. Wechsel der Mietpartei)</label>
     </div>
     <div class="zeitraum-felder" id="zeitraum-felder" {{if not .Teilzeitraum}}hidden{{end}}>
-      <div class="field"><label>Von Monat</label>
-        <select name="von">{{range .Monate}}<option value="{{.Nr}}" {{if eq .Nr $.Bereich.Von}}selected{{end}}>{{.Name}}</option>{{end}}</select></div>
-      <div class="field"><label>Bis Monat</label>
-        <select name="bis">{{range .Monate}}<option value="{{.Nr}}" {{if eq .Nr $.Bereich.Bis}}selected{{end}}>{{.Name}}</option>{{end}}</select></div>
+      <div class="field"><label for="f-von">Von Monat</label>
+        <select id="f-von" name="von">{{range .Monate}}<option value="{{.Nr}}" {{if eq .Nr $.Bereich.Von}}selected{{end}}>{{.Name}}</option>{{end}}</select></div>
+      <div class="field"><label for="f-bis">Bis Monat</label>
+        <select id="f-bis" name="bis">{{range .Monate}}<option value="{{.Nr}}" {{if eq .Nr $.Bereich.Bis}}selected{{end}}>{{.Name}}</option>{{end}}</select></div>
     </div>
     <div class="btn-row abr-aktionen">
       <button type="submit" class="primary">Anzeigen</button>
@@ -266,7 +266,7 @@
         <tbody>
           <tr><td data-l="Betriebskosten">Betriebskosten</td><td class="r">{{deEUR $ab.Betriebskosten}}&nbsp;€</td></tr>
           {{if $ab.Strom}}<tr><td data-l="Strom Wohnung {{$.ApartmentID}}">Strom Wohnung {{$.ApartmentID}}</td><td class="r">{{deEUR $ab.Strom.Kosten}}&nbsp;€</td></tr>{{end}}
-          {{if $ab.Wallbox}}<tr><td data-l="Wallbox">Wallbox</td><td class="r">{{deEUR $ab.Wallbox.Kosten}}&nbsp;€</td></tr>{{end}}
+          {{if $ab.Wallbox}}<tr><td data-l="Wallbox Wohnung {{$.ApartmentID}}">Wallbox Wohnung {{$.ApartmentID}}</td><td class="r">{{deEUR $ab.Wallbox.Kosten}}&nbsp;€</td></tr>{{end}}
           {{if $ab.PVGutschrift}}<tr><td data-l="PV-Gutschrift">PV-Gutschrift</td><td class="r">- {{deEUR $ab.PVGutschrift.Betrag}}&nbsp;€</td></tr>{{end}}
           <tr><td data-l="Vorauszahlungen">Vorauszahlungen</td><td class="r">- {{deEUR $ab.Vorauszahlungen}}&nbsp;€</td></tr>
           {{if $ab.HatEinmalzahlungen}}<tr><td data-l="Einmalzahlungen">Einmalzahlungen</td><td class="r">{{deAbzug $ab.Einmalzahlungen}}&nbsp;€</td></tr>{{end}}

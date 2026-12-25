@@ -9,18 +9,18 @@
     {{range .Apartments}}
     <div class="panel">
       <h3>{{.Name}}</h3>
-      <div class="field"><label>Wohnungsgröße (m²)</label><input type="number" step="any" name="qm_{{.ID}}" value="{{.QM}}" required {{if not $.Vermieter}}disabled{{end}}></div>
-      <div class="field"><label>Flurstücksgröße (m²)</label><input type="number" step="any" name="flurstueck_groesse_{{.ID}}" value="{{.FlurstueckGroesse}}" required {{if not $.Vermieter}}disabled{{end}}></div>
-      <div class="field"><label>Wohnungsstatus</label>
-        <select name="status_{{.ID}}" {{if not $.Vermieter}}disabled{{end}}>
+      <div class="field"><label for="f-qm_{{.ID}}">Wohnungsgröße (m²)</label><input id="f-qm_{{.ID}}" type="number" step="any" name="qm_{{.ID}}" value="{{.QM}}" required {{if not $.Vermieter}}disabled{{end}}></div>
+      <div class="field"><label for="f-flurstueck_groesse_{{.ID}}">Flurstücksgröße (m²)</label><input id="f-flurstueck_groesse_{{.ID}}" type="number" step="any" name="flurstueck_groesse_{{.ID}}" value="{{.FlurstueckGroesse}}" required {{if not $.Vermieter}}disabled{{end}}></div>
+      <div class="field"><label for="f-status_{{.ID}}">Wohnungsstatus</label>
+        <select id="f-status_{{.ID}}" name="status_{{.ID}}" {{if not $.Vermieter}}disabled{{end}}>
           <option value="vermietet" {{if .Vermietet}}selected{{end}}>Vermietung</option>
           <option value="eigennutzung" {{if not .Vermietet}}selected{{end}}>Eigennutzung</option>
         </select>
       </div>
       {{if $.Personenbezug}}
-      <div class="field"><label>Name der Mieter:innen bzw. Bewohner:innen</label><input type="text" name="mieter_name_{{.ID}}" value="{{.MieterName}}"></div>
-      <div class="field"><label>Zustellanschrift</label><textarea name="mieter_anschrift_{{.ID}}" rows="3">{{.MieterAnschrift}}</textarea></div>
-      <div class="field mieter-seit" {{if not .Vermietet}}hidden{{end}}><label>Mieter:innen seit (Einzugsmonat)</label><input type="month" name="mieter_seit_{{.ID}}" value="{{mieterSeit .MieterSeit}}"><p class="muted klein">Leer: ab Erfassungsbeginn. Der Übertrag in der Abrechnung zählt erst ab diesem Monat.</p></div>
+      <div class="field"><label for="f-mieter_name_{{.ID}}">Name der Mieter:innen bzw. Bewohner:innen</label><input id="f-mieter_name_{{.ID}}" type="text" name="mieter_name_{{.ID}}" value="{{.MieterName}}"></div>
+      <div class="field"><label for="f-mieter_anschrift_{{.ID}}">Zustellanschrift</label><textarea id="f-mieter_anschrift_{{.ID}}" name="mieter_anschrift_{{.ID}}" rows="3">{{.MieterAnschrift}}</textarea></div>
+      <div class="field mieter-seit" {{if not .Vermietet}}hidden{{end}}><label for="f-mieter_seit_{{.ID}}">Mieter:innen seit (Einzugsmonat)</label><input id="f-mieter_seit_{{.ID}}" type="month" name="mieter_seit_{{.ID}}" value="{{mieterSeit .MieterSeit}}"><p class="muted klein">Leer: ab Erfassungsbeginn. Der Übertrag in der Abrechnung zählt erst ab diesem Monat.</p></div>
       {{end}}
     </div>
     {{end}}
@@ -30,11 +30,11 @@
   <div class="panel">
     <h3>Vermieter:innen und Objekt</h3>
     <p class="muted">Erscheinen im Kopf der Jahresabrechnung. Die IBAN ist optional und erscheint nur bei einer Nachzahlung.</p>
-    <div class="field"><label>Name der Vermieter:innen</label><input type="text" name="vermieter_name" value="{{.Haus.VermieterName}}"></div>
-    <div class="field"><label>Anschrift der Vermieter:innen</label><textarea name="vermieter_anschrift" rows="3">{{.Haus.VermieterAnschrift}}</textarea></div>
-    <div class="field"><label>Anschrift des Objekts</label><textarea name="objekt_anschrift" rows="3">{{.Haus.ObjektAnschrift}}</textarea></div>
-    <div class="field"><label>IBAN (optional)</label><input type="text" name="iban" value="{{.Haus.IBAN}}"></div>
-    <div class="field"><label>Kontoinhaber (optional, sonst die Vermieter:innen)</label><input type="text" name="kontoinhaber" value="{{.Haus.Kontoinhaber}}"></div>
+    <div class="field"><label for="f-vermieter_name">Name der Vermieter:innen</label><input id="f-vermieter_name" type="text" name="vermieter_name" value="{{.Haus.VermieterName}}"></div>
+    <div class="field"><label for="f-vermieter_anschrift">Anschrift der Vermieter:innen</label><textarea id="f-vermieter_anschrift" name="vermieter_anschrift" rows="3">{{.Haus.VermieterAnschrift}}</textarea></div>
+    <div class="field"><label for="f-objekt_anschrift">Anschrift des Objekts</label><textarea id="f-objekt_anschrift" name="objekt_anschrift" rows="3">{{.Haus.ObjektAnschrift}}</textarea></div>
+    <div class="field"><label for="f-iban">IBAN (optional)</label><input id="f-iban" type="text" name="iban" value="{{.Haus.IBAN}}"></div>
+    <div class="field"><label for="f-kontoinhaber">Kontoinhaber (optional, sonst die Vermieter:innen)</label><input id="f-kontoinhaber" type="text" name="kontoinhaber" value="{{.Haus.Kontoinhaber}}"></div>
   </div>
   {{end}}
 
@@ -42,8 +42,8 @@
     <h3>Heizung und Warmwasser</h3>
     <p class="muted">Der Mietvertrag legt die Verteilung für das ganze Jahr fest. Der Wert gilt für alle Monate, auch rückwirkend, und wirkt auf Dashboard, Verlauf und Abrechnung.</p>
     <div class="field">
-      <label>Heizung/Warmwasser-Gewichtung (Wärmeverbrauch / Wohnungsgröße)</label>
-      <div class="radio-options">
+      <label id="gewichtung-titel">Heizung/Warmwasser-Gewichtung (Wärmeverbrauch / Wohnungsgröße)</label>
+      <div class="radio-options" role="radiogroup" aria-labelledby="gewichtung-titel">
         {{range .GewichtungOpts}}
         <label class="radio-option"><input type="radio" name="heizung_gewichtung" value="{{.Value}}" {{if .Selected}}checked{{end}} {{if not $.Vermieter}}disabled{{end}}> {{.Label}}</label>
         {{end}}

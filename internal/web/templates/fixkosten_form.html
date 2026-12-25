@@ -5,8 +5,8 @@
 {{if .NoEingaben}}
 <form method="post" action="{{.Base}}/fixkosten/import" enctype="multipart/form-data" data-fehler-overlay class="panel" style="margin-bottom:1rem">
   <div class="field">
-    <label>Oder: Fixkosteneingaben aus CSV importieren (gleiches Format wie der CSV-Export)</label>
-    <input type="file" name="csv" accept=".csv,text/csv" required>
+    <label for="f-csv">Oder: Fixkosteneingaben aus CSV importieren (gleiches Format wie der CSV-Export)</label>
+    <input id="f-csv" type="file" name="csv" accept=".csv,text/csv" required>
   </div>
   <button type="submit" class="secondary">CSV Import</button>
 </form>
@@ -14,15 +14,15 @@
 
 <form method="post" action="{{.FormAction}}" class="panel" data-fehler-overlay>
   <div class="field" style="max-width:220px">
-    <label>Monat</label>
-    <input type="month" name="monat" value="{{.Monat}}" required>
+    <label for="f-monat">Monat</label>
+    <input id="f-monat" type="month" name="monat" value="{{.Monat}}" required>
   </div>
 
   {{/* Prices and switches of the month (#359): required, prefilled from the latest Eingabe */}}
   <h3>Preise und Einstellungen des Monats</h3>
   <div class="grid grid-4">
     {{range .Preise}}
-    <div class="field"><label>{{.Label}}</label><input type="number" step="any" min="0" name="{{.Name}}" {{if .Wert}}value="{{.Wert}}"{{end}} required></div>
+    <div class="field"><label for="f-{{.Name}}">{{.Label}}</label><input id="f-{{.Name}}" type="number" step="any" min="0" name="{{.Name}}" {{if .Wert}}value="{{.Wert}}"{{end}} required></div>
     {{end}}
   </div>
   {{range .Haekchen}}
@@ -37,9 +37,9 @@
   <fieldset>
   <legend><strong>{{.Name}}</strong></legend>
   <div class="grid grid-3">
-    <div class="field"><label>Abschlag <span class="badge">monatlich</span></label><input type="number" step="any" name="abschlag_{{.ID}}" value="{{.Abschlag}}" required></div>
-    <div class="field"><label>Miete <span class="badge">monatlich</span></label><input type="number" step="any" name="miete_{{.ID}}" value="{{.Miete}}" required></div>
-    <div class="field"><label>Einmalzahlung <span class="badge">optional</span></label><input type="number" step="any" name="einmalzahlung_{{.ID}}" value="{{.Einmalzahlung}}"><div class="muted">Einzahlung der Mieter:in positiv, Auszahlung negativ. Leer oder 0 löscht den Wert.</div></div>
+    <div class="field"><label for="f-abschlag_{{.ID}}">Abschlag <span class="badge">monatlich</span></label><input id="f-abschlag_{{.ID}}" type="number" step="any" name="abschlag_{{.ID}}" value="{{.Abschlag}}" required></div>
+    <div class="field"><label for="f-miete_{{.ID}}">Miete <span class="badge">monatlich</span></label><input id="f-miete_{{.ID}}" type="number" step="any" name="miete_{{.ID}}" value="{{.Miete}}" required></div>
+    <div class="field"><label for="f-einmalzahlung_{{.ID}}">Einmalzahlung <span class="badge">optional</span></label><input id="f-einmalzahlung_{{.ID}}" type="number" step="any" name="einmalzahlung_{{.ID}}" value="{{.Einmalzahlung}}"><div class="muted">Einzahlung der Mieter:in positiv, Auszahlung negativ. Leer oder 0 löscht den Wert.</div></div>
   </div>
   </fieldset>
   {{end}}
@@ -48,7 +48,7 @@
   <h3>Personen</h3>
   <div class="grid grid-2">
     {{range .Apartments}}
-    <div class="field"><label>Personen {{.Name}}</label><input type="number" step="0.01" min="0" name="personen_{{.ID}}" {{if or $.IsEdit $.PreviousPersonen}}value="{{index $.PreviousPersonen .ID}}"{{end}} required></div>
+    <div class="field"><label for="f-personen_{{.ID}}">Personen {{.Name}}</label><input id="f-personen_{{.ID}}" type="number" step="0.01" min="0" name="personen_{{.ID}}" {{if or $.IsEdit $.PreviousPersonen}}value="{{index $.PreviousPersonen .ID}}"{{end}} required></div>
     {{end}}
   </div>
   <div class="abschlag-divider"></div>
@@ -59,23 +59,23 @@
   {{$posLogik := .Logik}}
   {{$posTyp := .Typ}}
   <div class="grid grid-4" style="align-items:end;margin-bottom:.5rem">
-    <div class="field" style="margin-bottom:0"><label>{{.Label}}</label></div>
+    <div class="field" style="margin-bottom:0"><label id="pos-{{.ID}}">{{.Label}}</label></div>
     <div class="field" style="margin-bottom:0">
-      <label>Berechnungslogik</label>
-      <select name="logik_{{.ID}}">
+      <label for="f-logik_{{.ID}}">Berechnungslogik</label>
+      <select id="f-logik_{{.ID}}" aria-describedby="pos-{{.ID}}" name="logik_{{.ID}}">
         {{range logikOptions}}
         <option value="{{.Value}}" {{if eq .Value $posLogik}}selected{{end}}>{{.Label}}</option>
         {{end}}
       </select>
     </div>
     <div class="field" style="margin-bottom:0">
-      <label>Typ</label>
-      <select name="typ_{{.ID}}">
+      <label for="f-typ_{{.ID}}">Typ</label>
+      <select id="f-typ_{{.ID}}" aria-describedby="pos-{{.ID}}" name="typ_{{.ID}}">
         <option value="jaehrlich" {{if eq $posTyp "jaehrlich"}}selected{{end}}>jährlich</option>
         <option value="monatlich" {{if eq $posTyp "monatlich"}}selected{{end}}>monatlich</option>
       </select>
     </div>
-    <div class="field" style="margin-bottom:0"><label>Wert (EUR)</label><input type="number" step="any" name="wert_{{.ID}}" value="{{.Wert}}" required></div>
+    <div class="field" style="margin-bottom:0"><label for="f-wert_{{.ID}}">Wert (EUR)</label><input id="f-wert_{{.ID}}" aria-describedby="pos-{{.ID}}" type="number" step="any" name="wert_{{.ID}}" value="{{.Wert}}" required></div>
   </div>
   {{end}}
 
