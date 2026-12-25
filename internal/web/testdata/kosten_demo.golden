@@ -213,6 +213,7 @@ Abrechnung 2023 Wohnung 1:
     PVGutschrift: nil
     Vorauszahlungen: 1300.00
     Einmalzahlungen: 0.00
+    HatEinmalzahlungen: false
     Saldo:
       wert: 13.62
     Monatsverlauf:
@@ -906,6 +907,7 @@ Abrechnung 2023 Wohnung 2:
     PVGutschrift: nil
     Vorauszahlungen: 950.00
     Einmalzahlungen: 0.00
+    HatEinmalzahlungen: false
     Saldo:
       wert: 2.21
     Monatsverlauf:
@@ -1599,6 +1601,7 @@ Abrechnung 2024 Wohnung 1:
     PVGutschrift: nil
     Vorauszahlungen: 3120.00
     Einmalzahlungen: 0.00
+    HatEinmalzahlungen: false
     Saldo:
       wert: -174.35
     Monatsverlauf:
@@ -2791,6 +2794,7 @@ Abrechnung 2024 Wohnung 2:
     PVGutschrift: nil
     Vorauszahlungen: 2280.00
     Einmalzahlungen: 0.00
+    HatEinmalzahlungen: false
     Saldo:
       wert: -246.13
     Monatsverlauf:
@@ -3985,6 +3989,7 @@ Abrechnung 2025 Wohnung 1:
     PVGutschrift: nil
     Vorauszahlungen: 3120.00
     Einmalzahlungen: 0.00
+    HatEinmalzahlungen: false
     Saldo:
       wert: -457.17
     Monatsverlauf:
@@ -5309,6 +5314,7 @@ Abrechnung 2025 Wohnung 2:
     PVGutschrift: nil
     Vorauszahlungen: 2280.00
     Einmalzahlungen: 0.00
+    HatEinmalzahlungen: false
     Saldo:
       wert: -564.47
     Monatsverlauf:
