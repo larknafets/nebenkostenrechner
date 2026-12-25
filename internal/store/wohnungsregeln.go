@@ -77,6 +77,13 @@ func (s Wohnungsregeln) AbrechnungPVGutschrift() bool {
 	return s.apartment.ID == 1 && !s.apartment.Vermietet()
 }
 
+// DashboardSaldo reports whether the yearly card of the Dashboard shows the
+// Guthaben/Nachzahlung: Vermietung only, the owners pay no Abschlag to
+// themselves. The Monatsverlauf keeps it for both.
+func (s Wohnungsregeln) DashboardSaldo() bool {
+	return s.apartment.Vermietet()
+}
+
 // Einmalzahlung reports whether the Einmalzahlung of the apartment exists and
 // counts (form field, Saldo, Monatsverlauf, Dashboard, export): Vermietung
 // only. A value stored for an owner-occupied apartment stays in the database

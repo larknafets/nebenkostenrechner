@@ -75,6 +75,19 @@ type StromErgebnis struct {
 	WallboxW1KWh float64
 	WallboxW2KWh float64
 
+	// WallboxKomplettW1 is the period's switch "Wallboxen vollständig
+	// Wohnung 1". Wallbox2KWh and Wallbox2Kosten are charger 2 by its own
+	// meter, capped at the grid-draw share, whoever pays for it; only with
+	// WallboxW2Gemessen. The Dashboard splits Wohnung 1's amount with them.
+	WallboxKomplettW1 bool
+	WallboxW2Gemessen bool
+	Wallbox2KWh       float64
+	Wallbox2Kosten    float64
+	// Wallbox1PVKWh is charger 1's share of PVAnteilWallboxKWh, only with
+	// WallboxW2Gemessen: all of it, less what charger 2's meter shows above
+	// the grid-draw share.
+	Wallbox1PVKWh float64
+
 	// WallboxEinzelPruefbar is true when both Einzelzähler have a
 	// consumption, only then the plausibility check against the
 	// Zwischenzähler is made. WallboxEinzelSumme is the sum of both
@@ -189,15 +202,22 @@ func verteileWallbox(e *StromErgebnis, in stromEingabe) {
 		e.WallboxEinzelAuffaellig = math.Abs(e.WallboxEinzelSumme-zwischen) > schwelle
 	}
 
+	e.WallboxKomplettW1 = in.WallboxKomplettW1
+	if ok2 {
+		e.WallboxW2Gemessen = true
+		e.Wallbox2KWh = min(max(w2, 0), e.WallboxAnteilKWh)
+		e.Wallbox2Kosten = Round2(e.Wallbox2KWh * in.Strompreis)
+		e.Wallbox1PVKWh = max(0, e.PVAnteilWallboxKWh-max(0, w2-e.Wallbox2KWh))
+	}
+
 	switch {
 	case in.WallboxKomplettW1:
 		e.WallboxVerteilt = true
 		e.KostenWallboxW1, e.WallboxW1KWh = e.KostenWallbox, e.WallboxAnteilKWh
 	case ok2:
 		e.WallboxVerteilt = true
-		e.WallboxW2KWh = min(max(w2, 0), e.WallboxAnteilKWh)
+		e.WallboxW2KWh, e.KostenWallboxW2 = e.Wallbox2KWh, e.Wallbox2Kosten
 		e.WallboxW1KWh = e.WallboxAnteilKWh - e.WallboxW2KWh
-		e.KostenWallboxW2 = Round2(e.WallboxW2KWh * in.Strompreis)
 		e.KostenWallboxW1 = Round2(e.KostenWallbox - e.KostenWallboxW2)
 	}
 }

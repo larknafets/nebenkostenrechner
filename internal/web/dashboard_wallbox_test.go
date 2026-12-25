@@ -2,10 +2,13 @@ package web
 
 import (
 	"database/sql"
+	"math"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/larknafets/nebenkostenrechner/internal/calc"
 	"github.com/larknafets/nebenkostenrechner/internal/store"
@@ -65,15 +68,21 @@ func TestJahreskarte_WallboxBlockBeiBeidenWohnungen(t *testing.T) {
 		if seg := segmentByLabel(card.Segmente, "Wallbox"); seg != nil {
 			t.Errorf("Wohnung %d: Segment Wallbox im Hauptbalken: %+v", c.apt, seg)
 		}
-		if card.Wallbox == nil || len(card.Wallbox.Segmente) != 1 {
-			t.Fatalf("Wohnung %d: Wallbox-Block = %+v, want ein Segment", c.apt, card.Wallbox)
+		// Charger 1 carries the 20 kWh PV share besides its 5 kWh grid draw,
+		// charger 2 none.
+		wantProzent := 100.0
+		if c.apt == 1 {
+			wantProzent = 20
 		}
-		seg := card.Wallbox.Segmente[0]
-		if seg.Label != "Stromkosten" || seg.Kosten != c.euro || seg.Verbrauch != c.kWh || seg.Einheit != "kWh" || seg.ProzentNeuestesGesamt != 100 {
-			t.Errorf("Wohnung %d: Block-Segment = %+v, want Stromkosten %v EUR, %v kWh, 100%%", c.apt, seg, c.euro, c.kWh)
+		if len(card.Wallboxen) != 1 || len(card.Wallboxen[0].Segmente) != 2 {
+			t.Fatalf("Wohnung %d: Wallbox-Blöcke = %+v, want einen mit 2 Segmenten", c.apt, card.Wallboxen)
 		}
-		if card.WallboxEUR != c.euro || card.WallboxKWh != c.kWh {
-			t.Errorf("Wohnung %d: WallboxEUR/KWh = %v/%v, want %v/%v", c.apt, card.WallboxEUR, card.WallboxKWh, c.euro, c.kWh)
+		seg := card.Wallboxen[0].Segmente[0]
+		if seg.Label != "Stromkosten" || seg.Kosten != c.euro || seg.Verbrauch != c.kWh || seg.Einheit != "kWh" || seg.ProzentNeuestesGesamt != wantProzent {
+			t.Errorf("Wohnung %d: Block-Segment = %+v, want Stromkosten %v EUR, %v kWh, %v%%", c.apt, seg, c.euro, c.kWh, wantProzent)
+		}
+		if card.WallboxEUR != c.euro {
+			t.Errorf("Wohnung %d: WallboxEUR = %v, want %v", c.apt, card.WallboxEUR, c.euro)
 		}
 		// Wallbox is a consumption cost: it stays part of Verbrauch and Gesamt.
 		if want := card.StromEUR + card.WallboxEUR + card.HeizungEUR + card.WasserEUR; card.VerbrauchEUR != calc.Round2(want) {
@@ -88,9 +97,10 @@ func TestJahreskarte_WallboxBlockBeiBeidenWohnungen(t *testing.T) {
 	}
 }
 
-// Without an assignment of the Wallbox costs there is no block, also not
-// with 0 (#304); the Monatsverlauf still lists the Wallbox with 0 EUR (#227).
-func TestJahreskarte_WallboxOhneZuordnungKeinBlock(t *testing.T) {
+// Without an assignment of the Wallbox costs only the owner-occupied card has
+// a block, "Wallboxen"; the Monatsverlauf still lists the Wallbox with 0 EUR
+// for both (#227).
+func TestJahreskarte_WallboxOhneZuordnungBeiEigennutzung(t *testing.T) {
 	db := openTestDB(t)
 	// Without Einzelzähler and switch the Wallbox costs stay informative.
 	wallboxAblesungen(t, db, nil, nil, false)
@@ -98,14 +108,235 @@ func TestJahreskarte_WallboxOhneZuordnungKeinBlock(t *testing.T) {
 	if err != nil {
 		t.Fatalf("loadDashboardData: %v", err)
 	}
+	dd.zugriff = Zugriff{Vermieter: true}
 	for _, apt := range []int64{1, 2} {
 		card, verlauf := buildEntityView(dd, nil, apt)
-		if card.Wallbox != nil {
-			t.Errorf("Wohnung %d: Wallbox-Block ohne Zuordnung: %+v", apt, card.Wallbox)
+		var got []string
+		for _, b := range card.Wallboxen {
+			got = append(got, b.Name)
+		}
+		var want []string
+		if apt == 1 {
+			want = []string{"Wallboxen"}
+		}
+		if !slices.Equal(got, want) {
+			t.Errorf("Wohnung %d: Blöcke ohne Zuordnung = %v, want %v", apt, got, want)
 		}
 		m := verlauf.Eintraege[0].Monat
 		if m == nil || segmentByLabel(m.VerbrauchSegmente, "Wallbox") == nil {
 			t.Errorf("Wohnung %d: Monatsverlauf soll Wallbox auch mit 0 EUR zeigen", apt)
+		}
+	}
+}
+
+// Each charger has its own block. With the switch "Wallboxen vollständig
+// Wohnung 1" Wohnung 1 is split by charger 2's meter, and without that value
+// its amount stays "Wallboxen", or "Nicht aufgeteilt" next to split months.
+func TestJahreskarte_WallboxBloeckeJeLadepunkt(t *testing.T) {
+	type block struct {
+		name         string
+		eur, kWh, pv float64
+	}
+	// 20 kWh grid draw and 20 kWh PV for the 40 kWh of the Wallboxen. 30 kWh
+	// at charger 2 take 10 kWh of that PV themselves.
+	w2, viel := 15.0, 30.0
+	for _, c := range []struct {
+		name     string
+		einzelW2 *float64
+		komplett bool
+		// dezemberKomplett adds a month with the switch on and no meter value.
+		dezemberKomplett bool
+		wohnung1         []block
+		wohnung2         []block
+		hinweis          string
+	}{
+		{"je Wohnung", &w2, false, false, []block{{"Wallbox 1", 1.10, 5, 20}}, []block{{"Wallbox 2", 3.30, 15, 0}}, ""},
+		{"alles Wohnung 1, mit Zählerwert", &w2, true, false, []block{{"Wallbox 1", 1.10, 5, 20}, {"Wallbox 2", 3.30, 15, 0}}, nil, ""},
+		{"Wallbox 2 über dem Netzbezug", &viel, true, false, []block{{"Wallbox 1", 0, 0, 10}, {"Wallbox 2", 4.40, 20, 10}}, nil, ""},
+		{"alles Wohnung 1, ohne Zählerwert", nil, true, false, []block{{"Wallboxen", 4.40, 20, 20}}, nil, ""},
+		{"ohne Zählerwert und Schalter", nil, false, false, []block{{"Wallboxen", 4.40, 20, 20}}, nil, ""},
+		{"ein Monat ohne Zählerwert", &w2, false, true, []block{{"Wallbox 1", 1.10, 5, 20}, {"Nicht aufgeteilt", 4.40, 20, 20}}, []block{{"Wallbox 2", 3.30, 15, 0}}, "Zählerwert Wallbox 2 fehlt: Dezember"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			db := openTestDB(t)
+			wallboxAblesungen(t, db, nil, c.einzelW2, c.komplett)
+			if c.dezemberKomplett {
+				third := seedPeriodInputAt("2026-12-01")
+				third.Readings["strom_gesamt"] = 200
+				third.Readings["strom_wohnung2"] = 60
+				third.Readings["strom_waermepumpe"] = 100
+				third.Readings["strom_wallbox"] = 80
+				delete(third.Readings, wbW1)
+				delete(third.Readings, wbW2)
+				if _, err := createPeriod(db, third, mitHaekchen(true, false)); err != nil {
+					t.Fatalf("CreatePeriod: %v", err)
+				}
+			}
+			dd := mustLoadDashboard(t, db)
+			dd.zugriff = Zugriff{Vermieter: true}
+			for apt, want := range map[int64][]block{1: c.wohnung1, 2: c.wohnung2} {
+				card, _ := buildEntityView(dd, nil, apt)
+				var got []block
+				for _, b := range card.Wallboxen {
+					var pv float64
+					if len(b.Segmente) == 2 {
+						pv = b.Segmente[1].Verbrauch
+					}
+					got = append(got, block{b.Name, b.Segmente[0].Kosten, b.Segmente[0].Verbrauch, pv})
+				}
+				if !slices.Equal(got, want) {
+					t.Errorf("Wohnung %d: Blöcke = %v, want %v", apt, got, want)
+				}
+				if apt == 1 && card.WallboxHinweis != c.hinweis {
+					t.Errorf("Hinweis = %q, want %q", card.WallboxHinweis, c.hinweis)
+				}
+			}
+		})
+	}
+}
+
+// A charger that is not passed on to its rented Wohnung shows on the card of
+// the owner-occupied one, whichever it is.
+func TestJahreskarte_NichtWeiterberechneteWallboxBeiEigennutzung(t *testing.T) {
+	db := openTestDB(t)
+	wallboxPVAblesungen(t, db, false)
+	for _, eigen := range []int64{1, 2} {
+		dd := mustLoadDashboard(t, db)
+		dd.zugriff = Zugriff{Vermieter: true}
+		dd.WallboxWeiterberechnen = false
+		for i, a := range dd.Apartments {
+			dd.Apartments[i].Status = store.StatusVermietet
+			if a.ID == eigen {
+				dd.Apartments[i].Status = store.StatusEigennutzung
+			}
+		}
+		for apt, want := range map[int64][]string{eigen: {"Wallbox 1", "Wallbox 2"}, 3 - eigen: nil} {
+			card, _ := buildEntityView(dd, nil, apt)
+			var got []string
+			for _, b := range card.Wallboxen {
+				got = append(got, b.Name)
+			}
+			if !slices.Equal(got, want) {
+				t.Errorf("Eigennutzung Wohnung %d, Karte %d: Blöcke = %v, want %v", eigen, apt, got, want)
+			}
+		}
+	}
+}
+
+// Figures that are not the card's own show only with the right "Wallboxen",
+// those of the other Wohnung's charger also with the right for that Wohnung.
+// Without a login only the card of Wohnung 2 is visible by default.
+func TestJahreskarte_FremdeWallboxNurMitRecht(t *testing.T) {
+	einzelW2 := 15.0
+	for _, c := range []struct {
+		name     string
+		einzelW2 *float64
+		recht    store.Recht // granted to "Nicht angemeldet" besides the defaults
+		want     []string
+	}{
+		{"Voreinstellung", &einzelW2, "", []string{"Wallbox 2"}},
+		{"Recht Wallboxen", &einzelW2, store.RechtWallboxen, []string{"Wallbox 1", "Wallbox 2"}},
+		{"Recht Wohnung 1", &einzelW2, store.RechtWohnung1, []string{"Wallbox 1", "Wallbox 2"}},
+		{"ohne Zuordnung, Voreinstellung", nil, "", nil},
+		{"ohne Zuordnung, Recht Wallboxen", nil, store.RechtWallboxen, []string{"Wallboxen"}},
+		{"ohne Zuordnung, Recht Wohnung 1", nil, store.RechtWohnung1, nil},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			db := openTestDB(t)
+			wallboxAblesungen(t, db, nil, c.einzelW2, false)
+			dd := mustLoadDashboard(t, db)
+			dd.WallboxWeiterberechnen = false
+			for i, a := range dd.Apartments {
+				dd.Apartments[i].Status = store.StatusVermietet
+				if a.ID == 2 {
+					dd.Apartments[i].Status = store.StatusEigennutzung
+				}
+			}
+			b := store.DefaultBerechtigungen()
+			if c.recht != "" {
+				b[store.ZelleNichtAngemeldet][c.recht] = true
+			}
+			ansicht := sichtbareAnsicht(zugriffFuer(store.RolleNichtAngemeldet, matrixAus{b: b}), dd, nil, nil)
+			w, ok := ansicht.Wohnung(2)
+			if !ok {
+				t.Fatal("Karte Wohnung 2 fehlt")
+			}
+			var got []string
+			for _, block := range w.Card.Wallboxen {
+				got = append(got, block.Name)
+			}
+			if !slices.Equal(got, c.want) {
+				t.Errorf("Blöcke = %v, want %v", got, c.want)
+			}
+		})
+	}
+}
+
+// The blocks of both cards add up to the house-wide Wallboxen card, with and
+// without the pass-on flag. The demo has a first month without assignment and
+// months in which charger 2 takes PV.
+func TestJahreskarte_WallboxBloeckeErgebenHausSumme(t *testing.T) {
+	db := openTestDB(t)
+	if err := store.SeedDemoData(db, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	setStatus(t, db, 1, store.StatusEigennutzung)
+	jahr := time.Now().Year()
+	dd, _, _, err := loadDashboardData(db, wunsch{jahr: jahr}, jahr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dd.zugriff = Zugriff{Vermieter: true}
+	var eur, kWh, pv float64
+	for _, pk := range dd.PeriodenKosten {
+		if y, ok := store.Abrechnungsmonat(pk.Monat).Jahr(); ok && y == jahr {
+			eur += pk.K.Strom.KostenWallbox
+			kWh += pk.K.Strom.WallboxAnteilKWh
+			pv += pk.K.Strom.PVAnteilWallboxKWh
+		}
+	}
+	for _, weiter := range []bool{true, false} {
+		dd.WallboxWeiterberechnen = weiter
+		var gotEUR, gotKWh, gotPV float64
+		for _, apt := range []int64{1, 2} {
+			card, _ := buildEntityView(dd, nil, apt)
+			for _, b := range card.Wallboxen {
+				gotEUR += b.Segmente[0].Kosten
+				gotKWh += b.Segmente[0].Verbrauch
+				gotPV += b.Segmente[1].Verbrauch
+			}
+		}
+		if math.Abs(gotEUR-eur) > 0.005 || math.Abs(gotKWh-kWh) > 0.001 || math.Abs(gotPV-pv) > 0.001 {
+			t.Errorf("weiterberechnen=%v: Blöcke %.2f EUR %.1f kWh %.1f PV, Haus %.2f EUR %.1f kWh %.1f PV", weiter, gotEUR, gotKWh, gotPV, eur, kWh, pv)
+		}
+	}
+}
+
+// The status badge names the Wohnungsstatus, and only a rented card shows
+// Guthaben/Nachzahlung; the Verlauf keeps the balance for both.
+func TestJahreskarte_StatusUndSaldoNurBeiVermietung(t *testing.T) {
+	db := openTestDB(t)
+	wallboxAblesungen(t, db, nil, nil, false)
+	dd := mustLoadDashboard(t, db)
+	for _, c := range []struct {
+		apt       int64
+		vermietet bool
+	}{{1, false}, {2, true}} {
+		card, verlauf := buildEntityView(dd, nil, c.apt)
+		if card.Vermietet != c.vermietet {
+			t.Errorf("Wohnung %d: Vermietet = %v, want %v", c.apt, card.Vermietet, c.vermietet)
+		}
+		if (card.Saldo != nil) != c.vermietet {
+			t.Errorf("Wohnung %d: Saldo der Jahreskarte = %v, vermietet %v", c.apt, card.Saldo, c.vermietet)
+		}
+		if verlauf.LatestSaldo == nil {
+			t.Errorf("Wohnung %d: Saldo fehlt im Verlauf", c.apt)
+		}
+	}
+	body := dashboardHTML(t, db)
+	for _, want := range []string{"</svg>Vermietet</span>", "</svg>Eigennutzung</span>"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("Dashboard: Bubble %q fehlt", want)
 		}
 	}
 }

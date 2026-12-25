@@ -4,7 +4,7 @@
 
 <div class="panel">
   <h2>Strom (PV-Netzbezug-Zuteilung)</h2>
-  <p>Netzbezug wird sequenziell zugeteilt: zuerst Wohnung 2 (gedeckelt auf ihren eigenen Verbrauch), dann die Wärmepumpe auf den verbleibenden Netzbezug, dann die Wallboxen auf den danach noch verbleibenden Netzbezug. Der Rest geht an Wohnung 1 und ist ihre Strom-Kostenposition (ihr Wallbox-Anteil bleibt in der Wallbox-Position). Die Wallbox-Stufe hat keine eigene Wohnungs-Zuteilung und keinen eigenen Wallbox-Tarif, läuft aber über dieselbe Deckelung wie Wohnung 2/Wärmepumpe, damit ihr Wert konsistent zum übrigen Netzbezug bleibt.</p>
+  <p>Netzbezug wird sequenziell zugeteilt: zuerst Wohnung 2 (gedeckelt auf ihren eigenen Verbrauch), dann die Wärmepumpe auf den verbleibenden Netzbezug, dann die Wallboxen auf den danach noch verbleibenden Netzbezug. Der Rest geht an Wohnung 1 und ist ihre Strom-Kostenposition (ihr Wallbox-Anteil bleibt in der Wallbox-Position). Die Wallbox-Stufe hat keinen eigenen Wallbox-Tarif und läuft über dieselbe Deckelung wie Wohnung 2/Wärmepumpe, damit ihr Wert konsistent zum übrigen Netzbezug bleibt. Wie ihr Betrag auf die Wohnungen verteilt wird, steht unter "Wallboxen je Wohnung".</p>
   <pre class="formula">Netzbezug_Gesamt = Verbrauch(strom_gesamt)
 
 W2_Anteil_kWh      = min(Netzbezug_Gesamt, Verbrauch(strom_wohnung2))
@@ -18,7 +18,7 @@ Kosten_Strom_W2  = W2_Anteil_kWh * Strompreis
 Kosten_Strom_W1  = Round2(Rest_W1_kWh * Strompreis)
 Kosten_WP_gesamt = WP_Anteil_kWh * Strompreis        (Basis für Heizungskosten, siehe unten)
 Kosten_Wallbox   = Wallbox_Anteil_kWh * Strompreis</pre>
-  <p class="muted">Bei PV-Überschuss (Netzbezug_Gesamt = 0) sind alle 3 Kosten 0. Alle Anteile über min() gedeckelt, nie negativ.</p>
+  <p class="muted">Bei PV-Überschuss (Netzbezug_Gesamt = 0) sind alle Kosten oben 0. Alle Anteile über min() gedeckelt, nie negativ.</p>
 
   <h3 style="margin-top:1.25rem">Zähler-Verschachtelung</h3>
   <pre class="formula">Zähler
@@ -27,6 +27,8 @@ Kosten_Wallbox   = Wallbox_Anteil_kWh * Strompreis</pre>
 │  ├─ Wohnung 2 (strom_wohnung2)            ← Unterzähler, ROHER Verbrauch (vor PV-Abzug)
 │  ├─ Wärmepumpe (strom_waermepumpe)        ← Unterzähler, ROHER Verbrauch (vor PV-Abzug)
 │  ├─ Wallboxen (strom_wallbox)             ← Unterzähler, ROHER Verbrauch (vor PV-Abzug)
+│  │  ├─ Wallbox Wohnung 1                  ← optional, nur zur Kontrolle
+│  │  └─ Wallbox Wohnung 2                  ← optional, bestimmt den Anteil von Wohnung 2
 │  └─ Einspeisung (strom_einspeisung)       ← PV-Überschuss ins Netz
 ├─ Wärme
 │  ├─ Wohnung 1 (waerme_wohnung1)           ← Wärmemengenzähler
@@ -57,13 +59,32 @@ Kosten_Wallbox   = Wallbox_Anteil_kWh * Strompreis</pre>
         ▼
 ┌───────────────────────┐  strom_wallbox (roh) ────┐
 │ Stufe 3: Wallboxen      │                          │
-│ Anteil = min(Rest2, Wallbox-roh)   ← rein informativ, keine Wohnungs-Zuteilung
+│ Anteil = min(Rest2, Wallbox-roh)   ← beide Ladepunkte zusammen, Aufteilung siehe unten
 └───────────┬────────────┘                          │
    Rest3 = Rest2 − Wallbox-Anteil    PV-Anteil Wallbox = Wallbox-roh − Wallbox-Anteil
         │
         ▼
    Wohnung 1 = Rest3
    (kompletter verbleibender Netzbezug, kein eigener Zähler/PV-Anteil)</pre>
+
+  <h3 style="margin-top:1.25rem">Wallboxen je Wohnung</h3>
+  <p>Wallbox 2 bekommt zuerst den Netzstrom der Wallboxen, höchstens so viel, wie ihr Zähler zeigt. Wallbox 1 ist der Rest. Die PV geht deshalb zuerst an Wallbox 1. Wallbox 2 bekommt nur dann PV, wenn ihr Zähler mehr zeigt als den Netzanteil beider Wallboxen.</p>
+  <pre class="formula">PV_Wallboxen       = Verbrauch(strom_wallbox) - Wallbox_Anteil_kWh
+
+W2_Netz_kWh        = min(Verbrauch(Wallbox 2), Wallbox_Anteil_kWh)
+W2_PV_kWh          = min(PV_Wallboxen, Verbrauch(Wallbox 2) - W2_Netz_kWh)
+Kosten_Wallbox_W2  = Round2(W2_Netz_kWh * Strompreis)
+
+W1_Netz_kWh        = Wallbox_Anteil_kWh - W2_Netz_kWh
+W1_PV_kWh          = PV_Wallboxen - W2_PV_kWh
+Kosten_Wallbox_W1  = Kosten_Wallbox - Kosten_Wallbox_W2</pre>
+  <p>Beispiel: Die Wallboxen verbrauchen 115 kWh, davon 43 kWh aus dem Netz, und der Zähler von Wallbox 2 zeigt 46 kWh. Wallbox 2 hat dann 43 kWh Netzstrom und 3 kWh PV, Wallbox 1 hat 0 kWh Netzstrom und 69 kWh PV.</p>
+  <ul>
+    <li>Die PV kostet nichts.</li>
+    <li>Für Wallbox 2 braucht es den Zählerstand in dieser und in der vorherigen Ablesung. Fehlt er und ist das Häkchen unten nicht gesetzt, wird der Betrag keiner Wohnung berechnet. Im Dashboard steht er dann bei der selbst genutzten Wohnung.</li>
+    <li>Mit dem Häkchen "Wallboxen vollständig Wohnung 1" in der <a href="{{.Base}}/fixkosten">Fixkosteneingabe</a> zahlt Wohnung 1 alles. Das Dashboard zeigt trotzdem beide Ladepunkte, wenn der Zählerstand von Wallbox 2 da ist.</li>
+    <li>Weicht die Summe beider Einzelzähler vom Zwischenzähler ab, gilt der Zwischenzähler, die Abweichung landet bei Wallbox 1. Ab mehr als 5 % oder 2 kWh (der größere Wert zählt) gibt es einen Hinweis.</li>
+  </ul>
 </div>
 
 <div class="panel" style="margin-top:1rem">

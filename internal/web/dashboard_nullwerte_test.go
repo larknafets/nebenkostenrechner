@@ -37,9 +37,8 @@ func TestJahreskarte_PVZeilenAuchMitNull(t *testing.T) {
 }
 
 // The Wallbox block of a Jahreskarte (#304) shows only when the Wohnung
-// carries the Wallbox in its Abrechnung and the costs are assigned to the
-// apartments. Wohnung 1 is in Eigennutzung, so it has the block whenever the
-// costs are assigned.
+// carries the Wallbox in its Abrechnung. Wohnung 1 is in Eigennutzung, so it
+// always has a block here, also for costs assigned to nobody.
 func TestJahreskarte_WallboxBlockJeStatusFlagUndZuordnung(t *testing.T) {
 	einzelW2 := 15.0
 	for _, c := range []struct {
@@ -49,8 +48,8 @@ func TestJahreskarte_WallboxBlockJeStatusFlagUndZuordnung(t *testing.T) {
 		w2Status   string
 		wantBloeke int
 	}{
-		{"nicht zugeordnet: kein Block", nil, true, store.StatusEigennutzung, 0},
-		{"vermietet, Flag aus: nur Wohnung 1", &einzelW2, false, store.StatusVermietet, 1},
+		{"nicht zugeordnet: Wallboxen bei Wohnung 1", nil, true, store.StatusEigennutzung, 1},
+		{"vermietet, Flag aus: Wohnung 1 trägt beide", &einzelW2, false, store.StatusVermietet, 2},
 		{"vermietet, Flag an: beide", &einzelW2, true, store.StatusVermietet, 2},
 		{"Eigennutzung, Flag aus: beide", &einzelW2, false, store.StatusEigennutzung, 2},
 	} {
@@ -89,8 +88,8 @@ func TestJahreskarte_WallboxBlockAusblendenAendertGesamtNicht(t *testing.T) {
 	saveStammdaten(t, db, func(s *store.StammdatenSave) { s.Flags.WallboxWeiterberechnen = false })
 	nachher, _ := buildEntityView(mustLoadDashboard(t, db), nil, 2)
 
-	if vorher.Wallbox == nil || nachher.Wallbox != nil {
-		t.Fatalf("Block vorher %v, nachher %v, want vorhanden und dann weg", vorher.Wallbox, nachher.Wallbox)
+	if len(vorher.Wallboxen) == 0 || len(nachher.Wallboxen) != 0 {
+		t.Fatalf("Block vorher %v, nachher %v, want vorhanden und dann weg", vorher.Wallboxen, nachher.Wallboxen)
 	}
 	if vorher.GesamtEUR != nachher.GesamtEUR || vorher.VerbrauchEUR != nachher.VerbrauchEUR || vorher.WallboxEUR != nachher.WallboxEUR {
 		t.Errorf("Zahlen ändern sich: vorher %+v, nachher %+v", vorher, nachher)

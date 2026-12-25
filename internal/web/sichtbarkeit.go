@@ -145,6 +145,7 @@ func sichtbareAnsicht(z Zugriff, dd dashboardData, miete []mieteMonat, offen []c
 
 // addWohnung builds card and Verlauf of one visible apartment.
 func (v *ansicht) addWohnung(z Zugriff, dd dashboardData, a store.Apartment, miete []mieteMonat, offen []calc.OffenerMonat) {
+	dd.zugriff = z
 	card, verlauf := buildEntityView(dd, offen, a.ID)
 	// Miete (#278, #311, #549): only for a rented apartment and a viewer whose
 	// cell for this card (own or foreign apartment) has the
