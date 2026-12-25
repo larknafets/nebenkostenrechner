@@ -62,7 +62,10 @@ type RechtInfo struct {
 	Label string
 	// Wohnung is true for a Wohnungs-Recht: the cell depends on whether the
 	// subject is the own or a foreign apartment.
-	Wohnung                bool
+	Wohnung bool
+	// NurEigene is a Wohnungs-Recht without the cell "fremde Wohnung": a
+	// Mieter:in never gets it for the other apartment, whatever is stored.
+	NurEigene              bool
 	DefaultNichtAngemeldet bool
 	DefaultEigene          bool
 	DefaultFremde          bool
@@ -71,19 +74,19 @@ type RechtInfo struct {
 // Rechte lists every configurable right in display order, the one place of
 // the matrix.
 var Rechte = []RechtInfo{
-	{RechtWohnung1, "Wohnung 1 (Karte, Monatsübersicht)", true, false, true, false},
-	{RechtWohnung2, "Wohnung 2 (Karte, Monatsübersicht)", true, true, true, false},
-	{RechtWaermepumpe, "Wärmepumpe (Karte, Monatsübersicht)", false, true, true, false},
-	{RechtWallboxen, "Wallboxen (Karte, Monatsübersicht)", false, false, false, false},
-	{RechtPVAnlage, "PV-Anlage (Karte, Monatsübersicht)", false, false, false, false},
-	{RechtAblesungenAnsehen, "Ablesungen ansehen", false, true, true, false},
-	{RechtAblesungAnlegen, "Ablesung anlegen, Teilstand vervollständigen", false, true, true, false},
-	{RechtStammdatenAnsehen, "Stammdaten ansehen (ohne Personenbezug)", false, true, true, false},
-	{RechtFixkostenAnsehen, "Fixkosten ansehen", false, true, true, false},
-	{RechtMiete, "Miete (Block in der Jahreskarte)", true, false, false, false},
-	{RechtEinmalzahlung, "Einmalzahlung (Fixkosten-Detail)", true, false, false, false},
-	{RechtSonderkostenAnsehen, "Sonderkosten ansehen", false, false, false, false},
-	{RechtSonderkostenErfassen, "Sonderkosten erfassen", false, false, false, false},
+	{RechtWohnung1, "Wohnung 1 (Karte, Monatsübersicht)", true, false, false, true, false},
+	{RechtWohnung2, "Wohnung 2 (Karte, Monatsübersicht)", true, false, true, true, false},
+	{RechtWaermepumpe, "Wärmepumpe (Karte, Monatsübersicht)", false, false, true, true, false},
+	{RechtWallboxen, "Wallboxen (Karte, Monatsübersicht)", false, false, false, false, false},
+	{RechtPVAnlage, "PV-Anlage (Karte, Monatsübersicht)", false, false, false, false, false},
+	{RechtAblesungenAnsehen, "Ablesungen ansehen", false, false, true, true, false},
+	{RechtAblesungAnlegen, "Ablesung anlegen, Teilstand vervollständigen", false, false, true, true, false},
+	{RechtStammdatenAnsehen, "Stammdaten ansehen (ohne Personenbezug)", false, false, true, true, false},
+	{RechtFixkostenAnsehen, "Fixkosten ansehen", false, false, true, true, false},
+	{RechtMiete, "Miete (Block in der Jahreskarte)", true, true, false, true, false},
+	{RechtEinmalzahlung, "Einmalzahlung (Dashboard, Fixkosten-Detail)", true, true, false, true, false},
+	{RechtSonderkostenAnsehen, "Sonderkosten ansehen", false, false, false, false, false},
+	{RechtSonderkostenErfassen, "Sonderkosten erfassen", false, false, false, false, false},
 }
 
 // IstWohnungsRecht reports whether recht is a Wohnungs-Recht (three cells).
@@ -114,7 +117,7 @@ func WohnungRecht(apartmentID int64) (recht Recht, ok bool) {
 // Hat reports whether the right exists in the cell: a Haus-Recht has no cell
 // "fremde Wohnung".
 func (i RechtInfo) Hat(z Zelle) bool {
-	return z != ZelleFremde || i.Wohnung
+	return z != ZelleFremde || (i.Wohnung && !i.NurEigene)
 }
 
 // Default returns the default of the right for the cell.
@@ -125,7 +128,7 @@ func (i RechtInfo) Default(z Zelle) bool {
 	case ZelleEigene:
 		return i.DefaultEigene
 	case ZelleFremde:
-		return i.Wohnung && i.DefaultFremde
+		return i.Hat(z) && i.DefaultFremde
 	}
 	return false
 }
