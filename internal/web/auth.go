@@ -342,14 +342,18 @@ func (a auth) HandleLogin() http.HandlerFunc {
 			return
 		}
 		rolle := r.FormValue("rolle")
+		// Every password attempt is counted before the password is checked
+		// (parallel safe); a success takes back exactly its own attempt.
+		erfolg := func() {}
 		if rolle != rolleFormDemo {
-			if gesperrt, _ := a.limit.gesperrt(); gesperrt {
+			gesperrt, _, zurueck := a.limit.versuch()
+			if gesperrt {
 				redirectToLoginOverlay(w, r, r.FormValue("next"), rolle, "gesperrt")
 				return
 			}
+			erfolg = zurueck
 		}
 		fehler := func() {
-			a.limit.fehlversuch()
 			redirectToLoginOverlay(w, r, r.FormValue("next"), rolle, "fehler")
 		}
 		passt := func(want string) bool {
@@ -400,6 +404,7 @@ func (a auth) HandleLogin() http.HandlerFunc {
 			fehler()
 			return
 		}
+		erfolg()
 		http.Redirect(w, r, loginRedirectTarget(r), http.StatusFound)
 	}
 }
