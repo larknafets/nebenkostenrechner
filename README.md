@@ -107,7 +107,7 @@ Die Image-Tags folgen den [Releases](https://github.com/larknafets/nebenkostenre
 
 Jede Wohnung hat ein eigenes Kennwort, ein Haus-Login gibt es nicht. `MIETER_PASSWORD` (Home Assistant: `mieter_password`) entfällt und wird nicht mehr gelesen, beim Start steht eine Warnung im Log. Bestehende Mieter:innen melden sich erst wieder an, wenn die Kennwörter je Wohnung gesetzt sind. Empfohlen ist ein eigenes Kennwort je Rolle.
 
-"Anmelden" öffnet ein Overlay mit der Wahl der Rolle (**Mieter:in Wohnung 1**, **Mieter:in Wohnung 2**, **Vermieter:in**, **Demo Vermieter:in**, **Demo Mieter:in Wohnung 1**, **Demo Mieter:in Wohnung 2**) und einem Kennwort.
+"Anmelden" öffnet ein Overlay mit der Wahl der Rolle (**Mieter:in Wohnung 1**, **Mieter:in Wohnung 2**, **Vermieter:in**) und einem Kennwort. Der Button **Demo** öffnet die gewählte Rolle ohne Kennwort auf den Demodaten.
 Die Vermieter:innen dürfen alles, was nicht angemeldete Personen und Mieter:innen sehen und tun dürfen, stellen sie auf der Stammdaten-Seite unter "Berechtigungen" ein.
 Die Tabelle hat die Spalten "Nicht angemeldet" und "Angemeldet" (eigene Wohnung, fremde Wohnung). Bei Wohnung 1 und Wohnung 2 gilt für Mieter:innen, ob sie ihre eigene oder eine fremde Wohnung betrachten. Miete und Einmalzahlung sehen sie höchstens für die eigene Wohnung, bei den übrigen Rechten gilt ein Häkchen für alle Angemeldeten.
 Zu den Berechtigungen gehören auch "Sonderkosten ansehen" (die Seite) und "Sonderkosten erfassen" (neue Einträge anlegen), beide standardmäßig aus.
