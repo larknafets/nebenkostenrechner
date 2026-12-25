@@ -58,7 +58,7 @@ func rolleFormDemoWohnung(n int) string { return "demo_" + rolleFormWohnung(n) }
 func demoWohnungKind(n int) sessionKind {
 	return sessionKind{
 		cookieName: "nk_demo_session_mieter_wohnung" + strconv.Itoa(n),
-		secret:     "nebenkostenrechner-demo-session-" + rolleFormWohnung(n),
+		secret:     demoSessionSecret + "-" + rolleFormWohnung(n),
 	}
 }
 
