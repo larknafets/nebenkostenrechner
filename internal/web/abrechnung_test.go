@@ -701,6 +701,17 @@ func TestBerechneAbrechnung_NichtAbrechenbar(t *testing.T) {
 // and the Fixkosten rounding stay inputs of each view, so this keeps their
 // wiring honest.
 func TestJahressaldo_GleichtDashboardSaldoAufDenCent(t *testing.T) {
+	db := demoDBFuerSaldoVergleich(t)
+	if diffs := jahressaldoGegenDashboard(t, db); len(diffs) > 0 {
+		t.Errorf("Jahressaldo differs from the Dashboard change by whole cents:\n%s", strings.Join(diffs, "\n"))
+	}
+}
+
+// demoDBFuerSaldoVergleich is the demo data with every Kostenposition
+// umlagefähig and every item in the Abrechnung, the setup in which the
+// Jahressaldo and the Dashboard change must agree.
+func demoDBFuerSaldoVergleich(t *testing.T) *sql.DB {
+	t.Helper()
 	db := openTestDB(t)
 	if err := store.SeedDemoData(db, time.Date(2026, time.October, 15, 0, 0, 0, 0, time.UTC)); err != nil {
 		t.Fatalf("SeedDemoData: %v", err)
@@ -716,6 +727,14 @@ func TestJahressaldo_GleichtDashboardSaldoAufDenCent(t *testing.T) {
 	saveStammdaten(t, db, func(s *store.StammdatenSave) {
 		s.Flags = store.StammdatenFlags{Umlagefaehig: all, StromWeiterberechnen: true, WallboxWeiterberechnen: true}
 	})
+	return db
+}
+
+// jahressaldoGegenDashboard lists, for 2023 to 2025 and both apartments,
+// every year in which the Jahressaldo of the Abrechnung is not the change of
+// the Dashboard balance over the year.
+func jahressaldoGegenDashboard(t *testing.T, db *sql.DB) []string {
+	t.Helper()
 	dd, _, _, err := loadDashboardData(db, wunsch{}, 2026)
 	if err != nil {
 		t.Fatalf("loadDashboardData: %v", err)
@@ -740,9 +759,7 @@ func TestJahressaldo_GleichtDashboardSaldoAufDenCent(t *testing.T) {
 			}
 		}
 	}
-	if len(diffs) > 0 {
-		t.Errorf("Jahressaldo differs from the Dashboard change by whole cents:\n%s", strings.Join(diffs, "\n"))
-	}
+	return diffs
 }
 
 // saveStammdaten applies mutate to a SaveStammdaten prefilled with the

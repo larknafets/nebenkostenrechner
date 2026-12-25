@@ -292,6 +292,7 @@ Im Code `Jahresabrechnung.Saldo` (nil bei nicht berechenbarem Übertrag) und `Mo
 _Avoid_: Jahressaldo (so heißt der Saldo des Zeitraums ohne Übertrag)
 
 **Guthaben / Nachzahlung**:
-Der fortlaufend seit Erfassungsbeginn kumulierte Saldo aus Nebenkostenabschlag minus Fixkosten minus Verbräuche einer Wohnung (kein Reset zum Jahreswechsel).
+Der fortlaufend seit Erfassungsbeginn kumulierte Saldo aus Nebenkostenabschlag plus **Einmalzahlung** minus Fixkosten minus Verbräuche einer Wohnung (kein Reset zum Jahreswechsel). Bei Eigennutzung zählt ein gespeicherter Wert der Einmalzahlung nicht.
+Auf dem Dashboard beginnt er bei 0 mit der ersten Fixkosteneingabe, einen **Übertrag Vorjahre** kennt es nicht. Er stimmt mit dem **Ergebnis** der Jahresabrechnung deshalb nur überein, wenn beide im selben Monat beginnen und die Abrechnung alle Posten zeigt, sonst nur in der Änderung über den Zeitraum (**Jahressaldo**). Das Dashboard zählt zudem auch nicht umlagefähige Positionen und alle Posten unabhängig vom **Wohnungsstatus**.
 Positiv heißt Guthaben, negativ Nachzahlung, exakt null Ausgeglichen.
 Im Code der Typ `calc.AbschlagSaldo` (`internal/calc/abschlagsaldo.go`), die Monatswerte und die Monat-für-Monat-Summierung (`calc.Monatswerte`, `calc.Verlauf`, darunter `calc.Saldoverlauf`; `internal/calc/monatsverlauf.go`) gelten für Dashboard und Monatsverlauf gleich, sie unterscheiden sich nur in den Posten.
