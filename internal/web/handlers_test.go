@@ -1438,7 +1438,7 @@ func TestHandleUpdateAblesung_ErrorMapping(t *testing.T) {
 			req.SetPathValue("id", strconv.FormatInt(target, 10))
 
 			w := httptest.NewRecorder()
-			handleUpdateAblesung()(w, requestWithDB(req, db))
+			handleUpdateAblesung(newZugang("", nil))(w, requestWithDB(req, db))
 
 			if w.Code != http.StatusBadRequest {
 				t.Fatalf("status = %d, want %d (body: %s)", w.Code, http.StatusBadRequest, w.Body.String())
@@ -1456,7 +1456,7 @@ func TestHandleUpdateAblesung_ErrorMapping(t *testing.T) {
 		req.SetPathValue("id", strconv.FormatInt(target, 10))
 
 		w := httptest.NewRecorder()
-		handleUpdateAblesung()(w, requestWithDB(req, db))
+		handleUpdateAblesung(newZugang("", nil))(w, requestWithDB(req, db))
 
 		if w.Code != http.StatusFound {
 			t.Fatalf("status = %d, want %d (body: %s)", w.Code, http.StatusFound, w.Body.String())
@@ -1542,7 +1542,7 @@ func TestHandleCreateAblesung_TeilstandPersistiert(t *testing.T) {
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 
 	w := httptest.NewRecorder()
-	handleCreateAblesung()(w, requestWithDB(req, db))
+	handleCreateAblesung(newZugang("", nil))(w, requestWithDB(req, db))
 
 	if w.Code != http.StatusFound {
 		t.Fatalf("status = %d, want %d (body: %s)", w.Code, http.StatusFound, w.Body.String())
@@ -1597,7 +1597,7 @@ func TestHandleUpdateAblesung_Teilstand_Vervollstaendigen(t *testing.T) {
 	req.SetPathValue("id", strconv.FormatInt(id, 10))
 
 	w := httptest.NewRecorder()
-	handleUpdateAblesung()(w, requestWithDB(req, db))
+	handleUpdateAblesung(newZugang("", nil))(w, requestWithDB(req, db))
 
 	if w.Code != http.StatusFound {
 		t.Fatalf("status = %d, want %d (body: %s)", w.Code, http.StatusFound, w.Body.String())
@@ -1639,7 +1639,7 @@ func TestHandleCreateAblesung_BlocksWhileTeilstandOpen(t *testing.T) {
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 
 	w := httptest.NewRecorder()
-	handleCreateAblesung()(w, requestWithDB(req, db))
+	handleCreateAblesung(newZugang("", nil))(w, requestWithDB(req, db))
 
 	if w.Code != http.StatusFound {
 		t.Fatalf("status = %d, want %d (body: %s)", w.Code, http.StatusFound, w.Body.String())

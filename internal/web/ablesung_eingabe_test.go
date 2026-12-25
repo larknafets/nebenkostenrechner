@@ -31,7 +31,7 @@ func TestWizard_EingabeFehlerTexte(t *testing.T) {
 			form := vollesFormular()
 			form.Set(c.feld, c.wert)
 			w := httptest.NewRecorder()
-			handleCreateAblesung()(w, requestWithDB(formRequest(t, form), db))
+			handleCreateAblesung(newZugang("", nil))(w, requestWithDB(formRequest(t, form), db))
 			if w.Code != http.StatusBadRequest {
 				t.Fatalf("status = %d, want 400 (body: %s)", w.Code, w.Body.String())
 			}

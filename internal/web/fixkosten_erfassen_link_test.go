@@ -168,7 +168,7 @@ func TestAblesungSpeichern_FlaggeJeEingabeZustand(t *testing.T) {
 		w := httptest.NewRecorder()
 		form := vollesFormular()
 		form.Del("strom_gesamt") // Teilstand
-		handleCreateAblesung()(w, requestWithDB(formRequest(t, form), db))
+		handleCreateAblesung(newZugang("", nil))(w, requestWithDB(formRequest(t, form), db))
 		if w.Code != http.StatusFound {
 			t.Fatalf("status = %d (body: %s)", w.Code, w.Body.String())
 		}
