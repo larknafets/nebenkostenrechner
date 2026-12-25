@@ -31,32 +31,35 @@ func newLoginLimit(now func() time.Time) *loginLimit {
 	return &loginLimit{now: now}
 }
 
-// gesperrt reports whether password logins are refused right now and, if so,
-// how long until the window passes.
-func (l *loginLimit) gesperrt() (bool, time.Duration) {
+// versuch counts one password login attempt before its password is checked,
+// so concurrent requests cannot slip past the limit. It reports whether the
+// attempt is refused (locked) and, if so, how long until the window passes.
+// A refused attempt is not counted. Otherwise the returned func takes back
+// exactly this one attempt; call it only after the password was correct. It
+// never resets the counter and never touches other attempts.
+func (l *loginLimit) versuch() (gesperrt bool, rest time.Duration, zurueck func()) {
 	if l == nil {
-		return false, 0
+		return false, 0, func() {}
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	rest := l.fenster.Add(loginFensterDauer).Sub(l.now())
-	if l.fehler >= maxLoginFehler && rest > 0 {
-		return true, rest
-	}
-	return false, 0
-}
-
-// fehlversuch records one failed password login.
-func (l *loginLimit) fehlversuch() {
-	if l == nil {
-		return
-	}
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	if now := l.now(); l.fehler == 0 || !now.Before(l.fenster.Add(loginFensterDauer)) {
+	now := l.now()
+	if l.fehler == 0 || !now.Before(l.fenster.Add(loginFensterDauer)) {
 		l.fenster, l.fehler = now, 0
 	}
+	if l.fehler >= maxLoginFehler {
+		return true, l.fenster.Add(loginFensterDauer).Sub(now), func() {}
+	}
 	l.fehler++
+	fenster := l.fenster
+	return false, 0, func() {
+		l.mu.Lock()
+		defer l.mu.Unlock()
+		// Only within the same window; an expired one already forgot it.
+		if l.fenster.Equal(fenster) && l.fehler > 0 {
+			l.fehler--
+		}
+	}
 }
 
 // demoReset runs reset unless one succeeded less than demoResetAbstand ago.

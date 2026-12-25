@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -110,5 +111,46 @@ func TestLoginLimit_DemoLoginBleibtErfolgreich(t *testing.T) {
 		if w.Code != http.StatusFound || !hatCookie(w, demoSessionCookieName) {
 			t.Fatalf("Demo-Login %d: Status %d, ohne Demo-Cookie", i+1, w.Code)
 		}
+	}
+}
+
+func TestLoginLimit_ParalleleAnfragenUeberLimitAbgelehnt(t *testing.T) {
+	jetzt := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
+	l := newLoginLimit(func() time.Time { return jetzt })
+	const n = 50
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	zugelassen := 0
+	for i := 0; i < n; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if gesperrt, _, _ := l.versuch(); !gesperrt {
+				mu.Lock()
+				zugelassen++
+				mu.Unlock()
+			}
+		}()
+	}
+	wg.Wait()
+	if zugelassen != maxLoginFehler {
+		t.Errorf("zugelassen %d von %d, want %d", zugelassen, n, maxLoginFehler)
+	}
+}
+
+func TestLoginLimit_ErfolgNimmtNurEigenenVersuchZurueck(t *testing.T) {
+	jetzt := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
+	a := auth{vermieter: "v", limit: newLoginLimit(func() time.Time { return jetzt })}
+	for i := 0; i < maxLoginFehler-1; i++ {
+		loginPost(a, rolleFormVermieter, "falsch")
+	}
+	if w := loginPost(a, rolleFormVermieter, "v"); !hatCookie(w, sessionCookieName) {
+		t.Fatal("Erfolg nach 9 Fehlversuchen: kein Cookie")
+	}
+	// The success did not reset the counter: one more failure makes 10.
+	loginPost(a, rolleFormVermieter, "falsch")
+	w := loginPost(a, rolleFormVermieter, "v")
+	if loc := w.Header().Get("Location"); !strings.Contains(loc, "gesperrt=1") || hatCookie(w, sessionCookieName) {
+		t.Errorf("nach 10 Fehlversuchen: Location %q, want gesperrt=1 ohne Cookie", loc)
 	}
 }
