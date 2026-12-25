@@ -280,7 +280,7 @@ _Avoid_: Fehler, Warnung
 
 **Jahresabrechnung**:
 Die Betriebskostenabrechnung einer Wohnung für einen Abrechnungszeitraum, live aus den vorhandenen Daten berechnet und nichts festgeschrieben.
-Sie zeigt nur umlagefähige Kostenpositionen: Fixkosten und die Tabelle "Verbrauchsabhängig" mit den Zeilen Heizung, Wasser sowie, wenn es die Tabelle unter **Wohnungsstatus** erlaubt, Strom und Wallbox der Wohnung.
+Sie zeigt nur umlagefähige Kostenpositionen: Fixkosten und die Tabelle "Verbrauchsabhängig" mit den Zeilen Heizung, Wasser sowie Strom der Wohnung, wenn es die Tabelle unter **Wohnungsstatus** erlaubt, und ihre Wallbox, wenn ihr ein Anteil zugeordnet ist.
 Wasser, Strom und Wallbox tragen "Gemessener Verbrauch".
 Die Spalte "Anteil / Verbrauch" zeigt Prozent bei Heizung, m³ bei Wasser, kWh bei Strom und Wallbox.
 Je Position steht der Anteil als Summe der je Monat auf den Cent gerundeten Monatsanteile, wie im Dashboard (daher sind wenige Cent Abweichung zu "Gesamtkosten mal Prozentsatz" möglich).
