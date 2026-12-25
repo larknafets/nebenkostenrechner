@@ -109,7 +109,7 @@ Jede Wohnung hat ein eigenes Kennwort, ein Haus-Login gibt es nicht. `MIETER_PAS
 
 "Anmelden" öffnet ein Overlay mit der Wahl der Rolle (**Mieter:in Wohnung 1**, **Mieter:in Wohnung 2**, **Vermieter:in**, **Demo Vermieter:in**, **Demo Mieter:in Wohnung 1**, **Demo Mieter:in Wohnung 2**) und einem Kennwort.
 Die Vermieter:innen dürfen alles, was nicht angemeldete Personen und Mieter:innen sehen und tun dürfen, stellen sie auf der Stammdaten-Seite unter "Berechtigungen" ein.
-Die Tabelle hat die Spalten "Nicht angemeldet" und "Angemeldet" (eigene Wohnung, fremde Wohnung). Bei Wohnung 1, Wohnung 2 und Miete gilt für Mieter:innen, ob sie ihre eigene oder eine fremde Wohnung betrachten, bei den übrigen Rechten gilt ein Häkchen für alle Angemeldeten.
+Die Tabelle hat die Spalten "Nicht angemeldet" und "Angemeldet" (eigene Wohnung, fremde Wohnung). Bei Wohnung 1 und Wohnung 2 gilt für Mieter:innen, ob sie ihre eigene oder eine fremde Wohnung betrachten. Miete und Einmalzahlung sehen sie höchstens für die eigene Wohnung, bei den übrigen Rechten gilt ein Häkchen für alle Angemeldeten.
 Zu den Berechtigungen gehören auch "Sonderkosten ansehen" (die Seite) und "Sonderkosten erfassen" (neue Einträge anlegen), beide standardmäßig aus.
 Korrigieren, Löschen sowie CSV-Export und -Import der Sonderkosten bleiben den Vermieter:innen vorbehalten.
 Die App gehört nicht direkt ins Internet, sondern hinter Home Assistant Ingress oder ins Heimnetz.
