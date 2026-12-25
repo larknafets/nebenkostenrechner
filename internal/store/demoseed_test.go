@@ -81,6 +81,39 @@ func TestSeedDemoData(t *testing.T) {
 	}
 }
 
+// The reset of the demo includes the rows of the Berechtigungsmatrix: a
+// matrix changed in the demo is the Standard-Matrix again (#549).
+func TestResetDemoData_SetztDieMatrixZurueck(t *testing.T) {
+	db := openTestDB(t)
+	now := time.Date(2026, time.March, 15, 0, 0, 0, 0, time.UTC)
+	if err := SeedDemoData(db, now); err != nil {
+		t.Fatal(err)
+	}
+	b := DefaultBerechtigungen()
+	b[ZelleFremde][RechtWohnung2] = true
+	b[ZelleEigene][RechtWohnung1] = false
+	if err := SaveStammdaten(db, StammdatenSave{HeizungWaermeGewichtung: 0.7, Berechtigungen: b}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`INSERT INTO berechtigungen (recht, rolle, erlaubt) VALUES ('wohnung2', 'mieter', 0)`); err != nil {
+		t.Fatal(err)
+	}
+	if err := ResetDemoData(db, now); err != nil {
+		t.Fatalf("ResetDemoData: %v", err)
+	}
+	var n int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM berechtigungen`).Scan(&n); err != nil || n != 0 {
+		t.Errorf("%d Matrix-Zeilen nach dem Zurücksetzen (%v), want 0", n, err)
+	}
+	got, err := GetBerechtigungen(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Erlaubt(ZelleFremde, RechtWohnung2) || !got.Erlaubt(ZelleEigene, RechtWohnung1) {
+		t.Error("die Matrix ist nach dem Zurücksetzen nicht die Standard-Matrix")
+	}
+}
+
 // TestResetDemoData covers Issue #121: a repeated demo login must fully
 // discard changes from a previous demo session and show exactly the fresh
 // 39-month starting state again, with the newest month at the current

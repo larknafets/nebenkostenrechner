@@ -49,7 +49,7 @@ func TestZugriff_DarfErfuelltPersonenbezug(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			z := zugriffFuer(tt.rolle, tt.m)
-			if got := z.Darf(store.RechtFixkostenAnsehen); got != tt.darf {
+			if got := z.Darf(store.RechtFixkostenAnsehen, 0); got != tt.darf {
 				t.Errorf("Darf = %v, want %v", got, tt.darf)
 			}
 			if got := z.Erfuellt(Braucht(store.RechtFixkostenAnsehen)); got != tt.darf {
@@ -72,7 +72,7 @@ func TestZugriff_NullwertFordertNurVermieter(t *testing.T) {
 	if (Zugriff{}).Erfuellt(Anspruch{}) {
 		t.Error("the zero Anspruch must deny a visitor, not open the route")
 	}
-	if (Zugriff{}).Darf(store.RechtMiete) {
+	if (Zugriff{}).Darf(store.RechtMiete, 0) {
 		t.Error("the zero Zugriff has no right")
 	}
 }
@@ -114,10 +114,59 @@ func TestZugriff_Sichtbar(t *testing.T) {
 	}
 }
 
+// The cell that applies depends on the relation to the apartment, not on the
+// role alone (#549): a Mieter of Wohnung 1 uses "eigene" for Wohnung 1 and
+// "fremde" for Wohnung 2, the Gast always "Nicht angemeldet", a Haus-Recht
+// the one cell of Angemeldet.
+func TestZugriff_ZelleJeBeziehung(t *testing.T) {
+	m := matrixAus{b: store.Berechtigungen{
+		store.ZelleNichtAngemeldet: {store.RechtWohnung2: true, store.RechtWaermepumpe: true},
+		store.ZelleEigene:          {store.RechtWohnung1: true, store.RechtMiete: true, store.RechtPVAnlage: true},
+		store.ZelleFremde:          {store.RechtWohnung2: true},
+	}}
+	zugriff := func(rolle store.Rolle, wohnung int64) Zugriff {
+		return NewZugang(festeRolle{rolle: rolle, wohnung: wohnung, sitz: true}, m).Zugriff(neueAnfrage(http.MethodGet, "/"))
+	}
+	tests := []struct {
+		name    string
+		rolle   store.Rolle
+		wohnung int64
+		recht   store.Recht
+		fuer    int64
+		want    bool
+	}{
+		{"eigene Wohnung 1", store.RolleMieter, 1, store.RechtWohnung1, 1, true},
+		{"Mieter von Wohnung 2 sieht Wohnung 1 als fremde", store.RolleMieter, 2, store.RechtWohnung1, 1, false},
+		{"Mieter von Wohnung 1 sieht Wohnung 2 als fremde", store.RolleMieter, 1, store.RechtWohnung2, 2, true},
+		{"Mieter von Wohnung 2 sieht Wohnung 2 als eigene", store.RolleMieter, 2, store.RechtWohnung2, 2, false},
+		{"Miete der eigenen Karte", store.RolleMieter, 1, store.RechtMiete, 1, true},
+		{"Miete der fremden Karte", store.RolleMieter, 1, store.RechtMiete, 2, false},
+		{"Haus-Recht gilt für jede Wohnung des Mieters", store.RolleMieter, 2, store.RechtPVAnlage, 0, true},
+		{"Haus-Recht: Wärmepumpe nur Nicht angemeldet", store.RolleMieter, 1, store.RechtWaermepumpe, 0, false},
+		{"Gast folgt Nicht angemeldet", store.RolleNichtAngemeldet, 0, store.RechtWohnung2, 2, true},
+		{"Gast sieht Wohnung 1 nicht", store.RolleNichtAngemeldet, 0, store.RechtWohnung1, 1, false},
+		{"Gast: Miete aus", store.RolleNichtAngemeldet, 0, store.RechtMiete, 2, false},
+		{"Vermieter darf alles", RolleVermieter, 0, store.RechtMiete, 2, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := zugriff(tt.rolle, tt.wohnung).Darf(tt.recht, tt.fuer); got != tt.want {
+				t.Errorf("Darf = %v, want %v", got, tt.want)
+			}
+		})
+	}
+	if zugriff(store.RolleMieter, 2).Sichtbar(wohnungEntitaet(2)) {
+		t.Error("Mieter von Wohnung 2 sieht die eigene Wohnung 2 trotz Zelle eigene aus")
+	}
+	if !zugriff(store.RolleMieter, 1).Sichtbar(wohnungEntitaet(2)) {
+		t.Error("Mieter von Wohnung 1 sieht Wohnung 2 trotz Zelle fremde an nicht")
+	}
+}
+
 func TestZugriff_VermieterLoestKeineAbfrageAus(t *testing.T) {
 	var geladen int
 	z := zugriffFuer(RolleVermieter, matrixAus{geladen: &geladen})
-	z.Darf(store.RechtMiete)
+	z.Darf(store.RechtMiete, 0)
 	z.Sichtbar(entitaet{Art: entitaetPV})
 	if z.Fehler() != nil || geladen != 0 {
 		t.Errorf("Vermieter: Fehler %v, %d loads, want none", z.Fehler(), geladen)
@@ -130,7 +179,7 @@ func TestZugriff_MatrixWirdProRequestEinmalGeladen(t *testing.T) {
 	req := neueAnfrage(http.MethodGet, "/")
 	for i := 0; i < 3; i++ {
 		z := zugang.Zugriff(req)
-		z.Darf(store.RechtMiete)
+		z.Darf(store.RechtMiete, 0)
 		zugang.NavData(req)
 	}
 	if geladen != 1 {
@@ -145,7 +194,7 @@ func TestZugriff_MatrixWirdProRequestEinmalGeladen(t *testing.T) {
 func TestZugriff_LadefehlerSperrtAlleRechte(t *testing.T) {
 	logbuf := logAufnehmen(t)
 	z := zugriffFuer(store.RolleMieter, matrixAus{err: errors.New("db weg")})
-	if z.Darf(store.RechtFixkostenAnsehen) || z.KannAblesungenAnsehen || z.KannFixkostenAnsehen || z.KannStammdatenAnsehen {
+	if z.Darf(store.RechtFixkostenAnsehen, 0) || z.KannAblesungenAnsehen || z.KannFixkostenAnsehen || z.KannStammdatenAnsehen {
 		t.Error("a load error must leave no right")
 	}
 	if z.Fehler() == nil {

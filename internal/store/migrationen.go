@@ -25,8 +25,10 @@ import (
 // period_occupancy. The save .vor-schema-4-<time> is made before that. Version 6: table
 // sonderkosten (#403), created by schema.sql like mieten, so no step either.
 // Version 7: sonderkosten.umsetzung is renamed to objekt (#453).
-// Version 8: sonderkosten.rechnungsdatum (#454).
-const schemaVersion = 8
+// Version 8: sonderkosten.rechnungsdatum (#454). Version 9: the Berechtigungen
+// of the role mieter are copied into the cells eigene and fremde Wohnung
+// (#549, migrateMieterRechteInZellen).
+const schemaVersion = 9
 
 // sicherungenBehalten is how many saves made before a migration are kept.
 const sicherungenBehalten = 3
@@ -69,6 +71,8 @@ var migrationen = []migration{
 	{"renameSonderkostenUmsetzungToObjekt", renameSonderkostenUmsetzungToObjekt},
 	{"ensureSonderkostenRechnungsdatumColumn", ensureSonderkostenRechnungsdatumColumn},
 	{"seed", seed},
+	// Reads the schema version, so it runs once (#549).
+	{"migrateMieterRechteInZellen", migrateMieterRechteInZellen},
 	{"migrateHeizungGewichtungToHaus", migrateHeizungGewichtungToHaus},
 	{"ensureFixkostenWerteLogikTypColumns", ensureFixkostenWerteLogikTypColumns},
 	{"dropKostenpositionenJahreTable", dropKostenpositionenJahreTable},

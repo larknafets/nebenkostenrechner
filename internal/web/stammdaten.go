@@ -87,12 +87,16 @@ func formText(form url.Values, name string) string {
 }
 
 // berechtigungZeile is one row of the Berechtigungen table on /stammdaten: a
-// right with its checkbox state per role.
+// right with its checkbox state per cell. A Haus-Recht has one checkbox for
+// all logged in (Eigene, spanning both sub-columns) and a dash for "fremde
+// Wohnung" (Wohnung false).
 type berechtigungZeile struct {
 	Recht           string
 	Label           string
+	Wohnung         bool
 	NichtAngemeldet bool
-	Mieter          bool
+	Eigene          bool
+	Fremde          bool
 }
 
 func berechtigungZeilen(b store.Berechtigungen) []berechtigungZeile {
@@ -101,8 +105,10 @@ func berechtigungZeilen(b store.Berechtigungen) []berechtigungZeile {
 		zeilen = append(zeilen, berechtigungZeile{
 			Recht:           string(info.Recht),
 			Label:           info.Label,
-			NichtAngemeldet: b.Erlaubt(store.RolleNichtAngemeldet, info.Recht),
-			Mieter:          b.Erlaubt(store.RolleMieter, info.Recht),
+			Wohnung:         info.Wohnung,
+			NichtAngemeldet: b.Erlaubt(store.ZelleNichtAngemeldet, info.Recht),
+			Eigene:          b.Erlaubt(store.ZelleEigene, info.Recht),
+			Fremde:          b.Erlaubt(store.ZelleFremde, info.Recht),
 		})
 	}
 	return zeilen
@@ -110,21 +116,25 @@ func berechtigungZeilen(b store.Berechtigungen) []berechtigungZeile {
 
 // berechtigungenAusFormular overlays the checkboxes of the form onto the saved
 // rights (which it leaves untouched, it works on a copy). The form names the
-// role columns it contains in the hidden fields "berechtigung_rolle" (the
-// Mieter column is missing without a Mieter login), the other columns keep
-// their saved values. An unchecked checkbox is absent from the form, so a
-// missing field in a shown column means "No".
+// cell columns it contains in the hidden fields "berechtigung_zelle", the
+// other columns keep their saved values. An unchecked checkbox is absent from
+// the form, so a missing field in a shown column means "No". A Haus-Recht has
+// no cell "fremde Wohnung", a field for it is ignored.
 func berechtigungenAusFormular(form url.Values, gespeichert store.Berechtigungen) store.Berechtigungen {
 	neu := make(store.Berechtigungen, len(gespeichert))
-	for rolle, rechte := range gespeichert {
-		neu[rolle] = maps.Clone(rechte)
+	for zelle, rechte := range gespeichert {
+		neu[zelle] = maps.Clone(rechte)
 	}
-	for _, rolle := range form["berechtigung_rolle"] {
+	for _, name := range form["berechtigung_zelle"] {
+		zelle := store.Zelle(name)
+		if _, bekannt := neu[zelle]; !bekannt {
+			continue
+		}
 		for _, info := range store.Rechte {
-			if _, bekannt := neu[store.Rolle(rolle)]; !bekannt {
+			if !info.Hat(zelle) {
 				continue
 			}
-			neu[store.Rolle(rolle)][info.Recht] = form.Get("recht_"+rolle+"_"+string(info.Recht)) == "1"
+			neu[zelle][info.Recht] = form.Get("recht_"+name+"_"+string(info.Recht)) == "1"
 		}
 	}
 	return neu
@@ -174,7 +184,7 @@ func stammdatenAusFormular(form url.Values, wohnungen []store.Apartment, kostenp
 		return store.StammdatenSave{}, err
 	}
 	var berechtigungen store.Berechtigungen
-	if len(form["berechtigung_rolle"]) > 0 {
+	if len(form["berechtigung_zelle"]) > 0 {
 		berechtigungen = berechtigungenAusFormular(form, gespeichert)
 	}
 	return store.StammdatenSave{
@@ -318,7 +328,7 @@ func handleUpdateStammdaten() http.HandlerFunc {
 		// Only a form that carries the Berechtigungen table needs the saved
 		// ones; every other form leaves them alone (nil).
 		var gespeichert store.Berechtigungen
-		if len(r.Form["berechtigung_rolle"]) > 0 {
+		if len(r.Form["berechtigung_zelle"]) > 0 {
 			gespeichert, err = store.GetBerechtigungen(db)
 			if err != nil {
 				http.Error(w, "berechtigungen: "+err.Error(), http.StatusInternalServerError)

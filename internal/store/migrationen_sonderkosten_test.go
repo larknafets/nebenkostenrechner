@@ -123,8 +123,8 @@ func TestOpen_Schema7LegtRechnungsdatumAn(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Open %d: %v", lauf, err)
 		}
-		if v := userVersion(t, db); v != schemaVersion || schemaVersion != 8 {
-			t.Errorf("Lauf %d: user_version = %d, want %d (8)", lauf, v, schemaVersion)
+		if v := userVersion(t, db); v != schemaVersion || schemaVersion < 8 {
+			t.Errorf("Lauf %d: user_version = %d, want %d (>= 8)", lauf, v, schemaVersion)
 		}
 		alle, err := AllSonderkosten(db)
 		if err != nil || len(alle) != 2 {

@@ -660,7 +660,7 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 				Name:      ap.Name,
 				Personen:  eingabe.Personen[ap.ID],
 				Abschlag:  eingabe.Abschlag[ap.ID],
-				Vermietet: store.NewWohnungsregelnOhneHaus(ap).FixkostenDetailMiete() && zugriff.Darf(store.RechtMiete),
+				Vermietet: store.NewWohnungsregelnOhneHaus(ap).FixkostenDetailMiete() && zugriff.Darf(store.RechtMiete, ap.ID),
 			}
 			if w.Vermietet {
 				w.Miete, w.MieteErfasst = eingabe.Miete[ap.ID]
