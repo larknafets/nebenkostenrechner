@@ -147,6 +147,11 @@ type FixkostenInput struct {
 	// Miete: apartment id -> monthly rent, see mieten. A missing entry is "not recorded"
 	// (in Update it leaves the stored value alone). Goes into no calculation.
 	Miete map[int64]float64
+	// Einmalzahlung: apartment id -> one-off payment of the month, see
+	// einmalzahlungen. Negative is a payout to the Mieter:in. A missing entry
+	// leaves the stored value alone, an entry that rounds to 0 at 2 places
+	// deletes it. Stored rounded to cents, no row for 0.
+	Einmalzahlung map[int64]float64
 	// Strompreis/EinspeisungPreis/FrischwasserPreis/AbwasserPreis are the
 	// prices of the month (#359). nil means "nicht erfasst" and is allowed in
 	// the store. Unlike Miete, a write always overwrites them, nil included.
@@ -165,9 +170,9 @@ type FixkostenInput struct {
 // database: Monat, then Logik and Typ per Kostenposition (ascending id), then
 // the Personenzahl per Wohnung (ascending id), then the four prices (Strom,
 // Einspeisung, Frischwasser, Abwasser): finite and not negative, empty (nil)
-// is allowed, then Abschlag and Miete per Wohnung. Every number field must be
-// finite and at most MaxBetrag in absolute value (#519). Abschlag and Miete
-// may be negative, a missing entry means "not recorded" and is not checked,
+// is allowed, then Abschlag, Miete and Einmalzahlung per Wohnung. Every number field must be
+// finite and at most MaxBetrag in absolute value (#519). Abschlag, Miete and
+// Einmalzahlung may be negative, a missing entry means "not recorded" and is not checked,
 // whether it is required is up to the adapter. It returns the first violation
 // as an *EingabeFehler.
 func (in FixkostenInput) Validate() error {
@@ -204,7 +209,7 @@ func (in FixkostenInput) Validate() error {
 		feld Feldart
 		name string
 		m    map[int64]float64
-	}{{FeldAbschlag, "Abschlag", in.Abschlag}, {FeldMiete, "Miete", in.Miete}} {
+	}{{FeldAbschlag, "Abschlag", in.Abschlag}, {FeldMiete, "Miete", in.Miete}, {FeldEinmalzahlung, "Einmalzahlung", in.Einmalzahlung}} {
 		for _, id := range idsAufsteigend(f.m) {
 			if err := validiereBetrag(f.m[id], f.name); err != nil {
 				return &EingabeFehler{Feld: f.feld, ID: id, Err: err, Wert: strconv.FormatFloat(f.m[id], 'f', -1, 64)}
@@ -324,6 +329,10 @@ func insertFixkostenTx(tx *sql.Tx, in FixkostenInput) (eingabeID int64, err erro
 		}
 	}
 
+	if err := schreibeEinmalzahlungenTx(tx, eingabeID, in.Einmalzahlung); err != nil {
+		return 0, err
+	}
+
 	return eingabeID, nil
 }
 
@@ -433,6 +442,10 @@ func UpdateFixkostenEingabe(db *sql.DB, eingabeID int64, in FixkostenInput) erro
 		}
 	}
 
+	if err := schreibeEinmalzahlungenTx(tx, eingabeID, in.Einmalzahlung); err != nil {
+		return err
+	}
+
 	return tx.Commit()
 }
 
@@ -456,6 +469,9 @@ func DeleteFixkostenEingabe(db *sql.DB, eingabeID int64) error {
 	}
 	if _, err := tx.Exec(`DELETE FROM mieten WHERE fixkosten_eingabe_id = ?`, eingabeID); err != nil {
 		return fmt.Errorf("delete mieten: %w", err)
+	}
+	if _, err := tx.Exec(`DELETE FROM einmalzahlungen WHERE fixkosten_eingabe_id = ?`, eingabeID); err != nil {
+		return fmt.Errorf("delete einmalzahlungen: %w", err)
 	}
 
 	res, err := tx.Exec(`DELETE FROM fixkosten_eingaben WHERE id = ?`, eingabeID)
@@ -507,6 +523,10 @@ type FixkostenEingabeDetails struct {
 	Werte    map[int64]FixkostenPositionWert // kostenposition id -> Logik/Typ/Wert
 	Abschlag map[int64]float64               // apartment id -> Nebenkostenabschlag-Wert
 	Miete    map[int64]float64               // apartment id -> monthly rent, missing = not recorded
+	// Einmalzahlung: apartment id -> stored one-off payment, missing = 0. It
+	// is the stored value, whatever the Wohnungsstatus: use
+	// WirksameEinmalzahlung to count it.
+	Einmalzahlung map[int64]float64
 	// Prices and switches of the month, see FixkostenInput. A nil price is
 	// "nicht erfasst".
 	Strompreis        *float64
@@ -566,6 +586,8 @@ func AllFixkostenEingabenDetails(db *sql.DB) ([]*FixkostenEingabeDetails, error)
 			Werte:    map[int64]FixkostenPositionWert{},
 			Abschlag: map[int64]float64{},
 			Miete:    map[int64]float64{},
+
+			Einmalzahlung: map[int64]float64{},
 		}
 		if err := scanFixkostenEingabeRow(rows, f); err != nil {
 			return nil, fmt.Errorf("scan fixkosten eingabe: %w", err)
@@ -650,6 +672,25 @@ func AllFixkostenEingabenDetails(db *sql.DB) ([]*FixkostenEingabeDetails, error)
 		}
 	}
 	if err := mieteRows.Err(); err != nil {
+		return nil, err
+	}
+
+	ezRows, err := db.Query(`SELECT fixkosten_eingabe_id, apartment_id, wert FROM einmalzahlungen`)
+	if err != nil {
+		return nil, fmt.Errorf("query einmalzahlungen: %w", err)
+	}
+	defer ezRows.Close()
+	for ezRows.Next() {
+		var eingabeID, apartmentID int64
+		var wert float64
+		if err := ezRows.Scan(&eingabeID, &apartmentID, &wert); err != nil {
+			return nil, fmt.Errorf("scan einmalzahlung: %w", err)
+		}
+		if f, ok := byID[eingabeID]; ok {
+			f.Einmalzahlung[apartmentID] = wert
+		}
+	}
+	if err := ezRows.Err(); err != nil {
 		return nil, err
 	}
 

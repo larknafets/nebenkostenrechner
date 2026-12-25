@@ -25,12 +25,13 @@ type Feldart int
 const (
 	FeldReadingDate Feldart = iota
 	FeldMonat
-	FeldLogik    // ID = Kostenposition
-	FeldTyp      // ID = Kostenposition
-	FeldPersonen // ID = Wohnung
-	FeldWert     // ID = Kostenposition, Err gives the reason
-	FeldAbschlag // ID = Wohnung, Err gives the reason
-	FeldMiete    // ID = Wohnung, Err gives the reason
+	FeldLogik         // ID = Kostenposition
+	FeldTyp           // ID = Kostenposition
+	FeldPersonen      // ID = Wohnung
+	FeldWert          // ID = Kostenposition, Err gives the reason
+	FeldAbschlag      // ID = Wohnung, Err gives the reason
+	FeldMiete         // ID = Wohnung, Err gives the reason
+	FeldEinmalzahlung // ID = Wohnung, Err gives the reason
 	// The four prices of a Fixkosteneingabe, Err gives the reason.
 	FeldStrompreis
 	FeldFrischwasserPreis

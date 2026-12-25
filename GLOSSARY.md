@@ -227,6 +227,12 @@ Die monatliche Vorauszahlung je Wohnung (Tabelle `nebenkosten_abschlaege`), an d
 Das Formular erfasst ihn nur für Wohnungen mit Status Vermietung (Pflicht, 0 erlaubt), bei Eigennutzung gibt es kein Feld: ein früher gespeicherter Wert bleibt erhalten und zählt weiter, ein fehlender zählt als 0.
 _Avoid_: Abschlag ohne "Nebenkosten"-Präfix (zu unspezifisch), Vorauszahlung
 
+**Einmalzahlung**:
+Ein optionaler Betrag je vermieteter Wohnung (Tabelle `einmalzahlungen`), an der Fixkosteneingabe für den Monat erfasst, in dem gezahlt wurde. Positiv ist eine Einzahlung der Mieter:in (wie ein Abschlag), negativ eine Auszahlung an die Mieter:in. Gedacht für den Ausgleich eines Saldos aus einem Vorjahr.
+Format wie der Abschlag (negativ erlaubt), aber nie vorbelegt und kein Pflichtfeld: ein leeres Feld oder 0 (nach Rundung auf 2 Stellen) löscht den gespeicherten Wert, fehlt das Feld ganz, bleibt er. Ein fehlender Eintrag zählt als 0. Die Betragsprüfung ist dieselbe wie bei den anderen Zahlenfeldern (endlich, höchstens 1.000.000).
+Nur bei Status Vermietung: Bei Eigennutzung gibt es kein Feld, ein gespeicherter Wert zählt nirgends, bleibt aber unverändert in der Datenbank und gilt wieder, sobald die Wohnung vermietet ist. Die Regel steht an einer Stelle im Code (`store.WirksameEinmalzahlung`).
+_Avoid_: Sonderzahlung, Nachzahlung (so heißt das Ergebnis einer Abrechnung)
+
 **Miete**:
 Die monatliche Miete je Wohnung (Tabelle `mieten`), an der Fixkosteneingabe erfasst wie der Nebenkostenabschlag, aber reine Einnahmen-Information: keine Kostenposition, keine Berechnungslogik, geht in keinen Saldo, Übertrag und keine Abrechnung ein.
 Das Formularfeld und die Anzeige (Jahressumme in der Jahreskarte) heißen "Miete". Im Code und in älteren Texten steht für die Jahressumme auch "Mieteinnahmen".

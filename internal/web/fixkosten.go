@@ -85,6 +85,9 @@ type fixkostenMieteRow struct {
 	ID              int64
 	Name            string
 	Abschlag, Miete string
+	// Einmalzahlung is the stored value of the Eingabe (#557), "" for none.
+	// The form "Neu" never prefills it.
+	Einmalzahlung string
 }
 
 // buildFixkostenMieteRows makes one row per apartment with Status Vermietung
@@ -92,7 +95,7 @@ type fixkostenMieteRow struct {
 // stored values of the Eingabe to prefill from. A Miete that was never
 // recorded stays empty, so the required field asks for it. The Abschlag keeps
 // its older prefill: 0 when the Eingabe has no value for the apartment.
-func buildFixkostenMieteRows(apartments []store.Apartment, abschlag, miete map[int64]float64, hatVorlage bool) []fixkostenMieteRow {
+func buildFixkostenMieteRows(apartments []store.Apartment, abschlag, miete, einmalzahlung map[int64]float64, hatVorlage bool) []fixkostenMieteRow {
 	var rows []fixkostenMieteRow
 	for _, a := range apartments {
 		if !store.NewWohnungsregelnOhneHaus(a).FixkostenAbschlagMiete() {
@@ -104,6 +107,9 @@ func buildFixkostenMieteRows(apartments []store.Apartment, abschlag, miete map[i
 		}
 		if v, ok := miete[a.ID]; ok {
 			row.Miete = inputNumber(v)
+		}
+		if v, ok := einmalzahlung[a.ID]; ok && store.NewWohnungsregelnOhneHaus(a).Einmalzahlung() {
+			row.Einmalzahlung = inputNumber(v)
 		}
 		rows = append(rows, row)
 	}
@@ -173,10 +179,10 @@ func handleFixkostenForm(z *Zugang) http.HandlerFunc {
 		var werte map[int64]store.FixkostenPositionWert
 		if latest != nil {
 			data.PreviousPersonen = latest.Personen
-			data.Vermietet = buildFixkostenMieteRows(apartments, latest.Abschlag, latest.Miete, true)
+			data.Vermietet = buildFixkostenMieteRows(apartments, latest.Abschlag, latest.Miete, nil, true)
 			werte = latest.Werte
 		} else {
-			data.Vermietet = buildFixkostenMieteRows(apartments, nil, nil, false)
+			data.Vermietet = buildFixkostenMieteRows(apartments, nil, nil, nil, false)
 		}
 		data.Positionen = buildFixkostenPositionRows(kostenpositionen, werte)
 		data.Preise, data.Haekchen = buildFixkostenPreisFelder(latest)
@@ -230,7 +236,7 @@ func handleFixkostenEditForm(z *Zugang) http.HandlerFunc {
 			Monat:            monatForInput(target.Monat),
 			Apartments:       apartments,
 			PreviousPersonen: target.Personen,
-			Vermietet:        buildFixkostenMieteRows(apartments, target.Abschlag, target.Miete, true),
+			Vermietet:        buildFixkostenMieteRows(apartments, target.Abschlag, target.Miete, target.Einmalzahlung, true),
 			Positionen:       positionen,
 		}
 		data.Preise, data.Haekchen = buildFixkostenPreisFelder(target)
@@ -274,6 +280,7 @@ func parseFixkostenInput(r *http.Request, apartments []store.Apartment) (store.F
 	personen := make(map[int64]float64, len(apartments))
 	abschlag := make(map[int64]float64, len(apartments))
 	miete := make(map[int64]float64, len(apartments))
+	einmalzahlung := make(map[int64]float64, len(apartments))
 	names := make(map[int64]string, len(apartments))
 	for _, a := range apartments {
 		idStr := strconv.FormatInt(a.ID, 10)
@@ -301,9 +308,22 @@ func parseFixkostenInput(r *http.Request, apartments []store.Apartment) (store.F
 			return store.FixkostenInput{}, fmt.Errorf("ungültige Miete für %s", a.Name)
 		}
 		miete[a.ID] = m
+
+		// Einmalzahlung: a field that is not in the form leaves the stored
+		// value alone, an empty one means 0 and deletes it (#557).
+		if _, ok := r.Form["einmalzahlung_"+idStr]; ok {
+			ez := 0.0
+			if text := strings.TrimSpace(r.FormValue("einmalzahlung_" + idStr)); text != "" {
+				ez, err = strconv.ParseFloat(text, 64)
+				if err != nil {
+					return store.FixkostenInput{}, fmt.Errorf("ungültige Einmalzahlung für %s", a.Name)
+				}
+			}
+			einmalzahlung[a.ID] = ez
+		}
 	}
 
-	in := store.FixkostenInput{Monat: monat, Personen: personen, Werte: werte, Abschlag: abschlag, Miete: miete}
+	in := store.FixkostenInput{Monat: monat, Personen: personen, Werte: werte, Abschlag: abschlag, Miete: miete, Einmalzahlung: einmalzahlung}
 	if err := parseFixkostenPreise(r.FormValue, &in); err != nil {
 		return store.FixkostenInput{}, err
 	}
@@ -342,6 +362,8 @@ func fixkostenFormularFehler(err error, labels, names map[int64]string) error {
 		return fmt.Errorf("ungültiger Abschlag für %s: %w", names[ef.ID], ef.Err)
 	case store.FeldMiete:
 		return fmt.Errorf("ungültige Miete für %s: %w", names[ef.ID], ef.Err)
+	case store.FeldEinmalzahlung:
+		return fmt.Errorf("ungültige Einmalzahlung für %s: %w", names[ef.ID], ef.Err)
 	}
 	if p, ok := store.PreisFuerFeld(ef.Feld); ok {
 		return preisFormularFehler(p, ef.Err)
