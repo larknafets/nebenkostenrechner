@@ -116,7 +116,7 @@ func TestAbrechnungSeite_Vorbelegung(t *testing.T) {
 	mustContain(t, body,
 		"Nebenkostenabrechnung 2025",
 		`<option value="2025" selected>`,
-		`<select name="wohnung">`,
+		`name="wohnung">`,
 		`<option value="2" selected>Wohnung 2 (Vermietung)</option>`,
 		`Wohnung 1 (Eigennutzung)</option>`,
 		"Zeitraum: 01.01.2025 bis 31.12.2025",
@@ -142,7 +142,7 @@ func TestAbrechnungSeite_Vorbelegung(t *testing.T) {
 		}
 		// The select and its options sit inside the GET form.
 		form := between(body, `<form method="get"`, `</form>`)
-		sel := between(form, `<select name="wohnung">`, `</select>`)
+		sel := between(form, `name="wohnung">`, `</select>`)
 		mustContain(t, sel, `<option value="1"`, `<option value="2" selected>`)
 	})
 	t.Run("ungueltige Parameter fallen auf die Vorbelegung zurueck", func(t *testing.T) {

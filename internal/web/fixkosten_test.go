@@ -228,7 +228,7 @@ func TestStammdaten_MieterUndVermieterNurAngemeldet(t *testing.T) {
 			t.Errorf("GET /stammdaten (not logged in) renders the field %s", field)
 		}
 	}
-	if !strings.Contains(body, `<select name="status_2" disabled>`) || !strings.Contains(body, `value="vermietet" selected`) {
+	if !strings.Contains(body, `<select id="f-status_2" name="status_2" disabled>`) || !strings.Contains(body, `value="vermietet" selected`) {
 		t.Error("GET /stammdaten (not logged in) does not show the Wohnungsstatus as a disabled select")
 	}
 }

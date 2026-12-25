@@ -8,8 +8,8 @@
 
 <div class="select-row">
 <div class="field" style="max-width:220px">
-  <label>Andere Ablesung anzeigen</label>
-  <select onchange="if(this.value) location.href=this.value">
+  <label for="f-auswahl">Andere Ablesung anzeigen</label>
+  <select id="f-auswahl" onchange="if(this.value) location.href=this.value">
     {{range .AllPeriods}}
     <option value="{{$.Base}}/ablesungen/{{.ID}}" {{if eq .ID $.Period.ID}}selected{{end}}>{{.Label}}</option>
     {{end}}
