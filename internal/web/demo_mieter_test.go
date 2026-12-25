@@ -3,6 +3,7 @@ package web
 import (
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -220,16 +221,40 @@ func TestDemoMieter_SiehtMitStandardMatrixNurDieEigeneWohnung(t *testing.T) {
 	}
 }
 
-func TestLoginFormular_DemoEintraegeUndMaskierung(t *testing.T) {
+// The demo is a button next to the roles, not an entry of its own. It comes
+// after "Anmelden", so Enter in the password field logs in.
+func TestLoginFormular_DemoButton(t *testing.T) {
 	body := getMitCookies(t, wohnungenMux(t, "v", "a", "b"), "/dashboard", nil).Body.String()
-	for _, s := range []string{
-		`<option value="demo">Demo Vermieter:in</option>`,
-		`<option value="demo_mieter_wohnung1">Demo Mieter:in Wohnung 1</option>`,
-		`<option value="demo_mieter_wohnung2">Demo Mieter:in Wohnung 2</option>`,
-		`/^demo/.test(rolleField.value)`,
+	anmelden := strings.Index(body, `id="login-submit"`)
+	demo := strings.Index(body, `name="demo" value="1" id="login-demo"`)
+	if anmelden < 0 || demo < anmelden {
+		t.Errorf("Anmelden bei %d, Demo-Button bei %d, want Anmelden zuerst", anmelden, demo)
+	}
+	if strings.Contains(body, `<option value="demo`) {
+		t.Error("die Auswahl hat noch Demo-Einträge")
+	}
+}
+
+// The button opens the demo of the chosen role without a password.
+func TestLogin_DemoButtonNimmtDieGewaehlteRolle(t *testing.T) {
+	mux := wohnungenMux(t, "v", "a", "b")
+	for rolle, cookie := range map[string]string{
+		rolleFormVermieter:  demoSessionCookieName,
+		rolleFormWohnung(1): demoWohnungKind(1).cookieName,
+		rolleFormWohnung(2): demoWohnungKind(2).cookieName,
 	} {
-		if !strings.Contains(body, s) {
-			t.Errorf("Login-Formular ohne %q", s)
+		req := httptest.NewRequest(http.MethodPost, "/login", strings.NewReader(url.Values{"rolle": {rolle}, "demo": {"1"}}.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, req)
+		var gesetzt []string
+		for _, c := range w.Result().Cookies() {
+			if c.Value != "" && c.MaxAge >= 0 {
+				gesetzt = append(gesetzt, c.Name)
+			}
+		}
+		if w.Code != http.StatusFound || strings.Join(gesetzt, ",") != cookie {
+			t.Errorf("Demo als %s: status %d, Cookies %v, want %s", rolle, w.Code, gesetzt, cookie)
 		}
 	}
 }

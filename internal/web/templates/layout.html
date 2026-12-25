@@ -249,13 +249,15 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
     <form method="post" action="{{.Base}}/login" id="login-form">
       <input type="hidden" name="next" id="login-next">
       <div class="field"><label for="login-rolle">Anmelden als</label>
-        <select name="rolle" id="login-rolle">{{range .LoginOptionen}}<option value="{{.Wert}}">{{.Label}}</option>{{end}}</select></div>
+        <select name="rolle" id="login-rolle">{{range .LoginOptionen}}<option value="{{.Wert}}"{{if .Echt}} data-echt{{end}}{{if .Gewaehlt}} selected{{end}}>{{.Label}}</option>{{end}}</select></div>
       <div class="field" id="login-password-field"><label for="login-password">Kennwort</label><input type="password" name="password" id="login-password" autocomplete="current-password"></div>
       <div class="login-error" id="login-error" hidden>Falsches Kennwort.</div>
       <div class="login-error" id="login-gesperrt" hidden>Zu viele fehlgeschlagene Anmeldungen, bitte eine Minute warten.</div>
       <div class="btn-row" style="margin-top:0;justify-content:flex-end">
         <button type="button" class="secondary" id="login-cancel">Abbrechen</button>
-        <button type="submit" class="primary">Anmelden</button>
+        <button type="submit" class="primary" id="login-submit">Anmelden</button>
+        {{/* After "Anmelden" in the markup, so Enter logs in; shown on the left. */}}
+        <button type="submit" class="secondary outline" name="demo" value="1" id="login-demo" title="Die gewählte Rolle mit Beispieldaten ansehen, ohne Kennwort">Demo</button>
       </div>
     </form>
   </div>
@@ -270,12 +272,15 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   var pwField = document.getElementById("login-password");
   var pwWrap = document.getElementById("login-password-field");
   var rolleField = document.getElementById("login-rolle");
+  var submitBtn = document.getElementById("login-submit");
 
-  // The demo login needs no password.
+  // A role without a password only offers the button "Demo".
   function applyRolle() {
-    var demo = /^demo/.test(rolleField.value);
-    pwWrap.hidden = demo;
-    pwField.disabled = demo;
+    var echt = rolleField.options[rolleField.selectedIndex].hasAttribute("data-echt");
+    pwWrap.hidden = !echt;
+    pwField.disabled = !echt;
+    submitBtn.hidden = !echt;
+    submitBtn.disabled = !echt;
   }
   rolleField.addEventListener("change", applyRolle);
 
@@ -388,6 +393,7 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .demo-banner { background: var(--warning); color: #1a1200; font-size: .85rem; font-weight: 600; text-align: center; padding: .5rem 1rem; margin-bottom: 1rem; border-radius: 8px; }
   .login-backdrop { position: fixed; inset: 0; background: var(--pico-modal-overlay-background-color); display: flex; align-items: center; justify-content: center; z-index: 100; }
   .login-backdrop[hidden] { display: none; }
+  #login-demo { order: -1; margin-right: auto; }
   .login-modal { background: var(--panel); border: 1px solid var(--border); border-radius: var(--pico-border-radius); padding: 1.5rem; width: 320px; max-width: 90vw; box-shadow: var(--pico-dropdown-box-shadow); }
   .login-error { color: var(--danger); font-size: .8rem; margin: .3rem 0 .6rem; }
   .fehler-backdrop { position: fixed; inset: 0; background: var(--pico-modal-overlay-background-color); display: flex; align-items: center; justify-content: center; z-index: 200; }
