@@ -66,7 +66,7 @@ func routen(z *Zugang, version, buildDate string) []route {
 		{http.MethodPost, "/fixkosten/{id}/loeschen", NurVermieter, handleDeleteFixkosten()},
 
 		{http.MethodGet, "/sonderkosten", Braucht(store.RechtSonderkostenAnsehen), handleSonderkostenListe(z)},
-		{http.MethodPost, "/sonderkosten", Braucht(store.RechtSonderkostenErfassen), handleSonderkostenSpeichern()},
+		{http.MethodPost, "/sonderkosten", Braucht(store.RechtSonderkostenErfassen), handleSonderkostenSpeichern(z)},
 		{http.MethodPost, "/sonderkosten/{id}", NurVermieter, handleSonderkostenKorrigieren()},
 		{http.MethodPost, "/sonderkosten/{id}/loeschen", NurVermieter, handleSonderkostenLoeschen()},
 		{http.MethodGet, "/sonderkosten/export.csv", NurVermieter, handleSonderkostenExport()},
