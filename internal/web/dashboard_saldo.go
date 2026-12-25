@@ -26,9 +26,11 @@ func applySaldo(monate []dashboardMonat, keys []string, werte []calc.Monatswert)
 	}
 	zeilen, _ := calc.Verlauf(0, reihe)
 	saldi := make(map[string]float64, len(zeilen))
+	einmal := make(map[string]float64, len(zeilen))
 	var maxAbsSaldo float64
 	for _, z := range zeilen {
 		saldi[z.Monat] = z.Saldo
+		einmal[z.Monat] = z.Einmalzahlung
 		if abs := math.Abs(z.Saldo); abs > maxAbsSaldo {
 			maxAbsSaldo = abs
 		}
@@ -41,6 +43,13 @@ func applySaldo(monate []dashboardMonat, keys []string, werte []calc.Monatswert)
 		monate[i].Saldo = calc.NewAbschlagSaldo(saldo)
 		if maxAbsSaldo > 0 {
 			monate[i].AbschlagProzent = math.Abs(saldo) / maxAbsSaldo * 50
+		}
+		if ez := einmal[key]; ez != 0 {
+			monate[i].Einmalzahlung = ez
+			monate[i].EinmalzahlungProzent = 50
+			if maxAbsSaldo > 0 {
+				monate[i].EinmalzahlungProzent = math.Min(math.Abs(ez)/maxAbsSaldo*50, 50)
+			}
 		}
 	}
 }

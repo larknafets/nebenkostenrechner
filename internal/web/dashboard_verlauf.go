@@ -54,6 +54,12 @@ type dashboardMonat struct {
 	// series, not of the individual balance, hence no field on
 	// AbschlagSaldo itself.
 	AbschlagProzent float64
+
+	// Einmalzahlung is the month's one-off payment, drawn as its own bar in
+	// the mode "abschlag" on the scale of the balance, capped at the half
+	// width. 0 for none or for a viewer without the right.
+	Einmalzahlung        float64
+	EinmalzahlungProzent float64
 }
 
 // dashboardJahreszeile is the Monatsverlauf's per-year summary row (Issue
@@ -108,6 +114,9 @@ type dashboardVerlaufSpalte struct {
 	// the same value again (#99/#102: duplicated code). nil = no balance
 	// calculable.
 	LatestSaldo *calc.AbschlagSaldo
+
+	// HatEinmalzahlung shows the legend entry of the one-off payment.
+	HatEinmalzahlung bool
 }
 
 // groupKostenByMonat merges every periodKosten's kategorien(apartmentID, ...)
@@ -294,10 +303,28 @@ func buildDashboardVerlauf(apartmentID int64, apartmentName string, periodenKost
 		}
 	}
 
+	var hatEinmalzahlung bool
+	for _, m := range monate {
+		hatEinmalzahlung = hatEinmalzahlung || m.Einmalzahlung != 0
+	}
+
 	return dashboardVerlaufSpalte{
 		ApartmentID: apartmentID, ApartmentName: apartmentName,
 		Eintraege:   mitJahreszeilen(monate),
 		LatestSaldo: latestSaldo,
+
+		HatEinmalzahlung: hatEinmalzahlung,
+	}
+}
+
+// ohneEinmalzahlung removes the amounts of the one-off payments, for a viewer
+// without the right. The balance keeps counting them.
+func (s *dashboardVerlaufSpalte) ohneEinmalzahlung() {
+	s.HatEinmalzahlung = false
+	for _, e := range s.Eintraege {
+		if e.Monat != nil {
+			e.Monat.Einmalzahlung, e.Monat.EinmalzahlungProzent = 0, 0
+		}
 	}
 }
 

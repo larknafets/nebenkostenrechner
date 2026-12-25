@@ -94,6 +94,7 @@ type berechtigungZeile struct {
 	Recht           string
 	Label           string
 	Wohnung         bool
+	HatFremde       bool
 	NichtAngemeldet bool
 	Eigene          bool
 	Fremde          bool
@@ -106,6 +107,7 @@ func berechtigungZeilen(b store.Berechtigungen) []berechtigungZeile {
 			Recht:           string(info.Recht),
 			Label:           info.Label,
 			Wohnung:         info.Wohnung,
+			HatFremde:       info.Hat(store.ZelleFremde),
 			NichtAngemeldet: b.Erlaubt(store.ZelleNichtAngemeldet, info.Recht),
 			Eigene:          b.Erlaubt(store.ZelleEigene, info.Recht),
 			Fremde:          b.Erlaubt(store.ZelleFremde, info.Recht),

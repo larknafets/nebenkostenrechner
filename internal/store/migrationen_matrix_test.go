@@ -76,7 +76,7 @@ func TestOpen_Schema8KopiertMieterRechteInZellen(t *testing.T) {
 		{ZelleNichtAngemeldet, RechtWohnung2, false},
 		{ZelleNichtAngemeldet, RechtWohnung1, true},
 		{ZelleEigene, RechtMiete, true},
-		{ZelleFremde, RechtMiete, false}, // Miete der Rolle mieter aus, für fremde kopiert
+		{ZelleFremde, RechtMiete, false}, // Miete has no cell "fremde"
 		// never saved: the new default
 		{ZelleEigene, RechtFixkostenAnsehen, true},
 		{ZelleFremde, RechtFixkostenAnsehen, false},
@@ -90,8 +90,8 @@ func TestOpen_Schema8KopiertMieterRechteInZellen(t *testing.T) {
 		t.Errorf("%d Zeilen der Rolle mieter, want 6 (unverändert)", n)
 	}
 	// A Haus-Recht gets no row in fremde.
-	if n := zeilenAnzahl(t, db, "angemeldet_fremde"); n != 3 {
-		t.Errorf("%d Zeilen in fremde, want 3 (wohnung1, wohnung2, miete)", n)
+	if n := zeilenAnzahl(t, db, "angemeldet_fremde"); n != 2 {
+		t.Errorf("%d Zeilen in fremde, want 2 (wohnung1, wohnung2)", n)
 	}
 }
 

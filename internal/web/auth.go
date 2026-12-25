@@ -410,26 +410,43 @@ func (a auth) resolveSession(r *http.Request) (kind string, wohnung int) {
 type loginOption struct {
 	Wert  string
 	Label string
+	// Echt: the role has a password, "Anmelden" works for it. Without one
+	// only the Demo button does.
+	Echt bool
+	// Gewaehlt is the preselected entry: the first one with a password, without
+	// any password the Vermieter (its demo shows everything).
+	Gewaehlt bool
 }
 
-// loginOptionen lists the roles one can log in as: the Mieter of a Wohnung and
-// the Vermieter only when their password is set, Demo always. The first entry
-// is preselected.
+// loginOptionen lists the roles to choose from, always all of them: the button
+// "Demo" opens each one on the demo data.
 func (a auth) loginOptionen() []loginOption {
 	var out []loginOption
 	for n := 1; n <= anzahlWohnungen; n++ {
-		if a.wohnungAktiv(n) {
-			out = append(out, loginOption{rolleFormWohnung(n), "Mieter:in Wohnung " + strconv.Itoa(n)})
+		out = append(out, loginOption{Wert: rolleFormWohnung(n), Label: "Mieter:in Wohnung " + strconv.Itoa(n), Echt: a.wohnungAktiv(n)})
+	}
+	out = append(out, loginOption{Wert: rolleFormVermieter, Label: "Vermieter:in", Echt: a.vermieter != ""})
+	gewaehlt := len(out) - 1 // the Vermieter
+	for i := range out {
+		if out[i].Echt {
+			gewaehlt = i
+			break
 		}
 	}
-	if a.vermieter != "" {
-		out = append(out, loginOption{rolleFormVermieter, "Vermieter:in"})
-	}
-	out = append(out, loginOption{rolleFormDemo, "Demo Vermieter:in"})
-	for n := 1; n <= anzahlWohnungen; n++ {
-		out = append(out, loginOption{rolleFormDemoWohnung(n), "Demo Mieter:in Wohnung " + strconv.Itoa(n)})
-	}
+	out[gewaehlt].Gewaehlt = true
 	return out
+}
+
+// demoRolle is the demo value of a role of the select, for the button "Demo".
+// Any other value stays as it is.
+func demoRolle(rolle string) string {
+	if rolle == rolleFormVermieter {
+		return rolleFormDemo
+	}
+	if n, ok := wohnungAusForm(rolle); ok {
+		return rolleFormDemoWohnung(n)
+	}
+	return rolle
 }
 
 // auth bundles what logging in and out needs: the configured passwords (mieter
@@ -498,6 +515,9 @@ func (a auth) HandleLogin() http.HandlerFunc {
 			return
 		}
 		rolle := r.FormValue("rolle")
+		if r.FormValue("demo") != "" {
+			rolle = demoRolle(rolle)
+		}
 		// Every password attempt is counted before the password is checked
 		// (parallel safe); a success takes back exactly its own attempt.
 		erfolg := func() {}

@@ -153,6 +153,9 @@ func (v *ansicht) addWohnung(z Zugriff, dd dashboardData, a store.Apartment, mie
 		summe := mieteinnahmen(a.ID, dd.Jahr, bisMonat(miete, dd.Grenze(), mieteMonatKey))
 		card.Mieteinnahmen = &summe
 	}
+	if !z.Darf(store.RechtEinmalzahlung, a.ID) {
+		verlauf.ohneEinmalzahlung()
+	}
 	v.Cards = append(v.Cards, card)
 	v.VerlaufSpalten = append(v.VerlaufSpalten, verlauf)
 }

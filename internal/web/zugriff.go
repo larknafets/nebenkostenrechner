@@ -164,7 +164,7 @@ type Zugriff struct {
 // Darf reports whether the Zugriff may use recht. wohnung is the apartment of
 // the card or row the right is asked for: it decides between the cells
 // "eigene" and "fremde Wohnung" of a Wohnungs-Recht (Wohnung 1, Wohnung 2,
-// Miete). For a Haus-Recht pass 0, the one checkbox of Angemeldet counts for
+// Miete, Einmalzahlung; the last two are never granted for a foreign one). For a Haus-Recht pass 0, the one checkbox of Angemeldet counts for
 // every apartment. The Gast follows the cell "Nicht angemeldet". The
 // Vermieter may do everything and triggers no query. The Vermieter flag is
 // decided once, in bauen; Darf is the only place that turns it into a Recht,

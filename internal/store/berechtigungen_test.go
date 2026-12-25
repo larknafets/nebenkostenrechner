@@ -14,8 +14,8 @@ func TestGetBerechtigungen_Defaults(t *testing.T) {
 	want := map[Recht][3]bool{
 		RechtWohnung1:             {false, true, false},
 		RechtWohnung2:             {true, true, false},
-		RechtMiete:                {false, false, false},
-		RechtEinmalzahlung:        {false, false, false},
+		RechtMiete:                {false, true, false},
+		RechtEinmalzahlung:        {false, true, false},
 		RechtWaermepumpe:          {true, true, false},
 		RechtWallboxen:            {false, false, false},
 		RechtPVAnlage:             {false, false, false},

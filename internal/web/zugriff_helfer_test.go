@@ -53,20 +53,29 @@ func (m matrixAus) Lade(context.Context) (store.Berechtigungen, error) {
 }
 
 // berechtigtMit grants rechte to rolle and nothing else, for a Mieter in
-// "eigene" and "fremde Wohnung" alike (a Haus-Recht in "eigene" only, as the
-// matrix has it).
+// "eigene" and "fremde Wohnung" alike (a Haus-Recht, Miete and Einmalzahlung
+// in "eigene" only, as the matrix has it).
 func berechtigtMit(rolle store.Rolle, rechte ...store.Recht) store.Berechtigungen {
 	b := store.Berechtigungen{}
 	for _, z := range zellenVon(rolle) {
 		b[z] = map[store.Recht]bool{}
 		for _, r := range rechte {
-			if z == store.ZelleFremde && !store.IstWohnungsRecht(r) {
+			if z == store.ZelleFremde && !hatFremde(r) {
 				continue
 			}
 			b[z][r] = true
 		}
 	}
 	return b
+}
+
+func hatFremde(recht store.Recht) bool {
+	for _, i := range store.Rechte {
+		if i.Recht == recht {
+			return i.Hat(store.ZelleFremde)
+		}
+	}
+	return false
 }
 
 func farFuture() time.Time { return time.Now().Add(time.Hour) }

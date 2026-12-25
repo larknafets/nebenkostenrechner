@@ -13,9 +13,10 @@ ADR 0003 kennt ein Mieter-Login für das ganze Haus. Beide Mietparteien melden s
 - Jede Mieter:in-Anmeldung gehört zu genau einer Wohnung ("Mieter:in Wohnung 1", "Mieter:in Wohnung 2"). Das Haus-Login entfällt.
 - Kennwörter je Wohnung: `MIETER_WOHNUNG1_PASSWORD` und `MIETER_WOHNUNG2_PASSWORD` (Home Assistant: `mieter_wohnung1_password`, `mieter_wohnung2_password`). Ohne Kennwort fehlt die Wohnung in der Anmeldung. Wie bisher gelten sie nur zusammen mit `VERMIETER_PASSWORD`.
 - Ein Browser hat genau eine Rolle, jede neue Anmeldung ersetzt die bisherige. Ein Kennwortwechsel meldet nur diese Wohnung ab, die Cookies gelten 30 Tage ohne Widerruf.
-- Die Matrix unterscheidet bei **Wohnungs-Rechten** (Wohnung 1, Wohnung 2, Miete) drei Zellen: Nicht angemeldet, Angemeldet mit eigener Wohnung, Angemeldet mit fremder Wohnung. **Haus-Rechte** (alle übrigen) haben zwei Zellen: Nicht angemeldet und ein Häkchen für alle Angemeldeten, die Unterspalte "fremde Wohnung" ist ein Strich.
+- Die Matrix unterscheidet bei **Wohnungs-Rechten** (Wohnung 1, Wohnung 2) drei Zellen: Nicht angemeldet, Angemeldet mit eigener Wohnung, Angemeldet mit fremder Wohnung. **Haus-Rechte** (alle übrigen) haben zwei Zellen: Nicht angemeldet und ein Häkchen für alle Angemeldeten, die Unterspalte "fremde Wohnung" ist ein Strich.
+- Miete und Einmalzahlung sind Wohnungs-Rechte ohne Zelle "fremde Wohnung" (Owner-Entscheidung vom 25.12.2026): Geld zwischen Vermieter:innen und einer Mieterpartei geht die andere nicht an. Ein früher gespeichertes Häkchen wird nicht gelesen. "Eigene Wohnung" ist vorbelegt an.
 - Daten, die genau einer Wohnung gehören, erscheinen nur, wenn die Rolle diese Wohnung sehen darf, auf jeder Seite und bei Schreibzugriffen. Die "fremde Wohnung" erweitert nur, was jemand sieht, nie, was er schreibt: Mieter:innen schreiben nur für das Haus und die eigene Wohnung.
-- Die gespeicherten Häkchen der Rolle `mieter` gehen einmalig über: Haus-Rechte in "Angemeldet", Wohnungs-Rechte mit demselben Wert in "eigene" und "fremde Wohnung". Ohne gespeicherte Werte gilt neu: eigene Wohnung an, fremde aus.
+- Die gespeicherten Häkchen der Rolle `mieter` gehen einmalig über: Haus-Rechte in "Angemeldet", Wohnungs-Rechte mit demselben Wert in "eigene" und "fremde Wohnung" (die Miete nur in "eigene"). Ohne gespeicherte Werte gilt neu: eigene Wohnung an, fremde aus.
 - Es gibt keinen Alias für `MIETER_PASSWORD`. Die alte Variable wird nicht gelesen, beim Start steht eine Warnung im Log.
 
 ## Konsequenzen

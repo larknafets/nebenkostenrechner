@@ -89,9 +89,14 @@ func TestFixkostenDetail_EigennutzungZelleLeer(t *testing.T) {
 	}
 }
 
-// zugangMit is a Zugang for rolle that holds exactly rechte.
+// zugangMit is a Zugang for rolle that holds exactly rechte. A Mieter is the
+// one of Wohnung 2: Miete and Einmalzahlung exist for the own apartment only.
 func zugangMit(rolle store.Rolle, rechte ...store.Recht) *Zugang {
-	return NewZugang(festeRolle{rolle: rolle, sitz: rolle != store.RolleNichtAngemeldet}, matrixAus{b: berechtigtMit(rolle, rechte...)})
+	f := festeRolle{rolle: rolle, sitz: rolle != store.RolleNichtAngemeldet}
+	if rolle == store.RolleMieter {
+		f.wohnung = 2
+	}
+	return NewZugang(f, matrixAus{b: berechtigtMit(rolle, rechte...)})
 }
 
 // Without the right Miete the amount stays out of the HTML, also for a

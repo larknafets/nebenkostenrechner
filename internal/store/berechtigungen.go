@@ -46,8 +46,8 @@ const (
 	// ZelleEigene is "Angemeldet, eigene Wohnung". For a Haus-Recht it is the
 	// one checkbox for every logged-in Mieter:in.
 	ZelleEigene Zelle = "angemeldet_eigene"
-	// ZelleFremde is "Angemeldet, fremde Wohnung". A Haus-Recht has no such
-	// cell: it is always false and never stored.
+	// ZelleFremde is "Angemeldet, fremde Wohnung". A Haus-Recht and a right with
+	// NurEigene have no such cell: it is always false and never stored.
 	ZelleFremde Zelle = "angemeldet_fremde"
 )
 
@@ -55,14 +55,18 @@ const (
 var Zellen = []Zelle{ZelleNichtAngemeldet, ZelleEigene, ZelleFremde}
 
 // RechtInfo describes one right: its label, its kind and the default per
-// Zelle. A Wohnungs-Recht (Wohnung 1, Wohnung 2, Miete, Einmalzahlung) has three cells, a
-// Haus-Recht two (Nicht angemeldet and one for all logged in).
+// Zelle. A Wohnungs-Recht (Wohnung 1, Wohnung 2, Miete, Einmalzahlung) belongs
+// to an apartment and has three cells, or two with NurEigene. A Haus-Recht has
+// two (Nicht angemeldet and one for all logged in).
 type RechtInfo struct {
 	Recht Recht
 	Label string
 	// Wohnung is true for a Wohnungs-Recht: the cell depends on whether the
 	// subject is the own or a foreign apartment.
-	Wohnung                bool
+	Wohnung bool
+	// NurEigene is a Wohnungs-Recht without the cell "fremde Wohnung": a
+	// Mieter:in never gets it for the other apartment, whatever is stored.
+	NurEigene              bool
 	DefaultNichtAngemeldet bool
 	DefaultEigene          bool
 	DefaultFremde          bool
@@ -71,22 +75,22 @@ type RechtInfo struct {
 // Rechte lists every configurable right in display order, the one place of
 // the matrix.
 var Rechte = []RechtInfo{
-	{RechtWohnung1, "Wohnung 1 (Karte, Monatsübersicht)", true, false, true, false},
-	{RechtWohnung2, "Wohnung 2 (Karte, Monatsübersicht)", true, true, true, false},
-	{RechtWaermepumpe, "Wärmepumpe (Karte, Monatsübersicht)", false, true, true, false},
-	{RechtWallboxen, "Wallboxen (Karte, Monatsübersicht)", false, false, false, false},
-	{RechtPVAnlage, "PV-Anlage (Karte, Monatsübersicht)", false, false, false, false},
-	{RechtAblesungenAnsehen, "Ablesungen ansehen", false, true, true, false},
-	{RechtAblesungAnlegen, "Ablesung anlegen, Teilstand vervollständigen", false, true, true, false},
-	{RechtStammdatenAnsehen, "Stammdaten ansehen (ohne Personenbezug)", false, true, true, false},
-	{RechtFixkostenAnsehen, "Fixkosten ansehen", false, true, true, false},
-	{RechtMiete, "Miete (Block in der Jahreskarte)", true, false, false, false},
-	{RechtEinmalzahlung, "Einmalzahlung (Fixkosten-Detail)", true, false, false, false},
-	{RechtSonderkostenAnsehen, "Sonderkosten ansehen", false, false, false, false},
-	{RechtSonderkostenErfassen, "Sonderkosten erfassen", false, false, false, false},
+	{RechtWohnung1, "Wohnung 1 (Karte, Monatsübersicht)", true, false, false, true, false},
+	{RechtWohnung2, "Wohnung 2 (Karte, Monatsübersicht)", true, false, true, true, false},
+	{RechtWaermepumpe, "Wärmepumpe (Karte, Monatsübersicht)", false, false, true, true, false},
+	{RechtWallboxen, "Wallboxen (Karte, Monatsübersicht)", false, false, false, false, false},
+	{RechtPVAnlage, "PV-Anlage (Karte, Monatsübersicht)", false, false, false, false, false},
+	{RechtAblesungenAnsehen, "Ablesungen ansehen", false, false, true, true, false},
+	{RechtAblesungAnlegen, "Ablesung anlegen, Teilstand vervollständigen", false, false, true, true, false},
+	{RechtStammdatenAnsehen, "Stammdaten ansehen (ohne Personenbezug)", false, false, true, true, false},
+	{RechtFixkostenAnsehen, "Fixkosten ansehen", false, false, true, true, false},
+	{RechtMiete, "Miete (Block in der Jahreskarte)", true, true, false, true, false},
+	{RechtEinmalzahlung, "Einmalzahlung (Dashboard, Fixkosten-Detail)", true, true, false, true, false},
+	{RechtSonderkostenAnsehen, "Sonderkosten ansehen", false, false, false, false, false},
+	{RechtSonderkostenErfassen, "Sonderkosten erfassen", false, false, false, false, false},
 }
 
-// IstWohnungsRecht reports whether recht is a Wohnungs-Recht (three cells).
+// IstWohnungsRecht reports whether recht is a Wohnungs-Recht.
 // An unknown right is none.
 func IstWohnungsRecht(recht Recht) bool {
 	for _, i := range Rechte {
@@ -111,10 +115,10 @@ func WohnungRecht(apartmentID int64) (recht Recht, ok bool) {
 	return recht, ok
 }
 
-// Hat reports whether the right exists in the cell: a Haus-Recht has no cell
-// "fremde Wohnung".
+// Hat reports whether the right exists in the cell: a Haus-Recht and a right
+// with NurEigene have no cell "fremde Wohnung".
 func (i RechtInfo) Hat(z Zelle) bool {
-	return z != ZelleFremde || i.Wohnung
+	return z != ZelleFremde || (i.Wohnung && !i.NurEigene)
 }
 
 // Default returns the default of the right for the cell.
@@ -125,7 +129,7 @@ func (i RechtInfo) Default(z Zelle) bool {
 	case ZelleEigene:
 		return i.DefaultEigene
 	case ZelleFremde:
-		return i.Wohnung && i.DefaultFremde
+		return i.Hat(z) && i.DefaultFremde
 	}
 	return false
 }
@@ -182,8 +186,7 @@ func getBerechtigungen(q querier) (Berechtigungen, error) {
 	return b, rows.Err()
 }
 
-// istZelle reports whether the right has a cell z (a Haus-Recht has no
-// "fremde").
+// istZelle reports whether the right has a cell z (see RechtInfo.Hat).
 func istZelle(z Zelle, recht Recht) bool {
 	for _, i := range Rechte {
 		if i.Recht == recht {

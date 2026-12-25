@@ -39,26 +39,39 @@ func getMitCookies(t *testing.T, mux *http.ServeMux, path string, cookies []*htt
 	return w
 }
 
+// Every role is offered, the ones with a password are marked and the first of
+// them is preselected, without any password the Vermieter.
 func TestLoginOptionen(t *testing.T) {
 	for _, c := range []struct {
 		name      string
 		vermieter string
 		mieter    [anzahlWohnungen]string
-		want      []string
+		echt      []string
+		gewaehlt  string
 	}{
-		{"ohne Kennwörter: nur Demo", "", [2]string{}, []string{"demo", "demo_mieter_wohnung1", "demo_mieter_wohnung2"}},
-		{"nur Vermieter", "v", [2]string{}, []string{"vermieter", "demo", "demo_mieter_wohnung1", "demo_mieter_wohnung2"}},
-		{"beide Wohnungen", "v", [2]string{"a", "b"}, []string{"mieter_wohnung1", "mieter_wohnung2", "vermieter", "demo", "demo_mieter_wohnung1", "demo_mieter_wohnung2"}},
-		{"nur Wohnung 2", "v", [2]string{"", "b"}, []string{"mieter_wohnung2", "vermieter", "demo", "demo_mieter_wohnung1", "demo_mieter_wohnung2"}},
-		{"Wohnungen ohne Vermieter: ignoriert", "", [2]string{"a", "b"}, []string{"demo", "demo_mieter_wohnung1", "demo_mieter_wohnung2"}},
+		{"ohne Kennwörter: nur Demo", "", [2]string{}, nil, "vermieter"},
+		{"nur Vermieter", "v", [2]string{}, []string{"vermieter"}, "vermieter"},
+		{"beide Wohnungen", "v", [2]string{"a", "b"}, []string{"mieter_wohnung1", "mieter_wohnung2", "vermieter"}, "mieter_wohnung1"},
+		{"nur Wohnung 2", "v", [2]string{"", "b"}, []string{"mieter_wohnung2", "vermieter"}, "mieter_wohnung2"},
+		{"Wohnungen ohne Vermieter: ignoriert", "", [2]string{"a", "b"}, nil, "vermieter"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			var got []string
+			var alle, echt []string
+			var gewaehlt string
 			for _, o := range (auth{vermieter: c.vermieter, mieter: c.mieter}).loginOptionen() {
-				got = append(got, o.Wert)
+				alle = append(alle, o.Wert)
+				if o.Echt {
+					echt = append(echt, o.Wert)
+				}
+				if o.Gewaehlt {
+					gewaehlt += o.Wert
+				}
 			}
-			if strings.Join(got, ",") != strings.Join(c.want, ",") {
-				t.Errorf("Optionen = %v, want %v", got, c.want)
+			if want := "mieter_wohnung1,mieter_wohnung2,vermieter"; strings.Join(alle, ",") != want {
+				t.Errorf("Optionen = %v, want %v", alle, want)
+			}
+			if strings.Join(echt, ",") != strings.Join(c.echt, ",") || gewaehlt != c.gewaehlt {
+				t.Errorf("mit Kennwort = %v, gewählt %q, want %v, %q", echt, gewaehlt, c.echt, c.gewaehlt)
 			}
 		})
 	}
@@ -174,8 +187,8 @@ func TestLoginFormular_ZeigtAuswahlJeNachKennwoertern(t *testing.T) {
 	body := getMitCookies(t, mux, "/dashboard", nil).Body.String()
 	for _, s := range []string{
 		`<select name="rolle" id="login-rolle">`,
-		`<option value="mieter_wohnung1">Mieter:in Wohnung 1</option>`, `<option value="mieter_wohnung2">Mieter:in Wohnung 2</option>`,
-		`<option value="vermieter">Vermieter:in</option>`, `<option value="demo">Demo Vermieter:in</option>`, `<option value="demo_mieter_wohnung1">Demo Mieter:in Wohnung 1</option>`, `<option value="demo_mieter_wohnung2">Demo Mieter:in Wohnung 2</option>`,
+		`<option value="mieter_wohnung1" data-echt selected>Mieter:in Wohnung 1</option>`, `<option value="mieter_wohnung2" data-echt>Mieter:in Wohnung 2</option>`,
+		`<option value="vermieter" data-echt>Vermieter:in</option>`,
 	} {
 		if !strings.Contains(body, s) {
 			t.Errorf("Login-Formular ohne %q", s)
@@ -184,8 +197,11 @@ func TestLoginFormular_ZeigtAuswahlJeNachKennwoertern(t *testing.T) {
 
 	nurWohnung2 := wohnungenMux(t, "geheim", "", "zwei")
 	body = getMitCookies(t, nurWohnung2, "/dashboard", nil).Body.String()
-	if strings.Contains(body, `<option value="mieter_wohnung1">`) || !strings.Contains(body, `<option value="mieter_wohnung2">`) {
-		t.Error("Wohnung ohne Kennwort fehlt nicht in der Auswahl oder Wohnung mit Kennwort fehlt")
+	// Wohnung 1 stays in the list for the demo, without the mark for a real login.
+	for _, s := range []string{`<option value="mieter_wohnung1">`, `<option value="mieter_wohnung2" data-echt selected>`} {
+		if !strings.Contains(body, s) {
+			t.Errorf("nur Wohnung 2 mit Kennwort: %q fehlt", s)
+		}
 	}
 	if strings.Contains(body, `<option value="mieter">`) {
 		t.Error("Haus-Login in der Auswahl")

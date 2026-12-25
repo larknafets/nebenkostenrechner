@@ -63,3 +63,35 @@ func TestDashboardSaldo_EinmalzahlungEigennutzungZaehltNicht(t *testing.T) {
 		t.Errorf("Dashboard-Saldo = %.2f, want %.2f: a stored value counts for Eigennutzung", got, ohne)
 	}
 }
+
+// The bar of the Einmalzahlung and its amount need the right Einmalzahlung,
+// the Vermieter sees them always.
+func TestDashboard_EinmalzahlungBalkenNurMitRecht(t *testing.T) {
+	db := teiljahrDB(t, true)
+	einmalzahlungIn(t, db, "2026-11-01", 333.21)
+	einmalzahlungIn(t, db, "2026-12-01", -44.56)
+	for _, tt := range []struct {
+		name  string
+		a     *Zugang
+		sicht bool
+	}{
+		{"Vermieter", zugangMit(RolleVermieter), true},
+		{"eigene Wohnung ohne Recht", mieterVon(2, store.RechtWohnung2), false},
+		{"eigene Wohnung mit Recht", mieterVon(2, store.RechtWohnung2, store.RechtEinmalzahlung), true},
+		{"fremde Wohnung mit Recht", mieterVon(1, store.RechtWohnung2, store.RechtEinmalzahlung), false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			body := dashboardHTMLMitAuth(t, db, tt.a)
+			for _, teil := range []string{"+333,21", "-44,56", "fill einmal plus", "fill einmal minus", "</i>Einmalzahlung"} {
+				if got := strings.Contains(body, teil); got != tt.sicht {
+					t.Errorf("%q sichtbar = %v, want %v", teil, got, tt.sicht)
+				}
+			}
+		})
+	}
+}
+
+// mieterVon is the Zugang of the Mieter of the given apartment.
+func mieterVon(wohnung int64, rechte ...store.Recht) *Zugang {
+	return NewZugang(festeRolle{rolle: store.RolleMieter, sitz: true, wohnung: wohnung}, matrixAus{b: berechtigtMit(store.RolleMieter, rechte...)})
+}

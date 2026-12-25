@@ -41,15 +41,15 @@ func TestStammdaten_BerechtigungenNurFuerDenVermieter(t *testing.T) {
 		}
 	}
 	// A checkbox per right for Nicht angemeldet and for eigene, one for
-	// fremde only for the three Wohnungs-Rechte (the dash otherwise).
+	// fremde only for the two apartments (the dash otherwise).
 	if n := strings.Count(voll, `name="recht_nicht_angemeldet_`); n != len(store.Rechte) {
 		t.Errorf("%d Zeilen Nicht angemeldet, want %d", n, len(store.Rechte))
 	}
 	if n := strings.Count(voll, `name="recht_angemeldet_eigene_`); n != len(store.Rechte) {
 		t.Errorf("%d Zeilen Angemeldet eigene, want %d", n, len(store.Rechte))
 	}
-	if n := strings.Count(voll, `name="recht_angemeldet_fremde_`); n != 4 {
-		t.Errorf("%d Zeilen Angemeldet fremde, want 4 (nur Wohnungs-Rechte)", n)
+	if n := strings.Count(voll, `name="recht_angemeldet_fremde_`); n != 2 {
+		t.Errorf("%d Zeilen Angemeldet fremde, want 2 (nur die Wohnungen)", n)
 	}
 	for _, haus := range []string{"wallboxen", "waermepumpe", "stammdaten_ansehen"} {
 		if strings.Contains(voll, `name="recht_angemeldet_fremde_`+haus+`"`) {
@@ -455,14 +455,27 @@ func TestRechte_DashboardMieterJeBeziehung(t *testing.T) {
 		setzeZelle(t, db, store.ZelleEigene, c.recht, false)
 	}
 
-	// Miete follows the apartment of the card: Wohnung 2 (rented) is foreign.
+	// Miete is for the own apartment only: Wohnung 2 (rented) is foreign.
 	setzeZelle(t, db, store.ZelleFremde, store.RechtWohnung2, true)
 	setzeZelle(t, db, store.ZelleEigene, store.RechtMiete, true)
 	if strings.Contains(zeige(), labelMiete) {
 		t.Error("Miete eigene an, aber nur die fremde Karte ist vermietet: Miete sichtbar")
 	}
 	setzeZelle(t, db, store.ZelleFremde, store.RechtMiete, true)
-	if !strings.Contains(zeige(), labelMiete) {
-		t.Error("Miete fremde an: Block der vermieteten Wohnung 2 fehlt")
+	// A stored "fremde" cell from before is not read.
+	for _, recht := range []store.Recht{store.RechtMiete, store.RechtEinmalzahlung} {
+		if _, err := db.Exec(`INSERT OR REPLACE INTO berechtigungen (recht, rolle, erlaubt) VALUES (?, ?, 1)`, string(recht), string(store.ZelleFremde)); err != nil {
+			t.Fatal(err)
+		}
+		b, err := store.GetBerechtigungen(db)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if b.Erlaubt(store.ZelleFremde, recht) {
+			t.Errorf("%s: die gespeicherte Zelle fremde wird gelesen", recht)
+		}
+	}
+	if strings.Contains(zeige(), labelMiete) {
+		t.Error("Miete der fremden Wohnung 2 sichtbar, obwohl es keine Zelle fremde gibt")
 	}
 }
