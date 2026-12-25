@@ -506,10 +506,24 @@ func handleDeleteFixkosten() http.HandlerFunc {
 // fixkostenListItem is one fixed-costs entry row in the /fixkosten
 // overview and the detail view's "show other entry" dropdown.
 type fixkostenListItem struct {
-	ID      int64
-	Label   string
-	SummeW1 float64
-	SummeW2 float64
+	ID    int64
+	Label string
+	// Summen holds the Summe of each visible apartment, in the order of
+	// fixkostenListeSpalten (list only; the detail dropdown leaves it empty).
+	Summen []float64
+}
+
+// fixkostenSummeJeWohnung picks the Summe of the apartment with this id from
+// a Fixkosten result. calc names the two apartments by id (1 and 2), so the
+// match is by id, never by the position of an apartment in a list.
+func fixkostenSummeJeWohnung(erg *calc.FixkostenErgebnis, id int64) (summe float64, ok bool) {
+	switch id {
+	case 1:
+		return erg.KostenW1, true
+	case 2:
+		return erg.KostenW2, true
+	}
+	return 0, false
 }
 
 // handleFixkostenListe lists every recorded Fixkosteneingabe. ImportedCount
@@ -536,13 +550,32 @@ func handleFixkostenListe(z *Zugang) http.HandlerFunc {
 			return
 		}
 
+		apartments, err := store.Apartments(db)
+		if err != nil {
+			http.Error(w, "apartments: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+		// Only the apartments the role may see get a column (#543); the sums of
+		// the others never reach the template.
+		zugriff := z.Zugriff(r)
+		var spalten []string
+		var spaltenIDs []int64
+		for _, kandidat := range apartments {
+			if ap, ok := sichtbareWohnungPerID(zugriff, apartments, kandidat.ID); ok {
+				spalten = append(spalten, ap.Name)
+				spaltenIDs = append(spaltenIDs, ap.ID)
+			}
+		}
+
 		neueste := reihe.Neueste()
 		items := make([]fixkostenListItem, 0, len(neueste))
 		for _, m := range neueste {
-			items = append(items, fixkostenListItem{
-				ID: m.Eingabe.ID, Label: store.MonatLabel(m.Eingabe.Monat),
-				SummeW1: m.Ergebnis.KostenW1, SummeW2: m.Ergebnis.KostenW2,
-			})
+			item := fixkostenListItem{ID: m.Eingabe.ID, Label: store.MonatLabel(m.Eingabe.Monat)}
+			for _, id := range spaltenIDs {
+				summe, _ := fixkostenSummeJeWohnung(m.Ergebnis, id)
+				item.Summen = append(item.Summen, summe)
+			}
+			items = append(items, item)
 		}
 
 		importedCount, _ := strconv.Atoi(r.URL.Query().Get("imported"))
@@ -558,12 +591,14 @@ func handleFixkostenListe(z *Zugang) http.HandlerFunc {
 			navData
 			Aktuell       string
 			Eingaben      []fixkostenListItem
+			Spalten       []string
 			ImportedCount int
 			Hinweise      []fixkostenHinweis
 		}{
 			navData:       z.NavData(r),
 			Aktuell:       "fixkosten",
 			Eingaben:      items,
+			Spalten:       spalten,
 			ImportedCount: importedCount,
 			Hinweise:      hinweise,
 		}

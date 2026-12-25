@@ -23,13 +23,12 @@
 {{else}}
 <div class="panel" style="margin-top:1rem">
   <table class="letzte">
-    <thead><tr><th>Monat</th><th>Summe Wohnung 1</th><th>Summe Wohnung 2</th><th></th></tr></thead>
+    <thead><tr><th>Monat</th>{{range .Spalten}}<th>Summe {{.}}</th>{{end}}<th></th></tr></thead>
     <tbody>
       {{range .Eingaben}}
       <tr>
         <td>{{.Label}}</td>
-        <td>{{deEUR .SummeW1}}&nbsp;€</td>
-        <td>{{deEUR .SummeW2}}&nbsp;€</td>
+        {{range .Summen}}<td>{{deEUR .}}&nbsp;€</td>{{end}}
         <td><a href="{{$.Base}}/fixkosten/{{.ID}}">Details</a></td>
       </tr>
       {{end}}
