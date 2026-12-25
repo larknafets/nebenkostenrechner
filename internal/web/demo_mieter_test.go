@@ -195,6 +195,31 @@ func TestDemoMieter_SiehtNurDemodaten(t *testing.T) {
 	}
 }
 
+// With the Standard-Matrix a Demo Mieter:in sees only the own apartment (#549),
+// the Demo Vermieter:in resetting the demo restores that matrix.
+func TestDemoMieter_SiehtMitStandardMatrixNurDieEigeneWohnung(t *testing.T) {
+	realDB, demoDB := openTestDB(t), openTestDB(t)
+	t.Setenv("VERMIETER_PASSWORD", "")
+	t.Setenv("MIETER_WOHNUNG1_PASSWORD", "")
+	t.Setenv("MIETER_WOHNUNG2_PASSWORD", "")
+	mux := NewMux(realDB, demoDB, "", "")
+	if err := store.SeedDemoData(demoDB, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	for n, c := range map[int]struct{ da, weg string }{
+		1: {"<strong>Wohnung 1</strong>", "<strong>Wohnung 2</strong>"},
+		2: {"<strong>Wohnung 2</strong>", "<strong>Wohnung 1</strong>"},
+	} {
+		body := getMitCookies(t, mux, "/dashboard", loginCookies(t, mux, rolleFormDemoWohnung(n), "")).Body.String()
+		if !strings.Contains(body, c.da) || strings.Contains(body, c.weg) {
+			t.Errorf("Demo Mieter:in Wohnung %d: eigene Karte %v, fremde Karte %v, want nur die eigene", n, strings.Contains(body, c.da), strings.Contains(body, c.weg))
+		}
+		if !strings.Contains(body, "<strong>Wärmepumpe</strong>") {
+			t.Errorf("Demo Mieter:in Wohnung %d sieht die Wärmepumpe nicht", n)
+		}
+	}
+}
+
 func TestLoginFormular_DemoEintraegeUndMaskierung(t *testing.T) {
 	body := getMitCookies(t, wohnungenMux(t, "v", "a", "b"), "/dashboard", nil).Body.String()
 	for _, s := range []string{

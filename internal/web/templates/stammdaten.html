@@ -71,17 +71,27 @@
   {{if .Vermieter}}
   <div class="panel" id="berechtigungen">
     <h3>Berechtigungen</h3>
-    <p class="muted">Was {{if .HatMieter}}Nicht angemeldete und die Mieter:innen{{else}}Nicht angemeldete{{end}} sehen und tun dürfen. Die Vermieter:innen dürfen immer alles.</p>
-    <input type="hidden" name="berechtigung_rolle" value="nicht_angemeldet">
-    {{if .HatMieter}}<input type="hidden" name="berechtigung_rolle" value="mieter">{{end}}
+    <p class="muted">Was Nicht angemeldete und die Mieter:innen sehen und tun dürfen. Bei Wohnungen und Miete entscheidet, ob eine Mieter:in ihre eigene oder eine fremde Wohnung betrachtet. Die Vermieter:innen dürfen immer alles.</p>
+    <input type="hidden" name="berechtigung_zelle" value="nicht_angemeldet">
+    <input type="hidden" name="berechtigung_zelle" value="angemeldet_eigene">
+    <input type="hidden" name="berechtigung_zelle" value="angemeldet_fremde">
     <table class="berechtigungen">
-      <thead><tr><th>Recht</th><th>Nicht angemeldet</th>{{if .HatMieter}}<th>Mieter:in</th>{{end}}</tr></thead>
+      <thead>
+        <tr><th rowspan="2">Recht</th><th rowspan="2">Nicht angemeldet</th><th colspan="2">Angemeldet</th></tr>
+        <tr><th>eigene Wohnung</th><th>fremde Wohnung</th></tr>
+      </thead>
       <tbody>
         {{range .Berechtigungen}}
         <tr>
           <td>{{.Label}}</td>
           <td><input type="checkbox" name="recht_nicht_angemeldet_{{.Recht}}" value="1" {{if .NichtAngemeldet}}checked{{end}} aria-label="{{.Label}}, nicht angemeldet"></td>
-          {{if $.HatMieter}}<td><input type="checkbox" name="recht_mieter_{{.Recht}}" value="1" {{if .Mieter}}checked{{end}} aria-label="{{.Label}}, Mieter:in"></td>{{end}}
+          {{if .Wohnung}}
+          <td><input type="checkbox" name="recht_angemeldet_eigene_{{.Recht}}" value="1" {{if .Eigene}}checked{{end}} aria-label="{{.Label}}, angemeldet, eigene Wohnung"></td>
+          <td><input type="checkbox" name="recht_angemeldet_fremde_{{.Recht}}" value="1" {{if .Fremde}}checked{{end}} aria-label="{{.Label}}, angemeldet, fremde Wohnung"></td>
+          {{else}}
+          <td><input type="checkbox" name="recht_angemeldet_eigene_{{.Recht}}" value="1" {{if .Eigene}}checked{{end}} aria-label="{{.Label}}, angemeldet, gilt für jede Wohnung"></td>
+          <td class="muted" title="nicht einzeln einstellbar">&ndash;</td>
+          {{end}}
         </tr>
         {{end}}
       </tbody>

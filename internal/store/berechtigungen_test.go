@@ -2,8 +2,7 @@ package store
 
 import "testing"
 
-// A database without saved rights answers with the defaults: the behavior
-// before the Berechtigungen existed, plus the new Wärmepumpe.
+// A database without saved rights answers with the Standard-Matrix (#549).
 func TestGetBerechtigungen_Defaults(t *testing.T) {
 	db := openTestDB(t)
 	b, err := GetBerechtigungen(db)
@@ -11,38 +10,60 @@ func TestGetBerechtigungen_Defaults(t *testing.T) {
 		t.Fatalf("GetBerechtigungen: %v", err)
 	}
 	// Written out from the decision, not from Rechte.
-	want := map[Recht][2]bool{ // {nicht angemeldet, mieter}
-		RechtWohnung1:             {false, false},
-		RechtWohnung2:             {true, true},
-		RechtWaermepumpe:          {true, true},
-		RechtWallboxen:            {false, false},
-		RechtPVAnlage:             {false, false},
-		RechtAblesungenAnsehen:    {true, true},
-		RechtAblesungAnlegen:      {true, true},
-		RechtStammdatenAnsehen:    {true, true},
-		RechtFixkostenAnsehen:     {true, true},
-		RechtMiete:                {false, false},
-		RechtSonderkostenAnsehen:  {false, false},
-		RechtSonderkostenErfassen: {false, false},
+	// {nicht angemeldet, eigene Wohnung (Haus-Recht: angemeldet), fremde Wohnung}
+	want := map[Recht][3]bool{
+		RechtWohnung1:             {false, true, false},
+		RechtWohnung2:             {true, true, false},
+		RechtMiete:                {false, false, false},
+		RechtWaermepumpe:          {true, true, false},
+		RechtWallboxen:            {false, false, false},
+		RechtPVAnlage:             {false, false, false},
+		RechtAblesungenAnsehen:    {true, true, false},
+		RechtAblesungAnlegen:      {true, true, false},
+		RechtStammdatenAnsehen:    {true, true, false},
+		RechtFixkostenAnsehen:     {true, true, false},
+		RechtSonderkostenAnsehen:  {false, false, false},
+		RechtSonderkostenErfassen: {false, false, false},
 	}
 	if len(Rechte) != len(want) {
 		t.Fatalf("%d Rechte, want %d", len(Rechte), len(want))
 	}
 	for recht, w := range want {
-		if got := b.Erlaubt(RolleNichtAngemeldet, recht); got != w[0] {
-			t.Errorf("Nicht angemeldet %s = %v, want %v", recht, got, w[0])
+		for i, zelle := range Zellen {
+			if got := b.Erlaubt(zelle, recht); got != w[i] {
+				t.Errorf("%s %s = %v, want %v", zelle, recht, got, w[i])
+			}
 		}
-		if got := b.Erlaubt(RolleMieter, recht); got != w[1] {
-			t.Errorf("Mieter %s = %v, want %v", recht, got, w[1])
+	}
+}
+
+func TestRechte_SortenWohnungUndHaus(t *testing.T) {
+	for _, recht := range []Recht{RechtWohnung1, RechtWohnung2, RechtMiete} {
+		if !IstWohnungsRecht(recht) {
+			t.Errorf("%s ist kein Wohnungs-Recht", recht)
 		}
+	}
+	n := 0
+	for _, info := range Rechte {
+		if !info.Wohnung {
+			n++
+			if info.Hat(ZelleFremde) || info.Default(ZelleFremde) {
+				t.Errorf("Haus-Recht %s hat eine Zelle fremde", info.Recht)
+			}
+		}
+	}
+	if n != 9 {
+		t.Errorf("%d Haus-Rechte, want 9", n)
 	}
 }
 
 func TestSaveStammdaten_BerechtigungenRoundtrip(t *testing.T) {
 	db := openTestDB(t)
 	b := DefaultBerechtigungen()
-	b[RolleMieter][RechtWallboxen] = true
-	b[RolleNichtAngemeldet][RechtWohnung2] = false
+	b[ZelleEigene][RechtWallboxen] = true
+	b[ZelleFremde][RechtWohnung1] = true
+	b[ZelleNichtAngemeldet][RechtWohnung2] = false
+	b[ZelleFremde][RechtWallboxen] = true // a Haus-Recht has no cell "fremde"
 	if err := SaveStammdaten(db, StammdatenSave{HeizungWaermeGewichtung: 0.7, Berechtigungen: b}); err != nil {
 		t.Fatalf("SaveStammdaten: %v", err)
 	}
@@ -50,20 +71,23 @@ func TestSaveStammdaten_BerechtigungenRoundtrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetBerechtigungen: %v", err)
 	}
-	if !got.Erlaubt(RolleMieter, RechtWallboxen) || got.Erlaubt(RolleNichtAngemeldet, RechtWohnung2) {
+	if !got.Erlaubt(ZelleEigene, RechtWallboxen) || !got.Erlaubt(ZelleFremde, RechtWohnung1) || got.Erlaubt(ZelleNichtAngemeldet, RechtWohnung2) {
 		t.Errorf("gespeicherte Rechte kommen nicht zurück: %+v", got)
 	}
-	if !got.Erlaubt(RolleMieter, RechtWohnung2) {
-		t.Error("ungeänderter Wert Mieter/Wohnung 2 hat sich geändert")
+	if got.Erlaubt(ZelleFremde, RechtWallboxen) {
+		t.Error("ein Haus-Recht hat ein Häkchen in fremde")
+	}
+	if !got.Erlaubt(ZelleEigene, RechtWohnung2) {
+		t.Error("ungeänderter Wert Angemeldet eigene Wohnung 2 hat sich geändert")
 	}
 
 	// Saving again overwrites instead of failing on the primary key.
-	b[RolleMieter][RechtWallboxen] = false
+	b[ZelleEigene][RechtWallboxen] = false
 	if err := SaveStammdaten(db, StammdatenSave{HeizungWaermeGewichtung: 0.7, Berechtigungen: b}); err != nil {
 		t.Fatalf("zweites SaveStammdaten: %v", err)
 	}
-	if got, _ := GetBerechtigungen(db); got.Erlaubt(RolleMieter, RechtWallboxen) {
-		t.Error("zweites Speichern hat Mieter/Wallboxen nicht überschrieben")
+	if got, _ := GetBerechtigungen(db); got.Erlaubt(ZelleEigene, RechtWallboxen) {
+		t.Error("zweites Speichern hat Wallboxen nicht überschrieben")
 	}
 }
 
@@ -71,29 +95,39 @@ func TestSaveStammdaten_BerechtigungenRoundtrip(t *testing.T) {
 func TestSaveStammdaten_OhneBerechtigungenLaesstSieUnberuehrt(t *testing.T) {
 	db := openTestDB(t)
 	b := DefaultBerechtigungen()
-	b[RolleMieter][RechtPVAnlage] = true
+	b[ZelleEigene][RechtPVAnlage] = true
 	if err := SaveStammdaten(db, StammdatenSave{HeizungWaermeGewichtung: 0.7, Berechtigungen: b}); err != nil {
 		t.Fatalf("SaveStammdaten: %v", err)
 	}
 	if err := SaveStammdaten(db, StammdatenSave{HeizungWaermeGewichtung: 0.7}); err != nil {
 		t.Fatalf("SaveStammdaten ohne Berechtigungen: %v", err)
 	}
-	if got, _ := GetBerechtigungen(db); !got.Erlaubt(RolleMieter, RechtPVAnlage) {
-		t.Error("Speichern ohne Berechtigungen hat Mieter/PV-Anlage zurückgesetzt")
+	if got, _ := GetBerechtigungen(db); !got.Erlaubt(ZelleEigene, RechtPVAnlage) {
+		t.Error("Speichern ohne Berechtigungen hat Angemeldet/PV-Anlage zurückgesetzt")
 	}
 }
 
-// A saved right the matrix no longer knows is ignored when reading.
-func TestGetBerechtigungen_IgnoriertUnbekannteRechte(t *testing.T) {
+// A saved right the matrix no longer knows is ignored when reading, and so
+// are the rows of the old role mieter and a Haus-Recht in the cell fremde.
+func TestGetBerechtigungen_IgnoriertUnbekanntes(t *testing.T) {
 	db := openTestDB(t)
-	if _, err := db.Exec(`INSERT INTO berechtigungen (recht, rolle, erlaubt) VALUES ('gibt_es_nicht', 'mieter', 1)`); err != nil {
-		t.Fatal(err)
+	for _, q := range []string{
+		`INSERT INTO berechtigungen (recht, rolle, erlaubt) VALUES ('gibt_es_nicht', 'angemeldet_eigene', 1)`,
+		`INSERT INTO berechtigungen (recht, rolle, erlaubt) VALUES ('wallboxen', 'angemeldet_fremde', 1)`,
+		`INSERT INTO berechtigungen (recht, rolle, erlaubt) VALUES ('wallboxen', 'mieter', 1)`,
+	} {
+		if _, err := db.Exec(q); err != nil {
+			t.Fatal(err)
+		}
 	}
 	b, err := GetBerechtigungen(db)
 	if err != nil {
 		t.Fatalf("GetBerechtigungen: %v", err)
 	}
-	if _, ok := b[RolleMieter][Recht("gibt_es_nicht")]; ok {
+	if _, ok := b[ZelleEigene][Recht("gibt_es_nicht")]; ok {
 		t.Error("unbekanntes Recht taucht in der Matrix auf")
+	}
+	if b.Erlaubt(ZelleFremde, RechtWallboxen) || b.Erlaubt(ZelleEigene, RechtWallboxen) {
+		t.Error("Haus-Recht in fremde oder Zeile der Rolle mieter wurde gelesen")
 	}
 }

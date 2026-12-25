@@ -140,7 +140,7 @@ func TestSonderkosten_Rechte(t *testing.T) {
 	}
 
 	b := store.DefaultBerechtigungen()
-	b[store.RolleMieter][store.RechtSonderkostenAnsehen] = true
+	b[store.ZelleEigene][store.RechtSonderkostenAnsehen] = true
 	if err := store.SaveStammdaten(db, store.StammdatenSave{HeizungWaermeGewichtung: 0.7, Berechtigungen: b}); err != nil {
 		t.Fatalf("SaveStammdaten: %v", err)
 	}

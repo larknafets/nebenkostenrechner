@@ -34,15 +34,39 @@ func TestStammdaten_BerechtigungenNurFuerDenVermieter(t *testing.T) {
 	if !strings.Contains(voll, `id="berechtigungen"`) {
 		t.Fatal("Vermieter sieht die Berechtigungen nicht")
 	}
-	// One row per right and role, with the defaults checked.
+	// Kopfzeilen: Nicht angemeldet, Angemeldet mit eigene und fremde Wohnung.
+	for _, kopf := range []string{"Nicht angemeldet", "Angemeldet", "eigene Wohnung", "fremde Wohnung"} {
+		if !strings.Contains(voll, "<th>"+kopf+"</th>") && !strings.Contains(voll, ">"+kopf+"</th>") {
+			t.Errorf("Kopfzeile %q fehlt", kopf)
+		}
+	}
+	// A checkbox per right for Nicht angemeldet and for eigene, one for
+	// fremde only for the three Wohnungs-Rechte (the dash otherwise).
 	if n := strings.Count(voll, `name="recht_nicht_angemeldet_`); n != len(store.Rechte) {
 		t.Errorf("%d Zeilen Nicht angemeldet, want %d", n, len(store.Rechte))
 	}
-	if n := strings.Count(voll, `name="recht_mieter_`); n != len(store.Rechte) {
-		t.Errorf("%d Zeilen Mieter, want %d", n, len(store.Rechte))
+	if n := strings.Count(voll, `name="recht_angemeldet_eigene_`); n != len(store.Rechte) {
+		t.Errorf("%d Zeilen Angemeldet eigene, want %d", n, len(store.Rechte))
 	}
-	if !strings.Contains(voll, `name="recht_mieter_wohnung2" value="1" checked`) || strings.Contains(voll, `name="recht_mieter_wallboxen" value="1" checked`) {
-		t.Error("Defaults nicht gesetzt: Mieter Wohnung 2 an, Wallboxen aus")
+	if n := strings.Count(voll, `name="recht_angemeldet_fremde_`); n != 3 {
+		t.Errorf("%d Zeilen Angemeldet fremde, want 3 (nur Wohnungs-Rechte)", n)
+	}
+	for _, haus := range []string{"wallboxen", "waermepumpe", "stammdaten_ansehen"} {
+		if strings.Contains(voll, `name="recht_angemeldet_fremde_`+haus+`"`) {
+			t.Errorf("Haus-Recht %s hat eine Zelle fremde", haus)
+		}
+	}
+	for _, c := range []struct {
+		name string
+		an   bool
+	}{
+		{"recht_nicht_angemeldet_wohnung1", false}, {"recht_angemeldet_eigene_wohnung1", true}, {"recht_angemeldet_fremde_wohnung1", false},
+		{"recht_nicht_angemeldet_wohnung2", true}, {"recht_angemeldet_eigene_wohnung2", true}, {"recht_angemeldet_fremde_wohnung2", false},
+		{"recht_angemeldet_eigene_wallboxen", false}, {"recht_angemeldet_eigene_waermepumpe", true},
+	} {
+		if got := strings.Contains(voll, `name="`+c.name+`" value="1" checked`); got != c.an {
+			t.Errorf("Standardwert %s = %v, want %v", c.name, got, c.an)
+		}
 	}
 	if !strings.Contains(voll, "Miete (Block in der Jahreskarte)") {
 		t.Error("Recht Miete fehlt")
@@ -55,15 +79,15 @@ func TestStammdaten_BerechtigungenNurFuerDenVermieter(t *testing.T) {
 	}
 }
 
-func TestStammdaten_MieterSpalteNurMitMieterLogin(t *testing.T) {
+// All columns are always shown, also when no Mieter password is set.
+func TestStammdaten_AlleSpaltenImmerSichtbar(t *testing.T) {
 	mux := rollenMux(t, "geheim", "")
 	vermieter := loginCookies(t, mux, "vermieter", "geheim")
 	body := stammdatenSeite(t, mux, vermieter)
-	if strings.Contains(body, `name="recht_mieter_`) || strings.Contains(body, `value="mieter"`) {
-		t.Error("Mieter-Spalte ohne Mieter-Kennwort")
-	}
-	if !strings.Contains(body, `name="recht_nicht_angemeldet_wohnung2"`) {
-		t.Error("Spalte Nicht angemeldet fehlt")
+	for _, name := range []string{"recht_nicht_angemeldet_wohnung2", "recht_angemeldet_eigene_wohnung2", "recht_angemeldet_fremde_wohnung2"} {
+		if !strings.Contains(body, `name="`+name+`"`) {
+			t.Errorf("Spalte %s fehlt ohne Mieter-Kennwort", name)
+		}
 	}
 }
 
@@ -98,46 +122,53 @@ func TestStammdaten_BerechtigungenSpeichern(t *testing.T) {
 		t.Fatalf("Formular ohne Berechtigungen schrieb %d Zeilen (err %v), want 0", n, err)
 	}
 
-	// Both columns shown: unchecked boxes are absent and mean "No".
+	// All cells shown: unchecked boxes are absent and mean "No".
 	post(url.Values{
-		"berechtigung_rolle":              {"nicht_angemeldet", "mieter"},
-		"recht_nicht_angemeldet_wohnung2": {"1"},
-		"recht_mieter_wohnung2":           {"1"},
-		"recht_mieter_wallboxen":          {"1"},
-		"recht_mieter_miete":              {"1"},
+		"berechtigung_zelle":                {"nicht_angemeldet", "angemeldet_eigene", "angemeldet_fremde"},
+		"recht_nicht_angemeldet_wohnung2":   {"1"},
+		"recht_angemeldet_eigene_wohnung2":  {"1"},
+		"recht_angemeldet_fremde_wohnung1":  {"1"},
+		"recht_angemeldet_eigene_wallboxen": {"1"},
+		"recht_angemeldet_fremde_wallboxen": {"1"}, // a Haus-Recht has no such cell
+		"recht_angemeldet_eigene_miete":     {"1"},
 	})
 	b, err := store.GetBerechtigungen(db)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, c := range []struct {
-		rolle store.Rolle
+		zelle store.Zelle
 		recht store.Recht
 		want  bool
 	}{
-		{store.RolleNichtAngemeldet, store.RechtWohnung2, true},
-		{store.RolleNichtAngemeldet, store.RechtWaermepumpe, false}, // default an, abgehakt entfernt
-		{store.RolleMieter, store.RechtWallboxen, true},
-		{store.RolleMieter, store.RechtMiete, true},
-		{store.RolleMieter, store.RechtWaermepumpe, false},
+		{store.ZelleNichtAngemeldet, store.RechtWohnung2, true},
+		{store.ZelleNichtAngemeldet, store.RechtWaermepumpe, false}, // default an, abgehakt entfernt
+		{store.ZelleEigene, store.RechtWohnung2, true},
+		{store.ZelleEigene, store.RechtWohnung1, false}, // default an, abgehakt entfernt
+		{store.ZelleFremde, store.RechtWohnung1, true},
+		{store.ZelleFremde, store.RechtWohnung2, false},
+		{store.ZelleEigene, store.RechtWallboxen, true},
+		{store.ZelleFremde, store.RechtWallboxen, false},
+		{store.ZelleEigene, store.RechtMiete, true},
+		{store.ZelleEigene, store.RechtWaermepumpe, false},
 	} {
-		if got := b.Erlaubt(c.rolle, c.recht); got != c.want {
-			t.Errorf("%s/%s = %v, want %v", c.rolle, c.recht, got, c.want)
+		if got := b.Erlaubt(c.zelle, c.recht); got != c.want {
+			t.Errorf("%s/%s = %v, want %v", c.zelle, c.recht, got, c.want)
 		}
 	}
 
-	// Only the Nicht-angemeldet column shown (no Mieter login): the Mieter
-	// values stay as saved.
+	// Only the Nicht-angemeldet column in the form: the other cells stay as
+	// saved.
 	post(url.Values{
-		"berechtigung_rolle":              {"nicht_angemeldet"},
+		"berechtigung_zelle":              {"nicht_angemeldet"},
 		"recht_nicht_angemeldet_wohnung1": {"1"},
 	})
 	b, _ = store.GetBerechtigungen(db)
-	if !b.Erlaubt(store.RolleNichtAngemeldet, store.RechtWohnung1) || b.Erlaubt(store.RolleNichtAngemeldet, store.RechtWohnung2) {
-		t.Errorf("Spalte Nicht angemeldet nicht übernommen: %+v", b[store.RolleNichtAngemeldet])
+	if !b.Erlaubt(store.ZelleNichtAngemeldet, store.RechtWohnung1) || b.Erlaubt(store.ZelleNichtAngemeldet, store.RechtWohnung2) {
+		t.Errorf("Spalte Nicht angemeldet nicht übernommen: %+v", b[store.ZelleNichtAngemeldet])
 	}
-	if !b.Erlaubt(store.RolleMieter, store.RechtWallboxen) || !b.Erlaubt(store.RolleMieter, store.RechtMiete) {
-		t.Errorf("ausgeblendete Mieter-Spalte wurde verändert: %+v", b[store.RolleMieter])
+	if !b.Erlaubt(store.ZelleEigene, store.RechtWallboxen) || !b.Erlaubt(store.ZelleEigene, store.RechtMiete) || !b.Erlaubt(store.ZelleFremde, store.RechtWohnung1) {
+		t.Errorf("nicht genannte Zellen wurden verändert: %+v", b)
 	}
 }
 
@@ -159,7 +190,7 @@ func TestStammdaten_OhneTabelleLiestKeineBerechtigungen(t *testing.T) {
 	if got := post(nil); got != http.StatusFound {
 		t.Errorf("Formular ohne Tabelle: status = %d, want %d", got, http.StatusFound)
 	}
-	if got := post(url.Values{"berechtigung_rolle": {"mieter"}}); got != http.StatusInternalServerError {
+	if got := post(url.Values{"berechtigung_zelle": {"angemeldet_eigene"}}); got != http.StatusInternalServerError {
 		t.Errorf("Formular mit Tabelle: status = %d, want %d", got, http.StatusInternalServerError)
 	}
 }
@@ -179,14 +210,27 @@ func rechteMux(t *testing.T) (*http.ServeMux, *sql.DB) {
 	return NewMux(db, openTestDB(t), "", ""), db
 }
 
-// setzeRecht saves one right for one role.
+// setzeZelle saves one right in one cell of the matrix.
+func setzeZelle(t *testing.T, db *sql.DB, zelle store.Zelle, recht store.Recht, erlaubt bool) {
+	t.Helper()
+	b, err := store.GetBerechtigungen(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b[zelle][recht] = erlaubt
+	saveStammdaten(t, db, func(s *store.StammdatenSave) { s.Berechtigungen = b })
+}
+
+// setzeRecht saves one right for one role (a Mieter: in eigene and fremde).
 func setzeRecht(t *testing.T, db *sql.DB, rolle store.Rolle, recht store.Recht, erlaubt bool) {
 	t.Helper()
 	b, err := store.GetBerechtigungen(db)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b[rolle][recht] = erlaubt
+	for _, z := range zellenVon(rolle) {
+		b[z][recht] = erlaubt
+	}
 	saveStammdaten(t, db, func(s *store.StammdatenSave) { s.Berechtigungen = b })
 }
 
@@ -264,11 +308,10 @@ func TestRechte_DashboardJeRolle(t *testing.T) {
 		return getMitCookies(t, mux, "/dashboard", cookies[name]).Body.String()
 	}
 
-	for _, rolle := range []store.Rolle{store.RolleNichtAngemeldet, store.RolleMieter} {
+	// The Mieter has its own test (TestRechte_DashboardMieterJeBeziehung): its
+	// cell depends on the apartment of the card.
+	for _, rolle := range []store.Rolle{store.RolleNichtAngemeldet} {
 		name := "nicht angemeldet"
-		if rolle == store.RolleMieter {
-			name = "mieter"
-		}
 		t.Run(name, func(t *testing.T) {
 			body := zeige(name)
 			// Defaults: Wohnung 2 and Wärmepumpe only.
@@ -363,5 +406,62 @@ func TestRechte_TeilstandVervollstaendigenBrauchtAnlegen(t *testing.T) {
 	setzeRecht(t, db, store.RolleMieter, store.RechtAblesungAnlegen, false)
 	if w := getMitCookies(t, mux, pfad, cookies["mieter"]); w.Code != http.StatusForbidden {
 		t.Errorf("Mieter ohne Recht: status %d, want 403", w.Code)
+	}
+}
+
+// The Mieter of Wohnung 1 sees the cards by relation: Wohnung 1 is its own
+// (cell "eigene"), Wohnung 2 a foreign one (cell "fremde"). Defaults: the own
+// apartment on, the foreign one off, Wärmepumpe as Haus-Recht on.
+func TestRechte_DashboardMieterJeBeziehung(t *testing.T) {
+	mux, db := rechteMux(t)
+	mieter := loginCookies(t, mux, "mieter_wohnung1", "mieter")
+	zeige := func() string { return getMitCookies(t, mux, "/dashboard", mieter).Body.String() }
+
+	body := zeige()
+	if !strings.Contains(body, "<strong>Wohnung 1</strong>") || !strings.Contains(body, "<strong>Wärmepumpe</strong>") {
+		t.Error("Default: eigene Wohnung 1 und Wärmepumpe fehlen")
+	}
+	for _, s := range []string{"<strong>Wohnung 2</strong>", "<strong>Wallboxen</strong>", "<strong>PV-Anlage</strong>", labelMiete, "712,34"} {
+		if strings.Contains(body, s) {
+			t.Errorf("Default: %q sichtbar", s)
+		}
+	}
+
+	// "fremde Wohnung" on shows Wohnung 2, "eigene" off hides Wohnung 1.
+	setzeZelle(t, db, store.ZelleFremde, store.RechtWohnung2, true)
+	if body := zeige(); !strings.Contains(body, "<strong>Wohnung 2</strong>") || !strings.Contains(body, "<strong>Wohnung 1</strong>") {
+		t.Error("fremde Wohnung 2 an: beide Karten erwartet")
+	}
+	setzeZelle(t, db, store.ZelleEigene, store.RechtWohnung1, false)
+	if body := zeige(); strings.Contains(body, "<strong>Wohnung 1</strong>") || !strings.Contains(body, "<strong>Wohnung 2</strong>") {
+		t.Error("eigene Wohnung 1 aus, fremde Wohnung 2 an: nur Wohnung 2 erwartet")
+	}
+	setzeZelle(t, db, store.ZelleEigene, store.RechtWohnung1, true)
+	setzeZelle(t, db, store.ZelleFremde, store.RechtWohnung2, false)
+
+	// Haus-Rechte: one checkbox for every logged in.
+	for _, c := range []struct {
+		recht store.Recht
+		want  string
+	}{
+		{store.RechtWallboxen, "<strong>Wallboxen</strong>"},
+		{store.RechtPVAnlage, "<strong>PV-Anlage</strong>"},
+	} {
+		setzeZelle(t, db, store.ZelleEigene, c.recht, true)
+		if !strings.Contains(zeige(), c.want) {
+			t.Errorf("Recht %s an: %q fehlt", c.recht, c.want)
+		}
+		setzeZelle(t, db, store.ZelleEigene, c.recht, false)
+	}
+
+	// Miete follows the apartment of the card: Wohnung 2 (rented) is foreign.
+	setzeZelle(t, db, store.ZelleFremde, store.RechtWohnung2, true)
+	setzeZelle(t, db, store.ZelleEigene, store.RechtMiete, true)
+	if strings.Contains(zeige(), labelMiete) {
+		t.Error("Miete eigene an, aber nur die fremde Karte ist vermietet: Miete sichtbar")
+	}
+	setzeZelle(t, db, store.ZelleFremde, store.RechtMiete, true)
+	if !strings.Contains(zeige(), labelMiete) {
+		t.Error("Miete fremde an: Block der vermieteten Wohnung 2 fehlt")
 	}
 }
