@@ -38,12 +38,16 @@ _Avoid_: Wallbox-Schalter
 **Wallbox-Block**:
 Der eigene Abschnitt der Jahreskarte einer Wohnung auf dem Dashboard mit einem Balken "Stromkosten" (EUR und kWh der Wohnung aus der Wallbox-Kostenposition), einer je Ladepunkt: "Wallbox 1" und "Wallbox 2".
 Er erscheint, wenn die Wohnung die Wallbox in der Abrechnung trägt (siehe **Wohnungsstatus**) und ihr Wallbox-Kosten berechnet wurden oder, bei Eigennutzung, Kosten niemandem zugeordnet sind.
-Jeder Block zeigt auch den PV-Anteil in kWh. Zeigt der Zähler von "Wallbox 2" mehr als den Netzbezug-Anteil, ist dieses Mehr ihr PV-Anteil; der Rest des PV-Anteils des Zwischenzählers "Wallboxen" gehört "Wallbox 1".
+Jeder Block zeigt auch den PV-Anteil in kWh.
+Zeigt der Zähler von "Wallbox 2" mehr als den Netzbezug-Anteil, ist dieses Mehr ihr PV-Anteil; der Rest des PV-Anteils des Zwischenzählers "Wallboxen" gehört "Wallbox 1".
 Die Blöcke beider Karten ergeben zusammen die haus-weite Karte "Wallboxen", solange eine Wohnung selbst genutzt wird.
 Wird die Wallbox einer vermieteten Wohnung nicht weiterberechnet, tragen sie die Vermieter:innen: ihr Block steht dann auf der Karte der selbst genutzten Wohnung, in deren Summen und Saldo sie nicht zählt.
 Sonst hat Wohnung 2 nur "Wallbox 2", Monate mit **Wallboxen vollständig Wohnung 1** zählen bei ihr nicht.
-In diesen Monaten ist bei Wohnung 1 "Wallbox 2" der Wert ihres Einzelzählers (höchstens der Netzbezug-Anteil) und "Wallbox 1" der Rest. Fehlt der Wert, ist der Betrag nicht aufteilbar: ohne jede Aufteilung heißt der Block "Wallboxen", neben aufgeteilten Monaten "Nicht aufgeteilt" mit einem Hinweis auf die Monate. Dasselbe gilt für Monate ohne Schalter und ohne Wert, deren Kosten niemandem berechnet werden: sie stehen auf der Karte der selbst genutzten Wohnung (bei zweien: Wohnung 1).
-Die Wallbox steht dann nicht mehr im Hauptbalken und bei den Chips der Jahreskarte, Gesamt und Saldo enthalten sie weiter. Der PV-Anteil kostet nichts und zählt in keine Summe, die haus-weite Karte "Wallboxen" zeigt ihn weiter gesamt.
+In diesen Monaten ist bei Wohnung 1 "Wallbox 2" der Wert ihres Einzelzählers (höchstens der Netzbezug-Anteil) und "Wallbox 1" der Rest.
+Fehlt der Wert, ist der Betrag nicht aufteilbar: ohne jede Aufteilung heißt der Block "Wallboxen", neben aufgeteilten Monaten "Nicht aufgeteilt" mit einem Hinweis auf die Monate.
+Dasselbe gilt für Monate ohne Schalter und ohne Wert, deren Kosten niemandem berechnet werden: sie stehen auf der Karte der selbst genutzten Wohnung (bei zweien: Wohnung 1).
+Die Wallbox steht dann nicht mehr im Hauptbalken und bei den Chips der Jahreskarte, Gesamt und Saldo enthalten sie weiter.
+Der PV-Anteil kostet nichts und zählt in keine Summe, die haus-weite Karte "Wallboxen" zeigt ihn weiter gesamt.
 _Avoid_: Wallbox-Zeile
 
 **Wallbox (Kostenposition)**:
@@ -150,7 +154,8 @@ Name der Mieter:innen bzw. Bewohner:innen, Zustellanschrift, Vermieter:innen, Ob
 
 **Wohnungsstatus**:
 Je Wohnung "Vermietung" oder "Eigennutzung" (Stammdaten, Startwert Wohnung 1 Eigennutzung, Wohnung 2 Vermietung).
-Steuert die Jahresabrechnung (Block der Mieter:innen, Rechtshinweise, Pflichtfelder und welche Posten darin stehen) und auf dem Dashboard nur die Jahreskarte: ihre Bubble "Vermietet" oder "Eigennutzung", den Wallbox-Block (bei Vermietung und ausgeschaltetem Flag "Wallbox weiterberechnen" entfällt er) und **Guthaben / Nachzahlung** (nur bei Vermietung). Nie die Summen, den fortlaufenden Saldo, den Monatsverlauf, die Kostenberechnung oder die Heizungs-Gewichtung.
+Steuert die Jahresabrechnung (Block der Mieter:innen, Rechtshinweise, Pflichtfelder und welche Posten darin stehen) und auf dem Dashboard nur die Jahreskarte: ihre Bubble "Vermietet" oder "Eigennutzung", den Wallbox-Block (bei Vermietung und ausgeschaltetem Flag "Wallbox weiterberechnen" entfällt er) und **Guthaben / Nachzahlung** (nur bei Vermietung).
+Nie die Summen, den fortlaufenden Saldo, den Monatsverlauf, die Kostenberechnung oder die Heizungs-Gewichtung.
 Welche Posten in der Abrechnung einer Wohnung stehen:
 
 | Status der Wohnung | Block "Strom" (ihr Strom) | Block "Wallbox" (ihr Anteil) | Block "PV-Gutschrift" (nur Wohnung 1, wenn der Schalter der Ablesung an ist) |
