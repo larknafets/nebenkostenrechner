@@ -37,7 +37,7 @@
     {{range .Vermietet}}
     <div class="field"><label>Abschlag {{.Name}} <span class="badge">monatlich</span></label><input type="number" step="any" name="abschlag_{{.ID}}" value="{{.Abschlag}}" required></div>
     <div class="field"><label>Miete {{.Name}} <span class="badge">monatlich</span></label><input type="number" step="any" name="miete_{{.ID}}" value="{{.Miete}}" required></div>
-    <div class="field"><label>Einmalzahlung {{.Name}} <span class="badge">optional</span></label><input type="number" step="any" name="einmalzahlung_{{.ID}}" value="{{.Einmalzahlung}}"><div class="muted">Einzahlung des Mieters positiv, Auszahlung negativ. Leer oder 0 löscht den Wert.</div></div>
+    <div class="field"><label>Einmalzahlung {{.Name}} <span class="badge">optional</span></label><input type="number" step="any" name="einmalzahlung_{{.ID}}" value="{{.Einmalzahlung}}"><div class="muted">Einzahlung der Mieter:in positiv, Auszahlung negativ. Leer oder 0 löscht den Wert.</div></div>
     {{end}}
   </div>
   {{end}}
