@@ -6563,6 +6563,11 @@ Dashboard:
           KostenWallboxW2: 10.74
           WallboxW1KWh: 73.20
           WallboxW2KWh: 48.80
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: true
+          Wallbox2KWh: 48.80
+          Wallbox2Kosten: 10.74
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: true
           WallboxEinzelSumme: 122.00
           WallboxEinzelAuffaellig: false
@@ -6622,6 +6627,11 @@ Dashboard:
           KostenWallboxW2: 10.35
           WallboxW1KWh: 70.80
           WallboxW2KWh: 47.20
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: true
+          Wallbox2KWh: 47.20
+          Wallbox2Kosten: 10.35
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: true
           WallboxEinzelSumme: 118.00
           WallboxEinzelAuffaellig: false
@@ -6681,6 +6691,11 @@ Dashboard:
           KostenWallboxW2: 9.39
           WallboxW1KWh: 0.00
           WallboxW2KWh: 43.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: true
+          Wallbox2KWh: 43.00
+          Wallbox2Kosten: 9.39
+          Wallbox1PVKWh: 69.00
           WallboxEinzelPruefbar: true
           WallboxEinzelSumme: 115.00
           WallboxEinzelAuffaellig: false
@@ -6740,6 +6755,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: true
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 69.00
           WallboxEinzelPruefbar: true
           WallboxEinzelSumme: 115.00
           WallboxEinzelAuffaellig: false
@@ -6799,6 +6819,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: true
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 69.00
           WallboxEinzelPruefbar: true
           WallboxEinzelSumme: 115.00
           WallboxEinzelAuffaellig: false
@@ -6858,6 +6883,11 @@ Dashboard:
           KostenWallboxW2: 10.20
           WallboxW1KWh: 7.80
           WallboxW2KWh: 47.20
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: true
+          Wallbox2KWh: 47.20
+          Wallbox2Kosten: 10.20
+          Wallbox1PVKWh: 63.00
           WallboxEinzelPruefbar: true
           WallboxEinzelSumme: 118.00
           WallboxEinzelAuffaellig: false
@@ -6917,6 +6947,11 @@ Dashboard:
           KostenWallboxW2: 10.50
           WallboxW1KWh: 73.20
           WallboxW2KWh: 48.80
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: true
+          Wallbox2KWh: 48.80
+          Wallbox2Kosten: 10.50
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: true
           WallboxEinzelSumme: 122.00
           WallboxEinzelAuffaellig: false
@@ -6976,6 +7011,11 @@ Dashboard:
           KostenWallboxW2: 10.90
           WallboxW1KWh: 76.20
           WallboxW2KWh: 50.80
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: true
+          Wallbox2KWh: 50.80
+          Wallbox2Kosten: 10.90
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: true
           WallboxEinzelSumme: 127.00
           WallboxEinzelAuffaellig: false
@@ -7035,6 +7075,11 @@ Dashboard:
           KostenWallboxW2: 11.54
           WallboxW1KWh: 81.00
           WallboxW2KWh: 54.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: true
+          Wallbox2KWh: 54.00
+          Wallbox2Kosten: 11.54
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: true
           WallboxEinzelSumme: 135.00
           WallboxEinzelAuffaellig: false
@@ -7094,6 +7139,11 @@ Dashboard:
           KostenWallboxW2: 11.50
           WallboxW1KWh: 81.00
           WallboxW2KWh: 54.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: true
+          Wallbox2KWh: 54.00
+          Wallbox2Kosten: 11.50
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: true
           WallboxEinzelSumme: 135.00
           WallboxEinzelAuffaellig: false
@@ -7153,6 +7203,11 @@ Dashboard:
           KostenWallboxW2: 11.45
           WallboxW1KWh: 81.00
           WallboxW2KWh: 54.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: true
+          Wallbox2KWh: 54.00
+          Wallbox2Kosten: 11.45
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: true
           WallboxEinzelSumme: 135.00
           WallboxEinzelAuffaellig: false
@@ -7212,6 +7267,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -7271,6 +7331,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -7330,6 +7395,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -7389,6 +7459,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -7448,6 +7523,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -7507,6 +7587,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -7566,6 +7651,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -7625,6 +7715,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -7684,6 +7779,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -7743,6 +7843,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -7802,6 +7907,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -7861,6 +7971,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -7920,6 +8035,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -7979,6 +8099,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -8038,6 +8163,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -8097,6 +8227,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -8156,6 +8291,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -8215,6 +8355,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -8274,6 +8419,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -8333,6 +8483,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -8392,6 +8547,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -8451,6 +8611,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -8510,6 +8675,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -8569,6 +8739,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -8628,6 +8803,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -8687,6 +8867,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false
@@ -8746,6 +8931,11 @@ Dashboard:
           KostenWallboxW2: 0.00
           WallboxW1KWh: 0.00
           WallboxW2KWh: 0.00
+          WallboxKomplettW1: false
+          WallboxW2Gemessen: false
+          Wallbox2KWh: 0.00
+          Wallbox2Kosten: 0.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: false
           WallboxEinzelSumme: 0.00
           WallboxEinzelAuffaellig: false

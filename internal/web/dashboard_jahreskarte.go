@@ -19,7 +19,6 @@ type dashboardJahresCard struct {
 	FixkostenEUR        float64
 	StromEUR            float64
 	WallboxEUR          float64
-	WallboxKWh          float64 // yearly kWh of the Wallbox share (not a bar segment, see Wallbox)
 	HeizungEUR          float64
 	WasserEUR           float64
 	VerbrauchEUR        float64
@@ -36,13 +35,16 @@ type dashboardJahresCard struct {
 	Vorlaeufig string
 	Segmente   []dashboardSegment
 
-	// WallboxVerteilt is true when at least one period of the year assigns
-	// the Wallbox costs to the apartments (StromErgebnis.WallboxVerteilt).
-	WallboxVerteilt bool
-	// Wallbox is the apartment's own Wallbox block (#304): one bar
-	// "Stromkosten" in EUR and kWh. nil = no block. Set by buildEntityView
-	// from the Wohnungsregeln, the Wallbox no longer sits in Segmente.
-	Wallbox *dashboardSimpleCard
+	// Vermietet picks the status badge (Wohnungsstatus). Set by buildEntityView.
+	Vermietet bool
+
+	// Wallboxen are the apartment's own Wallbox blocks (#304), one bar
+	// "Stromkosten" in EUR and kWh per charger, WallboxHinweis names the
+	// months that could not be split. Set by buildEntityView from the
+	// Wohnungsregeln out of wallbox, the Wallbox no longer sits in Segmente.
+	Wallboxen      []dashboardSimpleCard
+	WallboxHinweis string
+	wallbox        wallboxTeile
 
 	// PVAnteilKWh is the yearly total of StromErgebnis.PVAnteilW2KWh ("not
 	// allocated to grid draw (PV)", GLOSSARY.md) - only set for apartment 2
@@ -87,8 +89,8 @@ func mieteinnahmen(apartmentID int64, jahr int, eingaben []mieteMonat) float64 {
 // decimal places, 0 if the year has no entry yet).
 func buildJahresCard(apartmentID int64, apartmentName string, apartmentQM, apartmentFlurstueck float64, jahr int, periodenKosten []periodKosten, fixkostenListe []fixkostenKosten, sonderkosten []calc.MonatsSonderkosten) dashboardJahresCard {
 	var strom, wallbox, heizung, wasser, fix, gutschrift float64
-	var wallboxKWh, pvAnteilKWh float64
-	var wallboxVerteilt bool
+	var pvAnteilKWh float64
+	var teile wallboxTeile
 	var personenSumme float64
 	var personenAnzahl int
 	// Sonderkosten are one more item of the Fixkosten, the same number as in
@@ -109,7 +111,6 @@ func buildJahresCard(apartmentID int64, apartmentName string, apartmentQM, apart
 				strom += kat.Kosten
 			case kategorieKindWallbox:
 				wallbox += kat.Kosten
-				wallboxKWh += kat.Verbrauch
 			case kategorieKindHeizung:
 				heizung += kat.Kosten
 			case kategorieKindWasser:
@@ -119,9 +120,7 @@ func buildJahresCard(apartmentID int64, apartmentName string, apartmentQM, apart
 		anteil := pk.K.Anteil(apartmentID)
 		gutschrift += anteil.PVGutschrift
 		pvAnteilKWh += anteil.PVAnteilKWh
-		if pk.K.Strom != nil && pk.K.Strom.WallboxVerteilt {
-			wallboxVerteilt = true
-		}
+		teile.add(apartmentID, pk.Monat, pk.K.Strom)
 	}
 	for _, fk := range fixkostenListe {
 		y, ok := store.Abrechnungsmonat(fk.Monat).Jahr()
@@ -166,7 +165,6 @@ func buildJahresCard(apartmentID int64, apartmentName string, apartmentQM, apart
 		ApartmentFlurstueck: apartmentFlurstueck, PersonenSchnitt: personenSchnitt,
 		FixkostenEUR: fix, StromEUR: strom, WallboxEUR: wallbox, HeizungEUR: heizung, WasserEUR: wasser,
 		VerbrauchEUR: verbrauch, PVGutschriftEUR: gutschrift, GesamtEUR: gesamt, Segmente: segs,
-		PVAnteilKWh: pvAnteilKWh,
-		WallboxKWh:  wallboxKWh, WallboxVerteilt: wallboxVerteilt,
+		PVAnteilKWh: pvAnteilKWh, wallbox: teile,
 	}
 }
