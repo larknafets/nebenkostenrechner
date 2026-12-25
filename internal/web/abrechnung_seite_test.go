@@ -142,7 +142,7 @@ func TestAbrechnungSeite_Vorbelegung(t *testing.T) {
 		}
 		// The select and its options sit inside the GET form.
 		form := between(body, `<form method="get"`, `</form>`)
-		sel := between(form, `name="wohnung">`, `</select>`)
+		sel := between(form, `<select id="f-wohnung" name="wohnung">`, `</select>`)
 		mustContain(t, sel, `<option value="1"`, `<option value="2" selected>`)
 	})
 	t.Run("ungueltige Parameter fallen auf die Vorbelegung zurueck", func(t *testing.T) {

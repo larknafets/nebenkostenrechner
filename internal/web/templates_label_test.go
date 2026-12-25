@@ -26,7 +26,8 @@ func TestTemplates_LabelsVerbunden(t *testing.T) {
 		for _, m := range label.FindAllStringSubmatch(s, -1) {
 			switch f := fuer.FindStringSubmatch(m[1]); {
 			case f != nil:
-				if !strings.Contains(s, ` id="`+f[1]+`"`) {
+				ziel := regexp.MustCompile(`<(input|select|textarea)\b(?:\{\{.*?\}\}|[^>])*\sid="` + regexp.QuoteMeta(f[1]) + `"`)
+				if !ziel.MatchString(s) {
 					t.Errorf("%s: kein Feld mit id %q", name, f[1])
 				}
 			case !strings.Contains(m[1], `id="`) && !feld.MatchString(m[2]):

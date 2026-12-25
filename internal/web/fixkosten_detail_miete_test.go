@@ -199,8 +199,10 @@ func TestSichtbareWohnungPerID(t *testing.T) {
 func TestFixkostenDetail_OhneWohnungsrechtKeineKopfzeile(t *testing.T) {
 	db := openTestDB(t)
 	id := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{2: 712.34})
-	if body := fixkostenDetailHTML(t, db, zugangMit(store.RolleMieter), id); strings.Contains(body, "<th>Nebenkostenabschlag</th>") {
-		t.Error("Kopfzeile der Wohnungstabelle ohne eine Zeile")
+	// Without the apartments the tables of prices and positions remain.
+	body := fixkostenDetailHTML(t, db, zugangMit(store.RolleMieter), id)
+	if n := strings.Count(body, `<table class="letzte"`); n != 2 || strings.Contains(body, "<th>Nebenkostenabschlag</th>") {
+		t.Errorf("%d Tabellen ohne sichtbare Wohnung, want 2 ohne die der Wohnungen", n)
 	}
 	if body := fixkostenDetailHTML(t, db, zugangMit(store.RolleMieter, store.RechtWohnung2), id); !strings.Contains(body, "<th>Nebenkostenabschlag</th>") {
 		t.Error("Kopfzeile fehlt trotz sichtbarer Wohnung")
