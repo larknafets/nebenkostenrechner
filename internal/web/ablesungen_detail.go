@@ -95,7 +95,13 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		apartments := ds.Apartments
+		// Data of an apartment (its meters, its Rest row, its cost columns and
+		// switches) appears only for a viewer who may see that apartment, matched
+		// by id (#551). House data stays with the house rights.
+		zugriff := z.Zugriff(r)
+		apartments := sichtbareWohnungen(zugriff, ds.Apartments)
+		siehtW1 := zugriff.Sichtbar(wohnungEntitaet(1))
+		siehtW2 := zugriff.Sichtbar(wohnungEntitaet(2))
 
 		var period *store.LatestPeriod
 		var vorperiode []store.PeriodReadings
@@ -135,6 +141,16 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 		// access has no "missing" distinction).
 		var meters []meterZeile
 		for _, m := range meterDisplays {
+			if m.ApartmentID != 0 && !zugriff.Sichtbar(wohnungEntitaet(m.ApartmentID)) {
+				// The Rest row of Wohnung 1 hangs on the last meter of its group:
+				// the meter is hidden, the row stays if Wohnung 1 is visible.
+				if siehtW1 && len(vorperiode) > 0 {
+					if z := wohnung1RestZeile(m.Key, m.Unit, period.Readings, vorperiode[0].Readings); z != nil {
+						meters = append(meters, *z)
+					}
+				}
+				continue
+			}
 			entry := meterZeile{Label: m.AblesungLabel, Value: period.Readings[m.Key], Unit: m.Unit, Erfasst: status.MeterErfasst[m.Key], Optional: m.Optional, Eingerueckt: m.Eingerueckt}
 			if len(vorperiode) > 0 {
 				// No consumption unless both readings exist, never computed
@@ -148,6 +164,9 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			}
 			meters = append(meters, entry)
 			if len(vorperiode) == 0 {
+				continue
+			}
+			if !siehtW1 {
 				continue
 			}
 			if z := wohnung1RestZeile(m.Key, m.Unit, period.Readings, vorperiode[0].Readings); z != nil {
@@ -173,6 +192,13 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			}
 		}
 
+		// The allocation cascade lays Wohnung 2 and the Rest of Wohnung 1 side by
+		// side, each row's "übrig" gives the other's share away: only whole.
+		var kaskade []kaskadeZeile
+		if siehtW1 && siehtW2 {
+			kaskade = kaskadeZeilen(stromKWh)
+		}
+
 		data := struct {
 			navData
 			store.TeilstandStatus
@@ -184,12 +210,15 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			Meters        []meterZeile
 			Strom         *calc.StromErgebnis
 			Kaskade       []kaskadeZeile
-			PVSumme       float64
-			Wasser        *calc.WasserErgebnis
-			Heizung       *calc.HeizungErgebnis
-			Einspeisung   *calc.EinspeisungErgebnis
-			KostenNote    string
-			MonatLabel    string
+			// SiehtW1/SiehtW2: the viewer may see that apartment, its columns,
+			// rows and switches are in the page only then (#551).
+			SiehtW1, SiehtW2 bool
+			PVSumme          float64
+			Wasser           *calc.WasserErgebnis
+			Heizung          *calc.HeizungErgebnis
+			Einspeisung      *calc.EinspeisungErgebnis
+			KostenNote       string
+			MonatLabel       string
 			// FixkostenBanner is set right after saving an Ablesung whose
 			// Abrechnungsmonat lacks its Fixkosten (#366).
 			FixkostenBanner *fixkostenHinweis
@@ -211,7 +240,9 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			ZeitraumStart:    zeitraumStart,
 			Meters:           meters,
 			Strom:            k.Strom,
-			Kaskade:          kaskadeZeilen(stromKWh),
+			Kaskade:          kaskade,
+			SiehtW1:          siehtW1,
+			SiehtW2:          siehtW2,
 			PVSumme:          pvGedeckt(stromKWh),
 			Wasser:           k.Wasser,
 			Heizung:          k.Heizung,
