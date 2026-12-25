@@ -27,8 +27,9 @@ import (
 // Version 7: sonderkosten.umsetzung is renamed to objekt (#453).
 // Version 8: sonderkosten.rechnungsdatum (#454). Version 9: the Berechtigungen
 // of the role mieter are copied into the cells eigene and fremde Wohnung
-// (#549, migrateMieterRechteInZellen).
-const schemaVersion = 9
+// (#549, migrateMieterRechteInZellen). Version 10: table einmalzahlungen (#557),
+// created by schema.sql like mieten, so no step either.
+const schemaVersion = 10
 
 // sicherungenBehalten is how many saves made before a migration are kept.
 const sicherungenBehalten = 3

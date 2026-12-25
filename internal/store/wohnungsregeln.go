@@ -76,3 +76,11 @@ func (s Wohnungsregeln) Mieteinnahmen() bool {
 func (s Wohnungsregeln) AbrechnungPVGutschrift() bool {
 	return s.apartment.ID == 1 && !s.apartment.Vermietet()
 }
+
+// Einmalzahlung reports whether the Einmalzahlung of the apartment exists and
+// counts (form field, Saldo, Monatsverlauf, Dashboard, export): Vermietung
+// only. A value stored for an owner-occupied apartment stays in the database
+// and counts again once the apartment is rented.
+func (s Wohnungsregeln) Einmalzahlung() bool {
+	return s.apartment.Vermietet()
+}
