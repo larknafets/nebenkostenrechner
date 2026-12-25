@@ -60,3 +60,4 @@ Keep every section, an empty one included. Do not change the headings.
 ## Wartung
 
 - Sicherheitsupdate: Die App wird mit Go 1.27.5 gebaut. Es schließt eine Lücke in der Standardbibliothek (GO-2026-7037, GO-2026-7038, GO-2026-7039, GO-2026-7049, GO-2026-7051, GO-2026-7052)
+- CSV-Import: Zahlen in älteren CSV-Dateien werden anders gelesen. Ein Wert mit Tausenderpunkt ohne Komma, z. B. „1.200“, ergibt jetzt 1,2 statt 1200, und „12.50“ ergibt 12,5 statt 1250. Dateien aus älteren Versionen vor dem Import prüfen (#520, #539).
