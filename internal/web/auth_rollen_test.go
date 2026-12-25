@@ -322,7 +322,7 @@ func TestLogout_RaeumtAlleSitzungen(t *testing.T) {
 	req := httptest.NewRequest(http.MethodPost, "/logout", nil)
 	w := httptest.NewRecorder()
 	mux.ServeHTTP(w, req)
-	for _, name := range []string{sessionCookieName, wohnungCookieName(1), wohnungCookieName(2), demoSessionCookieName} {
+	for _, name := range []string{sessionCookieName, wohnungCookieName(1), wohnungCookieName(2), demoSessionCookieName, demoWohnungKind(1).cookieName, demoWohnungKind(2).cookieName} {
 		if c := findCookie(w.Result().Cookies(), name); c == nil || c.Value != "" {
 			t.Errorf("Abmelden räumt %s nicht", name)
 		}

@@ -586,6 +586,7 @@ func (a auth) HandleLogout() http.HandlerFunc {
 		a.vermieterKind().clear(w)
 		a.clearWohnungen(w, 0)
 		demoKind.clear(w)
+		clearDemoWohnungen(w, 0)
 		http.Redirect(w, r, loginRedirectTarget(r), http.StatusFound)
 	}
 }
