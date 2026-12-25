@@ -565,6 +565,12 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .bar-track-center .fill.guthaben { left: 50%; background: var(--success); border-radius: 0 3px 3px 0; }
   .bar-track-center .fill.nachzahlung { right: 50%; background: var(--danger); border-radius: 3px 0 0 3px; }
   .verlauf-row.is-current .bar-track-center { box-shadow: 0 0 0 2px var(--accent); }
+  .verlauf-row-einmal { padding-top: 0; }
+  .verlauf-row-einmal .bar-track-center { height: 12px; }
+  .bar-track-center .fill.einmal { background: var(--accent); }
+  .bar-track-center .fill.einmal.plus { left: 50%; border-radius: 0 3px 3px 0; }
+  .bar-track-center .fill.einmal.minus { right: 50%; border-radius: 3px 0 0 3px; }
+  .value-label.einmal-wert { color: var(--accent); }
   .value-label.guthaben { color: var(--success); }
   .value-label.nachzahlung { color: var(--danger); }
   .value-label.ausgeglichen { color: var(--muted); font-weight: normal; }
