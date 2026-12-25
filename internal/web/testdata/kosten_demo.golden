@@ -8925,6 +8925,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [1]:
       Monat: "2026-09-01"
       Erg:
@@ -9073,6 +9074,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [2]:
       Monat: "2026-08-01"
       Erg:
@@ -9221,6 +9223,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [3]:
       Monat: "2026-07-01"
       Erg:
@@ -9369,6 +9372,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [4]:
       Monat: "2026-06-01"
       Erg:
@@ -9517,6 +9521,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [5]:
       Monat: "2026-05-01"
       Erg:
@@ -9665,6 +9670,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [6]:
       Monat: "2026-04-01"
       Erg:
@@ -9813,6 +9819,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [7]:
       Monat: "2026-03-01"
       Erg:
@@ -9961,6 +9968,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [8]:
       Monat: "2026-02-01"
       Erg:
@@ -10109,6 +10117,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [9]:
       Monat: "2026-01-01"
       Erg:
@@ -10257,6 +10266,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [10]:
       Monat: "2025-12-01"
       Erg:
@@ -10405,6 +10415,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [11]:
       Monat: "2025-11-01"
       Erg:
@@ -10553,6 +10564,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [12]:
       Monat: "2025-10-01"
       Erg:
@@ -10701,6 +10713,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [13]:
       Monat: "2025-09-01"
       Erg:
@@ -10849,6 +10862,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [14]:
       Monat: "2025-08-01"
       Erg:
@@ -10997,6 +11011,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [15]:
       Monat: "2025-07-01"
       Erg:
@@ -11145,6 +11160,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [16]:
       Monat: "2025-06-01"
       Erg:
@@ -11293,6 +11309,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [17]:
       Monat: "2025-05-01"
       Erg:
@@ -11441,6 +11458,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [18]:
       Monat: "2025-04-01"
       Erg:
@@ -11589,6 +11607,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [19]:
       Monat: "2025-03-01"
       Erg:
@@ -11737,6 +11756,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [20]:
       Monat: "2025-02-01"
       Erg:
@@ -11885,6 +11905,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [21]:
       Monat: "2025-01-01"
       Erg:
@@ -12033,6 +12054,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [22]:
       Monat: "2024-12-01"
       Erg:
@@ -12181,6 +12203,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [23]:
       Monat: "2024-11-01"
       Erg:
@@ -12329,6 +12352,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [24]:
       Monat: "2024-10-01"
       Erg:
@@ -12477,6 +12501,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [25]:
       Monat: "2024-09-01"
       Erg:
@@ -12625,6 +12650,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [26]:
       Monat: "2024-08-01"
       Erg:
@@ -12773,6 +12799,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [27]:
       Monat: "2024-07-01"
       Erg:
@@ -12921,6 +12948,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [28]:
       Monat: "2024-06-01"
       Erg:
@@ -13069,6 +13097,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [29]:
       Monat: "2024-05-01"
       Erg:
@@ -13217,6 +13246,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [30]:
       Monat: "2024-04-01"
       Erg:
@@ -13365,6 +13395,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [31]:
       Monat: "2024-03-01"
       Erg:
@@ -13513,6 +13544,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [32]:
       Monat: "2024-02-01"
       Erg:
@@ -13661,6 +13693,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [33]:
       Monat: "2024-01-01"
       Erg:
@@ -13809,6 +13842,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [34]:
       Monat: "2023-12-01"
       Erg:
@@ -13957,6 +13991,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [35]:
       Monat: "2023-11-01"
       Erg:
@@ -14105,6 +14140,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [36]:
       Monat: "2023-10-01"
       Erg:
@@ -14253,6 +14289,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [37]:
       Monat: "2023-09-01"
       Erg:
@@ -14401,6 +14438,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
     [38]:
       Monat: "2023-08-01"
       Erg:
@@ -14549,6 +14587,7 @@ Dashboard:
       Personen: {2}
         1: 2.00
         2: 2.00
+      Einmalzahlung: {0}
   Sonderkosten: {2}
     1: [3]
       [0]:
@@ -14841,6 +14880,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [1]:
     Monat: "2026-09-01"
     Erg:
@@ -14989,6 +15029,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [2]:
     Monat: "2026-08-01"
     Erg:
@@ -15137,6 +15178,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [3]:
     Monat: "2026-07-01"
     Erg:
@@ -15285,6 +15327,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [4]:
     Monat: "2026-06-01"
     Erg:
@@ -15433,6 +15476,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [5]:
     Monat: "2026-05-01"
     Erg:
@@ -15581,6 +15625,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [6]:
     Monat: "2026-04-01"
     Erg:
@@ -15729,6 +15774,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [7]:
     Monat: "2026-03-01"
     Erg:
@@ -15877,6 +15923,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [8]:
     Monat: "2026-02-01"
     Erg:
@@ -16025,6 +16072,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [9]:
     Monat: "2026-01-01"
     Erg:
@@ -16173,6 +16221,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [10]:
     Monat: "2025-12-01"
     Erg:
@@ -16321,6 +16370,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [11]:
     Monat: "2025-11-01"
     Erg:
@@ -16469,6 +16519,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [12]:
     Monat: "2025-10-01"
     Erg:
@@ -16617,6 +16668,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [13]:
     Monat: "2025-09-01"
     Erg:
@@ -16765,6 +16817,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [14]:
     Monat: "2025-08-01"
     Erg:
@@ -16913,6 +16966,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [15]:
     Monat: "2025-07-01"
     Erg:
@@ -17061,6 +17115,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [16]:
     Monat: "2025-06-01"
     Erg:
@@ -17209,6 +17264,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [17]:
     Monat: "2025-05-01"
     Erg:
@@ -17357,6 +17413,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [18]:
     Monat: "2025-04-01"
     Erg:
@@ -17505,6 +17562,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [19]:
     Monat: "2025-03-01"
     Erg:
@@ -17653,6 +17711,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [20]:
     Monat: "2025-02-01"
     Erg:
@@ -17801,6 +17860,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [21]:
     Monat: "2025-01-01"
     Erg:
@@ -17949,6 +18009,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [22]:
     Monat: "2024-12-01"
     Erg:
@@ -18097,6 +18158,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [23]:
     Monat: "2024-11-01"
     Erg:
@@ -18245,6 +18307,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [24]:
     Monat: "2024-10-01"
     Erg:
@@ -18393,6 +18456,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [25]:
     Monat: "2024-09-01"
     Erg:
@@ -18541,6 +18605,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [26]:
     Monat: "2024-08-01"
     Erg:
@@ -18689,6 +18754,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [27]:
     Monat: "2024-07-01"
     Erg:
@@ -18837,6 +18903,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [28]:
     Monat: "2024-06-01"
     Erg:
@@ -18985,6 +19052,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [29]:
     Monat: "2024-05-01"
     Erg:
@@ -19133,6 +19201,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [30]:
     Monat: "2024-04-01"
     Erg:
@@ -19281,6 +19350,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [31]:
     Monat: "2024-03-01"
     Erg:
@@ -19429,6 +19499,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [32]:
     Monat: "2024-02-01"
     Erg:
@@ -19577,6 +19648,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [33]:
     Monat: "2024-01-01"
     Erg:
@@ -19725,6 +19797,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [34]:
     Monat: "2023-12-01"
     Erg:
@@ -19873,6 +19946,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [35]:
     Monat: "2023-11-01"
     Erg:
@@ -20021,6 +20095,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [36]:
     Monat: "2023-10-01"
     Erg:
@@ -20169,6 +20244,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [37]:
     Monat: "2023-09-01"
     Erg:
@@ -20317,6 +20393,7 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}
   [38]:
     Monat: "2023-08-01"
     Erg:
@@ -20465,3 +20542,4 @@ Fixkosten-Liste: [39]
     Personen: {2}
       1: 2.00
       2: 2.00
+    Einmalzahlung: {0}

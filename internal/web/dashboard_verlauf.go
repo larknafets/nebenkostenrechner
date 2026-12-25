@@ -206,7 +206,7 @@ func buildDashboardVerlauf(apartmentID int64, apartmentName string, periodenKost
 	}
 	fixkosten := make([]calc.MonatsFixkosten, len(fixkostenListe))
 	for i, fk := range fixkostenListe {
-		fixkosten[i] = calc.MonatsFixkosten{Monat: fk.Monat, Ergebnis: fk.Erg, Abschlag: fk.Abschlag}
+		fixkosten[i] = calc.MonatsFixkosten{Monat: fk.Monat, Ergebnis: fk.Erg, Abschlag: fk.Abschlag, Einmalzahlung: fk.Einmalzahlung}
 	}
 	werte := calc.Monatswerte(apartmentID, kosten, fixkosten, calc.Posten{Strom: true, Wallbox: true, PVGutschrift: true, FixkostenJeLogik: true, Sonderkosten: sonderkosten})
 	gutschrift := make(map[string]float64, len(werte))
