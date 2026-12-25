@@ -10,9 +10,9 @@ import (
 
 // dashboard_nullwerte_test.go covers the display rules of the Jahreskarten
 // (#276, #304): zero values of PV-Gutschrift and PV-Anteil stay visible, the
-// Wallbox block of an apartment disappears when it is not passed on or not
-// assigned. Everything goes through the HTTP seam (Dashboard), except the
-// unchanged totals, which read the card data.
+// Wallbox block of an apartment shows only what it pays or, on an
+// owner-occupied card, what nobody was assigned. Everything goes through the
+// HTTP seam (Dashboard).
 
 const (
 	titelWallbox      = `title="Wallbox"`
@@ -36,28 +36,25 @@ func TestJahreskarte_PVZeilenAuchMitNull(t *testing.T) {
 	}
 }
 
-// The Wallbox block of a Jahreskarte (#304) shows only when the Wohnung
-// carries the Wallbox in its Abrechnung. Wohnung 1 is in Eigennutzung, so it
-// always has a block here, also for costs assigned to nobody.
-func TestJahreskarte_WallboxBlockJeStatusFlagUndZuordnung(t *testing.T) {
+// The Wallbox blocks of a Jahreskarte (#304) show what the Wohnung pays,
+// rented or not (#567). Wohnung 1 is in Eigennutzung, so it always has a block
+// here, also for costs assigned to nobody.
+func TestJahreskarte_WallboxBlockJeStatusUndZuordnung(t *testing.T) {
 	einzelW2 := 15.0
 	for _, c := range []struct {
 		name       string
 		einzelW2   *float64
-		weiter     bool
 		w2Status   string
 		wantBloeke int
 	}{
-		{"nicht zugeordnet: Wallboxen bei Wohnung 1", nil, true, store.StatusEigennutzung, 1},
-		{"vermietet, Flag aus: Wohnung 1 trägt beide", &einzelW2, false, store.StatusVermietet, 2},
-		{"vermietet, Flag an: beide", &einzelW2, true, store.StatusVermietet, 2},
-		{"Eigennutzung, Flag aus: beide", &einzelW2, false, store.StatusEigennutzung, 2},
+		{"nicht zugeordnet: Wallboxen bei Wohnung 1", nil, store.StatusEigennutzung, 1},
+		{"vermietet: beide", &einzelW2, store.StatusVermietet, 2},
+		{"Eigennutzung: beide", &einzelW2, store.StatusEigennutzung, 2},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			db := openTestDB(t)
 			wallboxAblesungen(t, db, nil, c.einzelW2, false)
 			saveStammdaten(t, db, func(s *store.StammdatenSave) {
-				s.Flags.WallboxWeiterberechnen = c.weiter
 				s.Wohnungen = map[int64]store.WohnungDetails{2: {Status: c.w2Status}}
 			})
 
@@ -74,25 +71,6 @@ func TestJahreskarte_WallboxBlockJeStatusFlagUndZuordnung(t *testing.T) {
 				t.Error("Karte Wallboxen fehlt")
 			}
 		})
-	}
-}
-
-// Hiding the block changes no number: the Wallbox stays in Verbrauch and Gesamt.
-func TestJahreskarte_WallboxBlockAusblendenAendertGesamtNicht(t *testing.T) {
-	db := openTestDB(t)
-	einzelW2 := 15.0
-	wallboxAblesungen(t, db, nil, &einzelW2, false)
-	saveStammdaten(t, db, func(s *store.StammdatenSave) { s.Flags.WallboxWeiterberechnen = true })
-	vorher, _ := buildEntityView(mustLoadDashboard(t, db), nil, 2)
-
-	saveStammdaten(t, db, func(s *store.StammdatenSave) { s.Flags.WallboxWeiterberechnen = false })
-	nachher, _ := buildEntityView(mustLoadDashboard(t, db), nil, 2)
-
-	if len(vorher.Wallboxen) == 0 || len(nachher.Wallboxen) != 0 {
-		t.Fatalf("Block vorher %v, nachher %v, want vorhanden und dann weg", vorher.Wallboxen, nachher.Wallboxen)
-	}
-	if vorher.GesamtEUR != nachher.GesamtEUR || vorher.VerbrauchEUR != nachher.VerbrauchEUR || vorher.WallboxEUR != nachher.WallboxEUR {
-		t.Errorf("Zahlen ändern sich: vorher %+v, nachher %+v", vorher, nachher)
 	}
 }
 

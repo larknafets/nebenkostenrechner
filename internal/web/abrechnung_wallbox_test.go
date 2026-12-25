@@ -3,7 +3,6 @@ package web
 import (
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -28,33 +27,21 @@ func demoDBMux(t *testing.T) (*http.ServeMux, func(mutate func(*store.Stammdaten
 	return NewMux(db, openTestDB(t), "", ""), func(mutate func(*store.StammdatenSave)) { saveStammdaten(t, db, mutate) }
 }
 
-func TestAbrechnungSeite_WallboxZeileJeFlag(t *testing.T) {
-	mux, speichere := demoDBMux(t)
+func TestAbrechnungSeite_WallboxZeile(t *testing.T) {
+	mux, _ := demoDBMux(t)
 
-	t.Run("vermietet mit Flag: Zeile und Saldozeile", func(t *testing.T) {
+	t.Run("vermietet: Zeile und Saldozeile", func(t *testing.T) {
 		_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
 		mustContain(t, body, `data-l="Position">Wallbox Wohnung 2<br>`, `data-l="Wallbox Wohnung 2">Wallbox Wohnung 2</td>`)
 		mustNotContain(t, body, "<h3>Wallbox Wohnung", "laut Vereinbarung weiterberechnet", `data-l="Haus"></td>`)
 	})
 
-	t.Run("Eigennutzung zeigt die Wallbox, das Flag gilt nicht", func(t *testing.T) {
-		speichere(func(s *store.StammdatenSave) { s.Flags.WallboxWeiterberechnen = false })
+	t.Run("Eigennutzung: Zeile und Saldozeile", func(t *testing.T) {
 		_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=1", nil)
 		mustContain(t, body, `data-l="Position">Wallbox Wohnung 1<br>`, `data-l="Wallbox Wohnung 1">Wallbox Wohnung 1</td>`)
 	})
 
-	t.Run("vermietet ohne Flag: keine Zeile, keine Saldozeile", func(t *testing.T) {
-		speichere(func(s *store.StammdatenSave) { s.Flags.WallboxWeiterberechnen = false })
-		code, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
-		if code != http.StatusOK {
-			t.Fatalf("status = %d", code)
-		}
-		mustContain(t, body, "</html>")
-		mustNotContain(t, body, `data-l="Position">Wallbox Wohnung 2<br>`, `data-l="Wallbox Wohnung 2">Wallbox Wohnung 2</td>`)
-	})
-
 	t.Run("ohne zugeordnete Wallbox-Kosten keine Zeile", func(t *testing.T) {
-		speichere(func(s *store.StammdatenSave) { s.Flags.WallboxWeiterberechnen = true })
 		code, body := getAbrechnung(t, mux, "?jahr=2024&wohnung=2", nil)
 		if code != http.StatusOK {
 			t.Fatalf("status = %d", code)
@@ -80,47 +67,12 @@ func TestAbrechnungSeite_EinzelzaehlerInDenAnlagen(t *testing.T) {
 	mustNotContain(t, body, "Wallbox Whg", "Wallbox Wohnung 1", "Wallbox Wohnung 2")
 }
 
-func TestStammdaten_WallboxWeiterberechnenSpeichernUndAnzeigen(t *testing.T) {
-	db := openTestDB(t)
-
-	get := func() string {
-		req := httptest.NewRequest(http.MethodGet, "/stammdaten", nil)
-		w := httptest.NewRecorder()
-		handleStammdatenForm(newZugang("", nil))(w, requestWithDB(req, db))
-		return w.Body.String()
-	}
-	post := func(withFlag bool) {
-		form := url.Values{
-			"qm_1": {"100"}, "flurstueck_groesse_1": {"600"}, "qm_2": {"50"}, "flurstueck_groesse_2": {"400"},
-			"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "heizung_gewichtung": {"0.7"},
-		}
-		if withFlag {
-			form.Set("wallbox_weiterberechnen", "1")
-		}
-		req := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(form.Encode()))
-		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-		w := httptest.NewRecorder()
-		handleUpdateStammdaten()(w, requestWithDB(req, db))
-		if w.Code != http.StatusFound {
-			t.Fatalf("POST status = %d (body: %s)", w.Code, w.Body.String())
-		}
-	}
-
-	// New database: the flag is on by default and the label says what it means.
-	body := get()
-	mustContain(t, body, "Wallbox weiterberechnen", "(ohne Wallbox)")
-	if !strings.Contains(body, `name="wallbox_weiterberechnen" value="1" checked`) {
-		t.Error("the flag is not checked on a new database")
-	}
-
-	post(false)
-	if h, _ := store.GetHaus(db); h.WallboxWeiterberechnen {
-		t.Error("WallboxWeiterberechnen = true after saving without the checkbox")
-	}
-	mustNotContain(t, get(), `name="wallbox_weiterberechnen" value="1" checked`)
-
-	post(true)
-	if h, _ := store.GetHaus(db); !h.WallboxWeiterberechnen {
-		t.Error("WallboxWeiterberechnen = false after saving with the checkbox")
-	}
+// The monthly switch alone decides about the Wallbox (#567), the Stammdaten
+// ask nothing about it.
+func TestStammdaten_KeinWallboxHaekchen(t *testing.T) {
+	req := httptest.NewRequest(http.MethodGet, "/stammdaten", nil)
+	w := httptest.NewRecorder()
+	handleStammdatenForm(newZugang("", nil))(w, requestWithDB(req, openTestDB(t)))
+	mustContain(t, w.Body.String(), "(ohne Wallbox)")
+	mustNotContain(t, w.Body.String(), "Wallbox weiterberechnen", `name="wallbox_weiterberechnen"`)
 }

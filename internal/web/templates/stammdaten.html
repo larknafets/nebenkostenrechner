@@ -58,10 +58,6 @@
       <label><input type="checkbox" name="strom_weiterberechnen" value="1" {{if .Haus.StromWeiterberechnen}}checked{{end}} {{if not .Vermieter}}disabled{{end}}> Stromverbrauch weiterberechnen (ohne Wallbox)</label>
       <p class="muted klein">Gilt für eine vermietete Wohnung: ohne Haken steht ihr Strom nicht in der Abrechnung. Bei Eigennutzung steht der Strom immer in der Abrechnung.</p>
     </div>
-    <div class="field">
-      <label><input type="checkbox" name="wallbox_weiterberechnen" value="1" {{if .Haus.WallboxWeiterberechnen}}checked{{end}} {{if not .Vermieter}}disabled{{end}}> Wallbox weiterberechnen</label>
-      <p class="muted klein">Gilt für eine vermietete Wohnung: ohne Haken steht ihr Wallbox-Anteil nicht in der Abrechnung. Bei Eigennutzung steht die Wallbox immer in der Abrechnung.</p>
-    </div>
     <h3>Umlagefähige Kostenpositionen</h3>
     {{range .Kostenpositionen}}
     <div class="field"><label><input type="checkbox" name="umlagefaehig_{{.ID}}" value="1" {{if .Umlagefaehig}}checked{{end}} {{if not $.Vermieter}}disabled{{end}}> {{.Label}}</label></div>

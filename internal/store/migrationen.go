@@ -28,8 +28,9 @@ import (
 // Version 8: sonderkosten.rechnungsdatum (#454). Version 9: the Berechtigungen
 // of the role mieter are copied into the cells eigene and fremde Wohnung
 // (#549, migrateMieterRechteInZellen). Version 10: table einmalzahlungen (#557),
-// created by schema.sql like mieten, so no step either.
-const schemaVersion = 10
+// created by schema.sql like mieten, so no step either. Version 11: haus loses
+// wallbox_weiterberechnen (#567, dropHausWallboxWeiterberechnen).
+const schemaVersion = 11
 
 // sicherungenBehalten is how many saves made before a migration are kept.
 const sicherungenBehalten = 3
@@ -48,8 +49,10 @@ type migration struct {
 // the contract (see TestMigrationen_Reihenfolge):
 //   - ensurePeriodSwitchColumns after the periods rebuild of
 //     ensurePeriodsNullablePriceColumns, which would drop the columns again,
-//   - dropPeriodsAblesungsFelder and dropPeriodOccupancyTable last, after the
+//   - dropPeriodsAblesungsFelder and dropPeriodOccupancyTable after the
 //     backfill that reads the columns (#368),
+//   - dropHausWallboxWeiterberechnen at the end: it needs the Wohnungsstatus
+//     and the switch column of the Eingaben from the steps above (#567),
 //   - seed before migrateHeizungGewichtungToHaus, which needs the haus row,
 //   - ensureFixkostenWerteLogikTypColumns before dropKostenpositionenJahreTable
 //     (ADR 0001): the table is dropped only after its data has moved.
@@ -68,7 +71,6 @@ var migrationen = []migration{
 	{"ensureApartmentsDetailsColumns", ensureApartmentsDetailsColumns},
 	{"ensureMieterSeitColumn", ensureMieterSeitColumn},
 	{"ensureHausDetailsColumns", ensureHausDetailsColumns},
-	{"ensureHausWallboxWeiterberechnenColumn", ensureHausWallboxWeiterberechnenColumn},
 	{"renameSonderkostenUmsetzungToObjekt", renameSonderkostenUmsetzungToObjekt},
 	{"ensureSonderkostenRechnungsdatumColumn", ensureSonderkostenRechnungsdatumColumn},
 	{"seed", seed},
@@ -80,10 +82,11 @@ var migrationen = []migration{
 	{"ensureFixkostenEingabenMonatUnique", ensureFixkostenEingabenMonatUnique},
 	{"ensureFixkostenEingabenPreisColumns", ensureFixkostenEingabenPreisColumns},
 	{"backfillFixkostenEingabenAusAblesungen", backfillFixkostenEingabenAusAblesungen},
-	// Destructive, always last (#368): only after everything that reads the
+	// Destructive, at the end (#368): only after everything that reads the
 	// columns has run.
 	{"dropPeriodsAblesungsFelder", dropPeriodsAblesungsFelder},
 	{"dropPeriodOccupancyTable", dropPeriodOccupancyTable},
+	{"dropHausWallboxWeiterberechnen", dropHausWallboxWeiterberechnen},
 }
 
 // migrate runs every step in order and stops at the first error, which names

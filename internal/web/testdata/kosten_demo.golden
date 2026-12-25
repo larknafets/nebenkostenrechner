@@ -14926,7 +14926,6 @@ Dashboard:
     [8]: "2026-02-01"
     [9]: "2026-01-01"
   Bis: ""
-  WallboxWeiterberechnen: true
   zugriff:
     Rolle: ""
     Vermieter: false

@@ -97,36 +97,13 @@ func (e entitaet) rechtFuer() (recht store.Recht, ok bool) {
 	return "", false
 }
 
-// sichtbar is the visibility table (#293, #311): whether z may see e at all.
-// Who sees what is the Zugriff's business (Zugriff.Sichtbar); what exists is
-// the Dashboard's: the Wallboxen card exists for nobody unless a Wohnung
-// carries the Wallbox in its Abrechnung (#297).
-func (dd dashboardData) sichtbar(z Zugriff, e entitaet) bool {
-	if e.Art == entitaetWallbox && !dd.wallboxInAbrechnung() {
-		return false
-	}
-	return z.Sichtbar(e)
-}
-
-// wallboxInAbrechnung reports whether at least one Wohnung carries the
-// Wallbox in its Jahresabrechnung (Wohnungsregeln.AbrechnungWallbox).
-func (dd dashboardData) wallboxInAbrechnung() bool {
-	haus := store.Haus{WallboxWeiterberechnen: dd.WallboxWeiterberechnen}
-	for _, a := range dd.Apartments {
-		if store.NewWohnungsregeln(a, haus).AbrechnungWallbox() {
-			return true
-		}
-	}
-	return false
-}
-
 // sichtbareAnsicht decides the visibility for z and calls the builders (kept
 // apart, ADR 0002) for what stays visible. miete is read only when z may see
 // the Miete (#278); it is ignored otherwise, so the caller may pass nil.
 func sichtbareAnsicht(z Zugriff, dd dashboardData, miete []mieteMonat, offen []calc.OffenerMonat) ansicht {
 	var v ansicht
 	for _, a := range dd.Apartments {
-		if dd.sichtbar(z, wohnungEntitaet(a.ID)) {
+		if z.Sichtbar(wohnungEntitaet(a.ID)) {
 			v.addWohnung(z, dd, a, miete, offen)
 		}
 	}
@@ -136,7 +113,7 @@ func sichtbareAnsicht(z Zugriff, dd dashboardData, miete []mieteMonat, offen []c
 		art    entitaetArt
 		series simpleSeries
 	}{{entitaetWP, wpSeries}, {entitaetWallbox, wallboxSeries}, {entitaetPV, pvSeries}} {
-		if dd.sichtbar(z, entitaet{Art: h.art}) {
+		if z.Sichtbar(entitaet{Art: h.art}) {
 			v.Haus = append(v.Haus, buildSichtbarerSimple(h.series, dd))
 		}
 	}

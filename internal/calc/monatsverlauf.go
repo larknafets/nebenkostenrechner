@@ -28,11 +28,11 @@ type MonatsFixkosten struct {
 }
 
 // Posten says which items count for the apartment: the passed-on electricity,
-// the Wallbox block and the PV-Gutschrift, and which Kostenpositionen of the
-// Fixkosten. The Dashboard counts everything, the Jahresabrechnung only what
-// it shows (Wohnungsstatus, Umlagefähig).
+// the PV-Gutschrift and which Kostenpositionen of the Fixkosten. The Wallbox
+// share always counts (#567). The Dashboard counts everything, the
+// Jahresabrechnung only what it shows (Wohnungsstatus, Umlagefähig).
 type Posten struct {
-	Strom, Wallbox, PVGutschrift bool
+	Strom, PVGutschrift bool
 	// Fixkosten reports whether the Kostenposition with the given key counts,
 	// nil counts all.
 	Fixkosten func(key string) bool
@@ -49,7 +49,7 @@ type Posten struct {
 // Monatswert is the value of one Abrechnungsmonat. The sums are not rounded.
 type Monatswert struct {
 	Monat string
-	// Verbrauch is Heizung plus Wasser plus, per Posten, Strom and Wallbox,
+	// Verbrauch is Heizung plus Wasser plus Wallbox plus, per Posten, Strom,
 	// summed over the month's Ablesungen. HatVerbrauch is false for a month
 	// without a computable Ablesung.
 	Verbrauch    float64
@@ -87,12 +87,9 @@ func Monatswerte(apartmentID int64, kosten []MonatsKosten, fixkosten []MonatsFix
 		w := wert(k.Monat)
 		anteil := k.Kosten.Anteil(apartmentID)
 		w.HatVerbrauch = true
-		w.Verbrauch += anteil.HeizungKosten + anteil.WasserKosten
+		w.Verbrauch += anteil.HeizungKosten + anteil.WasserKosten + anteil.WallboxKosten
 		if p.Strom {
 			w.Verbrauch += anteil.StromKosten
-		}
-		if p.Wallbox {
-			w.Verbrauch += anteil.WallboxKosten
 		}
 		if p.PVGutschrift {
 			w.Gutschrift += anteil.PVGutschrift

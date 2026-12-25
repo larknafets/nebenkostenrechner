@@ -235,10 +235,10 @@ func TestMigrationen_ZerstoerendeSchritteStehenAmEnde(t *testing.T) {
 		namen = append(namen, m.name)
 	}
 	n := len(namen)
-	if n < 3 || namen[n-2] != "dropPeriodsAblesungsFelder" || namen[n-1] != "dropPeriodOccupancyTable" {
-		t.Fatalf("die letzten Schritte = %v, want dropPeriodsAblesungsFelder, dropPeriodOccupancyTable", namen[max(0, n-2):])
+	if n < 4 || namen[n-3] != "dropPeriodsAblesungsFelder" || namen[n-2] != "dropPeriodOccupancyTable" || namen[n-1] != "dropHausWallboxWeiterberechnen" {
+		t.Fatalf("die letzten Schritte = %v, want dropPeriodsAblesungsFelder, dropPeriodOccupancyTable, dropHausWallboxWeiterberechnen", namen[max(0, n-3):])
 	}
-	if namen[n-3] != "backfillFixkostenEingabenAusAblesungen" {
-		t.Errorf("vor den zerstörenden Schritten steht %s, want backfillFixkostenEingabenAusAblesungen", namen[n-3])
+	if namen[n-4] != "backfillFixkostenEingabenAusAblesungen" {
+		t.Errorf("vor den zerstörenden Schritten steht %s, want backfillFixkostenEingabenAusAblesungen", namen[n-4])
 	}
 }

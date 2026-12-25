@@ -30,7 +30,7 @@ func TestBerechne_StromTabelle(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			d := wallboxDaten(tc.statusW1, tc.statusW2, true, true)
+			d := wallboxDaten(tc.statusW1, tc.statusW2, false, true)
 			d.Pruef.Haus.StromWeiterberechnen = tc.flag
 			d.Kosten = verbrauchskostenVon(d)
 			erg, err := Berechne(d, 2027, GanzesJahr, tc.wohnung)

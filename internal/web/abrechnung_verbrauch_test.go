@@ -78,16 +78,13 @@ func TestAbrechnungSeite_VerbrauchsabhaengigEigennutzung(t *testing.T) {
 	mustNotContain(t, body, "<h3>Stromverbrauch", "<h3>Wallbox Wohnung")
 }
 
-func TestAbrechnungSeite_VerbrauchsabhaengigOhneStromUndWallbox(t *testing.T) {
+func TestAbrechnungSeite_VerbrauchsabhaengigOhneStrom(t *testing.T) {
 	mux, speichere := demoDBMux(t)
-	speichere(func(s *store.StammdatenSave) {
-		s.Flags.StromWeiterberechnen = false
-		s.Flags.WallboxWeiterberechnen = false
-	})
+	speichere(func(s *store.StammdatenSave) { s.Flags.StromWeiterberechnen = false })
 	_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
 	got := strings.Join(verbrauchsTabelle(t, body), "\n")
-	if strings.Contains(got, "Strom") || strings.Contains(got, "Wallbox") || strings.Count(got, "Gemessener Verbrauch") != 1 {
-		t.Errorf("Verbrauchsabhängig ohne Strom und Wallbox =\n%s", got)
+	if strings.Contains(got, "Strom") || !strings.Contains(got, "Wallbox") {
+		t.Errorf("Verbrauchsabhängig ohne Strom =\n%s", got)
 	}
 	mustNotContain(t, body, "<h3>Stromverbrauch", "<h3>Wallbox Wohnung", "laut Vereinbarung weiterberechnet")
 }

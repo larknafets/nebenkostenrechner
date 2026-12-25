@@ -37,13 +37,12 @@ _Avoid_: Wallbox-Schalter
 
 **Wallbox-Block**:
 Der eigene Abschnitt der Jahreskarte einer Wohnung auf dem Dashboard mit einem Balken "Stromkosten" (EUR und kWh der Wohnung aus der Wallbox-Kostenposition), einer je Ladepunkt: "Wallbox 1" und "Wallbox 2".
-Er erscheint, wenn die Wohnung die Wallbox in der Abrechnung trägt (siehe **Wohnungsstatus**) und ihr Wallbox-Kosten berechnet wurden oder, bei Eigennutzung, Kosten niemandem zugeordnet sind.
+Er erscheint, wenn der Wohnung Wallbox-Kosten berechnet wurden oder, bei Eigennutzung, Kosten niemandem zugeordnet sind.
 Jeder Block zeigt auch den PV-Anteil in kWh.
 Zeigt der Zähler von "Wallbox 2" mehr als den Netzbezug-Anteil, ist dieses Mehr ihr PV-Anteil; der Rest des PV-Anteils des Zwischenzählers "Wallboxen" gehört "Wallbox 1".
 Die Blöcke beider Karten ergeben zusammen die haus-weite Karte "Wallboxen", solange eine Wohnung selbst genutzt wird.
-Was nicht der Wohnung der Karte zugeordnet ist, sieht nur, wer das Recht "Wallboxen" hat, der Ladepunkt der anderen Wohnung zeigt sich auch mit dem Recht für diese Wohnung.
-Wird die Wallbox einer vermieteten Wohnung nicht weiterberechnet, tragen sie die Vermieter:innen: ihr Block steht dann auf der Karte der selbst genutzten Wohnung, in deren Summen und Saldo sie nicht zählt.
-Sonst hat Wohnung 2 nur "Wallbox 2", Monate mit **Wallboxen vollständig Wohnung 1** zählen bei ihr nicht.
+Was keiner Wohnung zugeordnet ist, sieht nur, wer das Recht "Wallboxen" hat.
+Wohnung 2 hat nur "Wallbox 2", Monate mit **Wallboxen vollständig Wohnung 1** zählen bei ihr nicht.
 In diesen Monaten ist bei Wohnung 1 "Wallbox 2" der Wert ihres Einzelzählers (höchstens der Netzbezug-Anteil) und "Wallbox 1" der Rest.
 Fehlt der Wert, ist der Betrag nicht aufteilbar: ohne jede Aufteilung heißt der Block "Wallboxen", neben aufgeteilten Monaten "Nicht aufgeteilt" mit einem Hinweis auf die Monate.
 Dasselbe gilt für Monate ohne Schalter und ohne Wert, deren Kosten niemandem berechnet werden: sie stehen auf der Karte der selbst genutzten Wohnung (bei zweien: Wohnung 1).
@@ -149,22 +148,22 @@ Die ins Netz eingespeiste PV-Überschussmenge (Zähler `strom_einspeisung`) und 
 ## Fixkosten
 
 **Stammdaten** (`/stammdaten`):
-Die Seite für Werte, die sich selten ändern und nicht Teil einer monatlichen Erfassung sind: Wohnungsgröße/Flurstücksgröße je Wohnung, Wohnungsstatus, Angaben zu Mieter:innen und Vermieter:innen, das Umlagefähig-Flag je Kostenposition und die Flags "Stromverbrauch weiterberechnen" und "Wallbox weiterberechnen" (aktuelle Einzelwerte).
+Die Seite für Werte, die sich selten ändern und nicht Teil einer monatlichen Erfassung sind: Wohnungsgröße/Flurstücksgröße je Wohnung, Wohnungsstatus, Angaben zu Mieter:innen und Vermieter:innen, das Umlagefähig-Flag je Kostenposition und das Flag "Stromverbrauch weiterberechnen" (aktuelle Einzelwerte).
 Name der Mieter:innen bzw. Bewohner:innen, Zustellanschrift, Vermieter:innen, Objektanschrift und IBAN sind personenbezogen: sie sind nur für angemeldete Personen sichtbar und änderbar (ohne gesetztes Kennwort der Vermieter:innen sind alle angemeldet).
 Änderungen wirken sofort auf alle Monate, nicht eingefroren wie ein Ablesungs- oder Fixkosteneingabe-Wert.
 
 **Wohnungsstatus**:
 Je Wohnung "Vermietung" oder "Eigennutzung" (Stammdaten, Startwert Wohnung 1 Eigennutzung, Wohnung 2 Vermietung).
-Steuert die Jahresabrechnung (Block der Mieter:innen, Rechtshinweise, Pflichtfelder und welche Posten darin stehen) und auf dem Dashboard nur die Jahreskarte: ihre Bubble "Vermietet" oder "Eigennutzung", den Wallbox-Block (bei Vermietung und ausgeschaltetem Flag "Wallbox weiterberechnen" entfällt er) und **Guthaben / Nachzahlung** (nur bei Vermietung).
+Steuert die Jahresabrechnung (Block der Mieter:innen, Rechtshinweise, Pflichtfelder und welche Posten darin stehen) und auf dem Dashboard nur die Jahreskarte: ihre Bubble "Vermietet" oder "Eigennutzung" und **Guthaben / Nachzahlung** (nur bei Vermietung).
 Nie die Summen, den fortlaufenden Saldo, den Monatsverlauf, die Kostenberechnung oder die Heizungs-Gewichtung.
 Welche Posten in der Abrechnung einer Wohnung stehen:
 
 | Status der Wohnung | Block "Strom" (ihr Strom) | Block "Wallbox" (ihr Anteil) | Block "PV-Gutschrift" (nur Wohnung 1, wenn der Schalter der Ablesung an ist) |
 |---|---|---|---|
-| Eigennutzung | immer (das Flag "Stromverbrauch weiterberechnen" gilt nicht) | immer (das Flag "Wallbox weiterberechnen" gilt nicht) | immer |
-| Vermietung | nur mit gesetztem Flag "Stromverbrauch weiterberechnen" | nur mit gesetztem Flag "Wallbox weiterberechnen" | nie |
+| Eigennutzung | immer (das Flag "Stromverbrauch weiterberechnen" gilt nicht) | wenn ihr ein Anteil zugeordnet ist | immer |
+| Vermietung | nur mit gesetztem Flag "Stromverbrauch weiterberechnen" | wenn ihr ein Anteil zugeordnet ist | nie |
 
-Sind beide Wohnungen vermietet und die Flags sind aus, stehen Strom und Wallbox in keiner Abrechnung und die PV-Gutschrift nirgends. Die PV-Gutschrift folgt ihrer Zuordnung zu Wohnung 1, auch wenn Wohnung 1 vermietet und Wohnung 2 Eigennutzung ist. Kein Personenbezug, deshalb auch ohne Anmeldung sichtbar (nicht änderbar).
+Sind beide Wohnungen vermietet und das Flag ist aus, steht der Strom in keiner Abrechnung und die PV-Gutschrift nirgends. Die PV-Gutschrift folgt ihrer Zuordnung zu Wohnung 1, auch wenn Wohnung 1 vermietet und Wohnung 2 Eigennutzung ist. Kein Personenbezug, deshalb auch ohne Anmeldung sichtbar (nicht änderbar).
 _Avoid_: Vermietungsstatus, Nutzungsart
 
 **Mieter:innen seit**:
@@ -186,12 +185,9 @@ _Avoid_: umlegbar, abrechenbar (das ist die Vollständigkeit eines Abrechnungsja
 **Stromverbrauch weiterberechnen**:
 Ein haus-weites Ja/Nein-Flag in den Stammdaten, ob der Stromverbrauch einer vermieteten Wohnung (ohne Wallbox; bei Wohnung 1 der Rest des Netzbezugs, bei Wohnung 2 der Zwischenzähler) in deren Jahresabrechnung weiterberechnet wird.
 Das Flag gilt für Wohnung 1 und Wohnung 2 gleich.
-Bei Eigennutzung gilt es nicht, dort steht der Strom immer in der Abrechnung (wie bei der Wallbox).
+Bei Eigennutzung gilt es nicht, dort steht der Strom immer in der Abrechnung.
 Die Tabelle steht unter **Wohnungsstatus**.
 Der Stromverbrauch ist keine Betriebskostenart, deshalb ein eigenes Flag statt des Umlagefähig-Flags einer Kostenposition.
-
-**Wallbox weiterberechnen**:
-Ein haus-weites Ja/Nein-Flag in den Stammdaten (Startwert Ja, auch für bestehende Datenbanken), ob der Wallbox-Anteil einer vermieteten Wohnung in deren Jahresabrechnung steht. Unabhängig von "Stromverbrauch weiterberechnen". Bei Eigennutzung gilt das Flag nicht, dort steht die Wallbox immer in der Abrechnung. Die Tabelle steht unter **Wohnungsstatus**.
 
 **Fixkosteneingabe**:
 Eine monatliche Erfassung, analog zur Ablesung, aber **genau eine je Monat** (beim Anlegen, beim Ändern des Monats und beim CSV-Import erzwungen, per UNIQUE-Index abgesichert; anders als bei Ablesungen gibt es keine untermonatigen Zusatzeingaben): Personenzahl je Wohnung (Dezimalzahl mit höchstens 2 Nachkommastellen, z. B. 1,25; 0 erlaubt; die einzige Personenzahl der App), die vier Preise (Strom, Einspeisung, Frischwasser, Abwasser; Pflicht im Formular, 0 erlaubt) und die zwei Häkchen "Wallboxen vollständig Wohnung 1" und "PV-Gutschrift Wohnung 1" (Gruppe "Preise und Einstellungen des Monats"), für Wohnungen mit Status Vermietung Nebenkostenabschlag und **Miete / Mieteinnahmen** und für jede Kostenposition ihre Berechnungslogik, ihr Typ und ihr Wert.
@@ -284,7 +280,7 @@ _Avoid_: Fehler, Warnung
 
 **Jahresabrechnung**:
 Die Betriebskostenabrechnung einer Wohnung für einen Abrechnungszeitraum, live aus den vorhandenen Daten berechnet und nichts festgeschrieben.
-Sie zeigt nur umlagefähige Kostenpositionen: Fixkosten und die Tabelle "Verbrauchsabhängig" mit den Zeilen Heizung, Wasser sowie, wenn es die Tabelle unter **Wohnungsstatus** erlaubt, Strom und Wallbox der Wohnung.
+Sie zeigt nur umlagefähige Kostenpositionen: Fixkosten und die Tabelle "Verbrauchsabhängig" mit den Zeilen Heizung, Wasser sowie Strom der Wohnung, wenn es die Tabelle unter **Wohnungsstatus** erlaubt, und ihre Wallbox, wenn ihr ein Anteil zugeordnet ist.
 Wasser, Strom und Wallbox tragen "Gemessener Verbrauch".
 Die Spalte "Anteil / Verbrauch" zeigt Prozent bei Heizung, m³ bei Wasser, kWh bei Strom und Wallbox.
 Je Position steht der Anteil als Summe der je Monat auf den Cent gerundeten Monatsanteile, wie im Dashboard (daher sind wenige Cent Abweichung zu "Gesamtkosten mal Prozentsatz" möglich).

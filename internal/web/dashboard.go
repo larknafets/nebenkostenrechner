@@ -22,12 +22,8 @@ type dashboardData struct {
 	Sonderkosten map[int64][]calc.MonatsSonderkosten
 	// monatsauswahl is the chosen year, month set and Bis-Monat.
 	monatsauswahl
-	// WallboxWeiterberechnen is the house flag of the same name; with the
-	// Wohnungsstatus it decides whether a zero Wallbox line is shown.
-	WallboxWeiterberechnen bool
 	// zugriff is the viewer, set by sichtbareAnsicht for a Jahreskarte. It
-	// guards the Wallbox figures that are not the card's own; the zero value
-	// shows none of them.
+	// guards the Wallbox amount that no month assigned; the zero value hides it.
 	zugriff Zugriff
 }
 
@@ -136,13 +132,12 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 	}
 
 	return dashboardData{
-		HasAnyData:             true,
-		Apartments:             apartments,
-		PeriodenKosten:         periodenKosten,
-		FixkostenListe:         fixkostenListe,
-		Sonderkosten:           sonderkosten,
-		monatsauswahl:          neueMonatsauswahl(monate, w, heute),
-		WallboxWeiterberechnen: ds.Haus.WallboxWeiterberechnen,
+		HasAnyData:     true,
+		Apartments:     apartments,
+		PeriodenKosten: periodenKosten,
+		FixkostenListe: fixkostenListe,
+		Sonderkosten:   sonderkosten,
+		monatsauswahl:  neueMonatsauswahl(monate, w, heute),
 	}, miete, verbrauchskosten.OffeneMonate(), nil
 }
 

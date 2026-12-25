@@ -11,9 +11,8 @@ import (
 // cards and the dropdown, per role (#325).
 func TestSichtbareAnsicht_HausReihenfolge(t *testing.T) {
 	dd := dashboardData{
-		HasAnyData:             true,
-		monatsauswahl:          monatsauswahl{Jahr: 2026},
-		WallboxWeiterberechnen: true,
+		HasAnyData:    true,
+		monatsauswahl: monatsauswahl{Jahr: 2026},
 		Apartments: []store.Apartment{
 			{ID: 1, Name: "Wohnung 1", Status: store.StatusVermietet},
 			{ID: 2, Name: "Wohnung 2", Status: store.StatusVermietet},
