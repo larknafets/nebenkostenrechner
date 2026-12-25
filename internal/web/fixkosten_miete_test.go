@@ -228,8 +228,8 @@ func TestFixkostenCSV_ImportMieteLeereZelleUndAlteDatei(t *testing.T) {
 
 	// An old file has no miete columns at all.
 	db = openTestDB(t)
-	alt := fixkostenCsvHeader[:len(fixkostenCsvHeader)-2-6]
-	altRow := strings.TrimSuffix(fixkostenCSVRow("2026-06-01", "100"), ";;800;"+fixkostenCSVPreiseTail)
+	alt := fixkostenCsvHeader[:len(fixkostenCsvHeader)-2-6-2]
+	altRow := strings.TrimSuffix(fixkostenCSVRow("2026-06-01", "100"), ";;800;"+fixkostenCSVPreiseTail+";;")
 	w = httptest.NewRecorder()
 	handleImportFixkostenCSV()(w, requestWithDB(fixkostenCSVUploadRequest(t, strings.Join(alt, ";")+"\n"+altRow+"\n"), db))
 	if w.Code != http.StatusFound {
