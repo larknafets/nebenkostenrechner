@@ -81,7 +81,7 @@ Kosten_Wallbox_W1  = Kosten_Wallbox - Kosten_Wallbox_W2</pre>
   <p>Beispiel: Die Wallboxen verbrauchen 115 kWh, davon 43 kWh aus dem Netz, und der Zähler von Wallbox 2 zeigt 46 kWh. Wallbox 2 hat dann 43 kWh Netzstrom und 3 kWh PV, Wallbox 1 hat 0 kWh Netzstrom und 69 kWh PV.</p>
   <ul>
     <li>Die PV kostet nichts.</li>
-    <li>Für Wallbox 2 braucht es den Zählerstand in dieser und in der vorherigen Ablesung. Fehlt er und ist das Häkchen unten nicht gesetzt, wird der Betrag keiner Wohnung berechnet. Im Dashboard steht er dann bei der selbst genutzten Wohnung, sofern es eine gibt und man das Recht "Wallboxen" hat.</li>
+    <li>Für Wallbox 2 braucht es den Zählerstand in dieser und in der vorherigen Ablesung. Fehlt er und ist das Häkchen unten nicht gesetzt, wird der Betrag keiner Wohnung berechnet. Im Dashboard steht er dann bei der selbst genutzten Wohnung (sind es beide, bei Wohnung 1), sofern es eine gibt und man das Recht "Wallboxen" hat.</li>
     <li>Mit dem Häkchen "Wallboxen vollständig Wohnung 1" in der <a href="{{.Base}}/fixkosten">Fixkosteneingabe</a> zahlt Wohnung 1 alles. Das Dashboard zeigt trotzdem beide Ladepunkte bei Wohnung 1, wenn der Zählerstand von Wallbox 2 da ist. Ist Wohnung 1 vermietet und "Wallbox weiterberechnen" aus, stehen sie stattdessen bei Wohnung 2, sofern diese selbst genutzt wird und man das Recht "Wallboxen" oder das für Wohnung 1 hat.</li>
     <li>Weicht die Summe beider Einzelzähler vom Zwischenzähler ab, gilt der Zwischenzähler, die Abweichung landet bei Wallbox 1. Ab mehr als 5 % oder 2 kWh (der größere Wert zählt) gibt es einen Hinweis.</li>
   </ul>
