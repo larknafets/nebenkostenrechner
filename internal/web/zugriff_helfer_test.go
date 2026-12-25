@@ -69,13 +69,4 @@ func berechtigtMit(rolle store.Rolle, rechte ...store.Recht) store.Berechtigunge
 	return b
 }
 
-// berechtigtInZelle grants rechte in the one cell and nothing else.
-func berechtigtInZelle(zelle store.Zelle, rechte ...store.Recht) store.Berechtigungen {
-	b := store.Berechtigungen{zelle: {}}
-	for _, r := range rechte {
-		b[zelle][r] = true
-	}
-	return b
-}
-
 func farFuture() time.Time { return time.Now().Add(time.Hour) }
