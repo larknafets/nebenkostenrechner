@@ -59,6 +59,13 @@ type wizardData struct {
 	// edit mode (handleEditWizardForm leaves it at its zero value,
 	// false).
 	NoPeriods bool
+
+	// Schreibbar holds the meter keys the viewer may write (own apartment and
+	// house, #552). The form offers no other meter.
+	Schreibbar map[string]bool
+	// WallboxHinweisSichtbar is false when Wohnung 1, whose switch the note
+	// is about, is not visible to the viewer.
+	WallboxHinweisSichtbar bool
 }
 
 // einzelzaehlerFelder lists the optional Einzelzähler in form order, taken
@@ -94,6 +101,7 @@ func redirectIfOpenTeilstand(w http.ResponseWriter, r *http.Request, db *sql.DB)
 func handleWizardForm(z *Zugang) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := dbFromContext(r.Context())
+		zg := z.Zugriff(r)
 
 		// Teilstand/partial reading (Ticket #129): as long as the newest
 		// reading is still open, "New reading" leads to completing it
@@ -130,7 +138,6 @@ func handleWizardForm(z *Zugang) http.HandlerFunc {
 			FormAction:  requestBase(r) + "/ablesungen",
 			ReadingDate: time.Now().Format("2006-01-02"),
 			Monat:       time.Now().Format("2006-01"),
-			Apartments:  apartments,
 			NoPeriods:   previousPeriod == nil,
 
 			EinzelzaehlerFelder: einzelzaehlerFelder,
@@ -140,11 +147,11 @@ func handleWizardForm(z *Zugang) http.HandlerFunc {
 			data.PreviousReadings = recent[0].Readings
 			data.PreviousReadingDate = recent[0].ReadingDate
 		}
-		if err := data.setzeWallboxHinweis(db, data.Monat); err != nil {
+		data.OutlierAvg, data.HasOutlierBaseline = outlierAvg(recent)
+		if err := data.beschraenkeAuf(zg, db, apartments); err != nil {
 			http.Error(w, "fixkosten: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
-		data.OutlierAvg, data.HasOutlierBaseline = outlierAvg(recent)
 
 		if err := wizardTemplate.ExecuteTemplate(w, "layout", data); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -241,13 +248,8 @@ func handleEditWizardForm(z *Zugang) http.HandlerFunc {
 			IsEdit:              true,
 			ReadingDate:         target.ReadingDate,
 			Monat:               string(monatInputFromStored(target.Monat)),
-			Apartments:          apartments,
 			EditReadings:        target.Readings,
 			EinzelzaehlerFelder: einzelzaehlerFelder,
-		}
-		if err := data.setzeWallboxHinweis(db, data.Monat); err != nil {
-			http.Error(w, "fixkosten: "+err.Error(), http.StatusInternalServerError)
-			return
 		}
 		if len(recent) > 0 {
 			data.HasPrevious = true
@@ -255,6 +257,10 @@ func handleEditWizardForm(z *Zugang) http.HandlerFunc {
 			data.PreviousReadingDate = recent[0].ReadingDate
 		}
 		data.OutlierAvg, data.HasOutlierBaseline = outlierAvg(recent)
+		if err := data.beschraenkeAuf(z.Zugriff(r), db, apartments); err != nil {
+			http.Error(w, "fixkosten: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
 
 		if err := wizardTemplate.ExecuteTemplate(w, "layout", data); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -366,11 +372,15 @@ func badRequestParse(w http.ResponseWriter, err error) {
 	http.Error(w, err.Error(), http.StatusBadRequest)
 }
 
-func handleCreateAblesung() http.HandlerFunc {
+func handleCreateAblesung(z *Zugang) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := dbFromContext(r.Context())
 		if err := r.ParseForm(); err != nil {
 			http.Error(w, "invalid form: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		// Visibility first, before any other check and before saving (#552).
+		if !z.Zugriff(r).zaehlerErlaubt(w, r) {
 			return
 		}
 
@@ -417,12 +427,22 @@ func handleCreateAblesung() http.HandlerFunc {
 // one anymore, see store.UpdatePeriod). The neighbor-date reorder guard
 // lives in store.UpdatePeriod itself; this handler only translates its
 // typed errors into the German user-facing messages.
-func handleUpdateAblesung() http.HandlerFunc {
+func handleUpdateAblesung(z *Zugang) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := dbFromContext(r.Context())
 		periodID, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 		if err != nil {
 			http.Error(w, "invalid period id", http.StatusBadRequest)
+			return
+		}
+
+		if err := r.ParseForm(); err != nil {
+			http.Error(w, "invalid form: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		// Visibility first, before any other check and before saving (#552).
+		zg := z.Zugriff(r)
+		if !zg.zaehlerErlaubt(w, r) {
 			return
 		}
 
@@ -436,16 +456,12 @@ func handleUpdateAblesung() http.HandlerFunc {
 			return
 		}
 
-		if err := r.ParseForm(); err != nil {
-			http.Error(w, "invalid form: "+err.Error(), http.StatusBadRequest)
-			return
-		}
-
 		in, err := parsePeriodInput(r)
 		if err != nil {
 			badRequestParse(w, err)
 			return
 		}
+		zg.behalteFremdeStaende(&in, existing.Readings)
 
 		if err := store.UpdatePeriod(db, periodID, in); err != nil {
 			if msg, feld, ok := reiheFehler(err); ok {

@@ -24,6 +24,7 @@ func demoDBMux(t *testing.T) (*http.ServeMux, func(mutate func(*store.Stammdaten
 	if err := store.SeedDemoData(db, time.Date(2026, time.October, 15, 0, 0, 0, 0, time.UTC)); err != nil {
 		t.Fatalf("SeedDemoData: %v", err)
 	}
+	setStatus(t, db, 1, store.StatusEigennutzung) // the demo rents out both Wohnungen
 	return NewMux(db, openTestDB(t), "", ""), func(mutate func(*store.StammdatenSave)) { saveStammdaten(t, db, mutate) }
 }
 

@@ -136,8 +136,9 @@ func TestStammdatenAusFormular_Formularfehler(t *testing.T) {
 func TestStammdatenAusFormular_Berechtigungen(t *testing.T) {
 	gespeichert := func() store.Berechtigungen {
 		return store.Berechtigungen{
-			store.RolleNichtAngemeldet: {store.RechtAblesungenAnsehen: true, store.RechtFixkostenAnsehen: true},
-			store.RolleMieter:          {store.RechtAblesungenAnsehen: true, store.RechtStammdatenAnsehen: true},
+			store.ZelleNichtAngemeldet: {store.RechtAblesungenAnsehen: true, store.RechtFixkostenAnsehen: true},
+			store.ZelleEigene:          {store.RechtAblesungenAnsehen: true, store.RechtStammdatenAnsehen: true, store.RechtWohnung1: true},
+			store.ZelleFremde:          {store.RechtWohnung1: true},
 		}
 	}
 	cases := []struct {
@@ -147,35 +148,47 @@ func TestStammdatenAusFormular_Berechtigungen(t *testing.T) {
 	}{
 		{"Formular ohne Tabelle lässt nil", nil, func(b store.Berechtigungen) bool { return b == nil }},
 		{
-			"beide Spalten überschreiben",
+			"alle Zellen überschreiben",
 			url.Values{
-				"berechtigung_rolle": {"nicht_angemeldet", "mieter"},
-				"recht_mieter_" + string(store.RechtFixkostenAnsehen): {"1"},
+				"berechtigung_zelle": {"nicht_angemeldet", "angemeldet_eigene", "angemeldet_fremde"},
+				"recht_angemeldet_eigene_" + string(store.RechtFixkostenAnsehen): {"1"},
+				"recht_angemeldet_fremde_" + string(store.RechtWohnung2):         {"1"},
 			},
 			func(b store.Berechtigungen) bool {
-				return !b.Erlaubt(store.RolleNichtAngemeldet, store.RechtAblesungenAnsehen) &&
-					!b.Erlaubt(store.RolleNichtAngemeldet, store.RechtFixkostenAnsehen) &&
-					b.Erlaubt(store.RolleMieter, store.RechtFixkostenAnsehen) &&
-					!b.Erlaubt(store.RolleMieter, store.RechtAblesungenAnsehen)
+				return !b.Erlaubt(store.ZelleNichtAngemeldet, store.RechtAblesungenAnsehen) &&
+					!b.Erlaubt(store.ZelleNichtAngemeldet, store.RechtFixkostenAnsehen) &&
+					b.Erlaubt(store.ZelleEigene, store.RechtFixkostenAnsehen) &&
+					!b.Erlaubt(store.ZelleEigene, store.RechtAblesungenAnsehen) &&
+					b.Erlaubt(store.ZelleFremde, store.RechtWohnung2) &&
+					!b.Erlaubt(store.ZelleFremde, store.RechtWohnung1)
 			},
 		},
 		{
-			"versteckte Mieter-Spalte behält ihre Werte",
+			"ein Haus-Recht hat kein Häkchen in fremde",
 			url.Values{
-				"berechtigung_rolle": {"nicht_angemeldet"},
+				"berechtigung_zelle": {"angemeldet_fremde"},
+				"recht_angemeldet_fremde_" + string(store.RechtWallboxen): {"1"},
+			},
+			func(b store.Berechtigungen) bool { return !b.Erlaubt(store.ZelleFremde, store.RechtWallboxen) },
+		},
+		{
+			"nicht genannte Zellen behalten ihre Werte",
+			url.Values{
+				"berechtigung_zelle": {"nicht_angemeldet"},
 				"recht_nicht_angemeldet_" + string(store.RechtStammdatenAnsehen): {"1"},
 			},
 			func(b store.Berechtigungen) bool {
-				return b.Erlaubt(store.RolleNichtAngemeldet, store.RechtStammdatenAnsehen) &&
-					!b.Erlaubt(store.RolleNichtAngemeldet, store.RechtFixkostenAnsehen) &&
-					b.Erlaubt(store.RolleMieter, store.RechtAblesungenAnsehen) &&
-					b.Erlaubt(store.RolleMieter, store.RechtStammdatenAnsehen)
+				return b.Erlaubt(store.ZelleNichtAngemeldet, store.RechtStammdatenAnsehen) &&
+					!b.Erlaubt(store.ZelleNichtAngemeldet, store.RechtFixkostenAnsehen) &&
+					b.Erlaubt(store.ZelleEigene, store.RechtAblesungenAnsehen) &&
+					b.Erlaubt(store.ZelleEigene, store.RechtStammdatenAnsehen) &&
+					b.Erlaubt(store.ZelleFremde, store.RechtWohnung1)
 			},
 		},
 		{
-			"unbekannte Rolle wird ignoriert",
-			url.Values{"berechtigung_rolle": {"admin"}, "recht_admin_" + string(store.RechtStammdatenAnsehen): {"1"}},
-			func(b store.Berechtigungen) bool { _, da := b["admin"]; return !da && len(b) == 2 },
+			"unbekannte Zelle wird ignoriert",
+			url.Values{"berechtigung_zelle": {"admin"}, "recht_admin_" + string(store.RechtStammdatenAnsehen): {"1"}},
+			func(b store.Berechtigungen) bool { _, da := b["admin"]; return !da && len(b) == 3 },
 		},
 	}
 	for _, c := range cases {

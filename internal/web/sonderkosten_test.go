@@ -14,7 +14,7 @@ import (
 func sonderkostenMux(t *testing.T, eintraege ...store.Sonderkosten) (*http.ServeMux, *sql.DB) {
 	t.Helper()
 	t.Setenv("VERMIETER_PASSWORD", "geheim")
-	t.Setenv("MIETER_PASSWORD", "mieter")
+	t.Setenv("MIETER_WOHNUNG1_PASSWORD", "mieter")
 	db := openTestDB(t)
 	for _, s := range eintraege {
 		if _, err := store.CreateSonderkosten(db, s); err != nil {
@@ -130,7 +130,7 @@ func TestSonderkosten_KarteBadgeZeile(t *testing.T) {
 
 func TestSonderkosten_Rechte(t *testing.T) {
 	mux, db := sonderkostenMux(t, beispielSonderkosten...)
-	mieter := loginCookies(t, mux, "mieter", "mieter")
+	mieter := loginCookies(t, mux, "mieter_wohnung1", "mieter")
 
 	if w := getMitCookies(t, mux, "/sonderkosten", mieter); w.Code == http.StatusOK {
 		t.Error("Mieter ohne Recht sieht die Seite")
@@ -140,7 +140,7 @@ func TestSonderkosten_Rechte(t *testing.T) {
 	}
 
 	b := store.DefaultBerechtigungen()
-	b[store.RolleMieter][store.RechtSonderkostenAnsehen] = true
+	b[store.ZelleEigene][store.RechtSonderkostenAnsehen] = true
 	if err := store.SaveStammdaten(db, store.StammdatenSave{HeizungWaermeGewichtung: 0.7, Berechtigungen: b}); err != nil {
 		t.Fatalf("SaveStammdaten: %v", err)
 	}

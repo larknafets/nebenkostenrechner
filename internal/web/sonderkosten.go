@@ -3,6 +3,7 @@ package web
 import (
 	"errors"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -89,6 +90,59 @@ func hinweisPraefix(was string) string {
 	return "Hinweis: " + was + " sind in der Regel keine umlegbaren Betriebskosten. Bitte vor dem Umlegen prüfen."
 }
 
+// sonderkostenWohnung is the apartment ID an Objekt names, ok is false for
+// "haus" and for an unknown Objekt.
+func sonderkostenWohnung(objekt string) (id int64, ok bool) {
+	switch objekt {
+	case store.ObjektWohnung1:
+		return 1, true
+	case store.ObjektWohnung2:
+		return 2, true
+	}
+	return 0, false
+}
+
+// sonderkostenSichtbar reports whether z may see an entry of objekt: Haus
+// entries for everyone with the right, an entry of a Wohnung only when z may
+// see that Wohnung. An unknown Objekt is the Vermieter's.
+func sonderkostenSichtbar(z Zugriff, objekt string) bool {
+	if objekt == store.ObjektHaus || z.Vermieter {
+		return true
+	}
+	id, ok := sonderkostenWohnung(objekt)
+	return ok && z.Sichtbar(wohnungEntitaet(id))
+}
+
+// sonderkostenErfassbar reports whether z may write an entry for objekt:
+// Haus, and a Wohnung only for the Mieter of that Wohnung who may see it. The
+// "fremde Wohnung" cells widen what is seen, never what is written.
+func sonderkostenErfassbar(z Zugriff, objekt string) bool {
+	if objekt == store.ObjektHaus || z.Vermieter {
+		return true
+	}
+	id, ok := sonderkostenWohnung(objekt)
+	return ok && z.Wohnung == id && z.Sichtbar(wohnungEntitaet(id))
+}
+
+// sonderkostenObjekteFuer returns the Objekte of SonderkostenObjekte that
+// pass ok, in display order.
+func sonderkostenObjekteFuer(ok func(objekt string) bool) []store.Auswahl {
+	var out []store.Auswahl
+	for _, o := range store.SonderkostenObjekte {
+		if ok(o.Wert) {
+			out = append(out, o)
+		}
+	}
+	return out
+}
+
+// sonderkostenSichtbareAus returns the entries of alle that z may see.
+func sonderkostenSichtbareAus(z Zugriff, alle []store.Sonderkosten) []store.Sonderkosten {
+	return slices.DeleteFunc(slices.Clone(alle), func(s store.Sonderkosten) bool {
+		return !sonderkostenSichtbar(z, s.Objekt)
+	})
+}
+
 // sonderkostenAusForm reads and validates the entry form, for Erfassen and
 // Korrigieren alike. The Logik is dropped unless it applies (the form always
 // sends its hidden select), then store.PruefeSonderkosten decides. On an
@@ -137,8 +191,16 @@ func sonderkostenFehlerAntwort(w http.ResponseWriter, err error) bool {
 }
 
 // handleSonderkostenSpeichern creates one entry from the form.
-func handleSonderkostenSpeichern() http.HandlerFunc {
+func handleSonderkostenSpeichern(z *Zugang) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		// Server side, whatever the form offered: a Mieter writes only Haus or
+		// the own Wohnung, also with "fremde Wohnung" on. Checked before any
+		// validation, so a hidden Objekt never gets a 400 with details. No
+		// Objekt at all is left to the validation, which reports it.
+		if objekt := r.FormValue("objekt"); objekt != "" && !sonderkostenErfassbar(z.Zugriff(r), objekt) {
+			http.Error(w, "Für dieses Objekt darfst du keine Sonderkosten erfassen.", http.StatusForbidden)
+			return
+		}
 		s, ok := sonderkostenAusForm(w, r)
 		if !ok {
 			return
@@ -212,11 +274,14 @@ func handleSonderkostenLoeschen() http.HandlerFunc {
 // Abrechnungsmonat. ?jahr=, ?art= and ?objekt= filter the list and the three sums alike.
 func handleSonderkostenListe(z *Zugang) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		alle, err := store.AllSonderkosten(dbFromContext(r.Context()))
+		zg := z.Zugriff(r)
+		alleRoh, err := store.AllSonderkosten(dbFromContext(r.Context()))
 		if err != nil {
 			http.Error(w, "sonderkosten: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
+		// Everything below builds from the visible entries only.
+		alle := sonderkostenSichtbareAus(zg, alleRoh)
 
 		eingaben, err := store.AllFixkostenEingaben(dbFromContext(r.Context()))
 		if err != nil {
@@ -251,12 +316,13 @@ func handleSonderkostenListe(z *Zugang) http.HandlerFunc {
 			FixMonate    []string // months ("YYYY-MM") with a Fixkosteneingabe, for the Personen option
 		}{
 			navData: z.NavData(r), Aktuell: "sonderkosten", sonderkostenListe: liste,
-			Aufstellung: baueSonderkostenAufstellung(alle, filter),
+			Aufstellung: baueSonderkostenAufstellung(alle, filter).nurObjekte(func(o string) bool { return sonderkostenSichtbar(zg, o) }),
 			Jahr:        filter.Jahr, AlleJahre: filter.AlleJahre, Jahre: jahre,
-			Arten: store.SonderkostenArten, Art: filter.Art, Objekte: store.SonderkostenObjekte, Objekt: filter.Objekt, HatEintraege: len(alle) > 0,
+			Arten: store.SonderkostenArten, Art: filter.Art, Objekte: sonderkostenObjekteFuer(func(o string) bool { return sonderkostenSichtbar(zg, o) }), Objekt: filter.Objekt, HatEintraege: len(alle) > 0,
 			NeuMonat: heute.Format("2006-01"), FixMonate: fixMonate,
 			NeuMaske: neueMaske("sk", store.Sonderkosten{Art: store.ArtReparatur, Objekt: store.ObjektHaus}, heute.Format("2006-01"), ""),
 		}
+		data.NeuMaske.Objekte = sonderkostenObjekteFuer(func(o string) bool { return sonderkostenErfassbar(zg, o) })
 		if err := sonderkostenTemplate.ExecuteTemplate(w, "layout", data); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 		}

@@ -31,7 +31,7 @@ func TestAblesung_BannerNachDemSpeichernOhneFixkosten(t *testing.T) {
 	db := openTestDB(t)
 	form := vollesFormular()
 	w := httptest.NewRecorder()
-	handleCreateAblesung()(w, requestWithDB(formRequest(t, form), db))
+	handleCreateAblesung(newZugang("", nil))(w, requestWithDB(formRequest(t, form), db))
 	if w.Code != http.StatusFound {
 		t.Fatalf("status = %d, want 302 (body: %s)", w.Code, w.Body.String())
 	}
@@ -68,7 +68,7 @@ func TestAblesung_BannerNachDemSpeichernOhneFixkosten(t *testing.T) {
 	req := httptest.NewRequest(http.MethodPost, "/ablesungen/"+strconv.FormatInt(neueste.ID, 10), strings.NewReader(form.Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.SetPathValue("id", strconv.FormatInt(neueste.ID, 10))
-	handleUpdateAblesung()(w, requestWithDB(req, db))
+	handleUpdateAblesung(newZugang("", nil))(w, requestWithDB(req, db))
 	if loc := w.Header().Get("Location"); w.Code != http.StatusFound || strings.Contains(loc, "fixkosten_fehlen") {
 		t.Errorf("Ändern mit Fixkosten: %d %q, want 302 without flag", w.Code, loc)
 	}
@@ -79,7 +79,7 @@ func TestAblesung_BannerNachDemSpeichernOhneFixkosten(t *testing.T) {
 func TestAblesung_AendernOhneFixkostenZeigtBanner(t *testing.T) {
 	db := openTestDB(t)
 	w := httptest.NewRecorder()
-	handleCreateAblesung()(w, requestWithDB(formRequest(t, vollesFormular()), db))
+	handleCreateAblesung(newZugang("", nil))(w, requestWithDB(formRequest(t, vollesFormular()), db))
 	neueste, err := store.GetLatestPeriod(db)
 	if err != nil || neueste == nil {
 		t.Fatalf("latest period = %v, %v", neueste, err)
@@ -88,7 +88,7 @@ func TestAblesung_AendernOhneFixkostenZeigtBanner(t *testing.T) {
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.SetPathValue("id", strconv.FormatInt(neueste.ID, 10))
 	w = httptest.NewRecorder()
-	handleUpdateAblesung()(w, requestWithDB(req, db))
+	handleUpdateAblesung(newZugang("", nil))(w, requestWithDB(req, db))
 	if loc := w.Header().Get("Location"); w.Code != http.StatusFound || !strings.Contains(loc, "?fixkosten_fehlen=1") {
 		t.Errorf("Ändern ohne Fixkosten: %d %q, want 302 with flag", w.Code, loc)
 	}

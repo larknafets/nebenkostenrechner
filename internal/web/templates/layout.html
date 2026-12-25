@@ -273,7 +273,7 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
 
   // The demo login needs no password.
   function applyRolle() {
-    var demo = rolleField.value === "demo";
+    var demo = /^demo/.test(rolleField.value);
     pwWrap.hidden = demo;
     pwField.disabled = demo;
   }
@@ -312,7 +312,8 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   var params = new URLSearchParams(window.location.search);
   if (params.get("login") === "1") {
     var gewuenscht = params.get("rolle");
-    if (gewuenscht && rolleField.querySelector('option[value="' + gewuenscht + '"]')) rolleField.value = gewuenscht;
+    var erlaubt = Array.prototype.some.call(rolleField.options, function (o) { return o.value === gewuenscht; });
+    if (gewuenscht && erlaubt) rolleField.value = gewuenscht;
     open(params.get("next"));
     if (params.get("fehler") === "1") errorBox.hidden = false;
     if (params.get("gesperrt") === "1") document.getElementById("login-gesperrt").hidden = false;

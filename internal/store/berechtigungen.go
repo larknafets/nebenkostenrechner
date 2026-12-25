@@ -5,9 +5,10 @@ import (
 	"fmt"
 )
 
-// Recht is one right the Vermieter can grant to the roles Nicht angemeldet and
-// Mieter with a checkbox (GLOSSARY.md, decision "Berechtigungsmatrix"). The
-// Vermieter always has every right, so there is no Vermieter column.
+// Recht is one right the Vermieter can grant to the Nicht angemeldet and the
+// logged-in Mieter:innen with checkboxes (GLOSSARY.md, decision
+// "Berechtigungsmatrix"). The Vermieter always has every right, so there is
+// no Vermieter column.
 type Recht string
 
 const (
@@ -25,7 +26,8 @@ const (
 	RechtSonderkostenErfassen Recht = "sonderkosten_erfassen"
 )
 
-// Rolle is a role whose rights are configurable.
+// Rolle is a role of a request. Nicht angemeldet and Mieter are the roles
+// whose rights are configurable; their rights live in Zellen.
 type Rolle string
 
 const (
@@ -33,34 +35,64 @@ const (
 	RolleMieter          Rolle = "mieter"
 )
 
-// Rollen lists the configurable roles in display order.
-var Rollen = []Rolle{RolleNichtAngemeldet, RolleMieter}
+// Zelle is one column of the Berechtigungsmatrix: who asks, in which
+// relation to the subject of the right.
+type Zelle string
 
-// RechtInfo describes one right: its label and the default per role, which is
-// the behavior before the Berechtigungen existed (plus the new Wärmepumpe), so
-// an update breaks nothing.
+const (
+	// ZelleNichtAngemeldet is the column of the Gast.
+	ZelleNichtAngemeldet Zelle = "nicht_angemeldet"
+	// ZelleEigene is "Angemeldet, eigene Wohnung". For a Haus-Recht it is the
+	// one checkbox for every logged-in Mieter:in.
+	ZelleEigene Zelle = "angemeldet_eigene"
+	// ZelleFremde is "Angemeldet, fremde Wohnung". A Haus-Recht has no such
+	// cell: it is always false and never stored.
+	ZelleFremde Zelle = "angemeldet_fremde"
+)
+
+// Zellen lists the columns of the matrix in display order.
+var Zellen = []Zelle{ZelleNichtAngemeldet, ZelleEigene, ZelleFremde}
+
+// RechtInfo describes one right: its label, its kind and the default per
+// Zelle. A Wohnungs-Recht (Wohnung 1, Wohnung 2, Miete) has three cells, a
+// Haus-Recht two (Nicht angemeldet and one for all logged in).
 type RechtInfo struct {
-	Recht                  Recht
-	Label                  string
+	Recht Recht
+	Label string
+	// Wohnung is true for a Wohnungs-Recht: the cell depends on whether the
+	// subject is the own or a foreign apartment.
+	Wohnung                bool
 	DefaultNichtAngemeldet bool
-	DefaultMieter          bool
+	DefaultEigene          bool
+	DefaultFremde          bool
 }
 
 // Rechte lists every configurable right in display order, the one place of
 // the matrix.
 var Rechte = []RechtInfo{
-	{RechtWohnung1, "Wohnung 1 (Karte, Monatsübersicht)", false, false},
-	{RechtWohnung2, "Wohnung 2 (Karte, Monatsübersicht)", true, true},
-	{RechtWaermepumpe, "Wärmepumpe (Karte, Monatsübersicht)", true, true},
-	{RechtWallboxen, "Wallboxen (Karte, Monatsübersicht)", false, false},
-	{RechtPVAnlage, "PV-Anlage (Karte, Monatsübersicht)", false, false},
-	{RechtAblesungenAnsehen, "Ablesungen ansehen", true, true},
-	{RechtAblesungAnlegen, "Ablesung anlegen, Teilstand vervollständigen", true, true},
-	{RechtStammdatenAnsehen, "Stammdaten ansehen (ohne Personenbezug)", true, true},
-	{RechtFixkostenAnsehen, "Fixkosten ansehen", true, true},
-	{RechtMiete, "Miete (Block in der Jahreskarte)", false, false},
-	{RechtSonderkostenAnsehen, "Sonderkosten ansehen", false, false},
-	{RechtSonderkostenErfassen, "Sonderkosten erfassen", false, false},
+	{RechtWohnung1, "Wohnung 1 (Karte, Monatsübersicht)", true, false, true, false},
+	{RechtWohnung2, "Wohnung 2 (Karte, Monatsübersicht)", true, true, true, false},
+	{RechtWaermepumpe, "Wärmepumpe (Karte, Monatsübersicht)", false, true, true, false},
+	{RechtWallboxen, "Wallboxen (Karte, Monatsübersicht)", false, false, false, false},
+	{RechtPVAnlage, "PV-Anlage (Karte, Monatsübersicht)", false, false, false, false},
+	{RechtAblesungenAnsehen, "Ablesungen ansehen", false, true, true, false},
+	{RechtAblesungAnlegen, "Ablesung anlegen, Teilstand vervollständigen", false, true, true, false},
+	{RechtStammdatenAnsehen, "Stammdaten ansehen (ohne Personenbezug)", false, true, true, false},
+	{RechtFixkostenAnsehen, "Fixkosten ansehen", false, true, true, false},
+	{RechtMiete, "Miete (Block in der Jahreskarte)", true, false, false, false},
+	{RechtSonderkostenAnsehen, "Sonderkosten ansehen", false, false, false, false},
+	{RechtSonderkostenErfassen, "Sonderkosten erfassen", false, false, false, false},
+}
+
+// IstWohnungsRecht reports whether recht is a Wohnungs-Recht (three cells).
+// An unknown right is none.
+func IstWohnungsRecht(recht Recht) bool {
+	for _, i := range Rechte {
+		if i.Recht == recht {
+			return i.Wohnung
+		}
+	}
+	return false
 }
 
 // wohnungRechte maps an apartment id to the right that shows it, next to the
@@ -77,35 +109,46 @@ func WohnungRecht(apartmentID int64) (recht Recht, ok bool) {
 	return recht, ok
 }
 
-// Default returns the default of the right for the role.
-func (i RechtInfo) Default(r Rolle) bool {
-	if r == RolleMieter {
-		return i.DefaultMieter
-	}
-	return i.DefaultNichtAngemeldet
+// Hat reports whether the right exists in the cell: a Haus-Recht has no cell
+// "fremde Wohnung".
+func (i RechtInfo) Hat(z Zelle) bool {
+	return z != ZelleFremde || i.Wohnung
 }
 
-// Berechtigungen holds, per role, which rights are granted. A value from
-// GetBerechtigungen or DefaultBerechtigungen is complete: every right of Rechte
-// has an entry for every role of Rollen.
-type Berechtigungen map[Rolle]map[Recht]bool
+// Default returns the default of the right for the cell.
+func (i RechtInfo) Default(z Zelle) bool {
+	switch z {
+	case ZelleNichtAngemeldet:
+		return i.DefaultNichtAngemeldet
+	case ZelleEigene:
+		return i.DefaultEigene
+	case ZelleFremde:
+		return i.Wohnung && i.DefaultFremde
+	}
+	return false
+}
+
+// Berechtigungen holds, per cell, which rights are granted. A value from
+// GetBerechtigungen or DefaultBerechtigungen is complete: every right of
+// Rechte has an entry for every cell of Zellen.
+type Berechtigungen map[Zelle]map[Recht]bool
 
 // DefaultBerechtigungen returns the defaults of every right.
 func DefaultBerechtigungen() Berechtigungen {
-	b := make(Berechtigungen, len(Rollen))
-	for _, rolle := range Rollen {
-		b[rolle] = make(map[Recht]bool, len(Rechte))
+	b := make(Berechtigungen, len(Zellen))
+	for _, zelle := range Zellen {
+		b[zelle] = make(map[Recht]bool, len(Rechte))
 		for _, info := range Rechte {
-			b[rolle][info.Recht] = info.Default(rolle)
+			b[zelle][info.Recht] = info.Default(zelle)
 		}
 	}
 	return b
 }
 
-// Erlaubt reports whether the role has the right. Unknown roles and rights
+// Erlaubt reports whether the cell has the right. Unknown cells and rights
 // have nothing.
-func (b Berechtigungen) Erlaubt(rolle Rolle, recht Recht) bool {
-	return b[rolle][recht]
+func (b Berechtigungen) Erlaubt(zelle Zelle, recht Recht) bool {
+	return b[zelle][recht]
 }
 
 // GetBerechtigungen reads the saved rights, filling every right that was never
@@ -127,25 +170,41 @@ func getBerechtigungen(q querier) (Berechtigungen, error) {
 		if err := rows.Scan(&recht, &rolle, &erlaubt); err != nil {
 			return nil, fmt.Errorf("scan berechtigung: %w", err)
 		}
-		// A saved right that no longer exists is ignored.
-		if _, ok := b[Rolle(rolle)][Recht(recht)]; ok {
-			b[Rolle(rolle)][Recht(recht)] = erlaubt
+		// A saved right that no longer exists is ignored, and so are the rows
+		// of the role "mieter" from before the cells (they stay for a way back
+		// but are not read, #549).
+		if _, ok := b[Zelle(rolle)][Recht(recht)]; ok && istZelle(Zelle(rolle), Recht(recht)) {
+			b[Zelle(rolle)][Recht(recht)] = erlaubt
 		}
 	}
 	return b, rows.Err()
 }
 
-// saveBerechtigungenTx writes every right of every configurable role. Keys the
+// istZelle reports whether the right has a cell z (a Haus-Recht has no
+// "fremde").
+func istZelle(z Zelle, recht Recht) bool {
+	for _, i := range Rechte {
+		if i.Recht == recht {
+			return i.Hat(z)
+		}
+	}
+	return false
+}
+
+// saveBerechtigungenTx writes every cell of every right. Keys the
 // matrix does not know are not written.
 func saveBerechtigungenTx(tx *sql.Tx, b Berechtigungen) error {
-	for _, rolle := range Rollen {
+	for _, zelle := range Zellen {
 		for _, info := range Rechte {
+			if !info.Hat(zelle) {
+				continue
+			}
 			if _, err := tx.Exec(
 				`INSERT INTO berechtigungen (recht, rolle, erlaubt) VALUES (?, ?, ?)
 				 ON CONFLICT(recht, rolle) DO UPDATE SET erlaubt = excluded.erlaubt`,
-				string(info.Recht), string(rolle), b[rolle][info.Recht],
+				string(info.Recht), string(zelle), b[zelle][info.Recht],
 			); err != nil {
-				return fmt.Errorf("save berechtigung %s/%s: %w", rolle, info.Recht, err)
+				return fmt.Errorf("save berechtigung %s/%s: %w", zelle, info.Recht, err)
 			}
 		}
 	}

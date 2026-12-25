@@ -122,7 +122,7 @@ func TestRouten_Verdrahtung(t *testing.T) {
 						name += " teilstand=" + strconv.FormatBool(teilstand)
 					}
 					t.Run(name, func(t *testing.T) {
-						b := store.Berechtigungen{rolle: {}}
+						b := berechtigtMit(rolle)
 						if recht := rechtVon(r.Anspruch, teilstand); rechtAn && recht != "" {
 							b = berechtigtMit(rolle, recht)
 						}

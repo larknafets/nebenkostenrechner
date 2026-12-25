@@ -30,6 +30,12 @@ type Sitzungen interface {
 	Rolle(r *http.Request) (rolle store.Rolle, demo, hatSitzung bool)
 }
 
+// wohnungSitzungen is the optional part of Sitzungen that knows the Wohnung of
+// a Mieter login (the test adapters with a fixed role have none).
+type wohnungSitzungen interface {
+	Wohnung(r *http.Request) int64
+}
+
 // Matrix is the seam that delivers the saved Berechtigungen (production: the
 // store with the database of the request; tests: a map with an injectable
 // error).
@@ -137,6 +143,9 @@ type Zugriff struct {
 	// valid (also without Vermieter password, where everyone is Vermieter).
 	Demo       bool
 	HatSitzung bool
+	// Wohnung is the apartment ID of the Mieter login, 0 for the Gast and the
+	// Vermieter.
+	Wohnung int64
 	// The rights that decide which pages and buttons the navigation and the
 	// pages show (#311), computed once when the Zugriff is built (not on
 	// demand). The Vermieter has all of them.
@@ -152,11 +161,16 @@ type Zugriff struct {
 	lade *matrixLauf
 }
 
-// Darf reports whether the role may use recht. The Vermieter may do
-// everything and triggers no query. The Vermieter flag is decided once, in
-// bauen; Darf is the only place that turns it into a Recht, Erfuellt
-// (NurVermieter) and Personenbezug read the flag for what is no Recht.
-func (z Zugriff) Darf(recht store.Recht) bool {
+// Darf reports whether the Zugriff may use recht. wohnung is the apartment of
+// the card or row the right is asked for: it decides between the cells
+// "eigene" and "fremde Wohnung" of a Wohnungs-Recht (Wohnung 1, Wohnung 2,
+// Miete). For a Haus-Recht pass 0, the one checkbox of Angemeldet counts for
+// every apartment. The Gast follows the cell "Nicht angemeldet". The
+// Vermieter may do everything and triggers no query. The Vermieter flag is
+// decided once, in bauen; Darf is the only place that turns it into a Recht,
+// Erfuellt (NurVermieter) and Personenbezug read the flag for what is no
+// Recht.
+func (z Zugriff) Darf(recht store.Recht, wohnung int64) bool {
 	if z.Vermieter {
 		return true
 	}
@@ -167,7 +181,19 @@ func (z Zugriff) Darf(recht store.Recht) bool {
 	if err != nil {
 		return false
 	}
-	return b.Erlaubt(z.Rolle, recht)
+	return b.Erlaubt(z.zelle(recht, wohnung), recht)
+}
+
+// zelle is the cell of the matrix that applies to recht for the apartment
+// wohnung: the relation to the subject decides, not the role alone.
+func (z Zugriff) zelle(recht store.Recht, wohnung int64) store.Zelle {
+	switch {
+	case z.Rolle != store.RolleMieter:
+		return store.ZelleNichtAngemeldet
+	case store.IstWohnungsRecht(recht) && (wohnung == 0 || wohnung != z.Wohnung):
+		return store.ZelleFremde
+	}
+	return store.ZelleEigene
 }
 
 // Fehler returns why the Berechtigungen could not be loaded, nil otherwise
@@ -186,7 +212,7 @@ func (z Zugriff) Erfuellt(a Anspruch) bool {
 	case anspruchOffen:
 		return true
 	case anspruchBraucht:
-		return z.Darf(a.recht)
+		return z.Darf(a.recht, 0)
 	}
 	return z.Vermieter
 }
@@ -195,16 +221,17 @@ func (z Zugriff) Erfuellt(a Anspruch) bool {
 // shown: only for the Vermieter (Issue #164).
 func (z Zugriff) Personenbezug() bool { return z.Vermieter }
 
-// Sichtbar reports whether the role may see e on the Dashboard: the
-// Vermieter everything, the others what the right for e grants (nothing for an
-// entity without a right). Whether e
-// exists at all (the Wallboxen card) is up to the Dashboard.
+// Sichtbar reports whether the Zugriff may see e on the Dashboard: the
+// Vermieter everything, the others what the right for e grants in the cell of
+// their relation to e (an apartment is the own or a foreign one), nothing for
+// an entity without a right. Whether e exists at all (the Wallboxen card) is
+// up to the Dashboard.
 func (z Zugriff) Sichtbar(e entitaet) bool {
 	recht, ok := e.rechtFuer()
 	if !ok {
 		return z.Vermieter
 	}
-	return z.Darf(recht)
+	return z.Darf(recht, e.ApartmentID)
 }
 
 // zugriffCacheKey carries a zugriffCache in the request context (set by
@@ -236,15 +263,18 @@ func (z *Zugang) Zugriff(r *http.Request) Zugriff {
 func (z *Zugang) bauen(r *http.Request) Zugriff {
 	rolle, demo, hatSitzung := z.sitzungen.Rolle(r)
 	zg := Zugriff{Rolle: rolle, Vermieter: rolle == RolleVermieter, Demo: demo, HatSitzung: hatSitzung}
+	if w, ok := z.sitzungen.(wohnungSitzungen); ok {
+		zg.Wohnung = w.Wohnung(r)
+	}
 	if !zg.Vermieter {
 		zg.lade = &matrixLauf{m: z.matrix, ctx: r.Context()}
 	}
-	zg.KannAblesungenAnsehen = zg.Darf(store.RechtAblesungenAnsehen)
-	zg.KannAblesungAnlegen = zg.Darf(store.RechtAblesungAnlegen)
-	zg.KannFixkostenAnsehen = zg.Darf(store.RechtFixkostenAnsehen)
-	zg.KannSonderkostenAnsehen = zg.Darf(store.RechtSonderkostenAnsehen)
-	zg.KannSonderkostenErfassen = zg.Darf(store.RechtSonderkostenErfassen)
-	zg.KannStammdatenAnsehen = zg.Darf(store.RechtStammdatenAnsehen)
+	zg.KannAblesungenAnsehen = zg.Darf(store.RechtAblesungenAnsehen, 0)
+	zg.KannAblesungAnlegen = zg.Darf(store.RechtAblesungAnlegen, 0)
+	zg.KannFixkostenAnsehen = zg.Darf(store.RechtFixkostenAnsehen, 0)
+	zg.KannSonderkostenAnsehen = zg.Darf(store.RechtSonderkostenAnsehen, 0)
+	zg.KannSonderkostenErfassen = zg.Darf(store.RechtSonderkostenErfassen, 0)
+	zg.KannStammdatenAnsehen = zg.Darf(store.RechtStammdatenAnsehen, 0)
 	return zg
 }
 
@@ -252,15 +282,27 @@ func (z *Zugang) bauen(r *http.Request) Zugriff {
 // Mieter (resolveSession); without a Vermieter password everyone is Vermieter
 // (Ticket #112).
 func (a auth) Rolle(r *http.Request) (rolle store.Rolle, demo, hatSitzung bool) {
-	kind := a.resolveSession(r)
-	demo, hatSitzung = kind == sitzungDemo, kind != sitzungKeine
+	kind, _ := a.resolveSession(r)
+	demo, hatSitzung = kind == sitzungDemo || kind == sitzungDemoMieter, kind != sitzungKeine
 	switch {
+	case kind == sitzungDemoMieter:
+		return store.RolleMieter, demo, hatSitzung
 	case kind == sitzungDemo, kind == sitzungVermieter, a.vermieter == "":
 		return RolleVermieter, demo, hatSitzung
 	case kind == sitzungMieter:
 		return store.RolleMieter, demo, hatSitzung
 	}
 	return store.RolleNichtAngemeldet, demo, hatSitzung
+}
+
+// Wohnung returns the apartment ID of the Mieter login of r, 0 for the Gast,
+// the Vermieter and the Demo Vermieter:in.
+func (a auth) Wohnung(r *http.Request) int64 {
+	kind, n := a.resolveSession(r)
+	if kind != sitzungMieter && kind != sitzungDemoMieter {
+		return 0
+	}
+	return int64(n)
 }
 
 // Gate gates next behind a. Without it a Mieter gets the page "Nur für den

@@ -51,7 +51,7 @@ func seedDemoStammdaten(db *sql.DB) error {
 		Flags:                   StammdatenFlags{StromWeiterberechnen: true, WallboxWeiterberechnen: true},
 		HeizungWaermeGewichtung: 0.7,
 		Wohnungen: map[int64]WohnungDetails{
-			1: {MieterName: "Max Mustermann", MieterAnschrift: "Beispielweg 1\n12345 Musterstadt", Status: StatusEigennutzung},
+			1: {MieterName: "Max Mustermann", MieterAnschrift: "Beispielweg 1\n12345 Musterstadt", Status: StatusVermietet},
 			2: {MieterName: "Erika Beispiel", MieterAnschrift: "Beispielweg 1, Wohnung 2\n12345 Musterstadt", Status: StatusVermietet},
 		},
 		Haus: HausDetails{
@@ -221,6 +221,8 @@ func ResetDemoData(db *sql.DB, now time.Time) error {
 		`DELETE FROM nebenkosten_abschlaege`,
 		`DELETE FROM mieten`,
 		`DELETE FROM sonderkosten`,
+		// The Berechtigungen: no row means the Standard-Matrix (#549).
+		`DELETE FROM berechtigungen`,
 		`DELETE FROM periods`,
 		`DELETE FROM fixkosten_eingaben`,
 	} {

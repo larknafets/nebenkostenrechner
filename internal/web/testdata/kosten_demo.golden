@@ -41,7 +41,7 @@ Abrechnung 2023 Wohnung 1:
       FlurstueckGroesse: 460.00
       MieterName: "Max Mustermann"
       MieterAnschrift: "Beispielweg 1\n12345 Musterstadt"
-      Status: "eigennutzung"
+      Status: "vermietet"
       MieterSeit: ""
     Zeitraum:
       Jahr: 2023
@@ -692,7 +692,7 @@ Abrechnung 2023 Wohnung 1:
         FlurstueckGroesse: 460.00
         MieterName: "Max Mustermann"
         MieterAnschrift: "Beispielweg 1\n12345 Musterstadt"
-        Status: "eigennutzung"
+        Status: "vermietet"
         MieterSeit: ""
       [1]:
         ID: 2
@@ -1375,7 +1375,7 @@ Abrechnung 2023 Wohnung 2:
         FlurstueckGroesse: 460.00
         MieterName: "Max Mustermann"
         MieterAnschrift: "Beispielweg 1\n12345 Musterstadt"
-        Status: "eigennutzung"
+        Status: "vermietet"
         MieterSeit: ""
       [1]:
         ID: 2
@@ -1407,7 +1407,7 @@ Abrechnung 2024 Wohnung 1:
       FlurstueckGroesse: 460.00
       MieterName: "Max Mustermann"
       MieterAnschrift: "Beispielweg 1\n12345 Musterstadt"
-      Status: "eigennutzung"
+      Status: "vermietet"
       MieterSeit: ""
     Zeitraum:
       Jahr: 2024
@@ -2550,7 +2550,7 @@ Abrechnung 2024 Wohnung 1:
         FlurstueckGroesse: 460.00
         MieterName: "Max Mustermann"
         MieterAnschrift: "Beispielweg 1\n12345 Musterstadt"
-        Status: "eigennutzung"
+        Status: "vermietet"
         MieterSeit: ""
       [1]:
         ID: 2
@@ -3725,7 +3725,7 @@ Abrechnung 2024 Wohnung 2:
         FlurstueckGroesse: 460.00
         MieterName: "Max Mustermann"
         MieterAnschrift: "Beispielweg 1\n12345 Musterstadt"
-        Status: "eigennutzung"
+        Status: "vermietet"
         MieterSeit: ""
       [1]:
         ID: 2
@@ -3757,7 +3757,7 @@ Abrechnung 2025 Wohnung 1:
       FlurstueckGroesse: 460.00
       MieterName: "Max Mustermann"
       MieterAnschrift: "Beispielweg 1\n12345 Musterstadt"
-      Status: "eigennutzung"
+      Status: "vermietet"
       MieterSeit: ""
     Zeitraum:
       Jahr: 2025
@@ -5032,7 +5032,7 @@ Abrechnung 2025 Wohnung 1:
         FlurstueckGroesse: 460.00
         MieterName: "Max Mustermann"
         MieterAnschrift: "Beispielweg 1\n12345 Musterstadt"
-        Status: "eigennutzung"
+        Status: "vermietet"
         MieterSeit: ""
       [1]:
         ID: 2
@@ -6339,7 +6339,7 @@ Abrechnung 2025 Wohnung 2:
         FlurstueckGroesse: 460.00
         MieterName: "Max Mustermann"
         MieterAnschrift: "Beispielweg 1\n12345 Musterstadt"
-        Status: "eigennutzung"
+        Status: "vermietet"
         MieterSeit: ""
       [1]:
         ID: 2
@@ -6434,7 +6434,7 @@ Dashboard:
       FlurstueckGroesse: 460.00
       MieterName: "Max Mustermann"
       MieterAnschrift: "Beispielweg 1\n12345 Musterstadt"
-      Status: "eigennutzung"
+      Status: "vermietet"
       MieterSeit: ""
     [1]:
       ID: 2

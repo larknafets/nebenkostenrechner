@@ -101,9 +101,11 @@ CREATE TABLE IF NOT EXISTS mieten (
     UNIQUE(fixkosten_eingabe_id, apartment_id)
 );
 
--- Berechtigungen (ADR 0003): which rights the roles "nicht_angemeldet" and
--- "mieter" have. Only rows the Vermieter saved exist, a missing row means the
--- default of the right (see Rechte in berechtigungen.go).
+-- Berechtigungen (ADR 0003): which rights the cells of the matrix have. rolle
+-- holds the cell: "nicht_angemeldet", "angemeldet_eigene", "angemeldet_fremde"
+-- (#549); rows of the old role "mieter" stay but are not read. Only rows the
+-- Vermieter saved exist, a missing row means the default of the right (see
+-- Rechte in berechtigungen.go).
 CREATE TABLE IF NOT EXISTS berechtigungen (
     recht   TEXT NOT NULL,
     rolle   TEXT NOT NULL,

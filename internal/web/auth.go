@@ -20,12 +20,14 @@ import (
 )
 
 const (
-	// sessionCookieName is the cookie of the Vermieter session, mieterSessionCookieName
-	// the one of the Mieter session (ADR 0003): one cookie per role, each signed
-	// with the password of that role.
-	sessionCookieName       = "nk_session"
-	mieterSessionCookieName = "nk_session_mieter"
-	sessionTTL              = 30 * 24 * time.Hour
+	// sessionCookieName is the cookie of the Vermieter session (ADR 0003).
+	// Each Wohnung has its own Mieter cookie (wohnungCookieName), signed with a
+	// key derived from the password of that Wohnung.
+	sessionCookieName = "nk_session"
+	sessionTTL        = 30 * 24 * time.Hour
+
+	// anzahlWohnungen is the number of Wohnungen with a Mieter login.
+	anzahlWohnungen = 2
 
 	// demoSessionCookieName marks a visitor's session as a demo session
 	// (Issue #120) - a separate cookie from the real ones, so the real
@@ -40,88 +42,187 @@ const (
 	// mechanism so a visitor can't forge/tamper the marker.
 	demoSessionSecret = "nebenkostenrechner-demo-session"
 
-	// The values of the login form's "rolle" select (ADR 0003).
-	rolleFormMieter    = "mieter"
+	// The values of the login form's "rolle" select (ADR 0003). The Mieter
+	// values are built by rolleFormWohnung ("mieter_wohnung1", ...).
 	rolleFormVermieter = "vermieter"
 	rolleFormDemo      = "demo"
 )
 
-// ladeKennwoerter reads the two optional passwords (ADR 0003):
-// VERMIETER_PASSWORD and MIETER_PASSWORD from the environment (Docker/.env),
-// falling back per password to the Home Assistant Supervisor API when unset -
-// Supervisor does not map addon options onto container env vars itself, and
-// this app's distroless image has no shell for the usual bashio/run.sh
-// workaround (see larknafets/ha-addons#3). The Supervisor call needs no
-// filesystem access (an earlier read of /data/options.json failed with
-// "permission denied" for the nonroot container user). Read once at startup,
-// like DB_PATH/LISTEN_ADDR.
+// rolleFormDemoWohnung is the value of the login form's "rolle" select for
+// the demo Mieter of Wohnung n (1-based): "demo_mieter_wohnung1", ...
+func rolleFormDemoWohnung(n int) string { return "demo_" + rolleFormWohnung(n) }
+
+// demoWohnungKind is the demo session of the demo Mieter of Wohnung n. Like
+// demoKind it has a fixed key (the demo login needs no password), a cookie
+// of its own per Wohnung.
+func demoWohnungKind(n int) sessionKind {
+	return sessionKind{
+		cookieName: "nk_demo_session_mieter_wohnung" + strconv.Itoa(n),
+		secret:     demoSessionSecret + "-" + rolleFormWohnung(n),
+	}
+}
+
+// demoWohnungAusForm returns the Wohnung a demo "rolle" form value names.
+func demoWohnungAusForm(rolle string) (n int, ok bool) {
+	for n := 1; n <= anzahlWohnungen; n++ {
+		if rolle == rolleFormDemoWohnung(n) {
+			return n, true
+		}
+	}
+	return 0, false
+}
+
+// clearDemoWohnungen drops the demo cookies of every Wohnung except keep (0: all).
+func clearDemoWohnungen(w http.ResponseWriter, keep int) {
+	for n := 1; n <= anzahlWohnungen; n++ {
+		if n != keep {
+			demoWohnungKind(n).clear(w)
+		}
+	}
+}
+
+// rolleFormWohnung is the value of the login form's "rolle" select for the
+// Mieter of Wohnung n (1-based).
+func rolleFormWohnung(n int) string { return "mieter_wohnung" + strconv.Itoa(n) }
+
+// wohnungCookieName is the session cookie of the Mieter of Wohnung n.
+func wohnungCookieName(n int) string { return "nk_session_mieter_wohnung" + strconv.Itoa(n) }
+
+// wohnungAusForm returns the Wohnung a "rolle" form value names.
+func wohnungAusForm(rolle string) (n int, ok bool) {
+	for n := 1; n <= anzahlWohnungen; n++ {
+		if rolle == rolleFormWohnung(n) {
+			return n, true
+		}
+	}
+	return 0, false
+}
+
+// ladeKennwoerter reads the optional passwords (ADR 0003): VERMIETER_PASSWORD
+// and one MIETER_WOHNUNG<n>_PASSWORD per Wohnung from the environment
+// (Docker/.env), falling back per password to the Home Assistant Supervisor
+// API when unset - Supervisor does not map addon options onto container env
+// vars itself, and this app's distroless image has no shell for the usual
+// bashio/run.sh workaround (see larknafets/ha-addons#3). The Supervisor call
+// needs no filesystem access (an earlier read of /data/options.json failed
+// with "permission denied" for the nonroot container user). Read once at
+// startup, like DB_PATH/LISTEN_ADDR.
 //
 // Empty vermieter means the login system stays disabled - everything
-// visible, everyone is Vermieter. A Mieter password without a Vermieter
-// password is ignored (it would make everyone Vermieter anyway).
-func ladeKennwoerter() (vermieter, mieter string) {
+// visible, everyone is Vermieter. Wohnung passwords without a Vermieter
+// password are ignored (they would make everyone Vermieter anyway). The old
+// house-wide MIETER_PASSWORD / mieter_password is not read any more, a log
+// line names the new variables.
+func ladeKennwoerter() (vermieter string, mieter [anzahlWohnungen]string) {
 	vermieter = os.Getenv("VERMIETER_PASSWORD")
-	mieter = os.Getenv("MIETER_PASSWORD")
+	for i := range mieter {
+		mieter[i] = os.Getenv("MIETER_WOHNUNG" + strconv.Itoa(i+1) + "_PASSWORD")
+	}
+	altMieter := os.Getenv("MIETER_PASSWORD") != ""
 	if os.Getenv("LOGIN_PASSWORD") != "" && vermieter == "" {
 		log.Print("login: LOGIN_PASSWORD wird nicht mehr gelesen, das Kennwort der Vermieter:innen heisst jetzt VERMIETER_PASSWORD - die App ist ohne dieses Kennwort offen")
 	}
-	if token := os.Getenv("SUPERVISOR_TOKEN"); token != "" && (vermieter == "" || mieter == "") {
-		v, m, err := fetchSupervisorKennwoerter(token)
+	if token := os.Getenv("SUPERVISOR_TOKEN"); token != "" {
+		o, err := fetchSupervisorKennwoerter(token)
 		if err != nil {
 			log.Printf("login: Supervisor API call failed (%v) - passwords stay empty", err)
 		} else {
 			if vermieter == "" {
-				vermieter = v
+				vermieter = o.Vermieter
 			}
-			if mieter == "" {
-				mieter = m
+			for i := range mieter {
+				if mieter[i] == "" {
+					mieter[i] = o.Wohnung[i]
+				}
+			}
+			altMieter = altMieter || o.AltMieter != ""
+		}
+	}
+	if altMieter {
+		log.Print("login: MIETER_PASSWORD und mieter_password werden nicht mehr gelesen, jede Wohnung hat ein eigenes Kennwort: MIETER_WOHNUNG1_PASSWORD und MIETER_WOHNUNG2_PASSWORD (Add-on: mieter_wohnung1_password, mieter_wohnung2_password)")
+	}
+	if vermieter == "" {
+		for i := range mieter {
+			if mieter[i] != "" {
+				log.Printf("login: MIETER_WOHNUNG%d_PASSWORD ohne VERMIETER_PASSWORD wird ignoriert, die App bleibt offen", i+1)
+				mieter[i] = ""
 			}
 		}
 	}
-	if mieter != "" && vermieter == "" {
-		log.Print("login: MIETER_PASSWORD ohne VERMIETER_PASSWORD wird ignoriert, die App bleibt offen")
-		mieter = ""
+	// Equal passwords are allowed, the password is only checked against the
+	// selected role. The log names the roles, never the password.
+	if vermieter != "" {
+		for i := range mieter {
+			if mieter[i] == "" {
+				continue
+			}
+			if mieter[i] == vermieter {
+				log.Printf("login: das Kennwort der Wohnung %d ist gleich dem der Vermieter:innen, empfohlen ist ein eigenes Kennwort je Rolle", i+1)
+			}
+			for k := i + 1; k < len(mieter); k++ {
+				if mieter[k] == mieter[i] {
+					log.Printf("login: die Kennwörter der Wohnungen %d und %d sind gleich, empfohlen ist ein eigenes Kennwort je Rolle", i+1, k+1)
+				}
+			}
+		}
 	}
-	log.Printf("login: Kennwort der Vermieter:innen (Laenge %d), Kennwort der Mieter:innen (Laenge %d)", len(vermieter), len(mieter))
+	log.Printf("login: Kennwort der Vermieter:innen (Laenge %d), Kennwort Wohnung 1 (Laenge %d), Kennwort Wohnung 2 (Laenge %d)", len(vermieter), len(mieter[0]), len(mieter[1]))
 	return vermieter, mieter
+}
+
+// supervisorOptionen are the password options of the add-on as the
+// Supervisor reports them.
+type supervisorOptionen struct {
+	Vermieter string
+	Wohnung   [anzahlWohnungen]string
+	// AltMieter is the removed house-wide option "mieter_password", only read
+	// to warn about it.
+	AltMieter string
 }
 
 // fetchSupervisorKennwoerter calls the Supervisor's internal
 // "/addons/self/info" API (only reachable from inside the addon container,
 // requires "hassio_api: true" in config.yaml) and extracts the currently
-// configured "vermieter_password" and "mieter_password" options. The options
-// object in this response is the addon's own, unredacted configuration -
-// unlike the equivalent "/addons/<slug>/info" call from outside, which
-// redacts it.
-func fetchSupervisorKennwoerter(token string) (vermieter, mieter string, err error) {
+// configured password options. The options object in this response is the
+// addon's own, unredacted configuration - unlike the equivalent
+// "/addons/<slug>/info" call from outside, which redacts it.
+func fetchSupervisorKennwoerter(token string) (supervisorOptionen, error) {
+	var out supervisorOptionen
 	req, err := http.NewRequest(http.MethodGet, "http://supervisor/addons/self/info", nil)
 	if err != nil {
-		return "", "", err
+		return out, err
 	}
 	req.Header.Set("Authorization", "Bearer "+token)
 
 	client := &http.Client{Timeout: 5 * time.Second}
 	resp, err := client.Do(req)
 	if err != nil {
-		return "", "", err
+		return out, err
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return "", "", fmt.Errorf("unexpected status %d", resp.StatusCode)
+		return out, fmt.Errorf("unexpected status %d", resp.StatusCode)
 	}
 
 	var body struct {
 		Data struct {
 			Options struct {
 				VermieterPassword string `json:"vermieter_password"`
+				Wohnung1Password  string `json:"mieter_wohnung1_password"`
+				Wohnung2Password  string `json:"mieter_wohnung2_password"`
 				MieterPassword    string `json:"mieter_password"`
 			} `json:"options"`
 		} `json:"data"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
-		return "", "", err
+		return out, err
 	}
-	return body.Data.Options.VermieterPassword, body.Data.Options.MieterPassword, nil
+	o := body.Data.Options
+	return supervisorOptionen{
+		Vermieter: o.VermieterPassword,
+		Wohnung:   [anzahlWohnungen]string{o.Wohnung1Password, o.Wohnung2Password},
+		AltMieter: o.MieterPassword,
+	}, nil
 }
 
 // signSession returns a session cookie value valid until expiry:
@@ -169,16 +270,31 @@ type sessionKind struct {
 // implementation decision).
 var demoKind = sessionKind{cookieName: demoSessionCookieName, secret: demoSessionSecret}
 
-// vermieterKind and mieterKind are the real logins' cookie/secret pairs for
-// this auth instance - the secret is the password of the role, so an empty
-// password's "login disabled" meaning is still entirely the caller's concern,
-// not sessionKind's.
+// vermieterKind and wohnungKind are the real logins' cookie/secret pairs for
+// this auth instance - the secret derives from the password of the role, so
+// an empty password's "login disabled" meaning is still entirely the
+// caller's concern, not sessionKind's.
 func (a auth) vermieterKind() sessionKind {
 	return sessionKind{cookieName: sessionCookieName, secret: a.vermieter}
 }
 
-func (a auth) mieterKind() sessionKind {
-	return sessionKind{cookieName: mieterSessionCookieName, secret: a.mieter}
+// wohnungKind is the pair of the Mieter of Wohnung n (1-based). The signing
+// key is an HMAC of the password over the Kennung of the Wohnung, so a
+// cookie of one Wohnung never verifies for the other, even with equal
+// passwords.
+func (a auth) wohnungKind(n int) sessionKind {
+	mac := hmac.New(sha256.New, []byte(a.mieter[n-1]))
+	mac.Write([]byte(rolleFormWohnung(n)))
+	return sessionKind{cookieName: wohnungCookieName(n), secret: hex.EncodeToString(mac.Sum(nil))}
+}
+
+// clearWohnungen logs the visitor out of every Wohnung except keep (0: all).
+func (a auth) clearWohnungen(w http.ResponseWriter, keep int) {
+	for n := 1; n <= anzahlWohnungen; n++ {
+		if n != keep {
+			a.wohnungKind(n).clear(w)
+		}
+	}
 }
 
 // active reports whether r carries a valid, unexpired cookie for this kind.
@@ -221,40 +337,73 @@ func (k sessionKind) clear(w http.ResponseWriter) {
 	})
 }
 
-// isDemoSession reports whether r carries a valid demo session cookie -
-// independent of the passwords. Kept as its own entry point (rather than
+// isDemoSession reports whether r carries a valid demo session cookie (Demo
+// Vermieter:in or a demo Mieter:in) - independent of the passwords. Kept as its own entry point (rather than
 // folded into resolveSession) since selectDB (dbcontext.go) needs exactly
 // this, with no passwords in scope and no interest in real-session precedence.
 func isDemoSession(r *http.Request) bool {
-	return demoKind.active(r)
+	if demoKind.active(r) {
+		return true
+	}
+	for n := 1; n <= anzahlWohnungen; n++ {
+		if demoWohnungKind(n).active(r) {
+			return true
+		}
+	}
+	return false
 }
 
 // Session kinds as resolveSession reports them.
 const (
-	sitzungDemo      = "demo"
-	sitzungVermieter = "vermieter"
-	sitzungMieter    = "mieter"
-	sitzungKeine     = "none"
+	sitzungDemo       = "demo"
+	sitzungDemoMieter = "demo_mieter"
+	sitzungVermieter  = "vermieter"
+	sitzungMieter     = "mieter"
+	sitzungKeine      = "none"
 )
 
-// mieterAktiv reports whether the Mieter login exists: it needs its own
-// password and a Vermieter password (without one everyone is Vermieter).
+// wohnungAktiv reports whether the Mieter login of Wohnung n exists: it needs
+// its own password and a Vermieter password (without one everyone is
+// Vermieter).
+func (a auth) wohnungAktiv(n int) bool {
+	return a.vermieter != "" && a.mieter[n-1] != ""
+}
+
+// mieterAktiv reports whether any Mieter login exists.
 func (a auth) mieterAktiv() bool {
-	return a.vermieter != "" && a.mieter != ""
+	for n := 1; n <= anzahlWohnungen; n++ {
+		if a.wohnungAktiv(n) {
+			return true
+		}
+	}
+	return false
 }
 
 // resolveSession is the one place session precedence is decided: demo wins
-// when several cookies happen to be valid at once, then Vermieter, then Mieter.
-func (a auth) resolveSession(r *http.Request) string {
+// when several cookies happen to be valid at once (Demo Vermieter:in, then the
+// demo Mieter:in of the lower Wohnung), then Vermieter, then Mieter (the lower
+// Wohnung first). For a Mieter or demo Mieter session it also returns the
+// Wohnung (1-based), otherwise 0.
+func (a auth) resolveSession(r *http.Request) (kind string, wohnung int) {
 	switch {
 	case demoKind.active(r):
-		return sitzungDemo
-	case a.vermieter != "" && a.vermieterKind().active(r):
-		return sitzungVermieter
-	case a.mieterAktiv() && a.mieterKind().active(r):
-		return sitzungMieter
+		return sitzungDemo, 0
 	}
-	return sitzungKeine
+	for n := 1; n <= anzahlWohnungen; n++ {
+		if demoWohnungKind(n).active(r) {
+			return sitzungDemoMieter, n
+		}
+	}
+	switch {
+	case a.vermieter != "" && a.vermieterKind().active(r):
+		return sitzungVermieter, 0
+	}
+	for n := 1; n <= anzahlWohnungen; n++ {
+		if a.wohnungAktiv(n) && a.wohnungKind(n).active(r) {
+			return sitzungMieter, n
+		}
+	}
+	return sitzungKeine, 0
 }
 
 // loginOption is one entry of the login form's "Anmelden als" select.
@@ -263,26 +412,33 @@ type loginOption struct {
 	Label string
 }
 
-// loginOptionen lists the roles one can log in as: Vermieter and Mieter only
-// when their password is set, Demo always. The first entry is preselected.
+// loginOptionen lists the roles one can log in as: the Mieter of a Wohnung and
+// the Vermieter only when their password is set, Demo always. The first entry
+// is preselected.
 func (a auth) loginOptionen() []loginOption {
 	var out []loginOption
-	if a.mieterAktiv() {
-		out = append(out, loginOption{rolleFormMieter, "Mieter:in"})
+	for n := 1; n <= anzahlWohnungen; n++ {
+		if a.wohnungAktiv(n) {
+			out = append(out, loginOption{rolleFormWohnung(n), "Mieter:in Wohnung " + strconv.Itoa(n)})
+		}
 	}
 	if a.vermieter != "" {
 		out = append(out, loginOption{rolleFormVermieter, "Vermieter:in"})
 	}
-	return append(out, loginOption{rolleFormDemo, "Demo"})
+	out = append(out, loginOption{rolleFormDemo, "Demo Vermieter:in"})
+	for n := 1; n <= anzahlWohnungen; n++ {
+		out = append(out, loginOption{rolleFormDemoWohnung(n), "Demo Mieter:in Wohnung " + strconv.Itoa(n)})
+	}
+	return out
 }
 
-// auth bundles what logging in and out needs: the two configured passwords
-// and the demo database (needed to reset it on a successful demo login). It
+// auth bundles what logging in and out needs: the configured passwords (mieter
+// by Wohnung, index n-1) and the demo database (needed to reset it on a successful demo login). It
 // is also the cookie adapter of Sitzungen (see Rolle), Zugang answers every
 // question about access.
 type auth struct {
 	vermieter string
-	mieter    string
+	mieter    [anzahlWohnungen]string
 	demoDB    *sql.DB
 	limit     *loginLimit // nil: no throttling (tests)
 }
@@ -334,7 +490,7 @@ func loginRedirectTarget(r *http.Request) string {
 }
 
 // HandleLogin logs in as the role the form's "rolle" select names (ADR 0003):
-// Mieter and Vermieter check the password of that role, Demo needs none.
+// the Mieter of a Wohnung and the Vermieter check the password of that role, Demo needs none.
 func (a auth) HandleLogin() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if err := r.ParseForm(); err != nil {
@@ -342,14 +498,19 @@ func (a auth) HandleLogin() http.HandlerFunc {
 			return
 		}
 		rolle := r.FormValue("rolle")
-		if rolle != rolleFormDemo {
-			if gesperrt, _ := a.limit.gesperrt(); gesperrt {
+		// Every password attempt is counted before the password is checked
+		// (parallel safe); a success takes back exactly its own attempt.
+		erfolg := func() {}
+		_, demoMieter := demoWohnungAusForm(rolle)
+		if rolle != rolleFormDemo && !demoMieter {
+			gesperrt, _, zurueck := a.limit.versuch()
+			if gesperrt {
 				redirectToLoginOverlay(w, r, r.FormValue("next"), rolle, "gesperrt")
 				return
 			}
+			erfolg = zurueck
 		}
 		fehler := func() {
-			a.limit.fehlversuch()
 			redirectToLoginOverlay(w, r, r.FormValue("next"), rolle, "fehler")
 		}
 		passt := func(want string) bool {
@@ -372,7 +533,8 @@ func (a auth) HandleLogin() http.HandlerFunc {
 			// around: a clean login switch cleans up all sides instead of
 			// relying solely on the precedence in resolveSession.
 			a.vermieterKind().clear(w)
-			a.mieterKind().clear(w)
+			a.clearWohnungen(w, 0)
+			clearDemoWohnungen(w, 0)
 			demoKind.set(w)
 		case rolleFormVermieter:
 			if a.vermieter == "" {
@@ -386,20 +548,35 @@ func (a auth) HandleLogin() http.HandlerFunc {
 			// Symmetric to the demo branch: no other session may override a
 			// fresh login.
 			demoKind.clear(w)
-			a.mieterKind().clear(w)
+			clearDemoWohnungen(w, 0)
+			a.clearWohnungen(w, 0)
 			a.vermieterKind().set(w)
-		case rolleFormMieter:
-			if !a.mieterAktiv() || !passt(a.mieter) {
+		case rolleFormDemoWohnung(1), rolleFormDemoWohnung(2):
+			// A demo Mieter:in needs no password and does not reset the demo
+			// data, so a Matrix just changed in the demo stays in effect.
+			// One browser has exactly one role: every other cookie goes.
+			n, _ := demoWohnungAusForm(rolle)
+			a.vermieterKind().clear(w)
+			a.clearWohnungen(w, 0)
+			demoKind.clear(w)
+			clearDemoWohnungen(w, n)
+			demoWohnungKind(n).set(w)
+		default:
+			// Wohnung without password and unknown value answer like a wrong
+			// password.
+			n, ok := wohnungAusForm(rolle)
+			if !ok || !a.wohnungAktiv(n) || !passt(a.mieter[n-1]) {
 				fehler()
 				return
 			}
+			// One browser has exactly one role: every other cookie goes.
 			demoKind.clear(w)
+			clearDemoWohnungen(w, 0)
 			a.vermieterKind().clear(w)
-			a.mieterKind().set(w)
-		default:
-			fehler()
-			return
+			a.clearWohnungen(w, n)
+			a.wohnungKind(n).set(w)
 		}
+		erfolg()
 		http.Redirect(w, r, loginRedirectTarget(r), http.StatusFound)
 	}
 }
@@ -407,8 +584,9 @@ func (a auth) HandleLogin() http.HandlerFunc {
 func (a auth) HandleLogout() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		a.vermieterKind().clear(w)
-		a.mieterKind().clear(w)
+		a.clearWohnungen(w, 0)
 		demoKind.clear(w)
+		clearDemoWohnungen(w, 0)
 		http.Redirect(w, r, loginRedirectTarget(r), http.StatusFound)
 	}
 }

@@ -91,7 +91,7 @@ _Avoid_: Anonym (heißt Nicht angemeldet), Benutzer, Konto
 Die Rolle einer Person ohne Anmeldung (früher "Anonym"). Sie sieht nur, was für sie freigegeben ist, und darf nur, was für sie freigegeben ist. Fehlt ein Recht, führt die Seite ins Anmelde-Overlay.
 
 **Recht (Berechtigung)**:
-Etwas, das die Rollen Nicht angemeldet und Mieter:in nur mit gesetztem Häkchen sehen oder tun dürfen, zum Beispiel "Wohnung 1 ansehen" oder "Ablesung anlegen". Die Häkchen stehen auf der Stammdatenseite, nur die Vermieter:innen ändern sie.
+Etwas, das die Rollen Nicht angemeldet und Mieter:in nur mit gesetztem Häkchen sehen oder tun dürfen, zum Beispiel "Wohnung 1 ansehen" oder "Ablesung anlegen". Die Häkchen stehen in der Matrix auf der Stammdatenseite (Spalten "Nicht angemeldet" und "Angemeldet", dort "eigene Wohnung" und "fremde Wohnung"), nur die Vermieter:innen ändern sie. Siehe **Haus-Recht** und **Wohnungs-Recht**.
 Was dort kein Häkchen hat (Fixkosten ändern, Abrechnung, Berechtigungen ändern, ...), ist den Vermieter:innen fest vorbehalten. Die Vermieter:innen haben immer jedes Recht.
 _Avoid_: Freigabe, Rolle (die Rolle ist, wer jemand ist, das Recht, was er darf)
 
@@ -100,8 +100,18 @@ Die Anmeldung als Vermieter:in mit dem Kennwort der Vermieter:innen (früher "Lo
 Dasselbe Kennwort gilt für das ganze Haus.
 
 **Login für Mieter:innen**:
-Die Anmeldung als Mieter:in mit dem Kennwort der Mieter:innen, ein Login für das ganze Haus (nicht je Wohnung). Ihn gibt es nur, wenn beide Kennwörter (Mieter:innen und Vermieter:innen) gesetzt sind.
+Die Anmeldung als Mieter:in einer Wohnung mit dem Kennwort dieser Wohnung (`MIETER_WOHNUNG1_PASSWORD`, `MIETER_WOHNUNG2_PASSWORD`). Jedes Login gehört zu genau einer Wohnung, ein Haus-Login gibt es nicht mehr. Es gibt ihn nur, wenn das Kennwort der Wohnung und das der Vermieter:innen gesetzt sind.
 Nicht zu verwechseln mit den **Angaben zu den Mieter:innen** (Name, Anschrift je Wohnung, siehe Wohnungsstatus).
+
+**Mieter:in Wohnung N**:
+Die Rolle einer Person, die sich mit dem Kennwort von Wohnung 1 oder Wohnung 2 angemeldet hat. Ihre **eigene Wohnung** ist die Wohnung des Logins, die andere ist die **fremde Wohnung**. Ein Browser hat immer genau eine Rolle.
+_Avoid_: Mieter:in (ohne Wohnung), Haus-Login
+
+**Haus-Recht**:
+Ein Recht ohne Bezug zu einer Wohnung (Wärmepumpe, Wallboxen, PV-Anlage, Ablesungen, Stammdaten, Fixkosten ansehen, Sonderkosten). Die Matrix hat zwei Zellen: Nicht angemeldet und ein Häkchen für alle Angemeldeten, die Unterspalte "fremde Wohnung" ist ein Strich.
+
+**Wohnungs-Recht**:
+Ein Recht, das an eine Wohnung hängt (Wohnung 1, Wohnung 2, Miete). Die Matrix hat drei Zellen: Nicht angemeldet, Angemeldet mit eigener Wohnung, Angemeldet mit fremder Wohnung. Welche gilt, hängt von der Beziehung der Rolle zur Wohnung des Gegenstands ab.
 
 ## Heizung & Warmwasser
 

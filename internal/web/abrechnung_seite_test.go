@@ -69,6 +69,8 @@ func demoMux(t *testing.T) *http.ServeMux {
 	if err := store.SeedDemoData(db, time.Date(2026, time.October, 15, 0, 0, 0, 0, time.UTC)); err != nil {
 		t.Fatalf("SeedDemoData: %v", err)
 	}
+	// The demo rents out both Wohnungen; these tests need the Eigennutzung path.
+	setStatus(t, db, 1, store.StatusEigennutzung)
 	return NewMux(db, openTestDB(t), "", "")
 }
 

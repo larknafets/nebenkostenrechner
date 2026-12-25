@@ -97,12 +97,16 @@ Die Image-Tags folgen den [Releases](https://github.com/larknafets/nebenkostenre
 | `DB_PATH` | `/data/nebenkosten.db` | Pfad zur SQLite-Datenbankdatei |
 | `LISTEN_ADDR` | `:8080` | Listen-Adresse des HTTP-Servers |
 | `VERMIETER_PASSWORD` | *(leer)* | Kennwort der Vermieter:innen. Leer = alles offen, alle sind Vermieter:innen. |
-| `MIETER_PASSWORD` | *(leer)* | Kennwort der Mieter:innen. Wirkt nur zusammen mit `VERMIETER_PASSWORD`. |
+| `MIETER_WOHNUNG1_PASSWORD` | *(leer)* | Kennwort der Mieter:in von Wohnung 1. Wirkt nur zusammen mit `VERMIETER_PASSWORD`. Ohne Kennwort fehlt die Wohnung in der Anmeldung. |
+| `MIETER_WOHNUNG2_PASSWORD` | *(leer)* | Kennwort der Mieter:in von Wohnung 2, sonst wie `MIETER_WOHNUNG1_PASSWORD`. |
 
 ### Anmeldung und Rollen
 
-"Anmelden" öffnet ein Overlay mit der Wahl der Rolle (**Mieter:in**, **Vermieter:in**, **Demo**) und einem Kennwort.
+Jede Wohnung hat ein eigenes Kennwort, ein Haus-Login gibt es nicht. `MIETER_PASSWORD` (Home Assistant: `mieter_password`) entfällt und wird nicht mehr gelesen, beim Start steht eine Warnung im Log. Bestehende Mieter:innen melden sich erst wieder an, wenn die Kennwörter je Wohnung gesetzt sind. Empfohlen ist ein eigenes Kennwort je Rolle.
+
+"Anmelden" öffnet ein Overlay mit der Wahl der Rolle (**Mieter:in Wohnung 1**, **Mieter:in Wohnung 2**, **Vermieter:in**, **Demo Vermieter:in**, **Demo Mieter:in Wohnung 1**, **Demo Mieter:in Wohnung 2**) und einem Kennwort.
 Die Vermieter:innen dürfen alles, was nicht angemeldete Personen und Mieter:innen sehen und tun dürfen, stellen sie auf der Stammdaten-Seite unter "Berechtigungen" ein.
+Die Tabelle hat die Spalten "Nicht angemeldet" und "Angemeldet" (eigene Wohnung, fremde Wohnung). Bei Wohnung 1, Wohnung 2 und Miete gilt für Mieter:innen, ob sie ihre eigene oder eine fremde Wohnung betrachten, bei den übrigen Rechten gilt ein Häkchen für alle Angemeldeten.
 Zu den Berechtigungen gehören auch "Sonderkosten ansehen" (die Seite) und "Sonderkosten erfassen" (neue Einträge anlegen), beide standardmäßig aus.
 Korrigieren, Löschen sowie CSV-Export und -Import der Sonderkosten bleiben den Vermieter:innen vorbehalten.
 Die App gehört nicht direkt ins Internet, sondern hinter Home Assistant Ingress oder ins Heimnetz.

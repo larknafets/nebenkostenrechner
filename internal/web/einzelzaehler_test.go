@@ -166,7 +166,7 @@ func TestParsePeriodInput_Einzelzaehler(t *testing.T) {
 func TestCreateAblesung_OhneEinzelzaehlerBleibtVollstaendig(t *testing.T) {
 	db := openTestDB(t)
 	w := httptest.NewRecorder()
-	handleCreateAblesung()(w, requestWithDB(formRequest(t, vollesFormular()), db))
+	handleCreateAblesung(newZugang("", nil))(w, requestWithDB(formRequest(t, vollesFormular()), db))
 	if w.Code != http.StatusFound {
 		t.Fatalf("status = %d, want 302 (body: %s)", w.Code, w.Body.String())
 	}
