@@ -48,6 +48,39 @@ const (
 	rolleFormDemo      = "demo"
 )
 
+// rolleFormDemoWohnung is the value of the login form's "rolle" select for
+// the demo Mieter of Wohnung n (1-based): "demo_mieter_wohnung1", ...
+func rolleFormDemoWohnung(n int) string { return "demo_" + rolleFormWohnung(n) }
+
+// demoWohnungKind is the demo session of the demo Mieter of Wohnung n. Like
+// demoKind it has a fixed key (the demo login needs no password), a cookie
+// of its own per Wohnung.
+func demoWohnungKind(n int) sessionKind {
+	return sessionKind{
+		cookieName: "nk_demo_session_mieter_wohnung" + strconv.Itoa(n),
+		secret:     "nebenkostenrechner-demo-session-" + rolleFormWohnung(n),
+	}
+}
+
+// demoWohnungAusForm returns the Wohnung a demo "rolle" form value names.
+func demoWohnungAusForm(rolle string) (n int, ok bool) {
+	for n := 1; n <= anzahlWohnungen; n++ {
+		if rolle == rolleFormDemoWohnung(n) {
+			return n, true
+		}
+	}
+	return 0, false
+}
+
+// clearDemoWohnungen drops the demo cookies of every Wohnung except keep (0: all).
+func clearDemoWohnungen(w http.ResponseWriter, keep int) {
+	for n := 1; n <= anzahlWohnungen; n++ {
+		if n != keep {
+			demoWohnungKind(n).clear(w)
+		}
+	}
+}
+
 // rolleFormWohnung is the value of the login form's "rolle" select for the
 // Mieter of Wohnung n (1-based).
 func rolleFormWohnung(n int) string { return "mieter_wohnung" + strconv.Itoa(n) }
@@ -304,20 +337,29 @@ func (k sessionKind) clear(w http.ResponseWriter) {
 	})
 }
 
-// isDemoSession reports whether r carries a valid demo session cookie -
-// independent of the passwords. Kept as its own entry point (rather than
+// isDemoSession reports whether r carries a valid demo session cookie (Demo
+// Vermieter:in or a demo Mieter:in) - independent of the passwords. Kept as its own entry point (rather than
 // folded into resolveSession) since selectDB (dbcontext.go) needs exactly
 // this, with no passwords in scope and no interest in real-session precedence.
 func isDemoSession(r *http.Request) bool {
-	return demoKind.active(r)
+	if demoKind.active(r) {
+		return true
+	}
+	for n := 1; n <= anzahlWohnungen; n++ {
+		if demoWohnungKind(n).active(r) {
+			return true
+		}
+	}
+	return false
 }
 
 // Session kinds as resolveSession reports them.
 const (
-	sitzungDemo      = "demo"
-	sitzungVermieter = "vermieter"
-	sitzungMieter    = "mieter"
-	sitzungKeine     = "none"
+	sitzungDemo       = "demo"
+	sitzungDemoMieter = "demo_mieter"
+	sitzungVermieter  = "vermieter"
+	sitzungMieter     = "mieter"
+	sitzungKeine      = "none"
 )
 
 // wohnungAktiv reports whether the Mieter login of Wohnung n exists: it needs
@@ -338,13 +380,21 @@ func (a auth) mieterAktiv() bool {
 }
 
 // resolveSession is the one place session precedence is decided: demo wins
-// when several cookies happen to be valid at once, then Vermieter, then
-// Mieter (the lower Wohnung first). For a Mieter session it also returns the
+// when several cookies happen to be valid at once (Demo Vermieter:in, then the
+// demo Mieter:in of the lower Wohnung), then Vermieter, then Mieter (the lower
+// Wohnung first). For a Mieter or demo Mieter session it also returns the
 // Wohnung (1-based), otherwise 0.
 func (a auth) resolveSession(r *http.Request) (kind string, wohnung int) {
 	switch {
 	case demoKind.active(r):
 		return sitzungDemo, 0
+	}
+	for n := 1; n <= anzahlWohnungen; n++ {
+		if demoWohnungKind(n).active(r) {
+			return sitzungDemoMieter, n
+		}
+	}
+	switch {
 	case a.vermieter != "" && a.vermieterKind().active(r):
 		return sitzungVermieter, 0
 	}
@@ -375,7 +425,11 @@ func (a auth) loginOptionen() []loginOption {
 	if a.vermieter != "" {
 		out = append(out, loginOption{rolleFormVermieter, "Vermieter:in"})
 	}
-	return append(out, loginOption{rolleFormDemo, "Demo"})
+	out = append(out, loginOption{rolleFormDemo, "Demo Vermieter:in"})
+	for n := 1; n <= anzahlWohnungen; n++ {
+		out = append(out, loginOption{rolleFormDemoWohnung(n), "Demo Mieter:in Wohnung " + strconv.Itoa(n)})
+	}
+	return out
 }
 
 // auth bundles what logging in and out needs: the configured passwords (mieter
@@ -447,7 +501,8 @@ func (a auth) HandleLogin() http.HandlerFunc {
 		// Every password attempt is counted before the password is checked
 		// (parallel safe); a success takes back exactly its own attempt.
 		erfolg := func() {}
-		if rolle != rolleFormDemo {
+		_, demoMieter := demoWohnungAusForm(rolle)
+		if rolle != rolleFormDemo && !demoMieter {
 			gesperrt, _, zurueck := a.limit.versuch()
 			if gesperrt {
 				redirectToLoginOverlay(w, r, r.FormValue("next"), rolle, "gesperrt")
@@ -479,6 +534,7 @@ func (a auth) HandleLogin() http.HandlerFunc {
 			// relying solely on the precedence in resolveSession.
 			a.vermieterKind().clear(w)
 			a.clearWohnungen(w, 0)
+			clearDemoWohnungen(w, 0)
 			demoKind.set(w)
 		case rolleFormVermieter:
 			if a.vermieter == "" {
@@ -492,8 +548,19 @@ func (a auth) HandleLogin() http.HandlerFunc {
 			// Symmetric to the demo branch: no other session may override a
 			// fresh login.
 			demoKind.clear(w)
+			clearDemoWohnungen(w, 0)
 			a.clearWohnungen(w, 0)
 			a.vermieterKind().set(w)
+		case rolleFormDemoWohnung(1), rolleFormDemoWohnung(2):
+			// A demo Mieter:in needs no password and does not reset the demo
+			// data, so a Matrix just changed in the demo stays in effect.
+			// One browser has exactly one role: every other cookie goes.
+			n, _ := demoWohnungAusForm(rolle)
+			a.vermieterKind().clear(w)
+			a.clearWohnungen(w, 0)
+			demoKind.clear(w)
+			clearDemoWohnungen(w, n)
+			demoWohnungKind(n).set(w)
 		default:
 			// Wohnung without password and unknown value answer like a wrong
 			// password.
@@ -504,6 +571,7 @@ func (a auth) HandleLogin() http.HandlerFunc {
 			}
 			// One browser has exactly one role: every other cookie goes.
 			demoKind.clear(w)
+			clearDemoWohnungen(w, 0)
 			a.vermieterKind().clear(w)
 			a.clearWohnungen(w, n)
 			a.wohnungKind(n).set(w)
