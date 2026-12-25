@@ -4,10 +4,10 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"math"
 	"net/http"
 	"strings"
 
+	"github.com/larknafets/nebenkostenrechner/internal/calc"
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
@@ -178,7 +178,7 @@ func validateEinmalzahlungVermietet(db *sql.DB, rows []fixkostenImportRow) error
 			if store.NewWohnungsregelnOhneHaus(a).Einmalzahlung() {
 				continue
 			}
-			if v := math.Round(row.input.Einmalzahlung[a.ID]*100) / 100; v != 0 {
+			if v := calc.Round2(row.input.Einmalzahlung[a.ID]); v != 0 {
 				return fmt.Errorf("Zeile %d: Einmalzahlung für %s ungleich 0, aber die Wohnung ist Eigennutzung: Die Stammdaten müssen zuerst wiederhergestellt werden, damit die Wohnung vermietet ist", row.line, a.Name)
 			}
 		}
