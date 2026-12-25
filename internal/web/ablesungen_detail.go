@@ -213,12 +213,12 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			// SiehtW1/SiehtW2: the viewer may see that apartment, its columns,
 			// rows and switches are in the page only then (#551).
 			SiehtW1, SiehtW2 bool
-			PVSumme       float64
-			Wasser        *calc.WasserErgebnis
-			Heizung       *calc.HeizungErgebnis
-			Einspeisung   *calc.EinspeisungErgebnis
-			KostenNote    string
-			MonatLabel    string
+			PVSumme          float64
+			Wasser           *calc.WasserErgebnis
+			Heizung          *calc.HeizungErgebnis
+			Einspeisung      *calc.EinspeisungErgebnis
+			KostenNote       string
+			MonatLabel       string
 			// FixkostenBanner is set right after saving an Ablesung whose
 			// Abrechnungsmonat lacks its Fixkosten (#366).
 			FixkostenBanner *fixkostenHinweis
