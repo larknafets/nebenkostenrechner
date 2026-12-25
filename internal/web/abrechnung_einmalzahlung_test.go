@@ -183,4 +183,8 @@ func TestAbrechnungSeite_UebertragNichtBerechenbarKeinErgebnis(t *testing.T) {
 		t.Errorf("Ergebnis oben = %q, want nicht berechenbar with the reason", got)
 	}
 	mustNotContain(t, body, "Bankverbindung", "Frist: Die Abrechnung muss", `betrag nachzahlung`, `betrag guthaben`)
+	// No cumulative balance is shown from the zero Übertrag (#562).
+	if !strings.Contains(body, `data-l="Saldo kumuliert">nicht berechenbar`) {
+		t.Error("Saldo kumuliert zeigt Zahlen trotz nicht berechenbarem Übertrag")
+	}
 }
