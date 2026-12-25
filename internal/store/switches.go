@@ -27,6 +27,9 @@ type Switch struct {
 	FormName string
 	// Label is the German label of the switch.
 	Label string
+	// WohnungID is the id of the apartment the switch belongs to. Pages show
+	// the switch only to a role that may see this apartment.
+	WohnungID int64
 	// Default is the value of a missing field, CSV cell or an Eingabe that
 	// predates the switch.
 	Default bool
@@ -45,13 +48,13 @@ func (s Switch) FixkostenDetail(f *FixkostenEingabeDetails) *bool { return s.fix
 var Switches = []Switch{
 	{
 		Name: "WallboxKomplettW1", Column: "wallbox_komplett_w1", CSVColumn: "wallbox_komplett_wohnung1",
-		FormName: "wallbox_komplett_w1", Label: "Wallboxen vollständig Wohnung 1",
+		FormName: "wallbox_komplett_w1", Label: "Wallboxen vollständig Wohnung 1", WohnungID: 1,
 		fixkostenInput:  func(in *FixkostenInput) *bool { return &in.WallboxKomplettW1 },
 		fixkostenDetail: func(f *FixkostenEingabeDetails) *bool { return &f.WallboxKomplettW1 },
 	},
 	{
 		Name: "PVGutschriftW1", Column: "pv_gutschrift_w1", CSVColumn: "pv_gutschrift_wohnung1",
-		FormName: "pv_gutschrift_w1", Label: "PV-Gutschrift Wohnung 1",
+		FormName: "pv_gutschrift_w1", Label: "PV-Gutschrift Wohnung 1", WohnungID: 1,
 		fixkostenInput:  func(in *FixkostenInput) *bool { return &in.PVGutschriftW1 },
 		fixkostenDetail: func(f *FixkostenEingabeDetails) *bool { return &f.PVGutschriftW1 },
 	},

@@ -11,8 +11,9 @@ import (
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
-// Tests for #281: the Fixkosten detail page shows the Miete of a rented
-// apartment, without any permission check (like the Nebenkostenabschlag).
+// Tests for #281 and #541: the Fixkosten detail page shows the Miete of a
+// rented apartment only with the right Miete, the row of an apartment only
+// with its Wohnungsrecht.
 
 func fixkostenDetailHTML(t *testing.T, db *sql.DB, a *Zugang, id int64) string {
 	t.Helper()
@@ -88,14 +89,103 @@ func TestFixkostenDetail_EigennutzungZelleLeer(t *testing.T) {
 	}
 }
 
-func TestFixkostenDetail_MieteOhneLoginSichtbar(t *testing.T) {
+// zugangMit is a Zugang for rolle that holds exactly rechte.
+func zugangMit(rolle store.Rolle, rechte ...store.Recht) *Zugang {
+	return NewZugang(festeRolle{rolle: rolle, sitz: rolle != store.RolleNichtAngemeldet}, matrixAus{b: berechtigtMit(rolle, rechte...)})
+}
+
+// Without the right Miete the amount stays out of the HTML, also for a
+// visitor who sees Wohnung 2 (the default of the Gast).
+func TestFixkostenDetail_MieteOhneRechtNichtImHTML(t *testing.T) {
 	db := openTestDB(t)
 	id := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{2: 712.34})
 	body := fixkostenDetailHTML(t, db, newZugang("geheim", nil), id)
 	if strings.Contains(body, "Eingabe korrigieren") {
 		t.Fatal("Anonyme gelten als angemeldet, Test prüft nichts")
 	}
-	if !strings.Contains(body, "712,34") {
-		t.Error("Miete ohne Login nicht sichtbar")
+	if strings.Contains(body, "712,34") {
+		t.Error("Miete ohne Recht im HTML")
+	}
+	if row := apartmentRow(t, body, "Wohnung 2"); !strings.HasSuffix(row, "<td></td>") {
+		t.Errorf("Mietzelle ohne Recht nicht leer: %s", row)
+	}
+}
+
+// Per role (Gast, Mieter), with and without Wohnungsrecht and Recht Miete:
+// the row of an apartment only with its Wohnungsrecht, the Miete only with
+// the right Miete and a visible row. Matching runs through the apartment id
+// (Wohnung 2 = RechtWohnung2), not through the position.
+func TestFixkostenDetail_WohnungszeileUndMieteJeRolle(t *testing.T) {
+	for _, rolle := range []store.Rolle{store.RolleNichtAngemeldet, store.RolleMieter} {
+		for _, tt := range []struct {
+			name         string
+			rechte       []store.Recht
+			zeile2, miet bool
+			zeile1       bool
+		}{
+			{"ohne Rechte", nil, false, false, false},
+			{"nur Wohnungsrecht 2", []store.Recht{store.RechtWohnung2}, true, false, false},
+			{"nur Recht Miete, Wohnungsrecht aus", []store.Recht{store.RechtMiete}, false, false, false},
+			{"Wohnungsrecht 2 und Miete", []store.Recht{store.RechtWohnung2, store.RechtMiete}, true, true, false},
+			{"nur Wohnungsrecht 1", []store.Recht{store.RechtWohnung1}, false, false, true},
+		} {
+			t.Run(string(rolle)+" "+tt.name, func(t *testing.T) {
+				db := openTestDB(t)
+				id := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{1: 555.55, 2: 712.34})
+				body := fixkostenDetailHTML(t, db, zugangMit(rolle, tt.rechte...), id)
+
+				if !strings.Contains(body, "<th>Miete</th>") {
+					t.Error("Spaltenkopf Miete fehlt")
+				}
+				has2 := strings.Contains(body, "<tr><td>Wohnung 2</td>")
+				has1 := strings.Contains(body, "<tr><td>Wohnung 1</td>")
+				if has2 != tt.zeile2 || has1 != tt.zeile1 {
+					t.Fatalf("Zeile W1/W2 = %v/%v, want %v/%v", has1, has2, tt.zeile1, tt.zeile2)
+				}
+				if tt.zeile2 {
+					row := apartmentRow(t, body, "Wohnung 2")
+					if !strings.Contains(row, "90,00") {
+						t.Errorf("Abschlag fehlt: %s", row)
+					}
+					if got := strings.Contains(row, "712,34"); got != tt.miet {
+						t.Errorf("Miete sichtbar = %v, want %v: %s", got, tt.miet, row)
+					}
+				} else if strings.Contains(body, "712,34") || strings.Contains(body, "555,55") {
+					t.Error("Miete einer unsichtbaren Zeile im HTML")
+				}
+				if !tt.zeile1 && strings.Contains(body, "150,00&nbsp;€</td><td>") {
+					t.Error("Abschlag der unsichtbaren Wohnung 1 im HTML")
+				}
+			})
+		}
+	}
+}
+
+// The Vermieter sees every row and the Miete without any stored right.
+func TestFixkostenDetail_VermieterSiehtAlles(t *testing.T) {
+	db := openTestDB(t)
+	id := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{2: 712.34})
+	body := fixkostenDetailHTML(t, db, zugangMit(RolleVermieter), id)
+	apartmentRow(t, body, "Wohnung 1")
+	if row := apartmentRow(t, body, "Wohnung 2"); !strings.Contains(row, "712,34") {
+		t.Errorf("Vermieter ohne Miete: %s", row)
+	}
+}
+
+// The helper "visible Wohnung by ID" asks Zugriff.Sichtbar, never a position.
+func TestSichtbareWohnungPerID(t *testing.T) {
+	aps := []store.Apartment{{ID: 2, Name: "B"}, {ID: 1, Name: "A"}, {ID: 9, Name: "X"}}
+	z := zugriffFuer(store.RolleMieter, matrixAus{b: berechtigtMit(store.RolleMieter, store.RechtWohnung1)})
+	if a, ok := sichtbareWohnungPerID(z, aps, 1); !ok || a.Name != "A" {
+		t.Errorf("Wohnung 1 = %v, %v", a, ok)
+	}
+	if _, ok := sichtbareWohnungPerID(z, aps, 2); ok {
+		t.Error("Wohnung 2 ohne Recht sichtbar")
+	}
+	if _, ok := sichtbareWohnungPerID(z, aps, 9); ok {
+		t.Error("Wohnung ohne Recht sichtbar für Mieter")
+	}
+	if _, ok := sichtbareWohnungPerID(zugriffFuer(RolleVermieter, matrixAus{}), aps, 3); ok {
+		t.Error("unbekannte ID gefunden")
 	}
 }
