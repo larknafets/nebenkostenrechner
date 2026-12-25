@@ -413,7 +413,8 @@ type loginOption struct {
 	// Echt: the role has a password, "Anmelden" works for it. Without one
 	// only the Demo button does.
 	Echt bool
-	// Gewaehlt is the preselected entry: the first one with a password.
+	// Gewaehlt is the preselected entry: the first one with a password, without
+	// any password the Vermieter (its demo shows everything).
 	Gewaehlt bool
 }
 
@@ -425,12 +426,14 @@ func (a auth) loginOptionen() []loginOption {
 		out = append(out, loginOption{Wert: rolleFormWohnung(n), Label: "Mieter:in Wohnung " + strconv.Itoa(n), Echt: a.wohnungAktiv(n)})
 	}
 	out = append(out, loginOption{Wert: rolleFormVermieter, Label: "Vermieter:in", Echt: a.vermieter != ""})
+	gewaehlt := len(out) - 1 // the Vermieter
 	for i := range out {
 		if out[i].Echt {
-			out[i].Gewaehlt = true
+			gewaehlt = i
 			break
 		}
 	}
+	out[gewaehlt].Gewaehlt = true
 	return out
 }
 

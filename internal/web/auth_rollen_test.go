@@ -40,7 +40,7 @@ func getMitCookies(t *testing.T, mux *http.ServeMux, path string, cookies []*htt
 }
 
 // Every role is offered, the ones with a password are marked and the first of
-// them is preselected.
+// them is preselected, without any password the Vermieter.
 func TestLoginOptionen(t *testing.T) {
 	for _, c := range []struct {
 		name      string
@@ -49,11 +49,11 @@ func TestLoginOptionen(t *testing.T) {
 		echt      []string
 		gewaehlt  string
 	}{
-		{"ohne Kennwörter: nur Demo", "", [2]string{}, nil, ""},
+		{"ohne Kennwörter: nur Demo", "", [2]string{}, nil, "vermieter"},
 		{"nur Vermieter", "v", [2]string{}, []string{"vermieter"}, "vermieter"},
 		{"beide Wohnungen", "v", [2]string{"a", "b"}, []string{"mieter_wohnung1", "mieter_wohnung2", "vermieter"}, "mieter_wohnung1"},
 		{"nur Wohnung 2", "v", [2]string{"", "b"}, []string{"mieter_wohnung2", "vermieter"}, "mieter_wohnung2"},
-		{"Wohnungen ohne Vermieter: ignoriert", "", [2]string{"a", "b"}, nil, ""},
+		{"Wohnungen ohne Vermieter: ignoriert", "", [2]string{"a", "b"}, nil, "vermieter"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			var alle, echt []string
