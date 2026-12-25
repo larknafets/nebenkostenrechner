@@ -141,7 +141,7 @@ func TestAbrechnungSeite_UebertragOhneEinmalzahlungMitHinweis(t *testing.T) {
 	u, end := dezemberOhne(t, db)
 	body := abrechnungsSeite(t, db, dezemberAnfrage)
 
-	mustContain(t, body, "ab Oktober 2026", "als Einmalzahlung")
+	mustContain(t, body, "Enthält alle Monate ab Oktober 2026.</span>")
 	mustContain(t, body, `<td data-l="Übertrag Vorjahre">Übertrag Vorjahre</td><td class="r">`+formatEuroDE(-u)+"&nbsp;€")
 	if u >= 0 {
 		t.Fatalf("scenario Übertrag %v, want a Nachzahlung", u)

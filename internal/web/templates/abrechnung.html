@@ -352,7 +352,7 @@
       <tbody>
         {{if $ab.Monatsverlauf.Uebertrag.Vorhanden}}
         <tr>
-          <td data-l="Monat"><em>Übertrag Vorjahre</em><br><span class="muted klein">Enthält alle Monate ab {{monat $ab.Monatsverlauf.Uebertrag.Von}}. Bezahlte frühere Abrechnungen als Einmalzahlung erfassen, damit sie den Übertrag ausgleichen.</span></td>
+          <td data-l="Monat"><em>Übertrag Vorjahre</em><br><span class="muted klein">Enthält alle Monate ab {{monat $ab.Monatsverlauf.Uebertrag.Von}}.</span></td>
           <td></td><td></td><td></td>{{if $ab.Monatsverlauf.HatEinmalzahlung}}<td></td>{{end}}{{if $ab.PVGutschrift}}<td></td>{{end}}
           <td class="r b" data-l="Saldo kumuliert">{{if $ab.Saldo}}{{deEUR $ab.Monatsverlauf.Uebertrag.Betrag}}&nbsp;€{{else}}nicht berechenbar{{end}}</td>
         </tr>
