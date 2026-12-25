@@ -17,6 +17,7 @@
 </div>
 
 <div class="panel">
+  {{if .Wohnungen}}
   <table class="letzte">
     <thead><tr><th style="width:40%">Wohnung</th><th>Personen</th><th>Nebenkostenabschlag</th><th>Miete</th>{{if .EinmalzahlungSpalte}}<th>Einmalzahlung</th>{{end}}</tr></thead>
     <tbody>
@@ -25,6 +26,7 @@
       {{end}}
     </tbody>
   </table>
+  {{end}}
 
   <table class="letzte" style="margin-top:1.25rem">
     <thead><tr><th style="width:40%">Preise und Einstellungen</th><th></th></tr></thead>

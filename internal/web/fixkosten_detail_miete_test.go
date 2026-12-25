@@ -139,8 +139,8 @@ func TestFixkostenDetail_WohnungszeileUndMieteJeRolle(t *testing.T) {
 				id := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{1: 555.55, 2: 712.34})
 				body := fixkostenDetailHTML(t, db, zugangMit(rolle, tt.rechte...), id)
 
-				if !strings.Contains(body, "<th>Miete</th>") {
-					t.Error("Spaltenkopf Miete fehlt")
+				if got := strings.Contains(body, "<th>Miete</th>"); got != (tt.zeile1 || tt.zeile2) {
+					t.Errorf("Spaltenkopf Miete = %v, want ihn genau mit einer Zeile", got)
 				}
 				has2 := strings.Contains(body, "<tr><td>Wohnung 2</td>")
 				has1 := strings.Contains(body, "<tr><td>Wohnung 1</td>")
@@ -192,5 +192,17 @@ func TestSichtbareWohnungPerID(t *testing.T) {
 	}
 	if _, ok := sichtbareWohnungPerID(zugriffFuer(RolleVermieter, matrixAus{}), aps, 3); ok {
 		t.Error("unbekannte ID gefunden")
+	}
+}
+
+// Without any Wohnungsrecht the table of the apartments is left out, head and all.
+func TestFixkostenDetail_OhneWohnungsrechtKeineKopfzeile(t *testing.T) {
+	db := openTestDB(t)
+	id := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{2: 712.34})
+	if body := fixkostenDetailHTML(t, db, zugangMit(store.RolleMieter), id); strings.Contains(body, "<th>Nebenkostenabschlag</th>") {
+		t.Error("Kopfzeile der Wohnungstabelle ohne eine Zeile")
+	}
+	if body := fixkostenDetailHTML(t, db, zugangMit(store.RolleMieter, store.RechtWohnung2), id); !strings.Contains(body, "<th>Nebenkostenabschlag</th>") {
+		t.Error("Kopfzeile fehlt trotz sichtbarer Wohnung")
 	}
 }
