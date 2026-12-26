@@ -129,6 +129,12 @@ type Uebersicht struct {
 	// Mietwohnung and no Einmalzahlung, or a Wohnfläche 0).
 	Hinweis   string
 	Einnahmen Einnahmen
+	// Umgelegt and NichtUmgelegt are the laufende Kosten of the rented
+	// months, by "In der Abrechnung" and an amount for the Mietwohnungen.
+	Umgelegt, NichtUmgelegt KostenBlock
+	// NichtBeruecksichtigt lists what is left out and why (#596; Sonderkosten
+	// and more follow).
+	NichtBeruecksichtigt []NichtBeruecksichtigt
 }
 
 // Hinweise shown instead of numbers.
@@ -149,6 +155,7 @@ func Berechne(d abr.BerechnungsDaten, jahr int) Uebersicht {
 	u := Uebersicht{Jahr: jahr}
 
 	monate := map[int64]int{}
+	vermieteteMonate := map[int64]map[string]bool{}
 	var eingaben []*store.FixkostenEingabeDetails
 	for _, e := range d.Pruef.Eingaben {
 		if y, ok := store.Abrechnungsmonat(e.Monat).Jahr(); !ok || y != jahr {
@@ -160,6 +167,10 @@ func Berechne(d abr.BerechnungsDaten, jahr int) Uebersicht {
 	for _, e := range eingaben {
 		for id := range VermieteteWohnungen(e, apartments) {
 			monate[id]++
+			if vermieteteMonate[id] == nil {
+				vermieteteMonate[id] = map[string]bool{}
+			}
+			vermieteteMonate[id][e.Monat] = true
 		}
 	}
 
@@ -191,6 +202,10 @@ func Berechne(d abr.BerechnungsDaten, jahr int) Uebersicht {
 	}
 
 	u.Einnahmen = einnahmen(eingaben, apartments)
+
+	if !hatWohnflaeche0(apartments) {
+		u.laufendeKosten(d, eingaben, vermieteteMonate)
+	}
 
 	switch {
 	case hatWohnflaeche0(apartments):

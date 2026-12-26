@@ -222,3 +222,40 @@ func TestSteuerUebersicht_NurVermieter(t *testing.T) {
 	w := getMitCookies(t, mux, "/", loginCookies(t, mux, "mieter_wohnung2", "mieter"))
 	mustNotContain(t, w.Body.String(), "Steuerübersicht", `value="steuer"`)
 }
+
+// #596: Wohnung 2 is rented August to December 2025 (5 months, Anteil 40 %).
+// The Kostenpositionen keep their Vorgaben (Grundsteuer "nach Wohnfläche",
+// Wartungskosten PV-Anlage "nicht abziehbar"); Grundsteuer is set to 600 EUR
+// per year: 5 x 50 x 40 % = 100,00 from a total of 250,00.
+func TestSteuerUebersicht_LaufendeKosten(t *testing.T) {
+	db := steuerDB(t)
+	for _, m := range []string{"01", "02", "03", "04", "05", "06", "07"} {
+		steuerMonat(t, db, "2025-"+m+"-01", 0, 0, 0)
+	}
+	for _, m := range []string{"08", "09", "10", "11", "12"} {
+		steuerMonat(t, db, "2025-"+m+"-01", 500, 100, 0)
+	}
+	if _, err := db.Exec(`UPDATE fixkosten_werte SET logik = 'qm', typ = 'jaehrlich', wert = 600
+		WHERE kostenposition_id = (SELECT id FROM kostenpositionen WHERE key = 'grundsteuer')`); err != nil {
+		t.Fatalf("grundsteuer: %v", err)
+	}
+	setStatus(t, db, 1, store.StatusEigennutzung)
+	setStatus(t, db, 2, store.StatusEigennutzung)
+	seite := text(between(steuerSeite(t, db, "2025"), `<div class="panel abrechnung"`, "</html>"))
+	for _, want := range []string{
+		"Umgelegte Kosten", "Anteilig", "Grundsteuer (gesamt 250,00 €, Anteil 40 %) 100,00 €",
+		"Nicht umgelegte Kosten", "Nicht berücksichtigt", "Wartungskosten PV-Anlage Für die Steuer: nicht abziehbar",
+	} {
+		if !strings.Contains(seite, want) {
+			t.Errorf("Seite enthält nicht %q", want)
+		}
+	}
+	// The blocks stand after Einnahmen, in the order of the spec.
+	i := strings.Index(seite, "Summe Einnahmen")
+	j := strings.Index(seite, "Umgelegte Kosten")
+	k := strings.Index(seite, "Nicht umgelegte Kosten")
+	l := strings.Index(seite, "Nicht berücksichtigt")
+	if !(i < j && j < k && k < l) {
+		t.Errorf("Reihenfolge der Blöcke falsch: %d %d %d %d", i, j, k, l)
+	}
+}
