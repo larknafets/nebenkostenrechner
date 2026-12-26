@@ -51,12 +51,52 @@ type Kostenposition struct {
 	// Positionen appear in the Jahresabrechnung. Dashboard and Verlauf
 	// ignore it and keep showing every position.
 	Umlagefaehig bool
+	// Steuer is the Steuerauswahl "Für die Steuer" (#593), one of the Steuer*
+	// values. Like Umlagefaehig it applies to every year.
+	Steuer string
+}
+
+// Steuerauswahl of a Kostenposition: how it counts in the Steuerübersicht.
+const (
+	SteuerWohnflaeche    = "wohnflaeche"     // nach Wohnfläche
+	SteuerAbrechnung     = "abrechnung"      // wie in der Abrechnung
+	SteuerNichtAbziehbar = "nicht_abziehbar" // nicht abziehbar
+)
+
+// SteuerOptionen lists the Steuerauswahl values in display order.
+var SteuerOptionen = []Auswahl{
+	{Wert: SteuerWohnflaeche, Label: "nach Wohnfläche"},
+	{Wert: SteuerAbrechnung, Label: "wie in der Abrechnung"},
+	{Wert: SteuerNichtAbziehbar, Label: "nicht abziehbar"},
+}
+
+// ValidSteuer reports whether s is one of SteuerOptionen.
+func ValidSteuer(s string) bool {
+	for _, o := range SteuerOptionen {
+		if o.Wert == s {
+			return true
+		}
+	}
+	return false
+}
+
+// SteuerVorgabe is the starting Steuerauswahl of the Kostenposition with the
+// given key: the four Abfallpositionen count as in the Abrechnung, PV-Wartung
+// and Streaming-Dienste are not deductible, everything else goes by Wohnfläche.
+func SteuerVorgabe(key string) string {
+	switch key {
+	case "abfall_haushalt", "abfall_personen", "abfall_biomuell", "abfall_restmuell":
+		return SteuerAbrechnung
+	case "pv_wartung", "streaming":
+		return SteuerNichtAbziehbar
+	}
+	return SteuerWohnflaeche
 }
 
 // Kostenpositionen returns all Kostenpositionen in display order (see
 // MoveKostenposition).
 func Kostenpositionen(db *sql.DB) ([]Kostenposition, error) {
-	rows, err := db.Query(`SELECT id, key, label, umlagefaehig FROM kostenpositionen ORDER BY sort, id`)
+	rows, err := db.Query(`SELECT id, key, label, umlagefaehig, steuer FROM kostenpositionen ORDER BY sort, id`)
 	if err != nil {
 		return nil, fmt.Errorf("query kostenpositionen: %w", err)
 	}
@@ -65,7 +105,7 @@ func Kostenpositionen(db *sql.DB) ([]Kostenposition, error) {
 	var out []Kostenposition
 	for rows.Next() {
 		var kp Kostenposition
-		if err := rows.Scan(&kp.ID, &kp.Key, &kp.Label, &kp.Umlagefaehig); err != nil {
+		if err := rows.Scan(&kp.ID, &kp.Key, &kp.Label, &kp.Umlagefaehig, &kp.Steuer); err != nil {
 			return nil, fmt.Errorf("scan kostenposition: %w", err)
 		}
 		out = append(out, kp)

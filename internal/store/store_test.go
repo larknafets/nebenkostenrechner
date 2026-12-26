@@ -1214,6 +1214,9 @@ func TestEnsureFixkostenWerteLogikTypColumns(t *testing.T) {
 	if err := ensureKostenpositionenSortColumn(db); err != nil {
 		t.Fatalf("ensureKostenpositionenSortColumn: %v", err)
 	}
+	if err := ensureKostenpositionenSteuerColumn(db); err != nil {
+		t.Fatalf("ensureKostenpositionenSteuerColumn: %v", err)
+	}
 	if err := backfillFixkostenWerteLogikTyp(db); err != nil {
 		t.Fatalf("backfillFixkostenWerteLogikTyp: %v", err)
 	}

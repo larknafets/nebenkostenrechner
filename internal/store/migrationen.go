@@ -29,8 +29,10 @@ import (
 // of the role mieter are copied into the cells eigene and fremde Wohnung
 // (#549, migrateMieterRechteInZellen). Version 10: table einmalzahlungen (#557),
 // created by schema.sql like mieten, so no step either. Version 11: haus loses
-// wallbox_weiterberechnen (#567, dropHausWallboxWeiterberechnen).
-const schemaVersion = 11
+// wallbox_weiterberechnen (#567, dropHausWallboxWeiterberechnen). Version 12:
+// kostenpositionen.steuer, sonderkosten.bezahlt_am and sonderkosten.steuer (#593, ensureKostenpositionenSteuerColumn,
+// ensureSonderkostenSteuerColumns).
+const schemaVersion = 12
 
 // sicherungenBehalten is how many saves made before a migration are kept.
 const sicherungenBehalten = 3
@@ -73,6 +75,8 @@ var migrationen = []migration{
 	{"ensureHausDetailsColumns", ensureHausDetailsColumns},
 	{"renameSonderkostenUmsetzungToObjekt", renameSonderkostenUmsetzungToObjekt},
 	{"ensureSonderkostenRechnungsdatumColumn", ensureSonderkostenRechnungsdatumColumn},
+	{"ensureKostenpositionenSteuerColumn", ensureKostenpositionenSteuerColumn},
+	{"ensureSonderkostenSteuerColumns", ensureSonderkostenSteuerColumns},
 	{"seed", seed},
 	// Reads the schema version, so it runs once (#549).
 	{"migrateMieterRechteInZellen", migrateMieterRechteInZellen},
