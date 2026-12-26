@@ -281,7 +281,9 @@ func handleSonderkostenListe(z *Zugang) http.HandlerFunc {
 			return
 		}
 		// Everything below builds from the visible entries only.
-		alle := sonderkostenSichtbareAus(zg, alleRoh)
+		// The page lists no apartment rows, so the sicht needs none.
+		sk := sichtFuer(zg, nil).Sonderkosten(alleRoh)
+		alle := sk.Eintraege
 
 		eingaben, err := store.AllFixkostenEingaben(dbFromContext(r.Context()))
 		if err != nil {
@@ -316,13 +318,13 @@ func handleSonderkostenListe(z *Zugang) http.HandlerFunc {
 			FixMonate    []string // months ("YYYY-MM") with a Fixkosteneingabe, for the Personen option
 		}{
 			navData: z.NavData(r), Aktuell: "sonderkosten", sonderkostenListe: liste,
-			Aufstellung: baueSonderkostenAufstellung(alle, filter).nurObjekte(func(o string) bool { return sonderkostenSichtbar(zg, o) }),
+			Aufstellung: sk.Aufstellung(filter),
 			Jahr:        filter.Jahr, AlleJahre: filter.AlleJahre, Jahre: jahre,
-			Arten: store.SonderkostenArten, Art: filter.Art, Objekte: sonderkostenObjekteFuer(func(o string) bool { return sonderkostenSichtbar(zg, o) }), Objekt: filter.Objekt, HatEintraege: len(alle) > 0,
+			Arten: store.SonderkostenArten, Art: filter.Art, Objekte: sk.Objekte, Objekt: filter.Objekt, HatEintraege: len(alle) > 0,
 			NeuMonat: heute.Format("2006-01"), FixMonate: fixMonate,
 			NeuMaske: neueMaske("sk", store.Sonderkosten{Art: store.ArtReparatur, Objekt: store.ObjektHaus}, heute.Format("2006-01"), ""),
 		}
-		data.NeuMaske.Objekte = sonderkostenObjekteFuer(func(o string) bool { return sonderkostenErfassbar(zg, o) })
+		data.NeuMaske.Objekte = sk.ErfassbareObjekte
 		if err := sonderkostenTemplate.ExecuteTemplate(w, "layout", data); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 		}
