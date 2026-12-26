@@ -214,6 +214,7 @@ Ein Monat gilt für eine Wohnung als **vermietet**, wenn an seiner Fixkosteneing
 Die **Mietwohnungen eines Jahres** sind die Wohnungen mit mindestens einem vermieteten Monat, ohne einen solchen die Wohnungen mit Status Vermietung heute, und die Seite warnt, dass in diesem Jahr keine Miete erfasst ist.
 Der **Anteil** ist die Wohnfläche der vermieteten Wohnungen geteilt durch die gesamte Wohnfläche, bei Fixkosten je Monat, bei Sonderkosten mit den Mietwohnungen des Jahres (`steuer.Anteil`).
 Einnahmen sind Kaltmiete und Nebenkostenabschläge der vermieteten Monate und jede im Jahr gespeicherte **Einmalzahlung** einzeln mit Vorzeichen, auch ohne Mietwohnung.
+Die laufenden Kosten zählen nur vermietete Monate: **Umgelegte Kosten** sind Positionen mit "In der Abrechnung" und einem Betrag größer 0 für die Mietwohnungen, alle anderen stehen unter **Nicht umgelegte Kosten**, je Block getrennt in direkt zugeordnete Beträge (Heizung, Wasser, Strom, Wallbox aus `calc.Verbrauchsmonate`, wie in der Jahresabrechnung) und anteilige mit Gesamtbetrag und Anteil. Positionen mit "nicht abziehbar" stehen mit dem Grund unter **Nicht berücksichtigt**.
 Jede Zeile ist auf den Cent gerundet, Summen addieren die gerundeten Zeilen; es gibt keine Zeile "Einnahmen minus Kosten" und keine Zeilennummern der Anlage V.
 _Avoid_: Steuerbescheinigung, Anlage V (die Übersicht füllt sie nicht aus)
 
