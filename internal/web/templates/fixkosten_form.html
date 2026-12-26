@@ -36,10 +36,8 @@
   {{range .Vermietet}}
   <fieldset>
   <legend><strong>{{.Name}}</strong></legend>
-  <div class="grid grid-3">
-    <div class="field"><label for="f-abschlag_{{.ID}}">Abschlag <span class="badge">monatlich</span></label><input id="f-abschlag_{{.ID}}" type="number" step="any" name="abschlag_{{.ID}}" value="{{.Abschlag}}" required></div>
-    <div class="field"><label for="f-miete_{{.ID}}">Miete <span class="badge">monatlich</span></label><input id="f-miete_{{.ID}}" type="number" step="any" name="miete_{{.ID}}" value="{{.Miete}}" required></div>
-    <div class="field"><label for="f-einmalzahlung_{{.ID}}">Einmalzahlung <span class="badge">optional</span></label><input id="f-einmalzahlung_{{.ID}}" type="number" step="any" name="einmalzahlung_{{.ID}}" value="{{.Einmalzahlung}}"><div class="muted">Einzahlung der Mieter:in positiv, Auszahlung negativ. Leer oder 0 löscht den Wert.</div></div>
+  <div class="grid grid-3">{{$id := .ID}}{{range .Felder}}
+    <div class="field"><label for="f-{{.Spalte}}_{{$id}}">{{.Label}}{{if .Badge}} <span class="badge">{{.Badge}}</span>{{end}}</label><input id="f-{{.Spalte}}_{{$id}}" type="number" step="any" name="{{.Spalte}}_{{$id}}" value="{{.Wert}}"{{if .Pflicht}} required{{end}}>{{if .Hinweis}}<div class="muted">{{.Hinweis}}</div>{{end}}</div>{{end}}
   </div>
   </fieldset>
   {{end}}

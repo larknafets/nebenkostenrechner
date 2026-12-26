@@ -15,41 +15,72 @@ import (
 // (Issue #132) and import (Issue #133) - monat, then Logik/Typ/Wert per
 // Kostenposition (in store.KostenpositionDefaults' fixed order, not the display order, since
 // Logik/Typ are editable per Eingabe and can't be omitted like a period's
-// static meter keys), then Personen/Abschlag/Miete per apartment (fixed ids
-// 1/2, see store's seed()), then the four prices and the two switches of the
-// month (fixkostenCsvPreisSpalten, #359), then the Einmalzahlung per apartment
-// (fixkostenCsvEinmalzahlungSpalten, #560). The export always has all columns,
-// an empty cell means "not recorded" (#277).
+// static meter keys), then the Wohnungsfelder before the prices (Personen,
+// Abschlag, Miete, per apartment, see fixkostenCsvWohnungen), then the four
+// prices and the two switches of the month (fixkostenCsvPreisSpalten, #359),
+// then the Wohnungsfelder after them (Einmalzahlung, #560). All of it derives
+// from store.Wohnungsfelder. The export always has all columns, an empty cell
+// means "not recorded" (#277).
 var fixkostenCsvHeader = buildFixkostenCsvHeader()
 
-// fixkostenCsvMieteSpalten are columns an import may lack: files exported
-// before the Miete existed stay importable. So are the prices and switches
-// (fixkostenCsvPreisSpalten): a missing price is "nicht erfasst", a missing
-// switch is off.
-var fixkostenCsvMieteSpalten = []string{"miete_1", "miete_2"}
-
-// fixkostenCsvEinmalzahlungSpalten are the last columns (#560), also optional
-// for an import: a file without them leaves the stored values alone, an empty
-// cell or 0 deletes a stored one. The export leaves the cell of an owner-occupied
-// apartment empty, the import rejects a value other than 0 there.
-var fixkostenCsvEinmalzahlungSpalten = []string{"einmalzahlung_1", "einmalzahlung_2"}
+// fixkostenCsvPflichtSpalten is the header an import requires: everything
+// the export writes except the optional columns of the Wohnungsfelder
+// (Miete, Einmalzahlung), the prices and the switches. Files exported before
+// those existed stay importable: a missing price is "nicht erfasst", a missing
+// switch is off, a missing Einmalzahlung column leaves the stored values alone
+// and an empty cell or 0 deletes one (#560). The export leaves the cell of an
+// owner-occupied apartment empty, the import rejects a value other than 0 there.
+func fixkostenCsvPflichtSpalten() []string {
+	return fixkostenCsvSpalten(func(w store.Wohnungsfeld) bool { return !w.CSVOptional }, false)
+}
 
 func buildFixkostenCsvHeader() []string {
+	return fixkostenCsvSpalten(func(store.Wohnungsfeld) bool { return true }, true)
+}
+
+// fixkostenCsvSpalten lists the columns: monat, the Kostenpositionen, the
+// Wohnungsfelder before the prices, the prices and switches (if mitPreise),
+// then the Wohnungsfelder after them. nimm selects the Wohnungsfelder.
+func fixkostenCsvSpalten(nimm func(store.Wohnungsfeld) bool, mitPreise bool) []string {
 	header := []string{"monat"}
 	for _, kd := range store.KostenpositionDefaults {
 		header = append(header, kd.Key+"_logik", kd.Key+"_typ", kd.Key+"_wert")
 	}
-	header = append(header, "personen_1", "personen_2", "abschlag_1", "abschlag_2")
-	header = append(header, fixkostenCsvMieteSpalten...)
-	header = append(header, fixkostenCsvPreisSpalten...)
-	return append(header, fixkostenCsvEinmalzahlungSpalten...)
+	wohnungsspalten := func(nachPreisen bool) {
+		for _, w := range store.Wohnungsfelder {
+			if w.CSVNachPreisen != nachPreisen || !nimm(w) {
+				continue
+			}
+			for _, id := range fixkostenCsvWohnungen {
+				header = append(header, fmt.Sprintf("%s_%d", w.Spalte, id))
+			}
+		}
+	}
+	wohnungsspalten(false)
+	if mitPreise {
+		header = append(header, fixkostenCsvPreisSpalten...)
+	}
+	wohnungsspalten(true)
+	return header
 }
 
-// fixkostenCsvPflichtSpalten is the header an import requires: everything
-// the export writes except the optional Miete, price and switch columns.
-func fixkostenCsvPflichtSpalten() []string {
-	return fixkostenCsvHeader[:len(fixkostenCsvHeader)-len(fixkostenCsvMieteSpalten)-len(fixkostenCsvPreisSpalten)-len(fixkostenCsvEinmalzahlungSpalten)]
-}
+// fixkostenCsvWohnungen are the fixed apartment ids of the CSV columns, see
+// store's seed().
+var fixkostenCsvWohnungen = [2]int64{1, 2}
+
+// fixkostenCsvEinmalzahlungSpalten are the last columns (#560): the
+// Wohnungsfelder after the prices.
+var fixkostenCsvEinmalzahlungSpalten = func() []string {
+	var cols []string
+	for _, w := range store.Wohnungsfelder {
+		if w.CSVNachPreisen {
+			for _, id := range fixkostenCsvWohnungen {
+				cols = append(cols, fmt.Sprintf("%s_%d", w.Spalte, id))
+			}
+		}
+	}
+	return cols
+}()
 
 // formatErfasst renders a recorded value, "" for a value that is not recorded.
 func formatErfasst(m map[int64]float64, id int64) string {
@@ -83,7 +114,7 @@ func handleExportFixkostenCSV() http.HandlerFunc {
 			http.Error(w, "apartments: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
-		RunCSVExport(w, "fixkosten.csv", fixkostenCsvHeader, details, func(f *store.FixkostenEingabeDetails) []string {
+		RunCSVExport(w, "fixkosten.csv", buildFixkostenCsvHeader(), details, func(f *store.FixkostenEingabeDetails) []string {
 			return formatFixkostenCSVRow(f, apartments)
 		})
 	}
@@ -96,18 +127,28 @@ func formatFixkostenCSVRow(f *store.FixkostenEingabeDetails, apartments []store.
 		w := f.Werte[kd.ID]
 		row = append(row, w.Logik, w.Typ, formatCSVZahl(w.Wert))
 	}
-	row = append(row,
-		formatCSVZahl(f.Personen[1]),
-		formatCSVZahl(f.Personen[2]),
-		formatErfasst(f.Abschlag, 1),
-		formatErfasst(f.Abschlag, 2),
-		formatErfasst(f.Miete, 1),
-		formatErfasst(f.Miete, 2),
-	)
-	row = append(row, formatFixkostenPreisCSVZellen(f)...)
 	// The one rule "does not count for an owner-occupied apartment" (#557).
-	ez := store.WirksameEinmalzahlung(f, apartments)
-	return append(row, formatErfasst(ez, 1), formatErfasst(ez, 2))
+	wirksam := *f
+	wirksam.Einmalzahlung = store.WirksameEinmalzahlung(f, apartments)
+	wohnungszellen := func(nachPreisen bool) {
+		for _, w := range store.Wohnungsfelder {
+			if w.CSVNachPreisen != nachPreisen {
+				continue
+			}
+			m := w.FixkostenDetail(&wirksam)
+			for _, id := range fixkostenCsvWohnungen {
+				if w.Leer == store.LeerPflicht {
+					row = append(row, formatCSVZahl(m[id]))
+				} else {
+					row = append(row, formatErfasst(m, id))
+				}
+			}
+		}
+	}
+	wohnungszellen(false)
+	row = append(row, formatFixkostenPreisCSVZellen(f)...)
+	wohnungszellen(true)
+	return row
 }
 
 // handleImportFixkostenCSV bootstraps a completely empty Fixkosten history
@@ -247,57 +288,49 @@ func parseImportFixkostenRow(record []string, colIdx map[string]int, line int) (
 		}
 	}
 
-	personen := make(map[int64]float64, 2)
-	abschlag := make(map[int64]float64, 2)
-	miete := make(map[int64]float64, 2)
-	einmalzahlung := make(map[int64]float64, 2)
-	for _, id := range [2]int64{1, 2} {
-		personenCol := fmt.Sprintf("personen_%d", id)
-		p, err := parseCSVZahl(cell(personenCol))
-		if err != nil {
-			return fixkostenImportRow{}, fmt.Errorf("Zeile %d: ungültige Personenzahl für Wohnung %d: %q", line, id, cell(personenCol))
-		}
-		personen[id] = p
-
-		abschlagCol := fmt.Sprintf("abschlag_%d", id)
-		// Taken regardless of the apartment's status, empty = not recorded.
-		a, ok, err := parseErfasst(cell(abschlagCol))
-		if err != nil {
-			return fixkostenImportRow{}, fmt.Errorf("Zeile %d: ungültiger Abschlag für Wohnung %d: %q", line, id, cell(abschlagCol))
-		}
-		if ok {
-			abschlag[id] = a
-		}
-
-		mieteCol := fmt.Sprintf("miete_%d", id)
-		m, ok, err := parseErfasst(cell(mieteCol))
-		if err != nil {
-			return fixkostenImportRow{}, fmt.Errorf("Zeile %d: ungültige Miete für Wohnung %d: %q", line, id, cell(mieteCol))
-		}
-		if ok {
-			miete[id] = m
-		}
-
-		// An empty cell of a present column deletes a stored value like a 0,
-		// a missing column leaves it alone (#560).
-		ezCol := fmt.Sprintf("einmalzahlung_%d", id)
-		ez, ok, err := parseErfasst(cell(ezCol))
-		if err != nil {
-			return fixkostenImportRow{}, fmt.Errorf("Zeile %d: ungültige Einmalzahlung für Wohnung %d: %q", line, id, cell(ezCol))
-		}
-		if _, da := colIdx[ezCol]; ok || da {
-			einmalzahlung[id] = ez
-		}
-	}
-
 	in := store.FixkostenInput{
-		Monat:    monat,
-		Personen: personen,
-		Werte:    werte,
-		Abschlag: abschlag,
-		Miete:    miete,
-
-		Einmalzahlung: einmalzahlung,
+		Monat:         monat,
+		Werte:         werte,
+		Personen:      make(map[int64]float64, 2),
+		Abschlag:      make(map[int64]float64, 2),
+		Miete:         make(map[int64]float64, 2),
+		Einmalzahlung: make(map[int64]float64, 2),
+	}
+	for _, id := range fixkostenCsvWohnungen {
+		for _, f := range store.Wohnungsfelder {
+			col := fmt.Sprintf("%s_%d", f.Spalte, id)
+			fehler := fmt.Errorf("Zeile %d: %s für Wohnung %d: %q", line, f.Ungueltig, id, cell(col))
+			var v float64
+			switch f.Leer {
+			case store.LeerPflicht:
+				var err error
+				if v, err = parseCSVZahl(cell(col)); err != nil {
+					return fixkostenImportRow{}, fehler
+				}
+			case store.LeerNichtErfasst:
+				// Taken regardless of the apartment's status, empty = not recorded.
+				v2, ok, err := parseErfasst(cell(col))
+				if err != nil {
+					return fixkostenImportRow{}, fehler
+				}
+				if !ok {
+					continue
+				}
+				v = v2
+			case store.LeerFehltBehaeltLeerLoescht:
+				// An empty cell of a present column deletes a stored value like
+				// a 0, a missing column leaves it alone (#560).
+				v2, ok, err := parseErfasst(cell(col))
+				if err != nil {
+					return fixkostenImportRow{}, fehler
+				}
+				if _, da := colIdx[col]; !ok && !da {
+					continue
+				}
+				v = v2
+			}
+			f.FixkostenInput(&in)[id] = v
+		}
 	}
 	if err := parseFixkostenPreisCSV(record, colIdx, cell, line, &in); err != nil {
 		return fixkostenImportRow{}, err
@@ -345,16 +378,11 @@ func fixkostenCsvFehler(err error, line int, colIdx map[string]int, record []str
 		return fmt.Errorf("Zeile %d: ungültige Berechnungslogik für %s: %q", line, label(ef.ID), ef.Wert)
 	case store.FeldTyp:
 		return fmt.Errorf("Zeile %d: ungültiger Typ für %s: %q", line, label(ef.ID), ef.Wert)
-	case store.FeldPersonen:
-		return fmt.Errorf("Zeile %d: ungültige Personenzahl für Wohnung %d: %q (%w)", line, ef.ID, roh(fmt.Sprintf("personen_%d", ef.ID)), ef.Err)
 	case store.FeldWert:
 		return fmt.Errorf("Zeile %d: ungültiger Wert für %s: %q (%w)", line, label(ef.ID), roh(kostenKey(ef.ID)+"_wert"), ef.Err)
-	case store.FeldAbschlag:
-		return fmt.Errorf("Zeile %d: ungültiger Abschlag für Wohnung %d: %q (%w)", line, ef.ID, roh(fmt.Sprintf("abschlag_%d", ef.ID)), ef.Err)
-	case store.FeldMiete:
-		return fmt.Errorf("Zeile %d: ungültige Miete für Wohnung %d: %q (%w)", line, ef.ID, roh(fmt.Sprintf("miete_%d", ef.ID)), ef.Err)
-	case store.FeldEinmalzahlung:
-		return fmt.Errorf("Zeile %d: ungültige Einmalzahlung für Wohnung %d: %q (%w)", line, ef.ID, roh(fmt.Sprintf("einmalzahlung_%d", ef.ID)), ef.Err)
+	}
+	if w, ok := store.WohnungsfeldFuerFeld(ef.Feld); ok {
+		return fmt.Errorf("Zeile %d: %s für Wohnung %d: %q (%w)", line, w.Ungueltig, ef.ID, roh(fmt.Sprintf("%s_%d", w.Spalte, ef.ID)), ef.Err)
 	}
 	if p, ok := store.PreisFuerFeld(ef.Feld); ok {
 		raw := ef.Wert

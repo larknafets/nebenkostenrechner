@@ -152,6 +152,9 @@ type FixkostenInput struct {
 	// leaves the stored value alone, an entry that rounds to 0 at 2 places
 	// deletes it. Stored rounded to cents, no row for 0.
 	Einmalzahlung map[int64]float64
+	// Weitere holds the values of a Wohnungsfeld without a typed map, by
+	// Wohnungsfeld.Spalte, see Wohnungsfeld.FixkostenInput.
+	Weitere map[string]map[int64]float64
 	// Strompreis/EinspeisungPreis/FrischwasserPreis/AbwasserPreis are the
 	// prices of the month (#359). nil means "nicht erfasst" and is allowed in
 	// the store. Unlike Miete, a write always overwrites them, nil included.
@@ -191,11 +194,11 @@ func (in FixkostenInput) Validate() error {
 			return &EingabeFehler{Feld: FeldWert, ID: id, Err: err, Wert: strconv.FormatFloat(w.Wert, 'f', -1, 64)}
 		}
 	}
-	for _, id := range idsAufsteigend(in.Personen) {
-		if err := ValidierePersonenzahl(in.Personen[id]); err != nil {
-			return &EingabeFehler{
-				Feld: FeldPersonen, ID: id, Err: err,
-				Wert: strconv.FormatFloat(in.Personen[id], 'f', -1, 64),
+	// The required field (Personen) is checked before the prices, the others after.
+	for _, w := range Wohnungsfelder {
+		if w.Leer == LeerPflicht {
+			if err := w.validiere(&in); err != nil {
+				return err
 			}
 		}
 	}
@@ -205,14 +208,10 @@ func (in FixkostenInput) Validate() error {
 			return &EingabeFehler{Feld: p.Feld, Err: err, Wert: strconv.FormatFloat(*wert, 'f', -1, 64)}
 		}
 	}
-	for _, f := range []struct {
-		feld Feldart
-		name string
-		m    map[int64]float64
-	}{{FeldAbschlag, "Abschlag", in.Abschlag}, {FeldMiete, "Miete", in.Miete}, {FeldEinmalzahlung, "Einmalzahlung", in.Einmalzahlung}} {
-		for _, id := range idsAufsteigend(f.m) {
-			if err := validiereBetrag(f.m[id], f.name); err != nil {
-				return &EingabeFehler{Feld: f.feld, ID: id, Err: err, Wert: strconv.FormatFloat(f.m[id], 'f', -1, 64)}
+	for _, w := range Wohnungsfelder {
+		if w.Leer != LeerPflicht {
+			if err := w.validiere(&in); err != nil {
+				return err
 			}
 		}
 	}
@@ -302,35 +301,10 @@ func insertFixkostenTx(tx *sql.Tx, in FixkostenInput) (eingabeID int64, err erro
 		}
 	}
 
-	for apartmentID, personen := range in.Personen {
-		if _, err := tx.Exec(
-			`INSERT INTO fixkosten_personen (fixkosten_eingabe_id, apartment_id, personen) VALUES (?, ?, ?)`,
-			eingabeID, apartmentID, personen,
-		); err != nil {
-			return 0, fmt.Errorf("insert fixkosten personen for apartment %d: %w", apartmentID, err)
+	for _, w := range Wohnungsfelder {
+		if err := w.schreibeTx(tx, eingabeID, &in); err != nil {
+			return 0, err
 		}
-	}
-
-	for apartmentID, wert := range in.Abschlag {
-		if _, err := tx.Exec(
-			`INSERT INTO nebenkosten_abschlaege (fixkosten_eingabe_id, apartment_id, wert) VALUES (?, ?, ?)`,
-			eingabeID, apartmentID, wert,
-		); err != nil {
-			return 0, fmt.Errorf("insert nebenkosten abschlag for apartment %d: %w", apartmentID, err)
-		}
-	}
-
-	for apartmentID, wert := range in.Miete {
-		if _, err := tx.Exec(
-			`INSERT INTO mieten (fixkosten_eingabe_id, apartment_id, wert) VALUES (?, ?, ?)`,
-			eingabeID, apartmentID, wert,
-		); err != nil {
-			return 0, fmt.Errorf("insert miete for apartment %d: %w", apartmentID, err)
-		}
-	}
-
-	if err := schreibeEinmalzahlungenTx(tx, eingabeID, in.Einmalzahlung); err != nil {
-		return 0, err
 	}
 
 	return eingabeID, nil
@@ -412,38 +386,10 @@ func UpdateFixkostenEingabe(db *sql.DB, eingabeID int64, in FixkostenInput) erro
 		}
 	}
 
-	for apartmentID, personen := range in.Personen {
-		if _, err := tx.Exec(
-			`INSERT INTO fixkosten_personen (fixkosten_eingabe_id, apartment_id, personen) VALUES (?, ?, ?)
-			 ON CONFLICT(fixkosten_eingabe_id, apartment_id) DO UPDATE SET personen = excluded.personen`,
-			eingabeID, apartmentID, personen,
-		); err != nil {
-			return fmt.Errorf("update fixkosten personen for apartment %d: %w", apartmentID, err)
+	for _, w := range Wohnungsfelder {
+		if err := w.schreibeTx(tx, eingabeID, &in); err != nil {
+			return err
 		}
-	}
-
-	for apartmentID, wert := range in.Abschlag {
-		if _, err := tx.Exec(
-			`INSERT INTO nebenkosten_abschlaege (fixkosten_eingabe_id, apartment_id, wert) VALUES (?, ?, ?)
-			 ON CONFLICT(fixkosten_eingabe_id, apartment_id) DO UPDATE SET wert = excluded.wert`,
-			eingabeID, apartmentID, wert,
-		); err != nil {
-			return fmt.Errorf("update nebenkosten abschlag for apartment %d: %w", apartmentID, err)
-		}
-	}
-
-	for apartmentID, wert := range in.Miete {
-		if _, err := tx.Exec(
-			`INSERT INTO mieten (fixkosten_eingabe_id, apartment_id, wert) VALUES (?, ?, ?)
-			 ON CONFLICT(fixkosten_eingabe_id, apartment_id) DO UPDATE SET wert = excluded.wert`,
-			eingabeID, apartmentID, wert,
-		); err != nil {
-			return fmt.Errorf("update miete for apartment %d: %w", apartmentID, err)
-		}
-	}
-
-	if err := schreibeEinmalzahlungenTx(tx, eingabeID, in.Einmalzahlung); err != nil {
-		return err
 	}
 
 	return tx.Commit()
@@ -461,17 +407,10 @@ func DeleteFixkostenEingabe(db *sql.DB, eingabeID int64) error {
 	if _, err := tx.Exec(`DELETE FROM fixkosten_werte WHERE fixkosten_eingabe_id = ?`, eingabeID); err != nil {
 		return fmt.Errorf("delete fixkosten werte: %w", err)
 	}
-	if _, err := tx.Exec(`DELETE FROM fixkosten_personen WHERE fixkosten_eingabe_id = ?`, eingabeID); err != nil {
-		return fmt.Errorf("delete fixkosten personen: %w", err)
-	}
-	if _, err := tx.Exec(`DELETE FROM nebenkosten_abschlaege WHERE fixkosten_eingabe_id = ?`, eingabeID); err != nil {
-		return fmt.Errorf("delete nebenkosten abschlaege: %w", err)
-	}
-	if _, err := tx.Exec(`DELETE FROM mieten WHERE fixkosten_eingabe_id = ?`, eingabeID); err != nil {
-		return fmt.Errorf("delete mieten: %w", err)
-	}
-	if _, err := tx.Exec(`DELETE FROM einmalzahlungen WHERE fixkosten_eingabe_id = ?`, eingabeID); err != nil {
-		return fmt.Errorf("delete einmalzahlungen: %w", err)
+	for _, w := range Wohnungsfelder {
+		if _, err := tx.Exec(`DELETE FROM `+w.Tabelle+` WHERE fixkosten_eingabe_id = ?`, eingabeID); err != nil {
+			return fmt.Errorf("delete %s: %w", w.Tabelle, err)
+		}
 	}
 
 	res, err := tx.Exec(`DELETE FROM fixkosten_eingaben WHERE id = ?`, eingabeID)
@@ -527,6 +466,8 @@ type FixkostenEingabeDetails struct {
 	// is the stored value, whatever the Wohnungsstatus: use
 	// WirksameEinmalzahlung to count it.
 	Einmalzahlung map[int64]float64
+	// Weitere: like FixkostenInput.Weitere, filled for the fields that need it.
+	Weitere map[string]map[int64]float64
 	// Prices and switches of the month, see FixkostenInput. A nil price is
 	// "nicht erfasst".
 	Strompreis        *float64
@@ -618,80 +559,10 @@ func AllFixkostenEingabenDetails(db *sql.DB) ([]*FixkostenEingabeDetails, error)
 		return nil, err
 	}
 
-	personenRows, err := db.Query(`SELECT fixkosten_eingabe_id, apartment_id, personen FROM fixkosten_personen`)
-	if err != nil {
-		return nil, fmt.Errorf("query fixkosten personen: %w", err)
-	}
-	defer personenRows.Close()
-	for personenRows.Next() {
-		var eingabeID, apartmentID int64
-		var personen float64
-		if err := personenRows.Scan(&eingabeID, &apartmentID, &personen); err != nil {
-			return nil, fmt.Errorf("scan fixkosten personen: %w", err)
+	for _, w := range Wohnungsfelder {
+		if err := w.ladeDetails(db, byID); err != nil {
+			return nil, err
 		}
-		if f, ok := byID[eingabeID]; ok {
-			f.Personen[apartmentID] = personen
-		}
-	}
-	if err := personenRows.Err(); err != nil {
-		return nil, err
-	}
-
-	abschlagRows, err := db.Query(`SELECT fixkosten_eingabe_id, apartment_id, wert FROM nebenkosten_abschlaege`)
-	if err != nil {
-		return nil, fmt.Errorf("query nebenkosten abschlaege: %w", err)
-	}
-	defer abschlagRows.Close()
-	for abschlagRows.Next() {
-		var eingabeID, apartmentID int64
-		var wert float64
-		if err := abschlagRows.Scan(&eingabeID, &apartmentID, &wert); err != nil {
-			return nil, fmt.Errorf("scan nebenkosten abschlag: %w", err)
-		}
-		if f, ok := byID[eingabeID]; ok {
-			f.Abschlag[apartmentID] = wert
-		}
-	}
-	if err := abschlagRows.Err(); err != nil {
-		return nil, err
-	}
-
-	mieteRows, err := db.Query(`SELECT fixkosten_eingabe_id, apartment_id, wert FROM mieten`)
-	if err != nil {
-		return nil, fmt.Errorf("query mieten: %w", err)
-	}
-	defer mieteRows.Close()
-	for mieteRows.Next() {
-		var eingabeID, apartmentID int64
-		var wert float64
-		if err := mieteRows.Scan(&eingabeID, &apartmentID, &wert); err != nil {
-			return nil, fmt.Errorf("scan miete: %w", err)
-		}
-		if f, ok := byID[eingabeID]; ok {
-			f.Miete[apartmentID] = wert
-		}
-	}
-	if err := mieteRows.Err(); err != nil {
-		return nil, err
-	}
-
-	ezRows, err := db.Query(`SELECT fixkosten_eingabe_id, apartment_id, wert FROM einmalzahlungen`)
-	if err != nil {
-		return nil, fmt.Errorf("query einmalzahlungen: %w", err)
-	}
-	defer ezRows.Close()
-	for ezRows.Next() {
-		var eingabeID, apartmentID int64
-		var wert float64
-		if err := ezRows.Scan(&eingabeID, &apartmentID, &wert); err != nil {
-			return nil, fmt.Errorf("scan einmalzahlung: %w", err)
-		}
-		if f, ok := byID[eingabeID]; ok {
-			f.Einmalzahlung[apartmentID] = wert
-		}
-	}
-	if err := ezRows.Err(); err != nil {
-		return nil, err
 	}
 
 	return out, nil
