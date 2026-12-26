@@ -277,53 +277,53 @@ func parseFixkostenInput(r *http.Request, apartments []store.Apartment) (store.F
 		werte[kp.ID] = store.FixkostenPositionWert{Logik: r.FormValue("logik_" + idStr), Typ: r.FormValue("typ_" + idStr), Wert: v}
 	}
 
-	personen := make(map[int64]float64, len(apartments))
-	abschlag := make(map[int64]float64, len(apartments))
-	miete := make(map[int64]float64, len(apartments))
-	einmalzahlung := make(map[int64]float64, len(apartments))
+	in := store.FixkostenInput{
+		Monat: monat, Werte: werte,
+		Personen:      make(map[int64]float64, len(apartments)),
+		Abschlag:      make(map[int64]float64, len(apartments)),
+		Miete:         make(map[int64]float64, len(apartments)),
+		Einmalzahlung: make(map[int64]float64, len(apartments)),
+	}
 	names := make(map[int64]string, len(apartments))
 	for _, a := range apartments {
 		idStr := strconv.FormatInt(a.ID, 10)
 		names[a.ID] = a.Name
-		p, err := strconv.ParseFloat(r.FormValue("personen_"+idStr), 64)
-		if err != nil {
-			return store.FixkostenInput{}, personenKeineZahl(a.Name)
-		}
-		personen[a.ID] = p
-
-		// Only a rented apartment has the fields. For an owner-occupied one
-		// nothing is read: an Abschlag stored earlier stays as it is (the
-		// store leaves an apartment without an entry alone on update).
-		if !store.NewWohnungsregelnOhneHaus(a).Vermietung() {
-			continue
-		}
-		v, err := strconv.ParseFloat(r.FormValue("abschlag_"+idStr), 64)
-		if err != nil {
-			return store.FixkostenInput{}, fmt.Errorf("ungültiger Abschlag für %s", a.Name)
-		}
-		abschlag[a.ID] = v
-
-		m, err := strconv.ParseFloat(r.FormValue("miete_"+idStr), 64)
-		if err != nil {
-			return store.FixkostenInput{}, fmt.Errorf("ungültige Miete für %s", a.Name)
-		}
-		miete[a.ID] = m
-
-		// Einmalzahlung: a field that is not in the form leaves the stored
-		// value alone, an empty one means 0 and deletes it (#557).
-		if _, ok := r.Form["einmalzahlung_"+idStr]; ok {
-			ez := 0.0
-			if text := strings.TrimSpace(r.FormValue("einmalzahlung_" + idStr)); text != "" {
-				ez, err = strconv.ParseFloat(text, 64)
-				if err != nil {
-					return store.FixkostenInput{}, fmt.Errorf("ungültige Einmalzahlung für %s", a.Name)
+		vermietet := store.NewWohnungsregelnOhneHaus(a).Vermietung()
+		for _, f := range store.Wohnungsfelder {
+			// Only a rented apartment has the Abschlag, Miete and Einmalzahlung
+			// fields (Personen is the required one). For an owner-occupied one
+			// nothing is read: a value stored earlier stays as it is (the store
+			// leaves an apartment without an entry alone on update).
+			if f.Leer != store.LeerPflicht && !vermietet {
+				continue
+			}
+			name := f.Spalte + "_" + idStr
+			var v float64
+			switch f.Leer {
+			case store.LeerFehltBehaeltLeerLoescht:
+				// A field that is not in the form leaves the stored value alone,
+				// an empty one means 0 and deletes it (#557).
+				if _, ok := r.Form[name]; !ok {
+					continue
+				}
+				if text := strings.TrimSpace(r.FormValue(name)); text != "" {
+					var err error
+					if v, err = strconv.ParseFloat(text, 64); err != nil {
+						return store.FixkostenInput{}, fmt.Errorf("%s für %s", f.Ungueltig, a.Name)
+					}
+				}
+			default:
+				var err error
+				if v, err = strconv.ParseFloat(r.FormValue(name), 64); err != nil {
+					if f.Leer == store.LeerPflicht {
+						return store.FixkostenInput{}, personenKeineZahl(a.Name)
+					}
+					return store.FixkostenInput{}, fmt.Errorf("%s für %s", f.Ungueltig, a.Name)
 				}
 			}
-			einmalzahlung[a.ID] = ez
+			f.FixkostenInput(&in)[a.ID] = v
 		}
 	}
-
-	in := store.FixkostenInput{Monat: monat, Personen: personen, Werte: werte, Abschlag: abschlag, Miete: miete, Einmalzahlung: einmalzahlung}
 	if err := parseFixkostenPreise(r.FormValue, &in); err != nil {
 		return store.FixkostenInput{}, err
 	}
@@ -354,16 +354,11 @@ func fixkostenFormularFehler(err error, labels, names map[int64]string) error {
 		return fmt.Errorf("ungültige Berechnungslogik für %s", labels[ef.ID])
 	case store.FeldTyp:
 		return fmt.Errorf("ungültiger Typ für %s", labels[ef.ID])
-	case store.FeldPersonen:
-		return fmt.Errorf("ungültige Personenzahl für %s: %w", names[ef.ID], ef.Err)
 	case store.FeldWert:
 		return fmt.Errorf("ungültiger Wert für %s: %w", labels[ef.ID], ef.Err)
-	case store.FeldAbschlag:
-		return fmt.Errorf("ungültiger Abschlag für %s: %w", names[ef.ID], ef.Err)
-	case store.FeldMiete:
-		return fmt.Errorf("ungültige Miete für %s: %w", names[ef.ID], ef.Err)
-	case store.FeldEinmalzahlung:
-		return fmt.Errorf("ungültige Einmalzahlung für %s: %w", names[ef.ID], ef.Err)
+	}
+	if w, ok := store.WohnungsfeldFuerFeld(ef.Feld); ok {
+		return fmt.Errorf("%s für %s: %w", w.Ungueltig, names[ef.ID], ef.Err)
 	}
 	if p, ok := store.PreisFuerFeld(ef.Feld); ok {
 		return preisFormularFehler(p, ef.Err)

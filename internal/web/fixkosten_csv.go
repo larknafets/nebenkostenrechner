@@ -247,57 +247,49 @@ func parseImportFixkostenRow(record []string, colIdx map[string]int, line int) (
 		}
 	}
 
-	personen := make(map[int64]float64, 2)
-	abschlag := make(map[int64]float64, 2)
-	miete := make(map[int64]float64, 2)
-	einmalzahlung := make(map[int64]float64, 2)
-	for _, id := range [2]int64{1, 2} {
-		personenCol := fmt.Sprintf("personen_%d", id)
-		p, err := parseCSVZahl(cell(personenCol))
-		if err != nil {
-			return fixkostenImportRow{}, fmt.Errorf("Zeile %d: ungültige Personenzahl für Wohnung %d: %q", line, id, cell(personenCol))
-		}
-		personen[id] = p
-
-		abschlagCol := fmt.Sprintf("abschlag_%d", id)
-		// Taken regardless of the apartment's status, empty = not recorded.
-		a, ok, err := parseErfasst(cell(abschlagCol))
-		if err != nil {
-			return fixkostenImportRow{}, fmt.Errorf("Zeile %d: ungültiger Abschlag für Wohnung %d: %q", line, id, cell(abschlagCol))
-		}
-		if ok {
-			abschlag[id] = a
-		}
-
-		mieteCol := fmt.Sprintf("miete_%d", id)
-		m, ok, err := parseErfasst(cell(mieteCol))
-		if err != nil {
-			return fixkostenImportRow{}, fmt.Errorf("Zeile %d: ungültige Miete für Wohnung %d: %q", line, id, cell(mieteCol))
-		}
-		if ok {
-			miete[id] = m
-		}
-
-		// An empty cell of a present column deletes a stored value like a 0,
-		// a missing column leaves it alone (#560).
-		ezCol := fmt.Sprintf("einmalzahlung_%d", id)
-		ez, ok, err := parseErfasst(cell(ezCol))
-		if err != nil {
-			return fixkostenImportRow{}, fmt.Errorf("Zeile %d: ungültige Einmalzahlung für Wohnung %d: %q", line, id, cell(ezCol))
-		}
-		if _, da := colIdx[ezCol]; ok || da {
-			einmalzahlung[id] = ez
-		}
-	}
-
 	in := store.FixkostenInput{
-		Monat:    monat,
-		Personen: personen,
-		Werte:    werte,
-		Abschlag: abschlag,
-		Miete:    miete,
-
-		Einmalzahlung: einmalzahlung,
+		Monat:         monat,
+		Werte:         werte,
+		Personen:      make(map[int64]float64, 2),
+		Abschlag:      make(map[int64]float64, 2),
+		Miete:         make(map[int64]float64, 2),
+		Einmalzahlung: make(map[int64]float64, 2),
+	}
+	for _, id := range [2]int64{1, 2} {
+		for _, f := range store.Wohnungsfelder {
+			col := fmt.Sprintf("%s_%d", f.Spalte, id)
+			fehler := fmt.Errorf("Zeile %d: %s für Wohnung %d: %q", line, f.Ungueltig, id, cell(col))
+			var v float64
+			switch f.Leer {
+			case store.LeerPflicht:
+				var err error
+				if v, err = parseCSVZahl(cell(col)); err != nil {
+					return fixkostenImportRow{}, fehler
+				}
+			case store.LeerNichtErfasst:
+				// Taken regardless of the apartment's status, empty = not recorded.
+				v2, ok, err := parseErfasst(cell(col))
+				if err != nil {
+					return fixkostenImportRow{}, fehler
+				}
+				if !ok {
+					continue
+				}
+				v = v2
+			case store.LeerFehltBehaeltLeerLoescht:
+				// An empty cell of a present column deletes a stored value like
+				// a 0, a missing column leaves it alone (#560).
+				v2, ok, err := parseErfasst(cell(col))
+				if err != nil {
+					return fixkostenImportRow{}, fehler
+				}
+				if _, da := colIdx[col]; !ok && !da {
+					continue
+				}
+				v = v2
+			}
+			f.FixkostenInput(&in)[id] = v
+		}
 	}
 	if err := parseFixkostenPreisCSV(record, colIdx, cell, line, &in); err != nil {
 		return fixkostenImportRow{}, err
@@ -345,16 +337,11 @@ func fixkostenCsvFehler(err error, line int, colIdx map[string]int, record []str
 		return fmt.Errorf("Zeile %d: ungültige Berechnungslogik für %s: %q", line, label(ef.ID), ef.Wert)
 	case store.FeldTyp:
 		return fmt.Errorf("Zeile %d: ungültiger Typ für %s: %q", line, label(ef.ID), ef.Wert)
-	case store.FeldPersonen:
-		return fmt.Errorf("Zeile %d: ungültige Personenzahl für Wohnung %d: %q (%w)", line, ef.ID, roh(fmt.Sprintf("personen_%d", ef.ID)), ef.Err)
 	case store.FeldWert:
 		return fmt.Errorf("Zeile %d: ungültiger Wert für %s: %q (%w)", line, label(ef.ID), roh(kostenKey(ef.ID)+"_wert"), ef.Err)
-	case store.FeldAbschlag:
-		return fmt.Errorf("Zeile %d: ungültiger Abschlag für Wohnung %d: %q (%w)", line, ef.ID, roh(fmt.Sprintf("abschlag_%d", ef.ID)), ef.Err)
-	case store.FeldMiete:
-		return fmt.Errorf("Zeile %d: ungültige Miete für Wohnung %d: %q (%w)", line, ef.ID, roh(fmt.Sprintf("miete_%d", ef.ID)), ef.Err)
-	case store.FeldEinmalzahlung:
-		return fmt.Errorf("Zeile %d: ungültige Einmalzahlung für Wohnung %d: %q (%w)", line, ef.ID, roh(fmt.Sprintf("einmalzahlung_%d", ef.ID)), ef.Err)
+	}
+	if w, ok := store.WohnungsfeldFuerFeld(ef.Feld); ok {
+		return fmt.Errorf("Zeile %d: %s für Wohnung %d: %q (%w)", line, w.Ungueltig, ef.ID, roh(fmt.Sprintf("%s_%d", w.Spalte, ef.ID)), ef.Err)
 	}
 	if p, ok := store.PreisFuerFeld(ef.Feld); ok {
 		raw := ef.Wert
