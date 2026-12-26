@@ -191,6 +191,15 @@ Bestimmt den Startmonat für den **Übertrag Vorjahre** der Monatstabelle in der
 Wer die Abrechnung des Vormieters nach dem Eintragen noch braucht, sichert sie vorher als PDF.
 _Avoid_: Mietbeginn, Einzugsdatum (das Feld hat nur den Monat)
 
+**bezahlt am**:
+Ein optionales Datum je Sonderkosten-Eintrag: wann die Rechnung bezahlt wurde.
+Es bestimmt später das Steuerjahr des Eintrags, ohne Datum zählt das Jahr des Abrechnungsmonats.
+Abrechnung, Dashboard und Saldo bleiben beim Abrechnungsmonat.
+Nur Vermieter:innen sehen und setzen es, wie die Auswahl "Für die Steuer" des Eintrags (nach Objekt, ganzes Haus, nur Mietwohnung, nicht abziehbar).
+Legt jemand anderes einen Eintrag an, wird er mit "nicht abziehbar" gespeichert.
+Beide Angaben stehen in der Sonderkosten-CSV als letzte Spalten `bezahlt_am` und `steuer`.
+_Avoid_: Zahlungsdatum, Rechnungsdatum (das ist das Datum auf der Rechnung)
+
 **Für die Steuer**:
 Eine Auswahl je Kostenposition in der Tabelle "Kostenpositionen" der Stammdaten, Spalte "Für die Steuer": nach Wohnfläche, wie in der Abrechnung oder nicht abziehbar.
 Sie gilt wie das Häkchen "In der Abrechnung" für alle Jahre und ändert die Abrechnung nicht.
