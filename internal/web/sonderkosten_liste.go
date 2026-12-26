@@ -85,6 +85,7 @@ func baueSonderkostenListe(alle []store.Sonderkosten, fixMonate []string, f sond
 			NichtBerechenbar: s.BrauchtFixkosteneingabe() && !slices.Contains(fixMonate, s.Monat[:7]),
 			ID:               s.ID, Maske: neueMaske("sk-"+strconv.FormatInt(s.ID, 10), s, s.Monat[:7], formatDecimalDE2(s.Betrag)),
 		}
+		k.Maske.Steuerfelder = true // the Korrigieren form is rendered for the Vermieter only
 		if s.Umlegbar {
 			m.Umlegbar += s.Betrag
 			k.LoeschenZusatz = "Saldo und Abrechnung ändern sich."

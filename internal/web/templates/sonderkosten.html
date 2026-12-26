@@ -153,6 +153,8 @@ document.addEventListener("DOMContentLoaded", function () {
       <div class="field"><label for="{{.P}}-firma">Firma</label><input id="{{.P}}-firma" type="text" name="firma" value="{{.S.Firma}}"></div>
       <div class="field"><label for="{{.P}}-nr">Rechnungsnummer <span class="badge">optional</span></label><input id="{{.P}}-nr" type="text" name="rechnungsnummer" value="{{.S.Rechnungsnummer}}"></div>
       <div class="field"><label for="{{.P}}-rechnungsdatum">Rechnungsdatum <span class="badge">optional</span></label><input id="{{.P}}-rechnungsdatum" type="date" name="rechnungsdatum" value="{{.S.Rechnungsdatum}}"></div>
+      {{if .Steuerfelder}}<div class="field"><label for="{{.P}}-bezahlt-am">bezahlt am <span class="badge">optional</span></label><input id="{{.P}}-bezahlt-am" type="date" name="bezahlt_am" value="{{.S.BezahltAm}}"></div>
+      <div class="field"><label for="{{.P}}-steuer">Für die Steuer</label><select id="{{.P}}-steuer" name="steuer">{{range .Steuern}}<option value="{{.Wert}}"{{if eq .Wert $.S.Steuer}} selected{{end}}>{{.Label}}</option>{{end}}</select></div>{{end}}
     </div>
   </div>
   <div class="grid grid-2">

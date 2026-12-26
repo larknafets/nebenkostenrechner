@@ -61,6 +61,35 @@ type Sonderkosten struct {
 	Objekt         string
 	Umlegbar       bool
 	Logik          string
+	// BezahltAm is "YYYY-MM-DD" or empty (#594). It only matters for the Steuerübersicht.
+	BezahltAm string
+	// Steuer is the Auswahl "Für die Steuer", one of SonderkostenSteuer*; empty
+	// counts as SonderkostenSteuerObjekt (#594).
+	Steuer string
+}
+
+// Auswahl "Für die Steuer" of a Sonderkosten entry (#594).
+const (
+	SonderkostenSteuerObjekt         = "objekt"          // nach Objekt (Vorgabe)
+	SonderkostenSteuerHaus           = "haus"            // ganzes Haus
+	SonderkostenSteuerMietwohnung    = "mietwohnung"     // nur Mietwohnung
+	SonderkostenSteuerNichtAbziehbar = "nicht_abziehbar" // nicht abziehbar
+)
+
+// SonderkostenSteuerOptionen lists the Auswahl "Für die Steuer" in display order.
+var SonderkostenSteuerOptionen = []Auswahl{
+	{SonderkostenSteuerObjekt, "nach Objekt"},
+	{SonderkostenSteuerHaus, "ganzes Haus"},
+	{SonderkostenSteuerMietwohnung, "nur Mietwohnung"},
+	{SonderkostenSteuerNichtAbziehbar, "nicht abziehbar"},
+}
+
+// steuerOderVorgabe returns the stored Steuer, "nach Objekt" for an empty one.
+func (s Sonderkosten) steuerOderVorgabe() string {
+	if s.Steuer == "" {
+		return SonderkostenSteuerObjekt
+	}
+	return s.Steuer
 }
 
 // BrauchtFixkosteneingabe is the one place of the rule: an entry that is
@@ -108,9 +137,9 @@ func insertSonderkosten(e sonderkostenDB, s Sonderkosten) (int64, error) {
 		return 0, err
 	}
 	res, err := e.Exec(
-		`INSERT INTO sonderkosten (monat, betreff, beschreibung, art, firma, rechnungsnummer, rechnungsdatum, betrag, objekt, umlegbar, logik)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		s.Monat, s.Betreff, s.Beschreibung, s.Art, s.Firma, s.Rechnungsnummer, s.Rechnungsdatum, s.Betrag, s.Objekt, s.Umlegbar, s.Logik,
+		`INSERT INTO sonderkosten (monat, betreff, beschreibung, art, firma, rechnungsnummer, rechnungsdatum, betrag, objekt, umlegbar, logik, bezahlt_am, steuer)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		s.Monat, s.Betreff, s.Beschreibung, s.Art, s.Firma, s.Rechnungsnummer, s.Rechnungsdatum, s.Betrag, s.Objekt, s.Umlegbar, s.Logik, s.BezahltAm, s.steuerOderVorgabe(),
 	)
 	if err != nil {
 		return 0, fmt.Errorf("insert sonderkosten: %w", err)
@@ -141,8 +170,8 @@ func UpdateSonderkosten(db *sql.DB, s Sonderkosten) error {
 		return err
 	}
 	res, err := db.Exec(
-		`UPDATE sonderkosten SET monat=?, betreff=?, beschreibung=?, art=?, firma=?, rechnungsnummer=?, rechnungsdatum=?, betrag=?, objekt=?, umlegbar=?, logik=? WHERE id=?`,
-		s.Monat, s.Betreff, s.Beschreibung, s.Art, s.Firma, s.Rechnungsnummer, s.Rechnungsdatum, s.Betrag, s.Objekt, s.Umlegbar, s.Logik, s.ID,
+		`UPDATE sonderkosten SET monat=?, betreff=?, beschreibung=?, art=?, firma=?, rechnungsnummer=?, rechnungsdatum=?, betrag=?, objekt=?, umlegbar=?, logik=?, bezahlt_am=?, steuer=? WHERE id=?`,
+		s.Monat, s.Betreff, s.Beschreibung, s.Art, s.Firma, s.Rechnungsnummer, s.Rechnungsdatum, s.Betrag, s.Objekt, s.Umlegbar, s.Logik, s.BezahltAm, s.steuerOderVorgabe(), s.ID,
 	)
 	return sonderkostenGeaendert(res, err, "update")
 }
@@ -187,6 +216,12 @@ func validiereSonderkosten(s Sonderkosten, hatFixkosteneingabe bool) []string {
 	if s.Rechnungsdatum != "" && !validDatum(s.Rechnungsdatum) {
 		fehler = append(fehler, "Das Rechnungsdatum ist ungültig.")
 	}
+	if s.BezahltAm != "" && !validDatum(s.BezahltAm) {
+		fehler = append(fehler, "Das Datum „bezahlt am“ ist ungültig.")
+	}
+	if !slices.ContainsFunc(SonderkostenSteuerOptionen, func(a Auswahl) bool { return a.Wert == s.steuerOderVorgabe() }) {
+		fehler = append(fehler, "Die Auswahl „Für die Steuer“ ist ungültig.")
+	}
 	// Finite and whole cents: Inf passes "> 0", and a fraction of a cent breaks
 	// the exact split of the Betrag onto both apartments.
 	if !(s.Betrag > 0) || math.IsInf(s.Betrag, 0) || s.Betrag != math.Round(s.Betrag*100)/100 {
@@ -209,7 +244,7 @@ func validiereSonderkosten(s Sonderkosten, hatFixkosteneingabe bool) []string {
 // AllSonderkosten reads every entry, oldest Abrechnungsmonat first, then id.
 func AllSonderkosten(db *sql.DB) ([]Sonderkosten, error) {
 	rows, err := db.Query(
-		`SELECT id, monat, betreff, beschreibung, art, firma, rechnungsnummer, rechnungsdatum, betrag, objekt, umlegbar, logik
+		`SELECT id, monat, betreff, beschreibung, art, firma, rechnungsnummer, rechnungsdatum, betrag, objekt, umlegbar, logik, bezahlt_am, steuer
 		 FROM sonderkosten ORDER BY monat, id`)
 	if err != nil {
 		return nil, fmt.Errorf("query sonderkosten: %w", err)
@@ -218,7 +253,7 @@ func AllSonderkosten(db *sql.DB) ([]Sonderkosten, error) {
 	var out []Sonderkosten
 	for rows.Next() {
 		var s Sonderkosten
-		if err := rows.Scan(&s.ID, &s.Monat, &s.Betreff, &s.Beschreibung, &s.Art, &s.Firma, &s.Rechnungsnummer, &s.Rechnungsdatum, &s.Betrag, &s.Objekt, &s.Umlegbar, &s.Logik); err != nil {
+		if err := rows.Scan(&s.ID, &s.Monat, &s.Betreff, &s.Beschreibung, &s.Art, &s.Firma, &s.Rechnungsnummer, &s.Rechnungsdatum, &s.Betrag, &s.Objekt, &s.Umlegbar, &s.Logik, &s.BezahltAm, &s.Steuer); err != nil {
 			return nil, fmt.Errorf("scan sonderkosten: %w", err)
 		}
 		out = append(out, s)
