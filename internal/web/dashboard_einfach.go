@@ -144,10 +144,7 @@ func buildSimpleJahresCard(series simpleSeries, jahr int, periodenKosten []perio
 	gerundet := summe.Gerundet()
 	segSummen := webSegmente(gerundet.Segmente)
 
-	var gesamtKWh float64
-	for _, s := range segSummen {
-		gesamtKWh += s.Verbrauch
-	}
+	gesamtKWh := summe.VerbrauchGesamt()
 	if gesamtKWh > 0 {
 		for i := range segSummen {
 			segSummen[i].ProzentNeuestesGesamt = segSummen[i].Verbrauch / gesamtKWh * 100

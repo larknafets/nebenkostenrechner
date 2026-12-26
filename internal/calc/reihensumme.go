@@ -33,6 +33,16 @@ func (r *Reihensumme) Add(eur float64, segs []Segmentsumme) {
 	}
 }
 
+// VerbrauchGesamt is the unrounded sum of the Verbrauch of all segments, the
+// base of the percent bar widths.
+func (r Reihensumme) VerbrauchGesamt() float64 {
+	var sum float64
+	for _, s := range r.Segmente {
+		sum += s.Verbrauch
+	}
+	return sum
+}
+
 // Gerundet is the sum rounded to the cent (EUR, Kosten and Verbrauch of every
 // segment).
 func (r Reihensumme) Gerundet() Reihensumme {

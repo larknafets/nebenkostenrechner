@@ -33,3 +33,14 @@ func TestSummeGerundet(t *testing.T) {
 		t.Fatalf("got %v", got)
 	}
 }
+
+func TestReihensumme_VerbrauchGesamtUngerundet(t *testing.T) {
+	var r calc.Reihensumme
+	r.Add(1, []calc.Segmentsumme{{Label: "a", Verbrauch: 1.004}, {Label: "b", Verbrauch: 2.004}})
+	if got := r.VerbrauchGesamt(); got != 1.004+2.004 {
+		t.Fatalf("VerbrauchGesamt = %v, want unrounded 3.008", got)
+	}
+	if got := r.Gerundet().VerbrauchGesamt(); got == r.VerbrauchGesamt() {
+		t.Fatalf("rounded sum should differ from unrounded, got %v", got)
+	}
+}
