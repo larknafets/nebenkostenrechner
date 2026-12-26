@@ -186,6 +186,22 @@ func stammdatenAusFormular(form url.Values, wohnungen []store.Apartment, kostenp
 		flags.Umlagefaehig[kp.ID] = form.Get("umlagefaehig_"+strconv.FormatInt(kp.ID, 10)) == "1"
 	}
 
+	// The Steuerauswahl is only in the form of the Vermieter. A missing field
+	// leaves the saved value, so it is not part of the map (#593).
+	for _, kp := range kostenpositionen {
+		raw, da := form["steuer_"+strconv.FormatInt(kp.ID, 10)]
+		if !da || len(raw) == 0 {
+			continue
+		}
+		if !store.ValidSteuer(raw[0]) {
+			return store.StammdatenSave{}, formFehler("ungültige Steuerauswahl für Kostenposition %d", kp.ID)
+		}
+		if flags.Steuer == nil {
+			flags.Steuer = make(map[int64]string, len(kostenpositionen))
+		}
+		flags.Steuer[kp.ID] = raw[0]
+	}
+
 	gewichtung, err := parseHeizungGewichtung(form.Get("heizung_gewichtung"))
 	if err != nil {
 		return store.StammdatenSave{}, err
@@ -294,6 +310,7 @@ func handleStammdatenForm(z *Zugang) http.HandlerFunc {
 			LetzterIndex     int // Index der letzten Kostenposition, sperrt "nach unten"
 			Haus             store.Haus
 			GewichtungOpts   []heizungGewichtungOption
+			SteuerOptionen   []store.Auswahl
 		}{
 			navData:          nav,
 			Aktuell:          "stammdaten",
@@ -303,6 +320,7 @@ func handleStammdatenForm(z *Zugang) http.HandlerFunc {
 			LetzterIndex:     len(kostenpositionen) - 1,
 			Haus:             haus,
 			GewichtungOpts:   heizungGewichtungOptionsFor(haus.HeizungWaermeGewichtung),
+			SteuerOptionen:   store.SteuerOptionen,
 		}
 
 		if err := stammdatenTemplate.ExecuteTemplate(w, "layout", data); err != nil {

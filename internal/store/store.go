@@ -190,14 +190,14 @@ func seed(db *sql.DB) error {
 	// in code but an already-seeded row silently kept the old text until
 	// this upsert.
 	for _, kp := range KostenpositionDefaults {
-		// umlagefaehig and sort are only set on the INSERT: both are user-
+		// umlagefaehig, steuer and sort are only set on the INSERT: both are user-
 		// edited Stammdaten values (Issue #163, position order), so the DO
 		// UPDATE must never reset them. A new row goes to the end of the order.
 		if _, err := db.Exec(
-			`INSERT INTO kostenpositionen (id, key, label, umlagefaehig, sort)
-			 VALUES (?, ?, ?, ?, (SELECT COALESCE(MAX(sort), 0) + 1 FROM kostenpositionen))
+			`INSERT INTO kostenpositionen (id, key, label, umlagefaehig, steuer, sort)
+			 VALUES (?, ?, ?, ?, ?, (SELECT COALESCE(MAX(sort), 0) + 1 FROM kostenpositionen))
 			 ON CONFLICT(id) DO UPDATE SET label = excluded.label`,
-			kp.ID, kp.Key, kp.Label, boolToInt(kp.Umlagefaehig),
+			kp.ID, kp.Key, kp.Label, boolToInt(kp.Umlagefaehig), SteuerVorgabe(kp.Key),
 		); err != nil {
 			return fmt.Errorf("seed kostenposition %q: %w", kp.Key, err)
 		}
