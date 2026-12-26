@@ -52,6 +52,7 @@ _Avoid_: Wallbox-Zeile
 
 **Wallbox (Kostenposition)**:
 Die Kosten des Zwischenzählers "Wallboxen" (Netzbezug-Anteil mal Strompreis), je Ablesung (mit den Werten der Fixkosteneingabe ihres Monats) auf Wohnung 1 und Wohnung 2 verteilt: mit Schalter alles Wohnung 1, sonst zahlt Wohnung 2 `min(Verbrauch Wallbox Wohnung 2, Netzbezug-Anteil)` mal Strompreis (gerundet) und Wohnung 1 den Rest. Ohne Schalter und ohne Verbrauch von Wallbox Wohnung 2 bleibt sie informativ und keiner Wohnung zugeordnet.
+Auf der Ablesung zeigen die Kostenzeile "Wallboxen", die Aufteilungskaskade, der Zwischenzähler "Wallboxen" und die Hinweise zu Wallbox-Mengen nur, wem das Recht "Wallboxen" gegeben ist. Ohne das Recht bleibt der eigene Anteil einer sichtbaren Wohnung als "Wallbox Wohnung N" (statt "davon Wohnung N").
 
 **PV-Gutschrift**:
 Die Einspeisevergütung einer Ablesung (`Einspeisung.Ertrag`), per Schalter "PV-Gutschrift Wohnung 1" der Fixkosteneingabe des Monats Wohnung 1 zugeordnet. Sie erhöht deren Guthaben im Saldo ohne Deckel, ist aber keine Kostenposition (kein Umlagefähig-Flag, keine Berechnungslogik) und mindert nicht die Verbrauchskosten. Ohne Schalter gibt es sie nicht, die Einspeisung bleibt haus-weit und informativ. Wohnung 2 hat nie eine.

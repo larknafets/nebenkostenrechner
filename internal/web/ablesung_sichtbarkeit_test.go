@@ -82,12 +82,12 @@ func TestAblesungDetail_NurSichtbareWohnungenJeBeziehung(t *testing.T) {
 	// Markers that appear in the HTML only through one apartment.
 	w1 := []string{
 		"Wärme Wohnung 1", "Wallbox Wohnung 1", "Strom Wohnung 1 (Rest)", "Wasser Wohnung 1 (Rest)",
-		"<td>Wohnung 1</td>", "<th>Wohnung 1</th>", "davon Wohnung 1",
+		"<td>Wohnung 1</td>", "<th>Wohnung 1</th>",
 		"Wallboxen vollständig Wohnung 1", "PV-Gutschrift Wohnung 1",
 	}
 	w2 := []string{
 		"Strom Wohnung 2", "Wärme Wohnung 2", "Wasser Wohnung 2", "Wallbox Wohnung 2",
-		"<td>Wohnung 2</td>", "<th>Wohnung 2</th>", "davon Wohnung 2",
+		"<td>Wohnung 2</td>", "<th>Wohnung 2</th>",
 	}
 	ablesungen := []store.Recht{store.RechtAblesungenAnsehen}
 	mit := func(r ...store.Recht) []store.Recht { return append(append([]store.Recht{}, ablesungen...), r...) }
@@ -96,15 +96,19 @@ func TestAblesungDetail_NurSichtbareWohnungenJeBeziehung(t *testing.T) {
 		name           string
 		z              *Zugang
 		sieht1, sieht2 bool
+		// wallboxen: the viewer has the right "Wallboxen" (#574).
+		wallboxen bool
 	}{
-		{"Gast ohne Wohnungsrecht", zugangBeziehung(store.RolleNichtAngemeldet, 0, ablesungen, nil), false, false},
-		{"Gast mit Wohnung 2", zugangBeziehung(store.RolleNichtAngemeldet, 0, mit(store.RechtWohnung2), nil), false, true},
-		{"Mieter Wohnung 1, eigene Zelle", zugangBeziehung(store.RolleMieter, 1, mit(store.RechtWohnung1), nil), true, false},
-		{"Mieter Wohnung 1, fremde Zelle Wohnung 2", zugangBeziehung(store.RolleMieter, 1, ablesungen, []store.Recht{store.RechtWohnung2}), false, true},
-		{"Mieter Wohnung 2, eigene Zelle", zugangBeziehung(store.RolleMieter, 2, mit(store.RechtWohnung2), nil), false, true},
-		{"Mieter Wohnung 2, fremde Zelle Wohnung 1", zugangBeziehung(store.RolleMieter, 2, ablesungen, []store.Recht{store.RechtWohnung1}), true, false},
-		{"Mieter Wohnung 1, eigene und fremde", zugangBeziehung(store.RolleMieter, 1, mit(store.RechtWohnung1), []store.Recht{store.RechtWohnung2}), true, true},
-		{"Vermieter", NewZugang(festeRolle{rolle: RolleVermieter, sitz: true}, matrixAus{}), true, true},
+		{"Gast ohne Wohnungsrecht", zugangBeziehung(store.RolleNichtAngemeldet, 0, ablesungen, nil), false, false, false},
+		{"Gast mit Wohnung 2", zugangBeziehung(store.RolleNichtAngemeldet, 0, mit(store.RechtWohnung2), nil), false, true, false},
+		{"Mieter Wohnung 1, eigene Zelle", zugangBeziehung(store.RolleMieter, 1, mit(store.RechtWohnung1), nil), true, false, false},
+		{"Mieter Wohnung 1, fremde Zelle Wohnung 2", zugangBeziehung(store.RolleMieter, 1, ablesungen, []store.Recht{store.RechtWohnung2}), false, true, false},
+		{"Mieter Wohnung 2, eigene Zelle", zugangBeziehung(store.RolleMieter, 2, mit(store.RechtWohnung2), nil), false, true, false},
+		{"Mieter Wohnung 2, fremde Zelle Wohnung 1", zugangBeziehung(store.RolleMieter, 2, ablesungen, []store.Recht{store.RechtWohnung1}), true, false, false},
+		{"Mieter Wohnung 1, eigene und fremde", zugangBeziehung(store.RolleMieter, 1, mit(store.RechtWohnung1), []store.Recht{store.RechtWohnung2}), true, true, false},
+		{"Mieter Wohnung 1, eigene und fremde, mit Wallboxen", zugangBeziehung(store.RolleMieter, 1, mit(store.RechtWohnung1, store.RechtWallboxen), []store.Recht{store.RechtWohnung2}), true, true, true},
+		{"Mieter Wohnung 2, mit Wallboxen", zugangBeziehung(store.RolleMieter, 2, mit(store.RechtWohnung2, store.RechtWallboxen), nil), false, true, true},
+		{"Vermieter", NewZugang(festeRolle{rolle: RolleVermieter, sitz: true}, matrixAus{}), true, true, true},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			db := openTestDB(t)
@@ -123,9 +127,26 @@ func TestAblesungDetail_NurSichtbareWohnungenJeBeziehung(t *testing.T) {
 			}
 			// The allocation cascade gives each apartment's share away through
 			// the "übrig" column of the other: it appears only for both.
+			// It also names the Wallboxen as a stage: only with that right too (#574).
 			for _, m := range []string{"1. Wohnung 2", "4. Wohnung 1 (Rest)"} {
-				if got := strings.Contains(body, m); got != (tt.sieht1 && tt.sieht2) {
-					t.Errorf("Kaskade: %q im HTML = %v, want %v", m, got, tt.sieht1 && tt.sieht2)
+				if got := strings.Contains(body, m); got != (tt.sieht1 && tt.sieht2 && tt.wallboxen) {
+					t.Errorf("Kaskade: %q im HTML = %v, want %v", m, got, tt.sieht1 && tt.sieht2 && tt.wallboxen)
+				}
+			}
+			// The Wallbox quantities of the house (#574): Zwischenzähler, cost row,
+			// split rows and hints only with the right "Wallboxen". An own share
+			// stays, then as "Wallbox Wohnung N".
+			for m, want := range map[string]bool{
+				"Strom Wallboxen":                    tt.wallboxen,
+				"<td>Wallboxen</td>":                 tt.wallboxen,
+				"davon Wohnung 1":                    tt.wallboxen && tt.sieht1,
+				"davon Wohnung 2":                    tt.wallboxen && tt.sieht2,
+				"Plausibilität Wallbox-Einzelzähler": tt.wallboxen && tt.sieht1 && tt.sieht2,
+				"<td>Wallbox Wohnung 1</td><td>":     !tt.wallboxen && tt.sieht1,
+				"<td>Wallbox Wohnung 2</td><td>":     !tt.wallboxen && tt.sieht2,
+			} {
+				if got := strings.Contains(body, m); got != want {
+					t.Errorf("Wallbox: %q im HTML = %v, want %v", m, got, want)
 				}
 			}
 			// House data stays: house meters, the house rows of the Kosten.
@@ -156,5 +177,26 @@ func TestAblesungListe_ZeigtKeineWohnungsdaten(t *testing.T) {
 		if !strings.Contains(body, "Details") {
 			t.Error("Liste ohne Ablesungen")
 		}
+	}
+}
+
+// Without the right "Wallboxen" and with only Wohnung 2 nothing in the page,
+// source included, names the Zwischenzähler Wallboxen, the cost row "Wallboxen"
+// or the charge point of Wohnung 1 (#574).
+func TestAblesungDetail_OhneWallboxenKeineAngabeZuWohnung1(t *testing.T) {
+	z := zugangBeziehung(store.RolleMieter, 2, []store.Recht{store.RechtAblesungenAnsehen, store.RechtWohnung2}, nil)
+	db := openTestDB(t)
+	id := sichtbarkeitAblesungen(t, db)
+	body := ablesungGet(t, z, db, "/ablesungen/"+strconv.FormatInt(id, 10), strconv.FormatInt(id, 10), handleAblesungDetail)
+	for _, m := range []string{
+		"Wallboxen", "Zwischenzähler", "keiner Wohnung zugeordnet", "Plausibilität", "Einzelzähler",
+		"Wallbox Wohnung 1", "davon Wohnung 1", "Wallboxen vollständig Wohnung 1", "Wohnung 1 (Rest)", "<td>Wohnung 1</td>",
+	} {
+		if strings.Contains(body, m) {
+			t.Errorf("%q im HTML, want nicht", m)
+		}
+	}
+	if !strings.Contains(body, "<td>Wallbox Wohnung 2</td>") {
+		t.Errorf("eigener Anteil \"Wallbox Wohnung 2\" fehlt")
 	}
 }
