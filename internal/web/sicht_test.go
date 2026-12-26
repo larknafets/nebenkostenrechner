@@ -109,7 +109,7 @@ func TestSicht_BeschnitteneDatenJeRolle(t *testing.T) {
 				if a.WallboxNichtZugeordnet != (tt.want.wallboxen && !wallboxVerteiltIn(ablesung.Kosten.Strom)) {
 					t.Errorf("Hinweis nicht zugeordnet = %v", a.WallboxNichtZugeordnet)
 				}
-				if a.WallboxEinzelHinweis && !(tt.want.wallboxen && tt.want.w1 && tt.want.w2) {
+				if a.WallboxEinzelHinweis && (!tt.want.wallboxen || !tt.want.w1 || !tt.want.w2) {
 					t.Errorf("Hinweis Einzelzähler ohne Recht oder Wohnungen")
 				}
 				if got := len(a.Apartments); got != btoi(tt.want.w1)+btoi(tt.want.w2) {
