@@ -1,6 +1,9 @@
 package calc
 
-import "testing"
+import (
+	"reflect"
+	"testing"
+)
 
 func TestLadepunkte(t *testing.T) {
 	// Charger 2 measured 40 of 100 kWh grid draw, 20 kWh PV share, 10 kWh of
@@ -40,17 +43,17 @@ func TestLadepunkte(t *testing.T) {
 		var l Ladepunkte
 		l.Add(1, "2026-03-01", s)
 		l.Add(1, "2026-05-01", s)
-		bloecke, hinweis := l.Aufteilung()
+		bloecke, fehlend := l.Aufteilung()
 		if len(bloecke) != 1 || bloecke[0].Name != "Wallboxen" || bloecke[0].Summe.EUR != 60 {
 			t.Errorf("Blöcke = %+v", bloecke)
 		}
-		if hinweis != "" {
-			t.Errorf("Hinweis = %q, want leer ohne Aufteilung", hinweis)
+		if len(fehlend) != 0 {
+			t.Errorf("fehlend = %v, want leer ohne Aufteilung", fehlend)
 		}
 		l.Add(1, "2026-04-01", gemessen)
-		bloecke, hinweis = l.Aufteilung()
-		if len(bloecke) != 2 || bloecke[1].Name != "Nicht aufgeteilt" || hinweis != "Zählerwert Wallbox 2 fehlt: März, Mai" {
-			t.Errorf("Blöcke = %+v, Hinweis = %q", bloecke, hinweis)
+		bloecke, fehlend = l.Aufteilung()
+		if len(bloecke) != 2 || bloecke[1].Name != "Nicht aufgeteilt" || !reflect.DeepEqual(fehlend, []int{2, 4}) {
+			t.Errorf("Blöcke = %+v, fehlend = %v", bloecke, fehlend)
 		}
 	})
 

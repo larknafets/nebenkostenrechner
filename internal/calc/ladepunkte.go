@@ -1,10 +1,7 @@
 package calc
 
 import (
-	"strings"
 	"time"
-
-	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
 // The Wallbox amounts per Ladepunkt (Wallbox 1, Wallbox 2) and the rest that
@@ -91,9 +88,11 @@ type Ladepunktblock struct {
 	Summe Ladepunktsumme
 }
 
-// Aufteilung returns the blocks to show and the hint for an amount that could
-// not be split. Without any split the one block is "Wallboxen".
-func (l Ladepunkte) Aufteilung() (bloecke []Ladepunktblock, hinweis string) {
+// Aufteilung returns the blocks to show and, for an amount that could not be
+// split next to split blocks, the months without a meter value of charger 2
+// (index 0 is January; nil otherwise). Without any split the one block is
+// "Wallboxen".
+func (l Ladepunkte) Aufteilung() (bloecke []Ladepunktblock, fehlend []int) {
 	if l.Eins.Gezaehlt {
 		bloecke = append(bloecke, Ladepunktblock{"Wallbox 1", l.Eins})
 	}
@@ -106,13 +105,11 @@ func (l Ladepunkte) Aufteilung() (bloecke []Ladepunktblock, hinweis string) {
 		bloecke = append(bloecke, Ladepunktblock{"Wallboxen", l.Offen})
 	case l.Offen.KWh+l.Offen.PVKWh > 0:
 		bloecke = append(bloecke, Ladepunktblock{"Nicht aufgeteilt", l.Offen})
-		var monate []string
 		for i, fehlt := range l.OffenMonate {
 			if fehlt {
-				monate = append(monate, store.Monatsnamen[i])
+				fehlend = append(fehlend, i)
 			}
 		}
-		hinweis = "Zählerwert Wallbox 2 fehlt: " + strings.Join(monate, ", ")
 	}
-	return bloecke, hinweis
+	return bloecke, fehlend
 }
