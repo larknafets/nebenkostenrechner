@@ -88,8 +88,11 @@ func (u *Uebersicht) sonderkosten(d abr.BerechnungsDaten) {
 
 	u.Reparaturen.Titel = "Reparaturen und Instandhaltung"
 	for _, s := range eintraege {
-		steuer := s.Steuer
-		if steuer == store.SonderkostenSteuerNichtAbziehbar {
+		// "nach Objekt" for a Wohnung that is no Mietwohnung of the year
+		// counts as "nicht abziehbar".
+		fremd := s.Steuer == store.SonderkostenSteuerObjekt &&
+			((s.Objekt == store.ObjektWohnung1 && !mieten[1]) || (s.Objekt == store.ObjektWohnung2 && !mieten[2]))
+		if s.Steuer == store.SonderkostenSteuerNichtAbziehbar || fremd {
 			u.NichtBeruecksichtigt = append(u.NichtBeruecksichtigt, NichtBeruecksichtigt{
 				Bezeichnung: artLabel(s.Art) + ": " + s.Betreff, Grund: GrundSonderkostenNichtAbziehbar, Betrag: calc.Round2(s.Betrag)})
 			continue

@@ -25,7 +25,7 @@ func steuerSonderkosten(t *testing.T, eintraege ...store.Sonderkosten) string {
 
 func TestSteuerSonderkosten_AuswahlwerteUndJahr(t *testing.T) {
 	seite := steuerSonderkosten(t,
-		// nach Objekt: Haus 40 %, Wohnung 2 (Mietwohnung) 100 %, Wohnung 1 0 %.
+		// nach Objekt: Haus 40 %, Wohnung 2 (Mietwohnung) 100 %, Wohnung 1 (keine Mietwohnung) nicht abziehbar.
 		store.Sonderkosten{Monat: "2025-09-01", Betreff: "Pumpe", Art: store.ArtReparatur, Betrag: 1000, Objekt: store.ObjektHaus, BezahltAm: "2025-09-10"},
 		store.Sonderkosten{Monat: "2025-10-01", Betreff: "Hahn", Art: store.ArtReparatur, Betrag: 600, Objekt: store.ObjektWohnung2, Steuer: store.SonderkostenSteuerObjekt},
 		store.Sonderkosten{Monat: "2025-10-01", Betreff: "Fenster", Art: store.ArtWartung, Betrag: 300, Objekt: store.ObjektWohnung1},
@@ -48,19 +48,18 @@ func TestSteuerSonderkosten_AuswahlwerteUndJahr(t *testing.T) {
 	for _, want := range []string{
 		"10.09.2025 Reparatur: Pumpe 1.000,00 € 40 % 400,00 €",
 		"Reparatur: Hahn 600,00 € 100 % 600,00 €",
-		"Wartung: Fenster 300,00 € 0 % 0,00 €",
 		"Reparatur: Dach 500,00 € 40 % 200,00 €",
 		"Sonstiges: Tür 250,00 € 100 % 250,00 €",
 		"Reparatur: Vorab 100,00 € 40 % 40,00 €",
 		"28.12.2025 Reparatur: Spät abgerechnet 90,00 € 100 % 90,00 €",
-		// 400 + 600 + 0 + 200 + 250 + 40 + 90
+		// 400 + 600 + 200 + 250 + 40 + 90
 		"Summe Reparaturen und Instandhaltung 1.580,00 €",
 	} {
 		if !strings.Contains(rep, want) {
 			t.Errorf("Reparaturen enthält nicht %q\n%s", want, rep)
 		}
 	}
-	for _, not := range []string{"Zaun Mieter", "Erst 2026 bezahlt", "Umlage Rohr"} {
+	for _, not := range []string{"Fenster", "Zaun Mieter", "Erst 2026 bezahlt", "Umlage Rohr"} {
 		if strings.Contains(rep, not) {
 			t.Errorf("Reparaturen enthält %q", not)
 		}
@@ -70,6 +69,9 @@ func TestSteuerSonderkosten_AuswahlwerteUndJahr(t *testing.T) {
 		t.Errorf("Umgelegte Kosten ohne Umlage Rohr zu 120,00 €\n%s", umg)
 	}
 	nb := between(seite[strings.LastIndex(seite, "Nicht berücksichtigt"):], "Nicht berücksichtigt", "(function")
+	if !strings.Contains(nb, "Fenster") {
+		t.Errorf("Nicht berücksichtigt ohne Fenster (Wohnung 1 keine Mietwohnung)\n%s", nb)
+	}
 	if !strings.Contains(nb, "Zaun Mieter") || !strings.Contains(nb, "nicht abziehbar") {
 		t.Errorf("Nicht berücksichtigt ohne Zaun Mieter\n%s", nb)
 	}
