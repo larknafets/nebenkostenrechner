@@ -43,11 +43,11 @@ func buildEntityView(dd dashboardData, offen []calc.OffenerMonat, apartmentID in
 	if !a.Vermietet() && (a.ID == 1 || findApartment(dd.Apartments, 1).Vermietet()) && dd.zugriff.Sichtbar(entitaet{Art: entitaetWallbox}) {
 		for _, pk := range bisPK {
 			if y, ok := store.Abrechnungsmonat(pk.Monat).Jahr(); ok && y == dd.Jahr {
-				card.wallbox.addOhneZuordnung(pk.Monat, pk.K.Strom)
+				card.wallbox.AddOhneZuordnung(pk.Monat, pk.K.Strom)
 			}
 		}
 	}
-	card.Wallboxen, card.WallboxHinweis = card.wallbox.bloecke()
+	card.Wallboxen, card.WallboxHinweis = wallboxBloecke(card.wallbox)
 	// The Saldo is cumulative, so up to the chosen month it comes from a Verlauf
 	// of the months up to then.
 	card.Saldo = verlauf.LatestSaldo

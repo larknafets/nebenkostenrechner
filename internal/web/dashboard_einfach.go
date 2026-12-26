@@ -86,13 +86,14 @@ type simpleSeries struct {
 var wallboxSeries = simpleSeries{
 	ID: "wallbox", Name: "Wallboxen", IstErtrag: false,
 	Wert: func(k calc.Kosten) (segs []dashboardSegment, eur float64, ok bool) {
-		if k.Strom == nil {
+		w := calc.WallboxGesamt(k.Strom)
+		if !w.Gezaehlt {
 			return nil, 0, false
 		}
 		return []dashboardSegment{
-			{Farbe: "strom", Label: "Stromkosten", Kosten: k.Strom.KostenWallbox, Verbrauch: k.Strom.WallboxAnteilKWh, Einheit: "kWh"},
-			{Farbe: "pv", Label: "PV-Anteil", Verbrauch: k.Strom.PVAnteilWallboxKWh, Einheit: "kWh"},
-		}, k.Strom.KostenWallbox, true
+			{Farbe: "strom", Label: "Stromkosten", Kosten: w.EUR, Verbrauch: w.KWh, Einheit: "kWh"},
+			{Farbe: "pv", Label: "PV-Anteil", Verbrauch: w.PVKWh, Einheit: "kWh"},
+		}, w.EUR, true
 	},
 }
 
