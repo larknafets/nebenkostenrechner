@@ -70,6 +70,7 @@
       <div class="label">Miete</div>
       <div class="amount">{{deEUR .}}&nbsp;€</div>
     </div>{{end}}
+    {{with .Sonderkosten}}<div class="muted stat-sonderkosten">Sonderkosten: {{deEUR .UmgelegtEUR}}&nbsp;€ bereits umgelegt · {{deEUR .VermieterEUR}}&nbsp;€ trägt Vermieter:in</div>{{end}}
   </div>
   {{end}}
 </div>

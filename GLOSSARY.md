@@ -103,7 +103,10 @@ _Avoid_: Anonym (heißt Nicht angemeldet), Benutzer, Konto
 Die Rolle einer Person ohne Anmeldung (früher "Anonym"). Sie sieht nur, was für sie freigegeben ist, und darf nur, was für sie freigegeben ist. Fehlt ein Recht, führt die Seite ins Anmelde-Overlay.
 
 **Recht (Berechtigung)**:
-Etwas, das die Rollen Nicht angemeldet und Mieter:in nur mit gesetztem Häkchen sehen oder tun dürfen, zum Beispiel "Wohnung 1 ansehen" oder "Ablesung anlegen". Die Häkchen stehen in der Matrix auf der Stammdatenseite (Spalten "Nicht angemeldet" und "Angemeldet", dort "eigene Wohnung" und "fremde Wohnung"), nur die Vermieter:innen ändern sie. Siehe **Haus-Recht** und **Wohnungs-Recht**.
+Etwas, das die Rollen Nicht angemeldet und Mieter:in nur mit gesetztem Häkchen sehen oder tun dürfen, zum Beispiel "Wohnung 1 ansehen" oder "Ablesungen erfassen".
+Die Häkchen stehen in der Matrix auf der Stammdatenseite (Spalten "Nicht angemeldet" und "Angemeldet", dort "eigene Wohnung" und "fremde Wohnung"), nur die Vermieter:innen ändern sie.
+Die Matrix steht in drei Gruppen mit Zwischenüberschrift: Dashboard, Beträge je Wohnung, Seiten.
+Siehe **Haus-Recht** und **Wohnungs-Recht**.
 Was dort kein Häkchen hat (Fixkosten ändern, Abrechnung, Berechtigungen ändern, ...), ist den Vermieter:innen fest vorbehalten. Die Vermieter:innen haben immer jedes Recht.
 _Avoid_: Freigabe, Rolle (die Rolle ist, wer jemand ist, das Recht, was er darf)
 
@@ -127,12 +130,12 @@ Die Rolle einer Person, die sich mit dem Kennwort von Wohnung 1 oder Wohnung 2 a
 _Avoid_: Mieter:in (ohne Wohnung), Haus-Login
 
 **Haus-Recht**:
-Ein Recht ohne Bezug zu einer Wohnung (Wärmepumpe, Wallboxen, PV-Anlage, Ablesungen, Stammdaten, Fixkosten ansehen, Sonderkosten). Die Matrix hat zwei Zellen: Nicht angemeldet und ein Häkchen für alle Angemeldeten, die Unterspalte "fremde Wohnung" ist ein Strich.
+Ein Recht ohne Bezug zu einer Wohnung (Wärmepumpe, Wallboxen, PV-Anlage, Ablesungen ansehen und erfassen, Fixkosten ansehen, Sonderkosten ansehen und erfassen, Stammdaten ansehen). Die Matrix hat zwei Zellen: Nicht angemeldet und ein Häkchen für alle Angemeldeten, die Unterspalte "fremde Wohnung" ist ein Strich.
 
 **Wohnungs-Recht**:
-Ein Recht, das an eine Wohnung hängt (Wohnung 1, Wohnung 2, Miete, Einmalzahlung).
+Ein Recht, das an eine Wohnung hängt (Wohnung 1, Wohnung 2, Miete, Sonderkosten (Jahreskarte), Einmalzahlung).
 Die Matrix hat drei Zellen: Nicht angemeldet, Angemeldet mit eigener Wohnung, Angemeldet mit fremder Wohnung.
-Miete und Einmalzahlung haben keine Zelle für die fremde Wohnung: Mieter:innen sehen sie höchstens für die eigene.
+Miete, Sonderkosten (Jahreskarte) und Einmalzahlung haben keine Zelle für die fremde Wohnung: Mieter:innen sehen sie höchstens für die eigene.
 Welche gilt, hängt von der Beziehung der Rolle zur Wohnung des Gegenstands ab.
 
 ## Heizung & Warmwasser
@@ -222,8 +225,16 @@ _Avoid_: Verteilungsschlüssel, Split (das ist die Heizungs-Gewichtung, ein ande
 
 **Sonderkosten**:
 Eine Rechnung, die in keine **Kostenposition** und keine **Ablesung** passt (defekte Heizungspumpe, neue Spülmaschine, Zaun), als Eintrag auf der Seite "Sonderkosten": Abrechnungsmonat, Betreff, Kurzbeschreibung, Art, Firma, optionale Rechnungsnummer, optionales Rechnungsdatum, Betrag (brutto), **Objekt** und das Häkchen **umlegbar**. Der Betrag fällt voll in den Abrechnungsmonat, er wird nicht durch 12 geteilt. Das Rechnungsdatum ist nur eine Angabe zur Rechnung und bestimmt den Abrechnungsmonat nicht. Sonderkosten sind ein eigener Posten statt einer Pseudo-Kostenposition: Die Kostenpositionen bleiben die feste Liste, siehe ADR 0005.
-Umlegbar: Nur Einträge mit Häkchen wirken wie eine weitere Zeile bei den Fixkosten ihres Abrechnungsmonats (Monatssumme, Jahreskarten, Saldo, Jahresabrechnung); die Vermieter:in trägt alle anderen, sie stehen nur in der Sonderkosten-Übersicht. Das Häkchen entscheidet allein, der **Wohnungsstatus** nicht (wie bei **Umlagefähig**), und es ist je Eintrag gesetzt, nicht je Art.
+Umlegbar: Nur Einträge mit Häkchen wirken wie eine weitere Zeile bei den Fixkosten ihres Abrechnungsmonats (Monatssumme, Jahreskarten, Saldo, Jahresabrechnung).
+Die Vermieter:in trägt alle anderen.
+Sie stehen in der Sonderkosten-Übersicht und, mit dem Recht "Sonderkosten (Jahreskarte)", als Betrag "trägt Vermieter:in" in der Zeile "Sonderkosten" der Jahreskarte (ohne Einfluss auf Summe, Saldo und Abrechnung).
+Das Häkchen entscheidet allein, der **Wohnungsstatus** nicht (wie bei **Umlagefähig**), und es ist je Eintrag gesetzt, nicht je Art.
 Objekt: Haus, Wohnung 1 oder Wohnung 2. Wohnung 1 und Wohnung 2 legen den ganzen Betrag auf diese Wohnung. Haus teilt ihn nach einer **Berechnungslogik** (Je Wohneinheit, Je anteiliges Flurstück, Je anteilige Wohnungsgröße oder Je Anzahl Personen), je Anzahl Personen nur, wenn der Abrechnungsmonat eine **Fixkosteneingabe** hat, sonst ist der Eintrag noch nicht berechenbar und zählt nirgends.
+Jahreskarte: Je Wohnung steht unter "Miete" (bei Eigennutzung nach dem Saldo) die Zeile "X € bereits umgelegt · Y € trägt Vermieter:in" für das Anzeigejahr bis zum gewählten Monat.
+Sie steht nur, wenn es für die Wohnung einen Eintrag gibt, mit beiden Werten und nur mit dem Recht "Sonderkosten (Jahreskarte)".
+X ist der umgelegte Anteil der Wohnung wie in den Fixkosten.
+Y sind die nicht umlegbaren Einträge: Objekt Wohnung 1 oder 2 ganz bei dieser Wohnung, Objekt Haus je zur Hälfte (Wohnung 1 auf den Cent gerundet, Wohnung 2 der Rest, zusammen genau der Rechnungsbetrag).
+Ein nicht umlegbarer Eintrag legt keinen Abrechnungsmonat und kein Jahr an und zählt, sobald sein Monat im Dashboard wählbar ist.
 Ein umlegbarer Eintrag mit Objekt Haus und Logik Je Anzahl Personen braucht die Fixkosteneingabe seines Abrechnungsmonats, ohne sie ist er nicht berechenbar und zählt nirgends.
 In der Jahresabrechnung steht eine Zeile "Sonderkosten" in der Kostenübersicht und die **Anlage** 8 mit allen Einträgen der abgerechneten Wohnung. "Gesamt" der Zeile ist die Summe der Rechnungsbeträge genau dieser Einträge, nicht aller Sonderkosten des Hauses.
 Zugriff über die zwei **Rechte** "Sonderkosten ansehen" und "Sonderkosten erfassen" (neu anlegen), beide standardmäßig aus. Korrigieren, Löschen und der CSV-Export und -Import (Import nur, solange noch keine Sonderkosten existieren) sind den Vermieter:innen fest vorbehalten.

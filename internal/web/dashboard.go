@@ -20,6 +20,10 @@ type dashboardData struct {
 	FixkostenListe []fixkostenKosten
 	// Sonderkosten are the entries that count per apartment id (calc.SonderkostenMonate).
 	Sonderkosten map[int64][]calc.MonatsSonderkosten
+	// sonderkostenAlle are all entries as stored. Only addWohnung reads them,
+	// and only for a viewer with the right Sonderkosten (Jahreskarte): the
+	// amount that is not umlegbar is computed from them then and not before.
+	sonderkostenAlle []store.Sonderkosten
 	// monatsauswahl is the chosen year, month set and Bis-Monat.
 	monatsauswahl
 	// zugriff is the viewer, set by sichtbareAnsicht for a Jahreskarte. It
@@ -132,12 +136,13 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 	}
 
 	return dashboardData{
-		HasAnyData:     true,
-		Apartments:     apartments,
-		PeriodenKosten: periodenKosten,
-		FixkostenListe: fixkostenListe,
-		Sonderkosten:   sonderkosten,
-		monatsauswahl:  neueMonatsauswahl(monate, w, heute),
+		HasAnyData:       true,
+		Apartments:       apartments,
+		PeriodenKosten:   periodenKosten,
+		FixkostenListe:   fixkostenListe,
+		Sonderkosten:     sonderkosten,
+		sonderkostenAlle: ds.Sonderkosten,
+		monatsauswahl:    neueMonatsauswahl(monate, w, heute),
 	}, miete, verbrauchskosten.OffeneMonate(), nil
 }
 

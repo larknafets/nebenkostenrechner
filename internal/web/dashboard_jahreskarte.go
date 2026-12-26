@@ -67,6 +67,19 @@ type dashboardJahresCard struct {
 	// handleDashboard for a rented apartment and a logged-in user, so the
 	// rent never reaches the template otherwise.
 	Mieteinnahmen *float64
+
+	// Sonderkosten is the row "Sonderkosten" (#591). nil = no row: set only by
+	// addWohnung for a viewer with the right Sonderkosten (Jahreskarte) and an
+	// apartment that has an entry, so the amount that is not umlegbar never
+	// reaches the template otherwise.
+	Sonderkosten *dashboardSonderkostenZeile
+}
+
+// dashboardSonderkostenZeile holds the two values of the row: what is already
+// umgelegt (the share in the Fixkosten) and what the Vermieter:in bears (not
+// umlegbar), both for the year up to the chosen month.
+type dashboardSonderkostenZeile struct {
+	UmgelegtEUR, VermieterEUR float64
 }
 
 // mieteinnahmen sums the Miete of the apartment over every Miete projection

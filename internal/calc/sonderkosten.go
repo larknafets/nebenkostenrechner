@@ -87,3 +87,35 @@ func SonderkostenMonate(list []store.Sonderkosten, apartments []store.Apartment,
 	}
 	return out
 }
+
+// NichtUmlegbar sums the entries that are not umlegbar and fall on
+// apartmentID: Objekt Wohnung 1 or 2 wholly on that apartment, Objekt Haus half
+// on each (Wohnung 1 rounded to the cent, Wohnung 2 the rest, so the halves add
+// up to the Betrag exactly). zaehlt decides per Abrechnungsmonat whether an
+// entry counts. n is the number of counted entries; it is 0 for "no entry".
+// The sum is rounded to the cent.
+func NichtUmlegbar(list []store.Sonderkosten, apartmentID int64, zaehlt func(monat string) bool) (summe float64, n int) {
+	for _, s := range list {
+		if s.Umlegbar || !zaehlt(s.Monat) {
+			continue
+		}
+		switch s.Objekt {
+		case store.ObjektWohnung1, store.ObjektWohnung2:
+			if (s.Objekt == store.ObjektWohnung2) != (apartmentID == 2) {
+				continue
+			}
+			summe += s.Betrag
+		case store.ObjektHaus:
+			w1 := Round2(s.Betrag / 2)
+			if apartmentID == 2 {
+				summe += Round2(s.Betrag - w1)
+			} else {
+				summe += w1
+			}
+		default:
+			continue
+		}
+		n++
+	}
+	return Round2(summe), n
+}

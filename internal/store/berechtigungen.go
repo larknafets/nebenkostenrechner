@@ -25,6 +25,19 @@ const (
 	RechtEinmalzahlung        Recht = "einmalzahlung"
 	RechtSonderkostenAnsehen  Recht = "sonderkosten_ansehen"
 	RechtSonderkostenErfassen Recht = "sonderkosten_erfassen"
+	// RechtSonderkostenJahreskarte shows the row Sonderkosten of the
+	// Jahreskarte, for the own apartment only.
+	RechtSonderkostenJahreskarte Recht = "sonderkosten_jahreskarte"
+)
+
+// Gruppe is the subheading a right stands under in the matrix on the
+// Stammdaten page. Rechte lists the rights grouped, one group after the other.
+type Gruppe string
+
+const (
+	GruppeDashboard Gruppe = "Dashboard"
+	GruppeBetraege  Gruppe = "Beträge je Wohnung"
+	GruppeSeiten    Gruppe = "Seiten"
 )
 
 // Rolle is a role of a request. Nicht angemeldet and Mieter are the roles
@@ -55,12 +68,13 @@ const (
 var Zellen = []Zelle{ZelleNichtAngemeldet, ZelleEigene, ZelleFremde}
 
 // RechtInfo describes one right: its label, its kind and the default per
-// Zelle. A Wohnungs-Recht (Wohnung 1, Wohnung 2, Miete, Einmalzahlung) belongs
-// to an apartment and has three cells, or two with NurEigene. A Haus-Recht has
-// two (Nicht angemeldet and one for all logged in).
+// Zelle. A Wohnungs-Recht (Wohnung 1/2, Miete, Sonderkosten (Jahreskarte),
+// Einmalzahlung) belongs to an apartment and has three cells, or two with
+// NurEigene. A Haus-Recht has two (Nicht angemeldet and one for all logged in).
 type RechtInfo struct {
-	Recht Recht
-	Label string
+	Recht  Recht
+	Label  string
+	Gruppe Gruppe
 	// Wohnung is true for a Wohnungs-Recht: the cell depends on whether the
 	// subject is the own or a foreign apartment.
 	Wohnung bool
@@ -75,19 +89,20 @@ type RechtInfo struct {
 // Rechte lists every configurable right in display order, the one place of
 // the matrix.
 var Rechte = []RechtInfo{
-	{RechtWohnung1, "Wohnung 1 (Karte, Monatsübersicht)", true, false, false, true, false},
-	{RechtWohnung2, "Wohnung 2 (Karte, Monatsübersicht)", true, false, true, true, false},
-	{RechtWaermepumpe, "Wärmepumpe (Karte, Monatsübersicht)", false, false, true, true, false},
-	{RechtWallboxen, "Wallboxen (Karte, Monatsübersicht)", false, false, false, false, false},
-	{RechtPVAnlage, "PV-Anlage (Karte, Monatsübersicht)", false, false, false, false, false},
-	{RechtAblesungenAnsehen, "Ablesungen ansehen", false, false, true, true, false},
-	{RechtAblesungAnlegen, "Ablesung anlegen, Teilstand vervollständigen", false, false, true, true, false},
-	{RechtStammdatenAnsehen, "Stammdaten ansehen (ohne Personenbezug)", false, false, true, true, false},
-	{RechtFixkostenAnsehen, "Fixkosten ansehen", false, false, true, true, false},
-	{RechtMiete, "Miete (Block in der Jahreskarte)", true, true, false, true, false},
-	{RechtEinmalzahlung, "Einmalzahlung (Dashboard, Fixkosten-Detail)", true, true, false, true, false},
-	{RechtSonderkostenAnsehen, "Sonderkosten ansehen", false, false, false, false, false},
-	{RechtSonderkostenErfassen, "Sonderkosten erfassen", false, false, false, false, false},
+	{RechtWohnung1, "Wohnung 1 (Jahreskarte, Monatsübersicht)", GruppeDashboard, true, false, false, true, false},
+	{RechtWohnung2, "Wohnung 2 (Jahreskarte, Monatsübersicht)", GruppeDashboard, true, false, true, true, false},
+	{RechtWaermepumpe, "Wärmepumpe (Jahreskarte, Monatsübersicht)", GruppeDashboard, false, false, true, true, false},
+	{RechtWallboxen, "Wallboxen (Jahreskarte, Monatsübersicht)", GruppeDashboard, false, false, false, false, false},
+	{RechtPVAnlage, "PV-Anlage (Jahreskarte, Monatsübersicht)", GruppeDashboard, false, false, false, false, false},
+	{RechtMiete, "Miete (Jahreskarte, Fixkosten-Detail)", GruppeBetraege, true, true, false, true, false},
+	{RechtSonderkostenJahreskarte, "Sonderkosten (Jahreskarte)", GruppeBetraege, true, true, false, false, false},
+	{RechtEinmalzahlung, "Einmalzahlung (Monatsübersicht, Fixkosten-Detail)", GruppeBetraege, true, true, false, true, false},
+	{RechtAblesungenAnsehen, "Ablesungen ansehen (Liste, Detail)", GruppeSeiten, false, false, true, true, false},
+	{RechtAblesungAnlegen, "Ablesungen erfassen (neu, Teilstand vervollständigen)", GruppeSeiten, false, false, true, true, false},
+	{RechtFixkostenAnsehen, "Fixkosten ansehen (Liste, Detail)", GruppeSeiten, false, false, true, true, false},
+	{RechtSonderkostenAnsehen, "Sonderkosten ansehen (Liste, Summen)", GruppeSeiten, false, false, false, false, false},
+	{RechtSonderkostenErfassen, "Sonderkosten erfassen (neuer Eintrag)", GruppeSeiten, false, false, false, false, false},
+	{RechtStammdatenAnsehen, "Stammdaten ansehen (ohne Personenbezug)", GruppeSeiten, false, false, true, true, false},
 }
 
 // IstWohnungsRecht reports whether recht is a Wohnungs-Recht.
