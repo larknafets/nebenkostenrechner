@@ -1,6 +1,11 @@
 package store
 
-import "strconv"
+import (
+	"database/sql"
+	"fmt"
+	"math"
+	"strconv"
+)
 
 // Leerregel says what an empty value of a Wohnungsfeld means.
 type Leerregel int
@@ -20,9 +25,12 @@ const (
 // the validation and the error texts of the form and the CSV import derive
 // from it, like Preise does for the prices.
 //
-// Adding a field means: one entry in Wohnungsfelder, a Feldart, the map on
-// FixkostenInput and FixkostenEingabeDetails, the column in schema.sql and a
-// migration step.
+// Adding a field means: one entry in Wohnungsfelder and the table with its
+// value column in schema.sql (plus a migration step). The store (create,
+// correct, read, delete), the validation, the form parse and the CSV follow
+// from the entry. A field the calculation reads gets a typed map on
+// FixkostenInput and FixkostenEingabeDetails and the two accessors below;
+// without them the values live in Weitere, by Spalte.
 type Wohnungsfeld struct {
 	// Spalte is the name prefix of the form field and CSV column
 	// ("abschlag" gives abschlag_<id> in the form and abschlag_1 in the CSV).
@@ -43,7 +51,13 @@ type Wohnungsfeld struct {
 	// switches of the month, not before them (the order of #359 and #560).
 	CSVNachPreisen bool
 
-	// check is the field rule for one value.
+	// Tabelle is the table with one row per Eingabe and Wohnung, WertSpalte
+	// its REAL column. The table has the columns fixkosten_eingabe_id and
+	// apartment_id with a UNIQUE over both.
+	Tabelle, WertSpalte string
+
+	// check is the field rule for one value, nil means a Betrag (finite, at
+	// most MaxBetrag in absolute value).
 	check func(float64) error
 
 	fixkostenInput  func(*FixkostenInput) map[int64]float64
@@ -52,20 +66,103 @@ type Wohnungsfeld struct {
 
 // FixkostenInput returns the field's map on in (apartment id -> value).
 func (w Wohnungsfeld) FixkostenInput(in *FixkostenInput) map[int64]float64 {
-	return w.fixkostenInput(in)
+	if w.fixkostenInput != nil {
+		return w.fixkostenInput(in)
+	}
+	if in.Weitere == nil {
+		in.Weitere = map[string]map[int64]float64{}
+	}
+	if in.Weitere[w.Spalte] == nil {
+		in.Weitere[w.Spalte] = map[int64]float64{}
+	}
+	return in.Weitere[w.Spalte]
+}
+
+// lies is FixkostenInput without creating the map of a field in Weitere.
+func (w Wohnungsfeld) lies(in *FixkostenInput) map[int64]float64 {
+	if w.fixkostenInput != nil {
+		return w.fixkostenInput(in)
+	}
+	return in.Weitere[w.Spalte]
 }
 
 // FixkostenDetail returns the field's map on f (apartment id -> value).
 func (w Wohnungsfeld) FixkostenDetail(f *FixkostenEingabeDetails) map[int64]float64 {
-	return w.fixkostenDetail(f)
+	if w.fixkostenDetail != nil {
+		return w.fixkostenDetail(f)
+	}
+	if f.Weitere == nil {
+		f.Weitere = map[string]map[int64]float64{}
+	}
+	if f.Weitere[w.Spalte] == nil {
+		f.Weitere[w.Spalte] = map[int64]float64{}
+	}
+	return f.Weitere[w.Spalte]
+}
+
+// pruefe applies the field rule to one value.
+func (w Wohnungsfeld) pruefe(v float64) error {
+	if w.check == nil {
+		return validiereBetrag(v, w.Spalte)
+	}
+	return w.check(v)
+}
+
+// schreibeTx writes the field of an input into its table, one row per
+// Wohnung: an existing row is overwritten, a missing entry changes nothing.
+// The rule LeerFehltBehaeltLeerLoescht stores rounded to cents and deletes the
+// row for 0.
+func (w Wohnungsfeld) schreibeTx(tx *sql.Tx, eingabeID int64, in *FixkostenInput) error {
+	for apartmentID, wert := range w.lies(in) {
+		if w.Leer == LeerFehltBehaeltLeerLoescht {
+			wert = math.Round(wert*100) / 100
+			if wert == 0 {
+				if _, err := tx.Exec(
+					`DELETE FROM `+w.Tabelle+` WHERE fixkosten_eingabe_id = ? AND apartment_id = ?`,
+					eingabeID, apartmentID,
+				); err != nil {
+					return fmt.Errorf("delete %s for apartment %d: %w", w.Spalte, apartmentID, err)
+				}
+				continue
+			}
+		}
+		if _, err := tx.Exec(
+			`INSERT INTO `+w.Tabelle+` (fixkosten_eingabe_id, apartment_id, `+w.WertSpalte+`) VALUES (?, ?, ?)
+			 ON CONFLICT(fixkosten_eingabe_id, apartment_id) DO UPDATE SET `+w.WertSpalte+` = excluded.`+w.WertSpalte,
+			eingabeID, apartmentID, wert,
+		); err != nil {
+			return fmt.Errorf("write %s for apartment %d: %w", w.Spalte, apartmentID, err)
+		}
+	}
+	return nil
+}
+
+// ladeDetails reads the field of every Eingabe in byID.
+func (w Wohnungsfeld) ladeDetails(db *sql.DB, byID map[int64]*FixkostenEingabeDetails) error {
+	rows, err := db.Query(`SELECT fixkosten_eingabe_id, apartment_id, ` + w.WertSpalte + ` FROM ` + w.Tabelle)
+	if err != nil {
+		return fmt.Errorf("query %s: %w", w.Tabelle, err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var eingabeID, apartmentID int64
+		var wert float64
+		if err := rows.Scan(&eingabeID, &apartmentID, &wert); err != nil {
+			return fmt.Errorf("scan %s: %w", w.Spalte, err)
+		}
+		if f, ok := byID[eingabeID]; ok {
+			w.FixkostenDetail(f)[apartmentID] = wert
+		}
+	}
+	return rows.Err()
 }
 
 // validiere checks the field of every Wohnung in ascending id, a missing
 // entry is not checked. It returns the first violation.
 func (w Wohnungsfeld) validiere(in *FixkostenInput) error {
-	m := w.fixkostenInput(in)
+	m := w.lies(in)
 	for _, id := range idsAufsteigend(m) {
-		if err := w.check(m[id]); err != nil {
+		if err := w.pruefe(m[id]); err != nil {
 			return &EingabeFehler{Feld: w.Feld, ID: id, Err: err, Wert: strconv.FormatFloat(m[id], 'f', -1, 64)}
 		}
 	}
@@ -80,24 +177,28 @@ func betragsregel(name string) func(float64) error {
 // view and the CSV: Personen, Abschlag, Miete, Einmalzahlung.
 var Wohnungsfelder = []Wohnungsfeld{
 	{
+		Tabelle: "fixkosten_personen", WertSpalte: "personen",
 		Spalte: "personen", Ungueltig: "ungültige Personenzahl", Feld: FeldPersonen, Leer: LeerPflicht,
 		check:           ValidierePersonenzahl,
 		fixkostenInput:  func(in *FixkostenInput) map[int64]float64 { return in.Personen },
 		fixkostenDetail: func(f *FixkostenEingabeDetails) map[int64]float64 { return f.Personen },
 	},
 	{
+		Tabelle: "nebenkosten_abschlaege", WertSpalte: "wert",
 		Spalte: "abschlag", Ungueltig: "ungültiger Abschlag", Feld: FeldAbschlag, Leer: LeerNichtErfasst, FehltAlsNull: true,
 		check:           betragsregel("Abschlag"),
 		fixkostenInput:  func(in *FixkostenInput) map[int64]float64 { return in.Abschlag },
 		fixkostenDetail: func(f *FixkostenEingabeDetails) map[int64]float64 { return f.Abschlag },
 	},
 	{
+		Tabelle: "mieten", WertSpalte: "wert",
 		Spalte: "miete", Ungueltig: "ungültige Miete", Feld: FeldMiete, Leer: LeerNichtErfasst, CSVOptional: true,
 		check:           betragsregel("Miete"),
 		fixkostenInput:  func(in *FixkostenInput) map[int64]float64 { return in.Miete },
 		fixkostenDetail: func(f *FixkostenEingabeDetails) map[int64]float64 { return f.Miete },
 	},
 	{
+		Tabelle: "einmalzahlungen", WertSpalte: "wert",
 		Spalte: "einmalzahlung", Ungueltig: "ungültige Einmalzahlung", Feld: FeldEinmalzahlung, Leer: LeerFehltBehaeltLeerLoescht, CSVOptional: true, CSVNachPreisen: true,
 		check:           betragsregel("Einmalzahlung"),
 		fixkostenInput:  func(in *FixkostenInput) map[int64]float64 { return in.Einmalzahlung },

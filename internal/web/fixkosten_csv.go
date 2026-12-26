@@ -114,14 +114,14 @@ func handleExportFixkostenCSV() http.HandlerFunc {
 			http.Error(w, "apartments: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
-		RunCSVExport(w, "fixkosten.csv", fixkostenCsvHeader, details, func(f *store.FixkostenEingabeDetails) []string {
+		RunCSVExport(w, "fixkosten.csv", buildFixkostenCsvHeader(), details, func(f *store.FixkostenEingabeDetails) []string {
 			return formatFixkostenCSVRow(f, apartments)
 		})
 	}
 }
 
 func formatFixkostenCSVRow(f *store.FixkostenEingabeDetails, apartments []store.Apartment) []string {
-	row := make([]string, 0, len(fixkostenCsvHeader))
+	row := make([]string, 0, len(fixkostenCsvHeader)+2)
 	row = append(row, f.Monat)
 	for _, kd := range store.KostenpositionDefaults {
 		w := f.Werte[kd.ID]
