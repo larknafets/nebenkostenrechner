@@ -12,19 +12,20 @@ func TestGetBerechtigungen_Defaults(t *testing.T) {
 	// Written out from the decision, not from Rechte.
 	// {nicht angemeldet, eigene Wohnung (Haus-Recht: angemeldet), fremde Wohnung}
 	want := map[Recht][3]bool{
-		RechtWohnung1:             {false, true, false},
-		RechtWohnung2:             {true, true, false},
-		RechtMiete:                {false, true, false},
-		RechtEinmalzahlung:        {false, true, false},
-		RechtWaermepumpe:          {true, true, false},
-		RechtWallboxen:            {false, false, false},
-		RechtPVAnlage:             {false, false, false},
-		RechtAblesungenAnsehen:    {true, true, false},
-		RechtAblesungAnlegen:      {true, true, false},
-		RechtStammdatenAnsehen:    {true, true, false},
-		RechtFixkostenAnsehen:     {true, true, false},
-		RechtSonderkostenAnsehen:  {false, false, false},
-		RechtSonderkostenErfassen: {false, false, false},
+		RechtWohnung1:                {false, true, false},
+		RechtWohnung2:                {true, true, false},
+		RechtMiete:                   {false, true, false},
+		RechtEinmalzahlung:           {false, true, false},
+		RechtSonderkostenJahreskarte: {false, false, false},
+		RechtWaermepumpe:             {true, true, false},
+		RechtWallboxen:               {false, false, false},
+		RechtPVAnlage:                {false, false, false},
+		RechtAblesungenAnsehen:       {true, true, false},
+		RechtAblesungAnlegen:         {true, true, false},
+		RechtStammdatenAnsehen:       {true, true, false},
+		RechtFixkostenAnsehen:        {true, true, false},
+		RechtSonderkostenAnsehen:     {false, false, false},
+		RechtSonderkostenErfassen:    {false, false, false},
 	}
 	if len(Rechte) != len(want) {
 		t.Fatalf("%d Rechte, want %d", len(Rechte), len(want))
@@ -130,5 +131,51 @@ func TestGetBerechtigungen_IgnoriertUnbekanntes(t *testing.T) {
 	}
 	if b.Erlaubt(ZelleFremde, RechtWallboxen) || b.Erlaubt(ZelleEigene, RechtWallboxen) {
 		t.Error("Haus-Recht in fremde oder Zeile der Rolle mieter wurde gelesen")
+	}
+}
+
+// The new right Sonderkosten (Jahreskarte) is a Wohnungs-Recht for the own
+// apartment only, with the column Nicht angemeldet, and off at the start (#590).
+func TestRechte_SonderkostenJahreskarte(t *testing.T) {
+	var info RechtInfo
+	for _, i := range Rechte {
+		if i.Recht == RechtSonderkostenJahreskarte {
+			info = i
+		}
+	}
+	if string(info.Recht) != "sonderkosten_jahreskarte" {
+		t.Fatal("Recht Sonderkosten (Jahreskarte) fehlt")
+	}
+	if !info.Wohnung || !info.NurEigene || info.Hat(ZelleFremde) {
+		t.Errorf("Wohnung=%v NurEigene=%v Hat(fremde)=%v, want true true false", info.Wohnung, info.NurEigene, info.Hat(ZelleFremde))
+	}
+	if !info.Hat(ZelleNichtAngemeldet) || info.Default(ZelleNichtAngemeldet) || info.Default(ZelleEigene) {
+		t.Error("Standard muss aus sein, mit Spalte Nicht angemeldet")
+	}
+}
+
+// Ticks saved before the regrouping stay as they are: the stored keys did not
+// change (#590). The keys are written out literally.
+func TestGetBerechtigungen_GespeicherteHaekchenBleiben(t *testing.T) {
+	db := openTestDB(t)
+	keys := []string{"wohnung1", "wohnung2", "waermepumpe", "wallboxen", "pv_anlage",
+		"ablesungen_ansehen", "ablesung_anlegen", "stammdaten_ansehen", "fixkosten_ansehen",
+		"miete", "einmalzahlung", "sonderkosten_ansehen", "sonderkosten_erfassen"}
+	for _, k := range keys {
+		// The opposite of the default in the cell eigene.
+		if _, err := db.Exec(`INSERT INTO berechtigungen (recht, rolle, erlaubt) VALUES (?, 'angemeldet_eigene', ?)`,
+			k, k == "wallboxen" || k == "pv_anlage" || k == "sonderkosten_ansehen" || k == "sonderkosten_erfassen"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	b, err := GetBerechtigungen(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, k := range keys {
+		want := k == "wallboxen" || k == "pv_anlage" || k == "sonderkosten_ansehen" || k == "sonderkosten_erfassen"
+		if got := b.Erlaubt(ZelleEigene, Recht(k)); got != want {
+			t.Errorf("%s = %v, want %v", k, got, want)
+		}
 	}
 }

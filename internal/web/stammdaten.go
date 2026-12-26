@@ -91,8 +91,12 @@ func formText(form url.Values, name string) string {
 // sub-column "eigene Wohnung" that stands for all logged in, and a dash in the
 // sub-column "fremde Wohnung" (Wohnung false), as the spec words it.
 type berechtigungZeile struct {
-	Recht           string
-	Label           string
+	Recht  string
+	Label  string
+	Gruppe string
+	// NeueGruppe is true on the first row of a group: the template puts the
+	// subheading above it.
+	NeueGruppe      bool
 	Wohnung         bool
 	HatFremde       bool
 	NichtAngemeldet bool
@@ -102,10 +106,12 @@ type berechtigungZeile struct {
 
 func berechtigungZeilen(b store.Berechtigungen) []berechtigungZeile {
 	zeilen := make([]berechtigungZeile, 0, len(store.Rechte))
-	for _, info := range store.Rechte {
+	for i, info := range store.Rechte {
 		zeilen = append(zeilen, berechtigungZeile{
 			Recht:           string(info.Recht),
 			Label:           info.Label,
+			Gruppe:          string(info.Gruppe),
+			NeueGruppe:      i == 0 || store.Rechte[i-1].Gruppe != info.Gruppe,
 			Wohnung:         info.Wohnung,
 			HatFremde:       info.Hat(store.ZelleFremde),
 			NichtAngemeldet: b.Erlaubt(store.ZelleNichtAngemeldet, info.Recht),

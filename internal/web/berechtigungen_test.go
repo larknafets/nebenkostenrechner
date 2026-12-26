@@ -68,9 +68,6 @@ func TestStammdaten_BerechtigungenNurFuerDenVermieter(t *testing.T) {
 			t.Errorf("Standardwert %s = %v, want %v", c.name, got, c.an)
 		}
 	}
-	if !strings.Contains(voll, "Miete (Block in der Jahreskarte)") {
-		t.Error("Recht Miete fehlt")
-	}
 
 	for name, cookies := range map[string][]*http.Cookie{"Mieter": mieter, "nicht angemeldet": nil} {
 		if strings.Contains(stammdatenSeite(t, mux, cookies), `id="berechtigungen"`) {
@@ -477,5 +474,53 @@ func TestRechte_DashboardMieterJeBeziehung(t *testing.T) {
 	}
 	if strings.Contains(zeige(), labelMiete) {
 		t.Error("Miete der fremden Wohnung 2 sichtbar, obwohl es keine Zelle fremde gibt")
+	}
+}
+
+// The rights stand in three groups with a subheading, in the order and with
+// the names of the spec (#590).
+func TestStammdaten_BerechtigungenInDreiGruppen(t *testing.T) {
+	mux := rollenMux(t, "geheim", "mieter")
+	body := stammdatenSeite(t, mux, loginCookies(t, mux, "vermieter", "geheim"))
+	rest := body[strings.Index(body, `id="berechtigungen"`):]
+	for _, want := range []string{
+		"Dashboard",
+		"Wohnung 1 (Jahreskarte, Monatsübersicht)",
+		"Wohnung 2 (Jahreskarte, Monatsübersicht)",
+		"Wärmepumpe (Jahreskarte, Monatsübersicht)",
+		"Wallboxen (Jahreskarte, Monatsübersicht)",
+		"PV-Anlage (Jahreskarte, Monatsübersicht)",
+		"Beträge je Wohnung",
+		"Miete (Jahreskarte, Fixkosten-Detail)",
+		"Sonderkosten (Jahreskarte)",
+		"Einmalzahlung (Monatsübersicht, Fixkosten-Detail)",
+		"Seiten",
+		"Ablesungen ansehen (Liste, Detail)",
+		"Ablesungen erfassen (neu, Teilstand vervollständigen)",
+		"Fixkosten ansehen (Liste, Detail)",
+		"Sonderkosten ansehen (Liste, Summen)",
+		"Sonderkosten erfassen (neuer Eintrag)",
+		"Stammdaten ansehen (ohne Personenbezug)",
+	} {
+		i := strings.Index(rest, ">"+want+"<")
+		if i < 0 {
+			t.Fatalf("%q fehlt oder steht nicht in der Reihenfolge", want)
+		}
+		rest = rest[i+1:]
+	}
+	if n := strings.Count(body, `class="gruppe"`); n != 3 {
+		t.Errorf("%d Zwischenüberschriften, want 3", n)
+	}
+	if !strings.Contains(body, "Miete, Sonderkosten und Einmalzahlung") {
+		t.Error("Erklärtext nennt Sonderkosten nicht neben Miete und Einmalzahlung")
+	}
+	// Sonderkosten (Jahreskarte): own apartment only, off at the start.
+	if !strings.Contains(body, `name="recht_nicht_angemeldet_sonderkosten_jahreskarte"`) ||
+		!strings.Contains(body, `name="recht_angemeldet_eigene_sonderkosten_jahreskarte"`) ||
+		strings.Contains(body, `name="recht_angemeldet_fremde_sonderkosten_jahreskarte"`) {
+		t.Error("Zellen des Rechts Sonderkosten (Jahreskarte) falsch")
+	}
+	if strings.Contains(body, `name="recht_angemeldet_eigene_sonderkosten_jahreskarte" value="1" checked`) {
+		t.Error("Sonderkosten (Jahreskarte) ist zu Beginn nicht aus")
 	}
 }
