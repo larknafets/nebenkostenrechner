@@ -530,8 +530,27 @@
     </tbody>
   </table>
 
+  <h3>{{$s.Reparaturen.Titel}}</h3>
+  {{if $s.Reparaturen.Zeilen}}
+  <table>
+    <thead><tr><th>Zahlungsdatum</th><th>Art</th><th class="r">Betrag</th><th class="r">Anteil</th><th class="r">Abziehbarer Betrag</th></tr></thead>
+    <tbody>
+      {{range $s.Reparaturen.Zeilen}}<tr><td>{{.Zahlungsdatum}}</td><td>{{.Art}}: {{.Betreff}}</td><td class="r">{{deEUR .Betrag}}&nbsp;€</td><td class="r">{{de0 .Prozent}}&nbsp;%</td><td class="r">{{deEUR .Abziehbar}}&nbsp;€</td></tr>{{end}}
+      <tr class="summe"><td colspan="4">Summe {{$s.Reparaturen.Titel}}</td><td class="r">{{deEUR $s.Reparaturen.Summe}}&nbsp;€</td></tr>
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">Keine Kosten in diesem Block.</p>
+  {{end}}
+
   {{template "steuerKostenBlock" $s.Umgelegt}}
   {{template "steuerKostenBlock" $s.NichtUmgelegt}}
+
+  <table>
+    <tbody>
+      <tr class="summe"><td>abziehbare Kosten gesamt</td><td class="r">{{deEUR $s.AbziehbarGesamt}}&nbsp;€</td></tr>
+    </tbody>
+  </table>
 
   {{if $s.NichtBeruecksichtigt}}
   <h3>Nicht berücksichtigt</h3>

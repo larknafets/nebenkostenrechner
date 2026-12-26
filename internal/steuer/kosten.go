@@ -136,6 +136,5 @@ func (u *Uebersicht) laufendeKosten(d abr.BerechnungsDaten, eingaben []*store.Fi
 			u.NichtUmgelegt.Anteilig = append(u.NichtUmgelegt.Anteilig, z)
 		}
 	}
-	u.Umgelegt.addiere()
 	u.NichtUmgelegt.addiere()
 }
