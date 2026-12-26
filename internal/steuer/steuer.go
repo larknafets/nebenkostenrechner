@@ -7,6 +7,7 @@ package steuer
 
 import (
 	"sort"
+	"time"
 
 	abr "github.com/larknafets/nebenkostenrechner/internal/abrechnung"
 	"github.com/larknafets/nebenkostenrechner/internal/calc"
@@ -56,10 +57,15 @@ func Wohnflaeche(apartments []store.Apartment, only map[int64]bool) float64 {
 	return sum
 }
 
-// Steuerjahr is the tax year of a Sonderkosten entry. Until #597 introduces
-// "bezahlt am" it is the year of the Abrechnungsmonat; ok is false for an
-// entry without a valid month.
+// Steuerjahr is the tax year of a Sonderkosten entry: the year of "bezahlt
+// am" if set, else the year of the Abrechnungsmonat; ok is false for an entry
+// without a valid date.
 func Steuerjahr(s store.Sonderkosten) (jahr int, ok bool) {
+	if s.BezahltAm != "" {
+		if t, err := time.Parse("2006-01-02", s.BezahltAm); err == nil {
+			return t.Year(), true
+		}
+	}
 	return store.Abrechnungsmonat(s.Monat).Jahr()
 }
 
@@ -129,9 +135,15 @@ type Uebersicht struct {
 	// Mietwohnung and no Einmalzahlung, or a Wohnfläche 0).
 	Hinweis   string
 	Einnahmen Einnahmen
+	// Reparaturen are the Sonderkosten entries that are not umlegbar, one row
+	// each (#597); the umlegbare ones are single rows of Umgelegt.
+	Reparaturen ReparaturBlock
 	// Umgelegt and NichtUmgelegt are the laufende Kosten of the rented
 	// months, by "In der Abrechnung" and an amount for the Mietwohnungen.
 	Umgelegt, NichtUmgelegt KostenBlock
+	// AbziehbarGesamt adds the rounded Summe of Reparaturen, Umgelegt and
+	// NichtUmgelegt. There is no row "Einnahmen minus Kosten".
+	AbziehbarGesamt float64
 	// NichtBeruecksichtigt lists what is left out and why (#596; Sonderkosten
 	// and more follow).
 	NichtBeruecksichtigt []NichtBeruecksichtigt
@@ -205,6 +217,9 @@ func Berechne(d abr.BerechnungsDaten, jahr int) Uebersicht {
 
 	if !hatWohnflaeche0(apartments) {
 		u.laufendeKosten(d, eingaben, vermieteteMonate)
+		u.sonderkosten(d)
+		u.Umgelegt.addiere()
+		u.AbziehbarGesamt = calc.Round2(calc.Round2(u.Reparaturen.Summe+u.Umgelegt.Summe) + u.NichtUmgelegt.Summe)
 	}
 
 	switch {
