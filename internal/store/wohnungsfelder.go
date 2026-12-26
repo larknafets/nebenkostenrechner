@@ -33,6 +33,12 @@ type Wohnungsfeld struct {
 	Feld Feldart
 	// Leer is the rule for an empty value.
 	Leer Leerregel
+	// CSVOptional: an import may lack the columns (older files), the export
+	// always writes them.
+	CSVOptional bool
+	// CSVNachPreisen: in the CSV the columns come after the prices and
+	// switches of the month, not before them (the order of #359 and #560).
+	CSVNachPreisen bool
 
 	// check is the field rule for one value.
 	check func(float64) error
@@ -83,13 +89,13 @@ var Wohnungsfelder = []Wohnungsfeld{
 		fixkostenDetail: func(f *FixkostenEingabeDetails) map[int64]float64 { return f.Abschlag },
 	},
 	{
-		Spalte: "miete", Ungueltig: "ungültige Miete", Feld: FeldMiete, Leer: LeerNichtErfasst,
+		Spalte: "miete", Ungueltig: "ungültige Miete", Feld: FeldMiete, Leer: LeerNichtErfasst, CSVOptional: true,
 		check:           betragsregel("Miete"),
 		fixkostenInput:  func(in *FixkostenInput) map[int64]float64 { return in.Miete },
 		fixkostenDetail: func(f *FixkostenEingabeDetails) map[int64]float64 { return f.Miete },
 	},
 	{
-		Spalte: "einmalzahlung", Ungueltig: "ungültige Einmalzahlung", Feld: FeldEinmalzahlung, Leer: LeerFehltBehaeltLeerLoescht,
+		Spalte: "einmalzahlung", Ungueltig: "ungültige Einmalzahlung", Feld: FeldEinmalzahlung, Leer: LeerFehltBehaeltLeerLoescht, CSVOptional: true, CSVNachPreisen: true,
 		check:           betragsregel("Einmalzahlung"),
 		fixkostenInput:  func(in *FixkostenInput) map[int64]float64 { return in.Einmalzahlung },
 		fixkostenDetail: func(f *FixkostenEingabeDetails) map[int64]float64 { return f.Einmalzahlung },
