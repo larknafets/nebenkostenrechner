@@ -591,14 +591,10 @@ func (f monatsfaltung) verlauf(uebertrag float64) Monatsverlauf {
 	v := Monatsverlauf{Endsaldo: endsaldo}
 	for _, z := range zeilen {
 		v.Zeilen = append(v.Zeilen, MonatZeile{Monat: z.Monat, Verbrauch: z.Verbrauch, Fixkosten: z.Fixkosten, Abschlag: z.Abschlag, Gutschrift: z.Gutschrift, Einmalzahlung: z.Einmalzahlung, Saldo: z.Saldo})
-		v.Fixkosten += z.Fixkosten
-		v.Verbrauch += z.Verbrauch
-		v.Abschlag += z.Abschlag
-		v.Gutschrift += z.Gutschrift
-		v.Einmalzahlung += z.Einmalzahlung
 		v.HatEinmalzahlung = v.HatEinmalzahlung || z.Einmalzahlung != 0
 	}
-	v.Fixkosten, v.Verbrauch, v.Abschlag, v.Gutschrift, v.Einmalzahlung = calc.Round2(v.Fixkosten), calc.Round2(v.Verbrauch), calc.Round2(v.Abschlag), calc.Round2(v.Gutschrift), calc.Round2(v.Einmalzahlung)
+	s := calc.SummeZeilen(zeilen)
+	v.Fixkosten, v.Verbrauch, v.Abschlag, v.Gutschrift, v.Einmalzahlung = s.Fixkosten, s.Verbrauch, s.Abschlag, s.Gutschrift, s.Einmalzahlung
 	return v
 }
 
