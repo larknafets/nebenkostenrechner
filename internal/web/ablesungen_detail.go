@@ -99,9 +99,7 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 		// switches) appears only for a viewer who may see that apartment, matched
 		// by id (#551). House data stays with the house rights.
 		zugriff := z.Zugriff(r)
-		apartments := sichtbareWohnungen(zugriff, ds.Apartments)
-		siehtW1 := zugriff.Sichtbar(wohnungEntitaet(1))
-		siehtW2 := zugriff.Sichtbar(wohnungEntitaet(2))
+		sicht := sichtFuer(zugriff, ds.Apartments)
 
 		var period *store.LatestPeriod
 		var vorperiode []store.PeriodReadings
@@ -133,47 +131,6 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 
 		status := period.Teilstand()
 
-		// Diff is each meter's absolute change since the previous reading
-		// ("+23,00" / "-5,00"), formatted ready-to-print - empty for the
-		// oldest period (no previous period to diff against). Erfasst
-		// (recorded, Ticket #131) comes from status.MeterErfasst - unlike
-		// Value (always 0 for a missing meter reading, since Go's map
-		// access has no "missing" distinction).
-		var meters []meterZeile
-		for _, m := range meterDisplays {
-			if m.ApartmentID != 0 && !zugriff.Sichtbar(wohnungEntitaet(m.ApartmentID)) {
-				// The Rest row of Wohnung 1 hangs on the last meter of its group:
-				// the meter is hidden, the row stays if Wohnung 1 is visible.
-				if siehtW1 && len(vorperiode) > 0 {
-					if z := wohnung1RestZeile(m.Key, m.Unit, period.Readings, vorperiode[0].Readings); z != nil {
-						meters = append(meters, *z)
-					}
-				}
-				continue
-			}
-			entry := meterZeile{Label: m.AblesungLabel, Value: period.Readings[m.Key], Unit: m.Unit, Erfasst: status.MeterErfasst[m.Key], Optional: m.Optional, Eingerueckt: m.Eingerueckt}
-			if len(vorperiode) > 0 {
-				// No consumption unless both readings exist, never computed
-				// against 0. A recorded optional Einzelzähler (#224) without
-				// a Vorperiode stand is "nicht berechenbar".
-				if d, ok := store.Verbrauch(period.Readings, vorperiode[0].Readings, m.Key); ok {
-					entry.Diff = formatMeterDiff(d, 0)
-				} else if m.Optional && entry.Erfasst {
-					entry.NichtBerechenbar = true
-				}
-			}
-			meters = append(meters, entry)
-			if len(vorperiode) == 0 {
-				continue
-			}
-			if !siehtW1 {
-				continue
-			}
-			if z := wohnung1RestZeile(m.Key, m.Unit, period.Readings, vorperiode[0].Readings); z != nil {
-				meters = append(meters, *z)
-			}
-		}
-
 		v := calc.KostenAus(ds)
 		ablesung, _ := v.Ablesung(period.ID)
 		k := ablesung.Kosten
@@ -192,12 +149,7 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			}
 		}
 
-		// The allocation cascade lays Wohnung 2 and the Rest of Wohnung 1 side by
-		// side, each row's "übrig" gives the other's share away: only whole.
-		var kaskade []kaskadeZeile
-		if siehtW1 && siehtW2 {
-			kaskade = kaskadeZeilen(stromKWh)
-		}
+		a := sicht.Ablesung(period, vorperiode, status, stromKWh)
 
 		data := struct {
 			navData
@@ -210,6 +162,12 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			Meters        []meterZeile
 			Strom         *calc.StromErgebnis
 			Kaskade       []kaskadeZeile
+			// Wallbox rows and notes of the Strom table, trimmed by the sicht (#574).
+			SiehtWallboxen         bool
+			WallboxZeilen          []wallboxZeile
+			WallboxNichtZugeordnet bool
+			WallboxEinzelHinweis   bool
+			WallboxEinzelSumme     float64
 			// SiehtW1/SiehtW2: the viewer may see that apartment, its columns,
 			// rows and switches are in the page only then (#551).
 			SiehtW1, SiehtW2 bool
@@ -231,26 +189,32 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			// a Teilstand the user may complete).
 			KannKorrigieren bool
 		}{
-			navData:          z.NavData(r),
-			TeilstandStatus:  status,
-			Aktuell:          "ablesungen-detail",
-			Period:           period,
-			AllPeriods:       periodListItems(allPeriods),
-			Apartments:       apartments,
-			ZeitraumStart:    zeitraumStart,
-			Meters:           meters,
-			Strom:            k.Strom,
-			Kaskade:          kaskade,
-			SiehtW1:          siehtW1,
-			SiehtW2:          siehtW2,
-			PVSumme:          pvGedeckt(stromKWh),
-			Wasser:           k.Wasser,
-			Heizung:          k.Heizung,
-			Einspeisung:      k.Einspeisung,
-			KostenNote:       kostenHinweis(ablesung.Grund),
-			MonatLabel:       store.MonatLabel(period.Monat),
-			Fix:              fix,
-			FixkostenHinweis: hinweis,
+			navData:         z.NavData(r),
+			TeilstandStatus: status,
+			Aktuell:         "ablesungen-detail",
+			Period:          period,
+			AllPeriods:      periodListItems(allPeriods),
+			Apartments:      a.Apartments,
+			ZeitraumStart:   zeitraumStart,
+			Meters:          a.Meters,
+			Strom:           k.Strom,
+			Kaskade:         a.Kaskade,
+			SiehtWallboxen:  a.SiehtWallboxen,
+			WallboxZeilen:   a.WallboxZeilen,
+
+			WallboxNichtZugeordnet: a.WallboxNichtZugeordnet,
+			WallboxEinzelHinweis:   a.WallboxEinzelHinweis,
+			WallboxEinzelSumme:     a.WallboxEinzelSumme,
+			SiehtW1:                a.SiehtW1,
+			SiehtW2:                a.SiehtW2,
+			PVSumme:                pvGedeckt(stromKWh),
+			Wasser:                 k.Wasser,
+			Heizung:                k.Heizung,
+			Einspeisung:            k.Einspeisung,
+			KostenNote:             kostenHinweis(ablesung.Grund),
+			MonatLabel:             store.MonatLabel(period.Monat),
+			Fix:                    fix,
+			FixkostenHinweis:       hinweis,
 		}
 		data.KannKorrigieren = data.Vermieter || (data.IstTeilstand && data.KannAblesungAnlegen)
 		// One note per page: the banner only where the Kostenbereich shows none

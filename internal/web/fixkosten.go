@@ -564,25 +564,7 @@ func handleFixkostenListe(z *Zugang) http.HandlerFunc {
 			http.Error(w, "apartments: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
-		// Only the apartments the role may see get a column (#543); the sums of
-		// the others never reach the template.
-		zugriff := z.Zugriff(r)
-		var spalten []string
-		var spaltenIDs []int64
-		for _, a := range sichtbareWohnungen(zugriff, apartments) {
-			spalten = append(spalten, a.Name)
-			spaltenIDs = append(spaltenIDs, a.ID)
-		}
-
-		neueste := reihe.Neueste()
-		items := make([]fixkostenListItem, 0, len(neueste))
-		for _, m := range neueste {
-			item := fixkostenListItem{ID: m.Eingabe.ID, Label: store.MonatLabel(m.Eingabe.Monat)}
-			for _, id := range spaltenIDs {
-				item.Summen = append(item.Summen, m.Ergebnis.KostenFor(id))
-			}
-			items = append(items, item)
-		}
+		liste := sichtFuer(z.Zugriff(r), apartments).FixkostenListe(reihe)
 
 		importedCount, _ := strconv.Atoi(r.URL.Query().Get("imported"))
 
@@ -603,8 +585,8 @@ func handleFixkostenListe(z *Zugang) http.HandlerFunc {
 		}{
 			navData:       z.NavData(r),
 			Aktuell:       "fixkosten",
-			Eingaben:      items,
-			Spalten:       spalten,
+			Eingaben:      liste.Eingaben,
+			Spalten:       liste.Spalten,
 			ImportedCount: importedCount,
 			Hinweise:      hinweise,
 		}
@@ -661,7 +643,7 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 			http.NotFound(w, r)
 			return
 		}
-		eingabe, erg := fixkosten.Eingabe, fixkosten.Ergebnis
+		eingabe := fixkosten.Eingabe
 
 		apartments := ds.Apartments
 
@@ -671,43 +653,7 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 			allItems[i] = fixkostenListItem{ID: m.Eingabe.ID, Label: store.MonatLabel(m.Eingabe.Monat)}
 		}
 
-		wohnungen := make([]fixkostenDetailApartment, 0, len(apartments))
-		zugriff := z.Zugriff(r)
-		// Columns, Summenzeile and switches follow the visible apartments,
-		// matched by id (#542).
-		var spalten []string
-		var summen []float64
-		positionen := make([]fixkostenDetailPosition, len(erg.Positionen))
-		for i, p := range erg.Positionen {
-			positionen[i] = fixkostenDetailPosition{Label: p.Label, LogikLabel: calc.LogikLabels[p.Logik]}
-		}
-		wirksam := store.WirksameEinmalzahlung(eingabe, apartments)
-		var einmalzahlungSpalte bool
-		for _, ap := range sichtbareWohnungen(zugriff, apartments) {
-			// Only the row of a visible apartment, matched by id (#541).
-			w := fixkostenDetailApartment{
-				Name:      ap.Name,
-				Personen:  eingabe.Personen[ap.ID],
-				Abschlag:  eingabe.Abschlag[ap.ID],
-				Vermietet: store.NewWohnungsregelnOhneHaus(ap).FixkostenDetailMiete() && zugriff.Darf(store.RechtMiete, ap.ID),
-			}
-			if w.Vermietet {
-				w.Miete, w.MieteErfasst = eingabe.Miete[ap.ID]
-			}
-			// The Einmalzahlung is decided here: the Vermieter sees it always,
-			// anybody else with the right Einmalzahlung for this apartment
-			// (the Wohnungsrecht is given by the visible row).
-			if v, ok := wirksam[ap.ID]; ok && zugriff.Darf(store.RechtEinmalzahlung, ap.ID) {
-				w.Einmalzahlung, w.HatEinmalzahlung = v, true
-				einmalzahlungSpalte = true
-			}
-			wohnungen = append(wohnungen, w)
-			spalten = append(spalten, ap.Name)
-			summen = append(summen, erg.KostenFor(ap.ID))
-			for i, p := range erg.Positionen {
-				positionen[i].Kosten = append(positionen[i].Kosten, p.KostenFor(ap.ID))
-			}
-		}
+		detail := sichtFuer(z.Zugriff(r), apartments).FixkostenDetail(fixkosten)
 
 		v := calc.KostenAus(ds)
 		hinweise := fixkostenHinweiseNachAenderung(v, r.URL.Query(), eingabe.Monat)
@@ -725,14 +671,8 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 			Eingabe       *store.FixkostenEingabeDetails
 			MonatLabel    string
 			AllEingaben   []fixkostenListItem
-			Wohnungen     []fixkostenDetailApartment
-			Positionen    []fixkostenDetailPosition
-			Preise        []fixkostenDetailPreis
-			Haekchen      []fixkostenDetailHaekchen
-			Spalten       []string
-			Summen        []float64
-			// EinmalzahlungSpalte is true if a visible row has one.
-			EinmalzahlungSpalte bool
+			// The visible part of the Eingabe, already trimmed (sicht).
+			fixkostenDetailSicht
 		}{
 			navData:       z.NavData(r),
 			Aktuell:       "fixkosten-detail",
@@ -741,17 +681,9 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 			Eingabe:       eingabe,
 			MonatLabel:    store.MonatLabel(eingabe.Monat),
 			AllEingaben:   allItems,
-			Wohnungen:     wohnungen,
-			Positionen:    positionen,
-			Spalten:       spalten,
-			Summen:        summen,
 
-			EinmalzahlungSpalte: einmalzahlungSpalte,
+			fixkostenDetailSicht: detail,
 		}
-		data.Preise, data.Haekchen = buildFixkostenDetailPreise(eingabe, func(id int64) bool {
-			_, ok := sichtbareWohnungPerID(zugriff, apartments, id)
-			return ok
-		})
 
 		if err := fixkostenDetailTemplate.ExecuteTemplate(w, "layout", data); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
