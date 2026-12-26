@@ -198,6 +198,16 @@ Nur Vermieter:innen sehen und setzen sie, für alle anderen steht sie nicht auf 
 Vorgabe: die vier Abfallpositionen "wie in der Abrechnung", PV-Wartung und Streaming-Dienste "nicht abziehbar", alle anderen "nach Wohnfläche".
 _Avoid_: steuerlich absetzbar, Steuerflag
 
+**Steuerübersicht**:
+Die Art "Steuerübersicht" unter "Abrechnung" (`/abrechnung?art=steuer`), je Jahr, nur für Vermieter:innen: eine Arbeitshilfe zum Abtippen der Anlage V, kein ausgefülltes Formular und keine Steuerberatung.
+Sie hat nur die Jahresauswahl und druckt als A4-PDF ohne Menü und Auswahlfelder.
+Ein Monat gilt für eine Wohnung als **vermietet**, wenn an seiner Fixkosteneingabe eine Miete oder ein Nebenkostenabschlag größer 0 für sie gespeichert ist, gleich welcher Wohnungsstatus heute gilt (`steuer.Vermietet`).
+Die **Mietwohnungen eines Jahres** sind die Wohnungen mit mindestens einem vermieteten Monat, ohne einen solchen die Wohnungen mit Status Vermietung heute, und die Seite warnt, dass in diesem Jahr keine Miete erfasst ist.
+Der **Anteil** ist die Wohnfläche der vermieteten Wohnungen geteilt durch die gesamte Wohnfläche, bei Fixkosten je Monat, bei Sonderkosten mit den Mietwohnungen des Jahres (`steuer.Anteil`).
+Einnahmen sind Kaltmiete und Nebenkostenabschläge der vermieteten Monate und jede im Jahr gespeicherte **Einmalzahlung** einzeln mit Vorzeichen, auch ohne Mietwohnung.
+Jede Zeile ist auf den Cent gerundet, Summen addieren die gerundeten Zeilen; es gibt keine Zeile "Einnahmen minus Kosten" und keine Zeilennummern der Anlage V.
+_Avoid_: Steuerbescheinigung, Anlage V (die Übersicht füllt sie nicht aus)
+
 **Umlagefähig**:
 Ein Ja/Nein-Flag je Kostenposition in der Tabelle "Kostenpositionen" der Stammdaten, Spalte "In der Abrechnung": Nur umlagefähige Positionen erscheinen in der Jahresabrechnung.
 Ein einzelner aktueller Wert ohne Jahresbezug, wirkt rückwirkend auf alle Jahre.
