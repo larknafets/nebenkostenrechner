@@ -2,28 +2,16 @@ package store
 
 import "testing"
 
-// TestWohnungsregeln_AnzeigeUndErfassung covers the display and capture
-// questions per Wohnungsstatus.
-func TestWohnungsregeln_AnzeigeUndErfassung(t *testing.T) {
+// TestWohnungsregeln_Vermietung covers the one question behind the Fixkosten
+// form, the Miete detail, Mieteinnahmen, the Dashboard-Saldo and the
+// Einmalzahlung.
+func TestWohnungsregeln_Vermietung(t *testing.T) {
 	for _, status := range []string{StatusEigennutzung, StatusVermietet} {
-		vermietet := status == StatusVermietet
 		// Written out from the table, not from the rule.
-		wantFormular := vermietet
-		wantMieteinnahmen := vermietet
-		wantDetailMiete := vermietet
-
-		s := NewWohnungsregeln(
-			Apartment{ID: 1, Status: status},
-			Haus{},
-		)
-		if got := s.FixkostenAbschlagMiete(); got != wantFormular {
-			t.Errorf("%s: FixkostenAbschlagMiete=%v, want %v", status, got, wantFormular)
-		}
-		if got := s.Mieteinnahmen(); got != wantMieteinnahmen {
-			t.Errorf("%s: Mieteinnahmen=%v, want %v", status, got, wantMieteinnahmen)
-		}
-		if got := s.FixkostenDetailMiete(); got != wantDetailMiete {
-			t.Errorf("%s: FixkostenDetailMiete=%v, want %v", status, got, wantDetailMiete)
+		want := status == StatusVermietet
+		s := NewWohnungsregeln(Apartment{ID: 1, Status: status}, Haus{})
+		if got := s.Vermietung(); got != want {
+			t.Errorf("%s: Vermietung=%v, want %v", status, got, want)
 		}
 	}
 }
@@ -36,14 +24,8 @@ func TestWohnungsregelnOhneHaus(t *testing.T) {
 		for _, id := range []int64{1, 2} {
 			vermietet := status == StatusVermietet
 			s := NewWohnungsregelnOhneHaus(Apartment{ID: id, Status: status})
-			if got := s.FixkostenAbschlagMiete(); got != vermietet {
-				t.Errorf("%s W%d: FixkostenAbschlagMiete=%v, want %v", status, id, got, vermietet)
-			}
-			if got := s.FixkostenDetailMiete(); got != vermietet {
-				t.Errorf("%s W%d: FixkostenDetailMiete=%v, want %v", status, id, got, vermietet)
-			}
-			if got := s.Mieteinnahmen(); got != vermietet {
-				t.Errorf("%s W%d: Mieteinnahmen=%v, want %v", status, id, got, vermietet)
+			if got := s.Vermietung(); got != vermietet {
+				t.Errorf("%s W%d: Vermietung=%v, want %v", status, id, got, vermietet)
 			}
 			if got, want := s.AbrechnungPVGutschrift(), !vermietet && id == 1; got != want {
 				t.Errorf("%s W%d: AbrechnungPVGutschrift=%v, want %v", status, id, got, want)

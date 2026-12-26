@@ -98,7 +98,7 @@ type fixkostenMieteRow struct {
 func buildFixkostenMieteRows(apartments []store.Apartment, abschlag, miete, einmalzahlung map[int64]float64, hatVorlage bool) []fixkostenMieteRow {
 	var rows []fixkostenMieteRow
 	for _, a := range apartments {
-		if !store.NewWohnungsregelnOhneHaus(a).FixkostenAbschlagMiete() {
+		if !store.NewWohnungsregelnOhneHaus(a).Vermietung() {
 			continue
 		}
 		row := fixkostenMieteRow{ID: a.ID, Name: a.Name}
@@ -108,7 +108,7 @@ func buildFixkostenMieteRows(apartments []store.Apartment, abschlag, miete, einm
 		if v, ok := miete[a.ID]; ok {
 			row.Miete = inputNumber(v)
 		}
-		if v, ok := einmalzahlung[a.ID]; ok && store.NewWohnungsregelnOhneHaus(a).Einmalzahlung() {
+		if v, ok := einmalzahlung[a.ID]; ok && store.NewWohnungsregelnOhneHaus(a).Vermietung() {
 			row.Einmalzahlung = inputNumber(v)
 		}
 		rows = append(rows, row)
@@ -294,7 +294,7 @@ func parseFixkostenInput(r *http.Request, apartments []store.Apartment) (store.F
 		// Only a rented apartment has the fields. For an owner-occupied one
 		// nothing is read: an Abschlag stored earlier stays as it is (the
 		// store leaves an apartment without an entry alone on update).
-		if !store.NewWohnungsregelnOhneHaus(a).FixkostenAbschlagMiete() {
+		if !store.NewWohnungsregelnOhneHaus(a).Vermietung() {
 			continue
 		}
 		v, err := strconv.ParseFloat(r.FormValue("abschlag_"+idStr), 64)
