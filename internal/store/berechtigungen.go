@@ -68,9 +68,9 @@ const (
 var Zellen = []Zelle{ZelleNichtAngemeldet, ZelleEigene, ZelleFremde}
 
 // RechtInfo describes one right: its label, its kind and the default per
-// Zelle. A Wohnungs-Recht (Wohnung 1, Wohnung 2, Miete, Sonderkosten, Einmalzahlung) belongs
-// to an apartment and has three cells, or two with NurEigene. A Haus-Recht has
-// two (Nicht angemeldet and one for all logged in).
+// Zelle. A Wohnungs-Recht (Wohnung 1/2, Miete, Sonderkosten (Jahreskarte),
+// Einmalzahlung) belongs to an apartment and has three cells, or two with
+// NurEigene. A Haus-Recht has two (Nicht angemeldet and one for all logged in).
 type RechtInfo struct {
 	Recht  Recht
 	Label  string
