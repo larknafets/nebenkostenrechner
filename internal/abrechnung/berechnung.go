@@ -364,26 +364,21 @@ func Berechne(d BerechnungsDaten, jahr int, bereich Monatsbereich, apartmentID i
 	// stand of the first year, which has no predecessor and so no consumption.
 	var heizungMonate []HeizungMonat
 	heizungIdx := map[string]int{}
-	var strom Strom
-	var wallbox Wallbox
-	var pvGutschrift float64
+	heizungJeMonat := map[string]float64{}
+	for _, m := range f.verbrauch {
+		heizungJeMonat[m.Monat] = m.Heizung
+	}
+	var stromKWh, wallboxKWh float64
 	ab.Heizung = Zeile{Position: "Heizung und Warmwasser", Schluessel: heizungSchluessel(haus.HeizungWaermeGewichtung)}
 	ab.Wasser = Zeile{Position: "Wasser und Abwasser", Schluessel: GemessenerVerbrauch}
 	for _, a := range f.ablesungen {
 		period := a.Period
 
 		anteil := a.Kosten.Anteil(apartmentID)
-		heizungGesamt, heizungAnteil := anteil.HeizungGesamt, anteil.HeizungKosten
-		wasserGesamt, wasserAnteil := anteil.WasserGesamt, anteil.WasserKosten
-		strom.VerbrauchKWh += anteil.StromKWh
-		strom.Kosten += anteil.StromKosten
-		wallbox.VerbrauchKWh += anteil.WallboxKWh
-		wallbox.Kosten += anteil.WallboxKosten
-		pvGutschrift += anteil.PVGutschrift
-		ab.Heizung.Gesamt += heizungGesamt
-		ab.Heizung.Betrag += heizungAnteil
-		ab.Wasser.Gesamt += wasserGesamt
-		ab.Wasser.Betrag += wasserAnteil
+		stromKWh += anteil.StromKWh
+		wallboxKWh += anteil.WallboxKWh
+		ab.Heizung.Gesamt += anteil.HeizungGesamt
+		ab.Wasser.Gesamt += anteil.WasserGesamt
 		ab.Wasser.VerbrauchM3 += anteil.WasserM3
 		ab.Heizung.Von, ab.Heizung.Bis = vonBis(ab.Heizung.Von, ab.Heizung.Bis, period.Monat)
 		ab.Wasser.Von, ab.Wasser.Bis = vonBis(ab.Wasser.Von, ab.Wasser.Bis, period.Monat)
@@ -397,25 +392,27 @@ func Berechne(d BerechnungsDaten, jahr int, bereich Monatsbereich, apartmentID i
 		heizungMonate[i].WPStromKWh += a.Kosten.Heizung.WPVerbrauchW1KWh + a.Kosten.Heizung.WPVerbrauchW2KWh
 		heizungMonate[i].WaermeW1MWh += a.Kosten.Heizung.WaermeW1MWh
 		heizungMonate[i].WaermeW2MWh += a.Kosten.Heizung.WaermeW2MWh
-		heizungMonate[i].Anteil += heizungAnteil
 	}
+	// The amounts come from calc, nothing is summed here.
+	summe := calc.SummeVerbrauch(f.verbrauch, func(string) bool { return true })
 	for i := range heizungMonate {
-		heizungMonate[i].Anteil = calc.Round2(heizungMonate[i].Anteil)
+		heizungMonate[i].Anteil = calc.Round2(heizungJeMonat[heizungMonate[i].Monat])
 	}
+	ab.Heizung.Betrag, ab.Wasser.Betrag = summe.Heizung, summe.Wasser
 	ab.HeizungMonate = heizungMonate
 	for _, zeile := range []*Zeile{&ab.Heizung, &ab.Wasser} {
-		zeile.Gesamt, zeile.Betrag = calc.Round2(zeile.Gesamt), calc.Round2(zeile.Betrag)
+		zeile.Gesamt = calc.Round2(zeile.Gesamt)
 	}
 	ab.Heizung.Prozent = prozent(ab.Heizung.Betrag, ab.Heizung.Gesamt)
 
 	if p.AbrechnungStrom() {
-		ab.Strom = &Strom{VerbrauchKWh: strom.VerbrauchKWh, Kosten: calc.Round2(strom.Kosten)}
+		ab.Strom = &Strom{VerbrauchKWh: stromKWh, Kosten: summe.Strom}
 	}
-	if wallbox.VerbrauchKWh != 0 || calc.Round2(wallbox.Kosten) != 0 {
-		ab.Wallbox = &Wallbox{VerbrauchKWh: wallbox.VerbrauchKWh, Kosten: calc.Round2(wallbox.Kosten)}
+	if wallboxKWh != 0 || summe.Wallbox != 0 {
+		ab.Wallbox = &Wallbox{VerbrauchKWh: wallboxKWh, Kosten: summe.Wallbox}
 	}
-	if p.AbrechnungPVGutschrift() && pvGutschrift != 0 {
-		ab.PVGutschrift = &PVGutschrift{Betrag: calc.Round2(pvGutschrift)}
+	if p.AbrechnungPVGutschrift() && summe.HatPVGutschrift {
+		ab.PVGutschrift = &PVGutschrift{Betrag: summe.PVGutschrift}
 	}
 
 	ab.Betriebskosten = ab.Heizung.Betrag + ab.Wasser.Betrag
@@ -466,6 +463,8 @@ type monatsfaltung struct {
 	// Abrechnung.
 	ablesungen []calc.Ablesung
 	werte      []calc.Monatswert
+	// verbrauch are the Verbrauchskosten per Posten and month (calc).
+	verbrauch []calc.Verbrauchsmonat
 	// sonderkosten are the entries of the range that count for the apartment.
 	sonderkosten []calc.MonatsSonderkosten
 }
@@ -507,6 +506,7 @@ func faltMonate(d BerechnungsDaten, von, bis time.Time, apartmentID int64, s sto
 			f.sonderkosten = append(f.sonderkosten, sk)
 		}
 	}
+	f.verbrauch = calc.Verbrauchsmonate(apartmentID, kosten)
 	f.werte = calc.Monatswerte(apartmentID, kosten, fixkosten, calc.Posten{
 		Strom: s.AbrechnungStrom(), PVGutschrift: s.AbrechnungPVGutschrift(),
 		Fixkosten:    func(key string) bool { return umlagefaehig[key] },

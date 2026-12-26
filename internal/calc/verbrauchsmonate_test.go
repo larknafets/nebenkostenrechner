@@ -42,4 +42,16 @@ func TestVerbrauchsmonate(t *testing.T) {
 			t.Errorf("Heizung gesamt = %v, want 36 (36,004 auf den Cent gerundet)", alle.Heizung)
 		}
 	})
+
+	t.Run("PV-Gutschrift vorhanden, auch wenn sie auf 0 rundet", func(t *testing.T) {
+		alle := func(string) bool { return true }
+		s := SummeVerbrauch(Verbrauchsmonate(1, []MonatsKosten{{Monat: "2026-01-01", Kosten: kostenW1(0, 0, 0, 0, 0.004)}}), alle)
+		if !s.HatPVGutschrift || s.PVGutschrift != 0 {
+			t.Errorf("Summe = %+v, want HatPVGutschrift bei 0,004 (gerundet 0)", s)
+		}
+		s = SummeVerbrauch(Verbrauchsmonate(1, []MonatsKosten{{Monat: "2026-01-01", Kosten: kostenW1(5, 0, 0, 0, 0)}}), alle)
+		if s.HatPVGutschrift {
+			t.Errorf("Summe = %+v, want keine PV-Gutschrift", s)
+		}
+	})
 }
