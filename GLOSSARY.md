@@ -157,6 +157,9 @@ Die ins Netz eingespeiste PV-Überschussmenge (Zähler `strom_einspeisung`) und 
 
 ## Fixkosten
 
+**Wohnungsfeld**:
+Eines der vier Zahlenfelder je Wohnung einer **Fixkosteneingabe**: Personen, Abschlag, Miete, Einmalzahlung. Jedes ist im Code einmal beschrieben (samt Regel für einen leeren Wert); Formular, CSV, Fehlertexte und Speichern folgen daraus.
+
 **Stammdaten** (`/stammdaten`):
 Die Seite für Werte, die sich selten ändern und nicht Teil einer monatlichen Erfassung sind: Wohnungsgröße/Flurstücksgröße je Wohnung, Wohnungsstatus, Angaben zu Mieter:innen und Vermieter:innen, das Umlagefähig-Flag je Kostenposition und das Flag "Stromverbrauch weiterberechnen" (aktuelle Einzelwerte).
 Name der Mieter:innen bzw. Bewohner:innen, Zustellanschrift, Vermieter:innen, Objektanschrift und IBAN sind personenbezogen: sie sind nur für angemeldete Personen sichtbar und änderbar (ohne gesetztes Kennwort der Vermieter:innen sind alle angemeldet).

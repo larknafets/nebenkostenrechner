@@ -121,7 +121,7 @@ func handleExportFixkostenCSV() http.HandlerFunc {
 }
 
 func formatFixkostenCSVRow(f *store.FixkostenEingabeDetails, apartments []store.Apartment) []string {
-	row := make([]string, 0, len(fixkostenCsvHeader)+2)
+	row := make([]string, 0, len(fixkostenCsvHeader))
 	row = append(row, f.Monat)
 	for _, kd := range store.KostenpositionDefaults {
 		w := f.Werte[kd.ID]

@@ -31,6 +31,9 @@ const (
 // from the entry. A field the calculation reads gets a typed map on
 // FixkostenInput and FixkostenEingabeDetails and the two accessors below;
 // without them the values live in Weitere, by Spalte.
+// Limits: only optional fields get a form input and a CSV column from the
+// entry (the Personen input is hand-written), and the CSV covers Wohnung 1
+// and 2 only.
 type Wohnungsfeld struct {
 	// Spalte is the name prefix of the form field and CSV column
 	// ("abschlag" gives abschlag_<id> in the form and abschlag_1 in the CSV).
