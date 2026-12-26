@@ -191,8 +191,15 @@ Bestimmt den Startmonat für den **Übertrag Vorjahre** der Monatstabelle in der
 Wer die Abrechnung des Vormieters nach dem Eintragen noch braucht, sichert sie vorher als PDF.
 _Avoid_: Mietbeginn, Einzugsdatum (das Feld hat nur den Monat)
 
+**Für die Steuer**:
+Eine Auswahl je Kostenposition in der Tabelle "Kostenpositionen" der Stammdaten, Spalte "Für die Steuer": nach Wohnfläche, wie in der Abrechnung oder nicht abziehbar.
+Sie gilt wie das Häkchen "In der Abrechnung" für alle Jahre und ändert die Abrechnung nicht.
+Nur Vermieter:innen sehen und setzen sie, für alle anderen steht sie nicht auf der Seite.
+Vorgabe: die vier Abfallpositionen "wie in der Abrechnung", PV-Wartung und Streaming-Dienste "nicht abziehbar", alle anderen "nach Wohnfläche".
+_Avoid_: steuerlich absetzbar, Steuerflag
+
 **Umlagefähig**:
-Ein Ja/Nein-Flag je Kostenposition in den Stammdaten: Nur umlagefähige Positionen erscheinen in der Jahresabrechnung.
+Ein Ja/Nein-Flag je Kostenposition in der Tabelle "Kostenpositionen" der Stammdaten, Spalte "In der Abrechnung": Nur umlagefähige Positionen erscheinen in der Jahresabrechnung.
 Ein einzelner aktueller Wert ohne Jahresbezug, wirkt rückwirkend auf alle Jahre.
 Dashboard, Monatsverlauf und Jahreskarten ignorieren das Flag und zeigen weiterhin alle Positionen.
 Es ersetzt nicht die Berechnungslogik: Eine teilweise umlagefähige Position teilen die Vermieter:innen über die Logik der Fixkosteneingabe auf.
