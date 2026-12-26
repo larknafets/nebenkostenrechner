@@ -56,7 +56,7 @@ func buildEntityView(dd dashboardData, offen []calc.OffenerMonat, apartmentID in
 		card.Saldo = buildDashboardVerlauf(a.ID, a.Name, bisPK, bisFK, bisOffen, bisSK).LatestSaldo
 		offen = bisOffen
 	}
-	if !store.NewWohnungsregelnOhneHaus(a).DashboardSaldo() {
+	if !store.NewWohnungsregelnOhneHaus(a).Vermietung() {
 		card.Saldo = nil
 	}
 	card.Vorlaeufig = vorlaeufigText(offen, dd.Jahr)

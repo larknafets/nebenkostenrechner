@@ -19,9 +19,8 @@ func NewWohnungsregeln(a Apartment, h Haus) Wohnungsregeln {
 }
 
 // NewWohnungsregelnOhneHaus builds the rules for callers that have no Haus
-// at hand and only ask Haus-free questions (FixkostenAbschlagMiete,
-// FixkostenDetailMiete, Mieteinnahmen, AbrechnungPVGutschrift,
-// DashboardSaldo). A question that depends on a Haus flag (AbrechnungStrom)
+// at hand and only ask Haus-free questions (Vermietung,
+// AbrechnungPVGutschrift). A question that depends on a Haus flag (AbrechnungStrom)
 // panics on these rules: a programming error, not a silent "flag off".
 func NewWohnungsregelnOhneHaus(a Apartment) Wohnungsregeln {
 	return Wohnungsregeln{apartment: a}
@@ -44,21 +43,15 @@ func (s Wohnungsregeln) AbrechnungStrom() bool {
 	return !s.apartment.Vermietet() || h.StromWeiterberechnen
 }
 
-// FixkostenAbschlagMiete reports whether the Fixkosten form shows and reads
-// the Abschlag and the Miete of the apartment: Vermietung only.
-func (s Wohnungsregeln) FixkostenAbschlagMiete() bool {
-	return s.apartment.Vermietet()
-}
-
-// FixkostenDetailMiete reports whether the Fixkosten detail page shows the
-// Miete of the apartment: Vermietung only.
-func (s Wohnungsregeln) FixkostenDetailMiete() bool {
-	return s.apartment.Vermietet()
-}
-
-// Mieteinnahmen reports whether Mieteinnahmen exist for the apartment:
-// Vermietung only.
-func (s Wohnungsregeln) Mieteinnahmen() bool {
+// Vermietung reports whether the apartment is rented out (Wohnungsstatus
+// Vermietung). It is the one question behind everything that exists for rented
+// apartments only: the Abschlag and Miete in the Fixkosten form, the Miete in
+// the Fixkosten detail page, the Mieteinnahmen, the Guthaben/Nachzahlung of
+// the yearly card of the Dashboard (the Monatsverlauf keeps the Saldo for both)
+// and the Einmalzahlung (form field, Saldo, Monatsverlauf, Dashboard, export).
+// A value stored for an owner-occupied apartment stays in the database and
+// counts again once the apartment is rented.
+func (s Wohnungsregeln) Vermietung() bool {
 	return s.apartment.Vermietet()
 }
 
@@ -67,19 +60,4 @@ func (s Wohnungsregeln) Mieteinnahmen() bool {
 // assignment to Wohnung 1).
 func (s Wohnungsregeln) AbrechnungPVGutschrift() bool {
 	return s.apartment.ID == 1 && !s.apartment.Vermietet()
-}
-
-// DashboardSaldo reports whether the yearly card of the Dashboard shows the
-// Guthaben/Nachzahlung: Vermietung only, the owners pay no Abschlag to
-// themselves. The Monatsverlauf keeps it for both.
-func (s Wohnungsregeln) DashboardSaldo() bool {
-	return s.apartment.Vermietet()
-}
-
-// Einmalzahlung reports whether the Einmalzahlung of the apartment exists and
-// counts (form field, Saldo, Monatsverlauf, Dashboard, export): Vermietung
-// only. A value stored for an owner-occupied apartment stays in the database
-// and counts again once the apartment is rented.
-func (s Wohnungsregeln) Einmalzahlung() bool {
-	return s.apartment.Vermietet()
 }
