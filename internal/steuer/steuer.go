@@ -1,0 +1,247 @@
+// Package steuer builds the Steuerübersicht of a year (#578): the page model
+// the /abrechnung page renders, with no HTTP and no database. The later parts
+// (laufende Kosten, Sonderkosten, Hinweise) extend Uebersicht and Berechne;
+// the rules of "vermietet", "Mietwohnung" and "Anteil" live here and nowhere
+// else.
+package steuer
+
+import (
+	"sort"
+
+	abr "github.com/larknafets/nebenkostenrechner/internal/abrechnung"
+	"github.com/larknafets/nebenkostenrechner/internal/calc"
+	"github.com/larknafets/nebenkostenrechner/internal/store"
+)
+
+// Vermietet is the one rule of "an Abrechnungsmonat is rented for an
+// apartment": the Fixkosteneingabe has a Miete or a Nebenkostenabschlag
+// greater than 0 stored for it. The apartment's status today does not count,
+// nor does the way the value got there (form or CSV); a rent-free month with
+// an Abschlag stays rented.
+func Vermietet(e *store.FixkostenEingabeDetails, apartmentID int64) bool {
+	return e.Miete[apartmentID] > 0 || e.Abschlag[apartmentID] > 0
+}
+
+// VermieteteWohnungen is the set of apartment ids rented in the month of e.
+func VermieteteWohnungen(e *store.FixkostenEingabeDetails, apartments []store.Apartment) map[int64]bool {
+	out := map[int64]bool{}
+	for _, a := range apartments {
+		if Vermietet(e, a.ID) {
+			out[a.ID] = true
+		}
+	}
+	return out
+}
+
+// Anteil is the share of the rented apartments in the whole house: their
+// Wohnfläche divided by the total Wohnfläche (0 for a house without area).
+// The Fixkosten use it per month with the apartments rented in that month,
+// the Sonderkosten with the Mietwohnungen of the year (Uebersicht.Anteil).
+func Anteil(apartments []store.Apartment, vermietet map[int64]bool) float64 {
+	gesamt := Wohnflaeche(apartments, nil)
+	if gesamt <= 0 {
+		return 0
+	}
+	return Wohnflaeche(apartments, vermietet) / gesamt
+}
+
+// Wohnflaeche sums the area of the apartments in only (all if only is nil).
+func Wohnflaeche(apartments []store.Apartment, only map[int64]bool) float64 {
+	var sum float64
+	for _, a := range apartments {
+		if only == nil || only[a.ID] {
+			sum += a.QM
+		}
+	}
+	return sum
+}
+
+// Steuerjahr is the tax year of a Sonderkosten entry. Until #597 introduces
+// "bezahlt am" it is the year of the Abrechnungsmonat; ok is false for an
+// entry without a valid month.
+func Steuerjahr(s store.Sonderkosten) (jahr int, ok bool) {
+	return store.Abrechnungsmonat(s.Monat).Jahr()
+}
+
+// Jahre lists the years with a Fixkosteneingabe or a Sonderkosten entry (by
+// Steuerjahr), newest first.
+func Jahre(d abr.BerechnungsDaten) []int {
+	seen := map[int]bool{}
+	for _, e := range d.Pruef.Eingaben {
+		if y, ok := store.Abrechnungsmonat(e.Monat).Jahr(); ok {
+			seen[y] = true
+		}
+	}
+	for _, s := range d.Sonderkosten {
+		if y, ok := Steuerjahr(s); ok {
+			seen[y] = true
+		}
+	}
+	out := make([]int, 0, len(seen))
+	for y := range seen {
+		out = append(out, y)
+	}
+	sort.Sort(sort.Reverse(sort.IntSlice(out)))
+	return out
+}
+
+// Zeile is one rounded row of the Steuerübersicht.
+type Zeile struct {
+	Bezeichnung string
+	Betrag      float64
+}
+
+// WohnungsMonate is the number of rented months of one apartment.
+type WohnungsMonate struct {
+	Wohnung store.Apartment
+	Monate  int
+}
+
+// Kopf is the head of the page.
+type Kopf struct {
+	Anschrift string
+	// WohnflaecheGesamt and WohnflaecheVermietet are in m2, the latter of
+	// the Mietwohnungen of the year.
+	WohnflaecheGesamt, WohnflaecheVermietet float64
+	// Anteil is the share of the Mietwohnungen of the year (0 to 1).
+	Anteil float64
+	Monate []WohnungsMonate
+}
+
+// Einnahmen are the rows of the income block. Zeilen are rounded to the cent,
+// Summe adds the rounded rows.
+type Einnahmen struct {
+	Kaltmiete, Abschlaege, Einmalzahlungen []Zeile
+	Summe                                  float64
+}
+
+// Uebersicht is the page model of the Steuerübersicht of one year.
+type Uebersicht struct {
+	Jahr int
+	Kopf Kopf
+	// Mietwohnungen are the apartments with at least one rented month in the
+	// year; without any, the apartments rented today (KeineMiete is set).
+	Mietwohnungen []store.Apartment
+	// KeineMiete is true if no apartment has a rented month in the year: the
+	// page warns that costs are deductible only if renting was intended.
+	KeineMiete bool
+	// Hinweis replaces the numbers when there is nothing to show (no
+	// Mietwohnung and no Einmalzahlung, or a Wohnfläche 0).
+	Hinweis   string
+	Einnahmen Einnahmen
+}
+
+// Hinweise shown instead of numbers.
+const (
+	HinweisNichtsVermietet = "Keine Mietwohnung und keine Einmalzahlung in diesem Jahr: Es gibt nichts zu zeigen."
+	HinweisWohnflaeche0    = "Eine Wohnfläche ist 0: Ohne Wohnflächen lässt sich kein Anteil rechnen. Bitte in den Stammdaten die Wohnflächen eintragen."
+)
+
+// MonatsAnteil is the Anteil of the month of e: the apartments rented in that
+// month by their Wohnfläche.
+func MonatsAnteil(e *store.FixkostenEingabeDetails, apartments []store.Apartment) float64 {
+	return Anteil(apartments, VermieteteWohnungen(e, apartments))
+}
+
+// Berechne builds the Uebersicht of year from the loaded data.
+func Berechne(d abr.BerechnungsDaten, jahr int) Uebersicht {
+	apartments := d.Pruef.Apartments
+	u := Uebersicht{Jahr: jahr}
+
+	monate := map[int64]int{}
+	var eingaben []*store.FixkostenEingabeDetails
+	for _, e := range d.Pruef.Eingaben {
+		if y, ok := store.Abrechnungsmonat(e.Monat).Jahr(); !ok || y != jahr {
+			continue
+		}
+		eingaben = append(eingaben, e)
+	}
+	sort.Slice(eingaben, func(i, j int) bool { return eingaben[i].Monat < eingaben[j].Monat })
+	for _, e := range eingaben {
+		for id := range VermieteteWohnungen(e, apartments) {
+			monate[id]++
+		}
+	}
+
+	mieten := map[int64]bool{}
+	for _, a := range apartments {
+		if monate[a.ID] > 0 {
+			mieten[a.ID] = true
+			u.Mietwohnungen = append(u.Mietwohnungen, a)
+		}
+	}
+	if len(mieten) == 0 {
+		for _, a := range apartments {
+			if a.Vermietet() {
+				mieten[a.ID] = true
+				u.Mietwohnungen = append(u.Mietwohnungen, a)
+			}
+		}
+		u.KeineMiete = len(mieten) > 0
+	}
+
+	u.Kopf = Kopf{
+		Anschrift:            d.Pruef.Haus.ObjektAnschrift,
+		WohnflaecheGesamt:    Wohnflaeche(apartments, nil),
+		WohnflaecheVermietet: Wohnflaeche(apartments, mieten),
+		Anteil:               Anteil(apartments, mieten),
+	}
+	for _, a := range apartments {
+		u.Kopf.Monate = append(u.Kopf.Monate, WohnungsMonate{Wohnung: a, Monate: monate[a.ID]})
+	}
+
+	u.Einnahmen = einnahmen(eingaben, apartments)
+
+	switch {
+	case hatWohnflaeche0(apartments):
+		u.Hinweis = HinweisWohnflaeche0
+	case len(u.Mietwohnungen) == 0 && len(u.Einnahmen.Einmalzahlungen) == 0:
+		u.Hinweis = HinweisNichtsVermietet
+	}
+	return u
+}
+
+func hatWohnflaeche0(apartments []store.Apartment) bool {
+	for _, a := range apartments {
+		if a.QM <= 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// einnahmen sums Kaltmiete and Abschläge of the rented months per apartment
+// and lists every stored Einmalzahlung of the year (raw values, not
+// store.WirksameEinmalzahlung: the status today does not matter).
+func einnahmen(eingaben []*store.FixkostenEingabeDetails, apartments []store.Apartment) Einnahmen {
+	var out Einnahmen
+	for _, a := range apartments {
+		var miete, abschlag float64
+		var gezahlt bool
+		for _, e := range eingaben {
+			if !Vermietet(e, a.ID) {
+				continue
+			}
+			gezahlt = true
+			miete += e.Miete[a.ID]
+			abschlag += e.Abschlag[a.ID]
+		}
+		if !gezahlt {
+			continue
+		}
+		out.Kaltmiete = append(out.Kaltmiete, Zeile{"Kaltmiete " + a.Name, calc.Round2(miete)})
+		out.Abschlaege = append(out.Abschlaege, Zeile{"Nebenkostenabschläge " + a.Name, calc.Round2(abschlag)})
+	}
+	for _, e := range eingaben {
+		for _, a := range apartments {
+			if v, ok := e.Einmalzahlung[a.ID]; ok && calc.Round2(v) != 0 {
+				out.Einmalzahlungen = append(out.Einmalzahlungen, Zeile{
+					"Einmalzahlung " + store.MonatLabel(e.Monat) + " " + a.Name, calc.Round2(v)})
+			}
+		}
+	}
+	for _, z := range append(append(append([]Zeile{}, out.Kaltmiete...), out.Abschlaege...), out.Einmalzahlungen...) {
+		out.Summe = calc.Round2(out.Summe + z.Betrag)
+	}
+	return out
+}
