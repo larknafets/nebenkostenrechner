@@ -119,33 +119,17 @@ type dashboardVerlaufSpalte struct {
 	HatEinmalzahlung bool
 }
 
-// groupKostenByMonat merges every periodKosten's kategorien(apartmentID, ...)
-// row by billing month (Abrechnungsmonat, Issue #86): 2+ readings sharing
-// a month (sub-monthly readings) get their rows summed (Kosten, Verbrauch,
-// Verbrauch2), instead of one silently overwriting another - replaces
-// buildDashboardVerlauf's old per-ReadingDate "first one wins" bucket,
-// which only ever saw 1 period per month in practice.
-//
-// Merging by position (not by Label) is safe here because kategorien's
-// result shape - which Kategorien it returns, in which order - depends
-// only on apartmentID, which is fixed for one groupKostenByMonat call
-// (code review: matches buildSimpleVerlauf's equivalent per-Monat merge,
-// rather than duplicating the same idea as a second, Label-keyed one).
+// groupKostenByMonat lists the apartment's cost positions per billing month
+// (Abrechnungsmonat, Issue #86). Readings sharing a month (sub-monthly
+// readings) are summed by calc.Verbrauchsmonate, not here.
 func groupKostenByMonat(apartmentID int64, periodenKosten []periodKosten) map[string][]kategorie {
+	kosten := make([]calc.MonatsKosten, len(periodenKosten))
+	for i, pk := range periodenKosten {
+		kosten[i] = calc.MonatsKosten{Monat: pk.Monat, Kosten: pk.K}
+	}
 	out := map[string][]kategorie{}
-
-	for _, pk := range periodenKosten {
-		kats := kategorien(apartmentID, pk.K)
-		existing, ok := out[pk.Monat]
-		if !ok {
-			out[pk.Monat] = kats
-			continue
-		}
-		for i := range existing {
-			existing[i].Kosten += kats[i].Kosten
-			existing[i].Verbrauch += kats[i].Verbrauch
-			existing[i].Verbrauch2 += kats[i].Verbrauch2
-		}
+	for _, m := range calc.Verbrauchsmonate(apartmentID, kosten) {
+		out[m.Monat] = kategorienVon(m)
 	}
 	return out
 }
@@ -222,6 +206,11 @@ func buildDashboardVerlauf(apartmentID int64, apartmentName string, periodenKost
 	for _, w := range werte {
 		gutschrift[w.Monat] = w.Gutschrift
 	}
+	// The month's Verbrauchskosten come from calc as well.
+	verbrauch := map[string]float64{}
+	for _, m := range calc.Verbrauchsmonate(apartmentID, kosten) {
+		verbrauch[m.Monat] = m.Verbrauch()
+	}
 
 	sort.Sort(sort.Reverse(sort.StringSlice(order)))
 
@@ -234,14 +223,13 @@ func buildDashboardVerlauf(apartmentID int64, apartmentName string, periodenKost
 
 		if b.verbrauchKats != nil {
 			dm.HasVerbrauch = true
+			dm.VerbrauchGesamt = verbrauch[key]
 			for _, kat := range b.verbrauchKats {
-				dm.VerbrauchGesamt += kat.Kosten
 				dm.VerbrauchSegmente = append(dm.VerbrauchSegmente, dashboardSegment{
 					Farbe: kat.Farbe, Label: kat.Label, Kosten: kat.Kosten, Verbrauch: kat.Verbrauch, Einheit: kat.Einheit,
 					Verbrauch2: kat.Verbrauch2, Einheit2: kat.Einheit2,
 				})
 			}
-			dm.VerbrauchGesamt = calc.Round2(dm.VerbrauchGesamt)
 		}
 
 		if b.fixErg != nil || len(b.sonderkosten) > 0 {
