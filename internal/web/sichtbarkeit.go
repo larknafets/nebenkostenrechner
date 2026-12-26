@@ -1,6 +1,8 @@
 package web
 
 import (
+	"slices"
+
 	"github.com/larknafets/nebenkostenrechner/internal/calc"
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
@@ -131,6 +133,9 @@ func (v *ansicht) addWohnung(z Zugriff, dd dashboardData, a store.Apartment, mie
 		summe := mieteinnahmen(a.ID, dd.Jahr, bisMonat(miete, dd.Grenze(), mieteMonatKey))
 		card.Mieteinnahmen = &summe
 	}
+	if z.Darf(store.RechtSonderkostenJahreskarte, a.ID) {
+		card.Sonderkosten = sonderkostenZeile(dd, a.ID)
+	}
 	if !z.Darf(store.RechtEinmalzahlung, a.ID) {
 		verlauf.ohneEinmalzahlung()
 	}
@@ -153,4 +158,30 @@ func (v ansicht) Wohnung(id int64) (sichtbareWohnung, bool) {
 		}
 	}
 	return sichtbareWohnung{}, false
+}
+
+// sonderkostenZeile builds the row Sonderkosten of one apartment for the year
+// up to the chosen month (#591); nil when the apartment has no entry. A not
+// umlegbar entry counts once its month is selectable, it creates none itself.
+func sonderkostenZeile(dd dashboardData, apartmentID int64) *dashboardSonderkostenZeile {
+	inJahr := func(monat string) bool {
+		y, ok := store.Abrechnungsmonat(monat).Jahr()
+		return ok && y == dd.Jahr
+	}
+	var umgelegt float64
+	var n int
+	for _, sk := range bisMonat(dd.Sonderkosten[apartmentID], dd.Grenze(), skMonat) {
+		if inJahr(sk.Monat) {
+			umgelegt += sk.Betrag
+			n++
+		}
+	}
+	grenze := dd.Grenze()
+	vermieter, m := calc.NichtUmlegbar(dd.sonderkostenAlle, apartmentID, func(monat string) bool {
+		return inJahr(monat) && slices.Contains(dd.Monate, monat) && (grenze == "" || monat <= grenze)
+	})
+	if n+m == 0 {
+		return nil
+	}
+	return &dashboardSonderkostenZeile{UmgelegtEUR: calc.Round2(umgelegt), VermieterEUR: vermieter}
 }

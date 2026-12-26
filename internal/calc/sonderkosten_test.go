@@ -95,3 +95,21 @@ func TestMonatswerte_Sonderkosten(t *testing.T) {
 		t.Errorf("Verlauf = %+v, Endsaldo %v, want zwei Zeilen und -16.5", zeilen, end)
 	}
 }
+
+func TestNichtUmlegbar_HausHaelftenErgebenDenBetrag(t *testing.T) {
+	list := []store.Sonderkosten{
+		{Monat: "2026-11-01", Betrag: 33.33, Objekt: store.ObjektHaus},
+		{Monat: "2026-11-01", Betrag: 10, Objekt: store.ObjektWohnung1},
+		{Monat: "2026-11-01", Betrag: 99, Objekt: store.ObjektWohnung2, Umlegbar: true},
+		{Monat: "2027-01-01", Betrag: 5, Objekt: store.ObjektWohnung2},
+	}
+	alle := func(string) bool { return true }
+	w1, n1 := NichtUmlegbar(list, 1, alle)
+	w2, n2 := NichtUmlegbar(list, 2, alle)
+	if w1 != 26.67 || n1 != 2 || w2 != 21.66 || n2 != 2 {
+		t.Errorf("W1 %v (%d), W2 %v (%d), want 26,67 (2) und 21,66 (2)", w1, n1, w2, n2)
+	}
+	if got := Round2(16.67 + 16.66); got != 33.33 {
+		t.Errorf("Haus-Hälften = %v, want 33,33", got)
+	}
+}
