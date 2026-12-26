@@ -127,7 +127,7 @@ func (v *ansicht) addWohnung(z Zugriff, dd dashboardData, a store.Apartment, mie
 	// Miete (#278, #311, #549): only for a rented apartment and a viewer whose
 	// cell for this card (own or foreign apartment) has the
 	// right, so the rent stays out of the view otherwise.
-	if store.NewWohnungsregelnOhneHaus(a).Mieteinnahmen() && z.Darf(store.RechtMiete, a.ID) {
+	if store.NewWohnungsregelnOhneHaus(a).Vermietung() && z.Darf(store.RechtMiete, a.ID) {
 		summe := mieteinnahmen(a.ID, dd.Jahr, bisMonat(miete, dd.Grenze(), mieteMonatKey))
 		card.Mieteinnahmen = &summe
 	}

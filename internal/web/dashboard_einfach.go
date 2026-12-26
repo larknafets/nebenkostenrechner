@@ -86,13 +86,14 @@ type simpleSeries struct {
 var wallboxSeries = simpleSeries{
 	ID: "wallbox", Name: "Wallboxen", IstErtrag: false,
 	Wert: func(k calc.Kosten) (segs []dashboardSegment, eur float64, ok bool) {
-		if k.Strom == nil {
+		w := calc.WallboxGesamt(k.Strom)
+		if !w.Gezaehlt {
 			return nil, 0, false
 		}
 		return []dashboardSegment{
-			{Farbe: "strom", Label: "Stromkosten", Kosten: k.Strom.KostenWallbox, Verbrauch: k.Strom.WallboxAnteilKWh, Einheit: "kWh"},
-			{Farbe: "pv", Label: "PV-Anteil", Verbrauch: k.Strom.PVAnteilWallboxKWh, Einheit: "kWh"},
-		}, k.Strom.KostenWallbox, true
+			{Farbe: "strom", Label: "Stromkosten", Kosten: w.EUR, Verbrauch: w.KWh, Einheit: "kWh"},
+			{Farbe: "pv", Label: "PV-Anteil", Verbrauch: w.PVKWh, Einheit: "kWh"},
+		}, w.EUR, true
 	},
 }
 
@@ -128,8 +129,7 @@ var pvSeries = simpleSeries{
 // buildSimpleJahresCard sums a Wallbox/PV-Anlage series over every period
 // whose ReadingDate falls in jahr.
 func buildSimpleJahresCard(series simpleSeries, jahr int, periodenKosten []periodKosten) dashboardSimpleCard {
-	var sum float64
-	var segSummen []dashboardSegment // same order/labels as series.Wert returns
+	var summe calc.Reihensumme
 	for _, pk := range periodenKosten {
 		y, ok := store.Abrechnungsmonat(pk.Monat).Jahr()
 		if !ok || y != jahr {
@@ -139,32 +139,40 @@ func buildSimpleJahresCard(series simpleSeries, jahr int, periodenKosten []perio
 		if !ok {
 			continue
 		}
-		sum += eur
-		if segSummen == nil {
-			segSummen = make([]dashboardSegment, len(segs))
-			for i, s := range segs {
-				segSummen[i] = dashboardSegment{Farbe: s.Farbe, Label: s.Label, Einheit: s.Einheit}
-			}
-		}
-		for i, s := range segs {
-			segSummen[i].Kosten += s.Kosten
-			segSummen[i].Verbrauch += s.Verbrauch
-		}
+		summe.Add(eur, calcSegmente(segs))
 	}
+	gerundet := summe.Gerundet()
+	segSummen := webSegmente(gerundet.Segmente)
 
-	var gesamtKWh float64
-	for _, s := range segSummen {
-		gesamtKWh += s.Verbrauch
-	}
-	for i := range segSummen {
-		segSummen[i].Kosten = calc.Round2(segSummen[i].Kosten)
-		segSummen[i].Verbrauch = calc.Round2(segSummen[i].Verbrauch)
-		if gesamtKWh > 0 {
+	gesamtKWh := summe.VerbrauchGesamt()
+	if gesamtKWh > 0 {
+		for i := range segSummen {
 			segSummen[i].ProzentNeuestesGesamt = segSummen[i].Verbrauch / gesamtKWh * 100
 		}
 	}
 
-	return dashboardSimpleCard{Name: series.Name, GesamtEUR: calc.Round2(sum), IstErtrag: series.IstErtrag, Segmente: segSummen}
+	return dashboardSimpleCard{Name: series.Name, GesamtEUR: gerundet.EUR, IstErtrag: series.IstErtrag, Segmente: segSummen}
+}
+
+// calcSegmente and webSegmente convert between the segments of a series and
+// the sums calc returns.
+func calcSegmente(segs []dashboardSegment) []calc.Segmentsumme {
+	out := make([]calc.Segmentsumme, len(segs))
+	for i, s := range segs {
+		out[i] = calc.Segmentsumme{Farbe: s.Farbe, Label: s.Label, Einheit: s.Einheit, Kosten: s.Kosten, Verbrauch: s.Verbrauch}
+	}
+	return out
+}
+
+func webSegmente(segs []calc.Segmentsumme) []dashboardSegment {
+	if segs == nil {
+		return nil
+	}
+	out := make([]dashboardSegment, len(segs))
+	for i, s := range segs {
+		out[i] = dashboardSegment{Farbe: s.Farbe, Label: s.Label, Einheit: s.Einheit, Kosten: s.Kosten, Verbrauch: s.Verbrauch}
+	}
+	return out
 }
 
 // buildSimpleVerlauf builds a Wallbox/PV-Anlage Monatsverlauf - one bar per
@@ -177,10 +185,8 @@ func buildSimpleVerlauf(series simpleSeries, periodenKosten []periodKosten) dash
 	id, name, istErtrag, wert := series.ID, series.Name, series.IstErtrag, series.Wert
 
 	type monatAgg struct {
-		jahr     int
-		hasWert  bool
-		eur      float64
-		segmente []dashboardSegment
+		jahr  int
+		summe calc.Reihensumme
 	}
 	byMonat := map[string]*monatAgg{}
 	var order []string
@@ -196,18 +202,7 @@ func buildSimpleVerlauf(series simpleSeries, periodenKosten []periodKosten) dash
 			order = append(order, pk.Monat)
 		}
 		if segs, eur, ok := wert(pk.K); ok {
-			agg.hasWert = true
-			agg.eur += eur
-			if agg.segmente == nil {
-				agg.segmente = make([]dashboardSegment, len(segs))
-				for i, s := range segs {
-					agg.segmente[i] = dashboardSegment{Farbe: s.Farbe, Label: s.Label, Einheit: s.Einheit}
-				}
-			}
-			for i, s := range segs {
-				agg.segmente[i].Kosten += s.Kosten
-				agg.segmente[i].Verbrauch += s.Verbrauch
-			}
+			agg.summe.Add(eur, calcSegmente(segs))
 		}
 	}
 	sort.Sort(sort.Reverse(sort.StringSlice(order)))
@@ -215,14 +210,11 @@ func buildSimpleVerlauf(series simpleSeries, periodenKosten []periodKosten) dash
 	monate := make([]dashboardSimpleMonat, 0, len(order))
 	for _, monat := range order {
 		agg := byMonat[monat]
-		dm := dashboardSimpleMonat{Label: germanPeriodLabelShort(monat), Jahr: agg.jahr, HasWert: agg.hasWert}
-		if agg.hasWert {
-			for i := range agg.segmente {
-				agg.segmente[i].Kosten = calc.Round2(agg.segmente[i].Kosten)
-				agg.segmente[i].Verbrauch = calc.Round2(agg.segmente[i].Verbrauch)
-			}
-			dm.Segmente = agg.segmente
-			dm.EUR = calc.Round2(agg.eur)
+		dm := dashboardSimpleMonat{Label: germanPeriodLabelShort(monat), Jahr: agg.jahr, HasWert: agg.summe.Hat}
+		if agg.summe.Hat {
+			gerundet := agg.summe.Gerundet()
+			dm.Segmente = webSegmente(gerundet.Segmente)
+			dm.EUR = gerundet.EUR
 		}
 		monate = append(monate, dm)
 	}
@@ -261,13 +253,13 @@ func buildSimpleVerlauf(series simpleSeries, periodenKosten []periodKosten) dash
 
 	var eintraege []dashboardSimpleEintrag
 	for _, g := range gruppiereNachJahr(monate, func(m dashboardSimpleMonat) int { return m.Jahr }) {
-		var summe float64
+		var monatsEUR []float64
 		for _, m := range g.Items {
-			summe += m.EUR
+			monatsEUR = append(monatsEUR, m.EUR)
 			eintraege = append(eintraege, dashboardSimpleEintrag{Monat: &m})
 		}
 		eintraege = append(eintraege, dashboardSimpleEintrag{Jahreszeile: &dashboardSimpleJahreszeile{
-			Jahr: g.Jahr, IstLaufend: g.IstLaufend, Summe: calc.Round2(summe),
+			Jahr: g.Jahr, IstLaufend: g.IstLaufend, Summe: calc.SummeGerundet(monatsEUR...),
 		}})
 	}
 

@@ -175,7 +175,7 @@ func validateEinmalzahlungVermietet(db *sql.DB, rows []fixkostenImportRow) error
 	}
 	for _, row := range rows {
 		for _, a := range apartments {
-			if store.NewWohnungsregelnOhneHaus(a).Einmalzahlung() {
+			if store.NewWohnungsregelnOhneHaus(a).Vermietung() {
 				continue
 			}
 			if v := calc.Round2(row.input.Einmalzahlung[a.ID]); v != 0 {

@@ -202,7 +202,7 @@ func (s sicht) FixkostenDetail(m calc.FixkostenMonat) fixkostenDetailSicht {
 			Name:      ap.Name,
 			Personen:  eingabe.Personen[ap.ID],
 			Abschlag:  eingabe.Abschlag[ap.ID],
-			Vermietet: store.NewWohnungsregelnOhneHaus(ap).FixkostenDetailMiete() && s.z.Darf(store.RechtMiete, ap.ID),
+			Vermietet: store.NewWohnungsregelnOhneHaus(ap).Vermietung() && s.z.Darf(store.RechtMiete, ap.ID),
 		}
 		if w.Vermietet {
 			w.Miete, w.MieteErfasst = eingabe.Miete[ap.ID]

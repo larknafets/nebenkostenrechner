@@ -15,7 +15,7 @@ import (
 func WirksameEinmalzahlung(f *FixkostenEingabeDetails, apartments []Apartment) map[int64]float64 {
 	out := map[int64]float64{}
 	for _, a := range apartments {
-		if !NewWohnungsregelnOhneHaus(a).Einmalzahlung() {
+		if !NewWohnungsregelnOhneHaus(a).Vermietung() {
 			continue
 		}
 		if v, ok := f.Einmalzahlung[a.ID]; ok {
