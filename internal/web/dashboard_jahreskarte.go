@@ -88,8 +88,7 @@ func mieteinnahmen(apartmentID int64, jahr int, eingaben []mieteMonat) float64 {
 // (exactly one per Monat, so each month weighs the same; shown with up to 2
 // decimal places, 0 if the year has no entry yet).
 func buildJahresCard(apartmentID int64, apartmentName string, apartmentQM, apartmentFlurstueck float64, jahr int, periodenKosten []periodKosten, fixkostenListe []fixkostenKosten, sonderkosten []calc.MonatsSonderkosten) dashboardJahresCard {
-	var strom, wallbox, heizung, wasser, fix, gutschrift float64
-	var pvAnteilKWh float64
+	var fix float64
 	var teile wallboxTeile
 	var personenSumme float64
 	var personenAnzahl int
@@ -105,21 +104,6 @@ func buildJahresCard(apartmentID int64, apartmentName string, apartmentQM, apart
 		if !ok || y != jahr {
 			continue
 		}
-		for _, kat := range kategorien(apartmentID, pk.K) {
-			switch kat.Kind {
-			case kategorieKindStrom:
-				strom += kat.Kosten
-			case kategorieKindWallbox:
-				wallbox += kat.Kosten
-			case kategorieKindHeizung:
-				heizung += kat.Kosten
-			case kategorieKindWasser:
-				wasser += kat.Kosten
-			}
-		}
-		anteil := pk.K.Anteil(apartmentID)
-		gutschrift += anteil.PVGutschrift
-		pvAnteilKWh += anteil.PVAnteilKWh
 		teile.add(apartmentID, pk.Monat, pk.K.Strom)
 	}
 	for _, fk := range fixkostenListe {
@@ -137,8 +121,18 @@ func buildJahresCard(apartmentID int64, apartmentName string, apartmentQM, apart
 	if personenAnzahl > 0 {
 		personenSchnitt = personenSumme / float64(personenAnzahl)
 	}
-	strom, wallbox, heizung, wasser, fix, gutschrift = calc.Round2(strom), calc.Round2(wallbox), calc.Round2(heizung), calc.Round2(wasser), calc.Round2(fix), calc.Round2(gutschrift)
-	verbrauch := calc.Round2(strom + wallbox + heizung + wasser)
+	fix = calc.Round2(fix)
+	// The Verbrauchskosten of the year come from calc, nothing is summed here.
+	kosten := make([]calc.MonatsKosten, len(periodenKosten))
+	for i, pk := range periodenKosten {
+		kosten[i] = calc.MonatsKosten{Monat: pk.Monat, Kosten: pk.K}
+	}
+	summe := calc.SummeVerbrauch(calc.Verbrauchsmonate(apartmentID, kosten), func(monat string) bool {
+		y, ok := store.Abrechnungsmonat(monat).Jahr()
+		return ok && y == jahr
+	})
+	strom, wallbox, heizung, wasser, gutschrift := summe.Strom, summe.Wallbox, summe.Heizung, summe.Wasser, summe.PVGutschrift
+	verbrauch := summe.Verbrauch
 	brutto := calc.Round2(verbrauch + fix)
 	gesamt := calc.Round2(brutto - gutschrift)
 
@@ -165,6 +159,6 @@ func buildJahresCard(apartmentID int64, apartmentName string, apartmentQM, apart
 		ApartmentFlurstueck: apartmentFlurstueck, PersonenSchnitt: personenSchnitt,
 		FixkostenEUR: fix, StromEUR: strom, WallboxEUR: wallbox, HeizungEUR: heizung, WasserEUR: wasser,
 		VerbrauchEUR: verbrauch, PVGutschriftEUR: gutschrift, GesamtEUR: gesamt, Segmente: segs,
-		PVAnteilKWh: pvAnteilKWh, wallbox: teile,
+		PVAnteilKWh: summe.PVAnteilKWh, wallbox: teile,
 	}
 }
