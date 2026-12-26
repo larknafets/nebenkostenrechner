@@ -87,6 +87,8 @@ type fixkostenMieteRow struct {
 	ID    int64
 	Name  string
 	Werte map[string]string
+	// Felder are the inputs of the row, one per Wohnungsfeld except Personen.
+	Felder []fixkostenFeldInput
 }
 
 // buildFixkostenMieteRows makes one row per apartment with Status Vermietung
@@ -113,9 +115,28 @@ func buildFixkostenMieteRows(apartments []store.Apartment, vorlage map[string]ma
 				row.Werte[f.Spalte] = inputNumber(0)
 			}
 		}
+		for _, f := range store.Wohnungsfelder {
+			if f.Leer == store.LeerPflicht {
+				continue
+			}
+			label := f.Label
+			if label == "" {
+				label = f.Spalte
+			}
+			row.Felder = append(row.Felder, fixkostenFeldInput{
+				Spalte: f.Spalte, Label: label, Badge: f.Badge, Hinweis: f.Hinweis,
+				Pflicht: f.Leer == store.LeerNichtErfasst, Wert: row.Werte[f.Spalte],
+			})
+		}
 		rows = append(rows, row)
 	}
 	return rows
+}
+
+// fixkostenFeldInput is one per-Wohnung input of the form.
+type fixkostenFeldInput struct {
+	Spalte, Label, Badge, Hinweis, Wert string
+	Pflicht                             bool
 }
 
 // wohnungsfeldVorlage collects the field maps of an Eingabe by Spalte, the

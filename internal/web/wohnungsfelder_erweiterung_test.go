@@ -24,7 +24,7 @@ func neuesBeispielFeld(t *testing.T, dbs ...*sql.DB) store.Wohnungsfeld {
 	orig := store.Wohnungsfelder
 	t.Cleanup(func() { store.Wohnungsfelder = orig })
 	w := store.Wohnungsfeld{
-		Spalte: "beispiel", Ungueltig: "ungültiges Beispiel", Feld: store.Feldart(1000), Leer: store.LeerNichtErfasst,
+		Spalte: "beispiel", Label: "Beispiel", Ungueltig: "ungültiges Beispiel", Feld: store.Feldart(1000), Leer: store.LeerNichtErfasst,
 		Tabelle: "beispielwerte", WertSpalte: "wert",
 	}
 	store.Wohnungsfelder = append(slices.Clone(orig), w)
@@ -38,6 +38,11 @@ func TestNeuesWohnungsfeld_ErreichtFormularSpeicherUndCSV(t *testing.T) {
 	w := neuesBeispielFeld(t, db, db2)
 	setStatus(t, db, 1, store.StatusVermietet)
 	setStatus(t, db2, 1, store.StatusVermietet)
+
+	// The form has an input per Vermietet apartment for the new field.
+	if body := getFixkostenForm(t, db, ""); !strings.Contains(body, `name="beispiel_1"`) || !strings.Contains(body, `<label for="f-beispiel_1">Beispiel</label>`) {
+		t.Fatalf("Formular ohne Beispielfeld:\n%s", body)
+	}
 
 	form := fixkostenForm("2026-06")
 	form.Set("abschlag_1", "0")

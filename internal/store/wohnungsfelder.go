@@ -35,6 +35,10 @@ type Wohnungsfeld struct {
 	// Spalte is the name prefix of the form field and CSV column
 	// ("abschlag" gives abschlag_<id> in the form and abschlag_1 in the CSV).
 	Spalte string
+	// Label is the form label ("Abschlag"), Badge an optional tag next to it
+	// ("monatlich") and Hinweis an optional note below the input. Label
+	// defaults to Spalte.
+	Label, Badge, Hinweis string
 	// Ungueltig is the start of the error text ("ungültiger Abschlag").
 	Ungueltig string
 	// Feld is the Feldart an EingabeFehler reports for this field.
@@ -185,21 +189,23 @@ var Wohnungsfelder = []Wohnungsfeld{
 	},
 	{
 		Tabelle: "nebenkosten_abschlaege", WertSpalte: "wert",
-		Spalte: "abschlag", Ungueltig: "ungültiger Abschlag", Feld: FeldAbschlag, Leer: LeerNichtErfasst, FehltAlsNull: true,
+		Spalte: "abschlag", Label: "Abschlag", Badge: "monatlich", Ungueltig: "ungültiger Abschlag", Feld: FeldAbschlag, Leer: LeerNichtErfasst, FehltAlsNull: true,
 		check:           betragsregel("Abschlag"),
 		fixkostenInput:  func(in *FixkostenInput) map[int64]float64 { return in.Abschlag },
 		fixkostenDetail: func(f *FixkostenEingabeDetails) map[int64]float64 { return f.Abschlag },
 	},
 	{
 		Tabelle: "mieten", WertSpalte: "wert",
-		Spalte: "miete", Ungueltig: "ungültige Miete", Feld: FeldMiete, Leer: LeerNichtErfasst, CSVOptional: true,
+		Spalte: "miete", Label: "Miete", Badge: "monatlich", Ungueltig: "ungültige Miete", Feld: FeldMiete, Leer: LeerNichtErfasst, CSVOptional: true,
 		check:           betragsregel("Miete"),
 		fixkostenInput:  func(in *FixkostenInput) map[int64]float64 { return in.Miete },
 		fixkostenDetail: func(f *FixkostenEingabeDetails) map[int64]float64 { return f.Miete },
 	},
 	{
 		Tabelle: "einmalzahlungen", WertSpalte: "wert",
-		Spalte: "einmalzahlung", Ungueltig: "ungültige Einmalzahlung", Feld: FeldEinmalzahlung, Leer: LeerFehltBehaeltLeerLoescht, CSVOptional: true, CSVNachPreisen: true,
+		Spalte: "einmalzahlung", Label: "Einmalzahlung", Badge: "optional",
+		Hinweis:   "Einzahlung der Mieter:in positiv, Auszahlung negativ. Leer oder 0 löscht den Wert.",
+		Ungueltig: "ungültige Einmalzahlung", Feld: FeldEinmalzahlung, Leer: LeerFehltBehaeltLeerLoescht, CSVOptional: true, CSVNachPreisen: true,
 		check:           betragsregel("Einmalzahlung"),
 		fixkostenInput:  func(in *FixkostenInput) map[int64]float64 { return in.Einmalzahlung },
 		fixkostenDetail: func(f *FixkostenEingabeDetails) map[int64]float64 { return f.Einmalzahlung },
