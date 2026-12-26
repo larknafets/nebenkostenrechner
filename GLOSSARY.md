@@ -51,8 +51,10 @@ Der PV-Anteil kostet nichts und zählt in keine Summe, die haus-weite Karte "Wal
 _Avoid_: Wallbox-Zeile
 
 **Wallbox (Kostenposition)**:
-Die Kosten des Zwischenzählers "Wallboxen" (Netzbezug-Anteil mal Strompreis), je Ablesung (mit den Werten der Fixkosteneingabe ihres Monats) auf Wohnung 1 und Wohnung 2 verteilt: mit Schalter alles Wohnung 1, sonst zahlt Wohnung 2 `min(Verbrauch Wallbox Wohnung 2, Netzbezug-Anteil)` mal Strompreis (gerundet) und Wohnung 1 den Rest. Ohne Schalter und ohne Verbrauch von Wallbox Wohnung 2 bleibt sie informativ und keiner Wohnung zugeordnet.
-Auf der Ablesung zeigen die Kostenzeile "Wallboxen", die Aufteilungskaskade, der Zwischenzähler "Wallboxen" und die Hinweise zu Wallbox-Mengen nur, wem das Recht "Wallboxen" gegeben ist. Ohne das Recht bleibt der eigene Anteil einer sichtbaren Wohnung als "Wallbox Wohnung N" (statt "davon Wohnung N").
+Die Kosten des Zwischenzählers "Wallboxen" (Netzbezug-Anteil mal Strompreis), je Ablesung (mit den Werten der Fixkosteneingabe ihres Monats) auf Wohnung 1 und Wohnung 2 verteilt: mit Schalter alles Wohnung 1, sonst zahlt Wohnung 2 `min(Verbrauch Wallbox Wohnung 2, Netzbezug-Anteil)` mal Strompreis (gerundet) und Wohnung 1 den Rest.
+Ohne Schalter und ohne Verbrauch von Wallbox Wohnung 2 bleibt sie informativ und keiner Wohnung zugeordnet.
+Auf der Ablesung zeigen die Kostenzeile "Wallboxen", die Aufteilungskaskade, der Zwischenzähler "Wallboxen" und die Hinweise zu Wallbox-Mengen nur, wem das Recht "Wallboxen" gegeben ist.
+Ohne das Recht bleibt der eigene Anteil einer sichtbaren Wohnung als "Wallbox Wohnung N" (statt "davon Wohnung N").
 
 **PV-Gutschrift**:
 Die Einspeisevergütung einer Ablesung (`Einspeisung.Ertrag`), per Schalter "PV-Gutschrift Wohnung 1" der Fixkosteneingabe des Monats Wohnung 1 zugeordnet. Sie erhöht deren Guthaben im Saldo ohne Deckel, ist aber keine Kostenposition (kein Umlagefähig-Flag, keine Berechnungslogik) und mindert nicht die Verbrauchskosten. Ohne Schalter gibt es sie nicht, die Einspeisung bleibt haus-weit und informativ. Wohnung 2 hat nie eine.
@@ -104,6 +106,13 @@ Die Rolle einer Person ohne Anmeldung (früher "Anonym"). Sie sieht nur, was fü
 Etwas, das die Rollen Nicht angemeldet und Mieter:in nur mit gesetztem Häkchen sehen oder tun dürfen, zum Beispiel "Wohnung 1 ansehen" oder "Ablesung anlegen". Die Häkchen stehen in der Matrix auf der Stammdatenseite (Spalten "Nicht angemeldet" und "Angemeldet", dort "eigene Wohnung" und "fremde Wohnung"), nur die Vermieter:innen ändern sie. Siehe **Haus-Recht** und **Wohnungs-Recht**.
 Was dort kein Häkchen hat (Fixkosten ändern, Abrechnung, Berechtigungen ändern, ...), ist den Vermieter:innen fest vorbehalten. Die Vermieter:innen haben immer jedes Recht.
 _Avoid_: Freigabe, Rolle (die Rolle ist, wer jemand ist, das Recht, was er darf)
+
+**Sicht**:
+Die Daten einer Seite, auf den Zugriff einer Rolle zugeschnitten: Was die Rolle nicht sehen darf, steckt gar nicht erst darin.
+Sie gilt für die Seiten Ablesung, Fixkosteneingabe und Sonderkosten (`internal/web/sicht.go`).
+Die Handler zeigen die Sicht nur an und kürzen selbst nichts, ein Template, das etwas versteckt, ließe es im HTML stehen.
+Das Dashboard hat eine eigene Ansicht.
+_Avoid_: Filter (die Sicht entsteht nicht durch nachträgliches Ausblenden)
 
 **Login für Vermieter:innen**:
 Die Anmeldung als Vermieter:in mit dem Kennwort der Vermieter:innen (früher "Login"). Ist dieses Kennwort nicht gesetzt, sind alle angemeldet und die App offen.
