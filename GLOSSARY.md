@@ -103,7 +103,7 @@ _Avoid_: Anonym (heißt Nicht angemeldet), Benutzer, Konto
 Die Rolle einer Person ohne Anmeldung (früher "Anonym"). Sie sieht nur, was für sie freigegeben ist, und darf nur, was für sie freigegeben ist. Fehlt ein Recht, führt die Seite ins Anmelde-Overlay.
 
 **Recht (Berechtigung)**:
-Etwas, das die Rollen Nicht angemeldet und Mieter:in nur mit gesetztem Häkchen sehen oder tun dürfen, zum Beispiel "Wohnung 1 ansehen" oder "Ablesung anlegen". Die Häkchen stehen in der Matrix auf der Stammdatenseite (Spalten "Nicht angemeldet" und "Angemeldet", dort "eigene Wohnung" und "fremde Wohnung"), nur die Vermieter:innen ändern sie. Siehe **Haus-Recht** und **Wohnungs-Recht**.
+Etwas, das die Rollen Nicht angemeldet und Mieter:in nur mit gesetztem Häkchen sehen oder tun dürfen, zum Beispiel "Wohnung 1 ansehen" oder "Ablesung anlegen". Die Häkchen stehen in der Matrix auf der Stammdatenseite (Spalten "Nicht angemeldet" und "Angemeldet", dort "eigene Wohnung" und "fremde Wohnung"), nur die Vermieter:innen ändern sie. Die Matrix steht in drei Gruppen mit Zwischenüberschrift: Dashboard, Beträge je Wohnung, Seiten. Siehe **Haus-Recht** und **Wohnungs-Recht**.
 Was dort kein Häkchen hat (Fixkosten ändern, Abrechnung, Berechtigungen ändern, ...), ist den Vermieter:innen fest vorbehalten. Die Vermieter:innen haben immer jedes Recht.
 _Avoid_: Freigabe, Rolle (die Rolle ist, wer jemand ist, das Recht, was er darf)
 
@@ -130,9 +130,9 @@ _Avoid_: Mieter:in (ohne Wohnung), Haus-Login
 Ein Recht ohne Bezug zu einer Wohnung (Wärmepumpe, Wallboxen, PV-Anlage, Ablesungen, Stammdaten, Fixkosten ansehen, Sonderkosten). Die Matrix hat zwei Zellen: Nicht angemeldet und ein Häkchen für alle Angemeldeten, die Unterspalte "fremde Wohnung" ist ein Strich.
 
 **Wohnungs-Recht**:
-Ein Recht, das an eine Wohnung hängt (Wohnung 1, Wohnung 2, Miete, Einmalzahlung).
+Ein Recht, das an eine Wohnung hängt (Wohnung 1, Wohnung 2, Miete, Sonderkosten (Jahreskarte), Einmalzahlung).
 Die Matrix hat drei Zellen: Nicht angemeldet, Angemeldet mit eigener Wohnung, Angemeldet mit fremder Wohnung.
-Miete und Einmalzahlung haben keine Zelle für die fremde Wohnung: Mieter:innen sehen sie höchstens für die eigene.
+Miete, Sonderkosten (Jahreskarte) und Einmalzahlung haben keine Zelle für die fremde Wohnung: Mieter:innen sehen sie höchstens für die eigene.
 Welche gilt, hängt von der Beziehung der Rolle zur Wohnung des Gegenstands ab.
 
 ## Heizung & Warmwasser

@@ -67,7 +67,7 @@
   {{if .Vermieter}}
   <div class="panel" id="berechtigungen">
     <h3>Berechtigungen</h3>
-    <p class="muted">Was Nicht angemeldete und die Mieter:innen sehen und tun dürfen. Bei den Wohnungen entscheidet, ob eine Mieter:in ihre eigene oder eine fremde Wohnung betrachtet. Miete und Einmalzahlung sehen Mieter:innen höchstens für die eigene Wohnung. Die Vermieter:innen dürfen immer alles.</p>
+    <p class="muted">Was Nicht angemeldete und die Mieter:innen sehen und tun dürfen. Bei den Wohnungen entscheidet, ob eine Mieter:in ihre eigene oder eine fremde Wohnung betrachtet. Miete, Sonderkosten und Einmalzahlung sehen Mieter:innen höchstens für die eigene Wohnung. Die Vermieter:innen dürfen immer alles.</p>
     <input type="hidden" name="berechtigung_zelle" value="nicht_angemeldet">
     <input type="hidden" name="berechtigung_zelle" value="angemeldet_eigene">
     <input type="hidden" name="berechtigung_zelle" value="angemeldet_fremde">
@@ -78,6 +78,7 @@
       </thead>
       <tbody>
         {{range .Berechtigungen}}
+        {{if .NeueGruppe}}<tr class="gruppe"><th colspan="4" scope="colgroup">{{.Gruppe}}</th></tr>{{end}}
         <tr>
           <td>{{.Label}}</td>
           <td><input type="checkbox" name="recht_nicht_angemeldet_{{.Recht}}" value="1" {{if .NichtAngemeldet}}checked{{end}} aria-label="{{.Label}}, nicht angemeldet"></td>
