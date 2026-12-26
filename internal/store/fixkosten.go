@@ -191,11 +191,11 @@ func (in FixkostenInput) Validate() error {
 			return &EingabeFehler{Feld: FeldWert, ID: id, Err: err, Wert: strconv.FormatFloat(w.Wert, 'f', -1, 64)}
 		}
 	}
-	for _, id := range idsAufsteigend(in.Personen) {
-		if err := ValidierePersonenzahl(in.Personen[id]); err != nil {
-			return &EingabeFehler{
-				Feld: FeldPersonen, ID: id, Err: err,
-				Wert: strconv.FormatFloat(in.Personen[id], 'f', -1, 64),
+	// The required field (Personen) is checked before the prices, the others after.
+	for _, w := range Wohnungsfelder {
+		if w.Leer == LeerPflicht {
+			if err := w.validiere(&in); err != nil {
+				return err
 			}
 		}
 	}
@@ -205,14 +205,10 @@ func (in FixkostenInput) Validate() error {
 			return &EingabeFehler{Feld: p.Feld, Err: err, Wert: strconv.FormatFloat(*wert, 'f', -1, 64)}
 		}
 	}
-	for _, f := range []struct {
-		feld Feldart
-		name string
-		m    map[int64]float64
-	}{{FeldAbschlag, "Abschlag", in.Abschlag}, {FeldMiete, "Miete", in.Miete}, {FeldEinmalzahlung, "Einmalzahlung", in.Einmalzahlung}} {
-		for _, id := range idsAufsteigend(f.m) {
-			if err := validiereBetrag(f.m[id], f.name); err != nil {
-				return &EingabeFehler{Feld: f.feld, ID: id, Err: err, Wert: strconv.FormatFloat(f.m[id], 'f', -1, 64)}
+	for _, w := range Wohnungsfelder {
+		if w.Leer != LeerPflicht {
+			if err := w.validiere(&in); err != nil {
+				return err
 			}
 		}
 	}
