@@ -529,6 +529,36 @@
       <tr class="summe"><td>Summe Einnahmen</td><td class="r">{{deEUR $s.Einnahmen.Summe}}&nbsp;€</td></tr>
     </tbody>
   </table>
+
+  {{template "steuerKostenBlock" $s.Umgelegt}}
+  {{template "steuerKostenBlock" $s.NichtUmgelegt}}
+
+  {{if $s.NichtBeruecksichtigt}}
+  <h3>Nicht berücksichtigt</h3>
+  <table>
+    <tbody>
+      {{range $s.NichtBeruecksichtigt}}<tr><td>{{.Bezeichnung}}</td><td>{{.Grund}}</td></tr>{{end}}
+    </tbody>
+  </table>
+  {{end}}
   {{end}}
 </div>
+{{end}}
+
+{{define "steuerKostenBlock"}}
+{{$b := .}}
+<h3>{{.Titel}}</h3>
+{{if or $b.Direkt $b.Anteilig}}
+<table>
+  <tbody>
+    {{if $b.Direkt}}<tr><th colspan="2">Direkt zugeordnet</th></tr>{{end}}
+    {{range $b.Direkt}}<tr><td>{{.Bezeichnung}}</td><td class="r">{{deEUR .Betrag}}&nbsp;€</td></tr>{{end}}
+    {{if $b.Anteilig}}<tr><th colspan="2">Anteilig</th></tr>{{end}}
+    {{range $b.Anteilig}}<tr><td>{{.Bezeichnung}} (gesamt {{deEUR .Gesamt}}&nbsp;€, Anteil {{de0 .Prozent}}&nbsp;%)</td><td class="r">{{deEUR .Betrag}}&nbsp;€</td></tr>{{end}}
+    <tr class="summe"><td>Summe {{.Titel}}</td><td class="r">{{deEUR $b.Summe}}&nbsp;€</td></tr>
+  </tbody>
+</table>
+{{else}}
+<p class="muted">Keine Kosten in diesem Block.</p>
+{{end}}
 {{end}}
