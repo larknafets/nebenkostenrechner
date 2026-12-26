@@ -72,7 +72,7 @@
   <h3 style="margin-top:1.25rem">Kosten</h3>
   <p class="text-warning">{{.FixkostenHinweis.Text}}{{if .Vermieter}} <a href="{{.Base}}{{.FixkostenHinweis.Pfad}}">{{.FixkostenHinweis.LinkText}}</a>{{end}}</p>
 
-  <p class="muted">Die Aufteilung der Wallbox auf die Wohnungen hängt am Häkchen "Wallboxen vollständig Wohnung 1" der Fixkosten. Sie ist offen, bis die Fixkosten erfasst sind.</p>
+  {{if .SiehtWallboxen}}<p class="muted">Die Aufteilung der Wallbox auf die Wohnungen hängt am Häkchen "Wallboxen vollständig Wohnung 1" der Fixkosten. Sie ist offen, bis die Fixkosten erfasst sind.</p>{{end}}
   {{else}}
   <h3 style="margin-top:1.25rem">Stromkosten</h3>
   {{if .KostenNote}}
@@ -84,18 +84,16 @@
       {{if .SiehtW1}}<tr><td>Wohnung 1</td><td>{{de2 .Strom.W1RestKWh}}&nbsp;kWh</td><td><strong>{{deEUR .Strom.KostenW1}}&nbsp;EUR</strong></td></tr>{{end}}
       {{if .SiehtW2}}<tr><td>Wohnung 2</td><td>{{de2 .Strom.W2AnteilKWh}}&nbsp;kWh</td><td><strong>{{deEUR .Strom.KostenW2}}&nbsp;EUR</strong></td></tr>{{end}}
       <tr><td>Wärmepumpe (Basis Heizungskosten)</td><td>{{de2 .Strom.WPAnteilKWh}}&nbsp;kWh</td><td><strong>{{deEUR .Strom.KostenWPGesamtUnrounded}}&nbsp;EUR</strong></td></tr>
-      <tr><td>Wallboxen</td><td>{{de2 .Strom.WallboxAnteilKWh}}&nbsp;kWh</td><td><strong>{{deEUR .Strom.KostenWallbox}}&nbsp;EUR</strong></td></tr>
-      {{if .Strom.WallboxVerteilt}}
-      {{if .SiehtW1}}<tr><td style="padding-left:1.5rem">davon Wohnung 1</td><td>{{de2 .Strom.WallboxW1KWh}}&nbsp;kWh</td><td>{{deEUR .Strom.KostenWallboxW1}}&nbsp;EUR</td></tr>{{end}}
-      {{if .SiehtW2}}<tr><td style="padding-left:1.5rem">davon Wohnung 2</td><td>{{de2 .Strom.WallboxW2KWh}}&nbsp;kWh</td><td>{{deEUR .Strom.KostenWallboxW2}}&nbsp;EUR</td></tr>{{end}}
+      {{range .WallboxZeilen}}
+      {{if .Haus}}<tr><td>{{.Label}}</td><td>{{de2 .KWh}}&nbsp;kWh</td><td><strong>{{deEUR .EUR}}&nbsp;EUR</strong></td></tr>{{else}}<tr><td{{if .Eingerueckt}} style="padding-left:1.5rem"{{end}}>{{.Label}}</td><td>{{de2 .KWh}}&nbsp;kWh</td><td>{{deEUR .EUR}}&nbsp;EUR</td></tr>{{end}}
       {{end}}
     </tbody>
   </table>
-  {{if not .Strom.WallboxVerteilt}}
+  {{if .WallboxNichtZugeordnet}}
   <p class="muted">Die Wallbox-Kosten sind keiner Wohnung zugeordnet (weder Schalter "Wallboxen vollständig Wohnung 1" noch Einzelzähler Wallbox Wohnung 2 mit Verbrauch), sie bleiben informativ.</p>
   {{end}}
-  {{if and .Strom.WallboxEinzelAuffaellig .SiehtW1 .SiehtW2}}
-  <p class="text-warning">Plausibilität Wallbox-Einzelzähler: Die Summe der Einzelzähler ({{de2 .Strom.WallboxEinzelSumme}}&nbsp;kWh) weicht um mehr als 5&nbsp;% oder 2&nbsp;kWh vom Verbrauch des Zwischenzählers Wallboxen ab. Bitte die Zählerstände prüfen, die Berechnung bleibt davon unberührt.</p>
+  {{if .WallboxEinzelHinweis}}
+  <p class="text-warning">Plausibilität Wallbox-Einzelzähler: Die Summe der Einzelzähler ({{de2 .WallboxEinzelSumme}}&nbsp;kWh) weicht um mehr als 5&nbsp;% oder 2&nbsp;kWh vom Verbrauch des Zwischenzählers Wallboxen ab. Bitte die Zählerstände prüfen, die Berechnung bleibt davon unberührt.</p>
   {{end}}
   {{end}}
 

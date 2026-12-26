@@ -15,6 +15,9 @@ type sicht struct {
 	// Wohnungen are the apartments z may see, matched by id (#551).
 	Wohnungen        []store.Apartment
 	SiehtW1, SiehtW2 bool
+	// SiehtWallboxen is the right "Wallboxen" (#574): the house-wide Wallbox
+	// data (Zwischenzähler, cost row, Aufteilung, hints) needs it.
+	SiehtWallboxen bool
 }
 
 // sichtFuer builds the sicht of z on apartments.
@@ -24,6 +27,8 @@ func sichtFuer(z Zugriff, apartments []store.Apartment) sicht {
 		Wohnungen: sichtbareWohnungen(z, apartments),
 		SiehtW1:   z.Sichtbar(wohnungEntitaet(1)),
 		SiehtW2:   z.Sichtbar(wohnungEntitaet(2)),
+
+		SiehtWallboxen: z.Sichtbar(entitaet{Art: entitaetWallbox}),
 	}
 }
 
@@ -35,12 +40,38 @@ type ablesungSicht struct {
 	// Kaskade is set only for a viewer of both apartments: each row's "übrig"
 	// gives the other apartment's share away.
 	Kaskade []kaskadeZeile
+	// SiehtWallboxen: the viewer has the right "Wallboxen" (#574).
+	SiehtWallboxen bool
+	// WallboxZeilen are the Wallbox rows of the Strom cost table: with the
+	// right the house row and "davon Wohnung N", without only the own share of
+	// a visible apartment as "Wallbox Wohnung N".
+	WallboxZeilen []wallboxZeile
+	// WallboxNichtZugeordnet and WallboxEinzelHinweis are the two notes on the
+	// Wallbox costs, set only with the right "Wallboxen". The Einzelzähler note
+	// also needs both apartments, it names the sum of the Einzelzähler.
+	WallboxNichtZugeordnet bool
+	WallboxEinzelHinweis   bool
+	WallboxEinzelSumme     float64
+}
+
+// wallboxZeile is one Wallbox row of the Strom cost table.
+type wallboxZeile struct {
+	Label string
+	KWh   float64
+	EUR   float64
+	// Haus is the house row "Wallboxen" (bold), else a share of an apartment.
+	Haus bool
+	// Eingerueckt is a "davon" row below the house row.
+	Eingerueckt bool
 }
 
 // Ablesung trims the Zähler table and the allocation cascade of period.
 // vorperiode is empty for the oldest period, strom is nil without a result.
 func (s sicht) Ablesung(period *store.LatestPeriod, vorperiode []store.PeriodReadings, status store.TeilstandStatus, strom *calc.StromErgebnis) ablesungSicht {
-	a := ablesungSicht{Apartments: s.Wohnungen, SiehtW1: s.SiehtW1, SiehtW2: s.SiehtW2}
+	a := ablesungSicht{Apartments: s.Wohnungen, SiehtW1: s.SiehtW1, SiehtW2: s.SiehtW2, SiehtWallboxen: s.SiehtWallboxen}
+	if strom != nil {
+		a.wallboxZeilen(s, strom)
+	}
 	// Diff is each meter's absolute change since the previous reading
 	// ("+23,00" / "-5,00"), formatted ready-to-print - empty for the
 	// oldest period (no previous period to diff against). Erfasst
@@ -48,6 +79,10 @@ func (s sicht) Ablesung(period *store.LatestPeriod, vorperiode []store.PeriodRea
 	// Value (always 0 for a missing meter reading, since Go's map
 	// access has no "missing" distinction).
 	for _, m := range meterDisplays {
+		// The Zwischenzähler Wallboxen is house data (#574).
+		if m.Key == "strom_wallbox" && !s.SiehtWallboxen {
+			continue
+		}
 		if m.ApartmentID != 0 && !s.z.Sichtbar(wohnungEntitaet(m.ApartmentID)) {
 			// The Rest row of Wohnung 1 hangs on the last meter of its group:
 			// the meter is hidden, the row stays if Wohnung 1 is visible.
@@ -79,10 +114,42 @@ func (s sicht) Ablesung(period *store.LatestPeriod, vorperiode []store.PeriodRea
 	}
 	// The allocation cascade lays Wohnung 2 and the Rest of Wohnung 1 side by
 	// side: only whole.
-	if s.SiehtW1 && s.SiehtW2 {
+	// It has a stage Wallboxen: only with that right too.
+	if s.SiehtW1 && s.SiehtW2 && s.SiehtWallboxen {
 		a.Kaskade = kaskadeZeilen(strom)
 	}
 	return a
+}
+
+// wallboxZeilen fills the Wallbox rows and notes of the Strom cost table.
+func (a *ablesungSicht) wallboxZeilen(s sicht, strom *calc.StromErgebnis) {
+	if s.SiehtWallboxen {
+		a.WallboxZeilen = append(a.WallboxZeilen, wallboxZeile{Label: "Wallboxen", KWh: strom.WallboxAnteilKWh, EUR: strom.KostenWallbox, Haus: true})
+		a.WallboxNichtZugeordnet = !strom.WallboxVerteilt
+		a.WallboxEinzelHinweis = strom.WallboxEinzelAuffaellig && s.SiehtW1 && s.SiehtW2
+		a.WallboxEinzelSumme = strom.WallboxEinzelSumme
+	}
+	if !strom.WallboxVerteilt {
+		return
+	}
+	for _, w := range []struct {
+		sieht bool
+		nr    string
+		kwh   float64
+		eur   float64
+	}{
+		{s.SiehtW1, "1", strom.WallboxW1KWh, strom.KostenWallboxW1},
+		{s.SiehtW2, "2", strom.WallboxW2KWh, strom.KostenWallboxW2},
+	} {
+		if !w.sieht {
+			continue
+		}
+		z := wallboxZeile{Label: "Wallbox Wohnung " + w.nr, KWh: w.kwh, EUR: w.eur}
+		if s.SiehtWallboxen {
+			z.Label, z.Eingerueckt = "davon Wohnung "+w.nr, true
+		}
+		a.WallboxZeilen = append(a.WallboxZeilen, z)
+	}
 }
 
 // fixkostenListeSicht is the Fixkosten list: a column per visible apartment

@@ -14,6 +14,8 @@ import (
 
 type sichtErwartung struct {
 	w1, w2 bool
+	// wallboxen: the Zugriff has the right "Wallboxen" (#574).
+	wallboxen bool
 }
 
 func TestSicht_BeschnitteneDatenJeRolle(t *testing.T) {
@@ -26,11 +28,11 @@ func TestSicht_BeschnitteneDatenJeRolle(t *testing.T) {
 		z    *Zugang
 		want sichtErwartung
 	}{
-		{"Vermieter:in", vermieter, sichtErwartung{true, true}},
-		{"nur Wohnung 1, ohne Wallboxen", zugangBeziehung(store.RolleMieter, 1, mit(store.RechtWohnung1), nil), sichtErwartung{true, false}},
-		{"nur Wohnung 1, mit Wallboxen", zugangBeziehung(store.RolleMieter, 1, mit(store.RechtWohnung1, store.RechtWallboxen), nil), sichtErwartung{true, false}},
-		{"nur Wohnung 2, ohne Wallboxen", zugangBeziehung(store.RolleMieter, 2, mit(store.RechtWohnung2), nil), sichtErwartung{false, true}},
-		{"nur Wohnung 2, mit Wallboxen", zugangBeziehung(store.RolleMieter, 2, mit(store.RechtWohnung2, store.RechtWallboxen), nil), sichtErwartung{false, true}},
+		{"Vermieter:in", vermieter, sichtErwartung{true, true, true}},
+		{"nur Wohnung 1, ohne Wallboxen", zugangBeziehung(store.RolleMieter, 1, mit(store.RechtWohnung1), nil), sichtErwartung{true, false, false}},
+		{"nur Wohnung 1, mit Wallboxen", zugangBeziehung(store.RolleMieter, 1, mit(store.RechtWohnung1, store.RechtWallboxen), nil), sichtErwartung{true, false, true}},
+		{"nur Wohnung 2, ohne Wallboxen", zugangBeziehung(store.RolleMieter, 2, mit(store.RechtWohnung2), nil), sichtErwartung{false, true, false}},
+		{"nur Wohnung 2, mit Wallboxen", zugangBeziehung(store.RolleMieter, 2, mit(store.RechtWohnung2, store.RechtWallboxen), nil), sichtErwartung{false, true, true}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			db := openTestDB(t)
@@ -70,13 +72,45 @@ func TestSicht_BeschnitteneDatenJeRolle(t *testing.T) {
 					"Strom Wohnung 2": tt.want.w2, "Wärme Wohnung 2": tt.want.w2,
 					"Wasser Wohnung 2": tt.want.w2, "Wallbox Wohnung 2": tt.want.w2,
 					"Strom Netzbezug (1.8.0)": true,
+					"Strom Wallboxen":         tt.want.wallboxen,
 				} {
 					if got := slices.Contains(labels, label); got != sichtbar {
 						t.Errorf("Zähler %q = %v, want %v (Zeilen: %v)", label, got, sichtbar, labels)
 					}
 				}
-				if got := len(a.Kaskade) > 0; got != (tt.want.w1 && tt.want.w2) {
-					t.Errorf("Kaskade vorhanden = %v, want nur bei beiden Wohnungen", got)
+				if got := len(a.Kaskade) > 0; got != (tt.want.w1 && tt.want.w2 && tt.want.wallboxen) {
+					t.Errorf("Kaskade vorhanden = %v, want nur bei beiden Wohnungen und mit Wallboxen", got)
+				}
+				// The Wallbox rows: the house row "Wallboxen" and the notes only
+				// with the right, the own share of a visible apartment always.
+				var zeilen []string
+				for _, z := range a.WallboxZeilen {
+					zeilen = append(zeilen, z.Label)
+				}
+				var want []string
+				if tt.want.wallboxen {
+					want = append(want, "Wallboxen")
+				}
+				for _, n := range []struct {
+					sieht bool
+					nr    string
+				}{{tt.want.w1, "1"}, {tt.want.w2, "2"}} {
+					switch {
+					case !n.sieht:
+					case tt.want.wallboxen:
+						want = append(want, "davon Wohnung "+n.nr)
+					default:
+						want = append(want, "Wallbox Wohnung "+n.nr)
+					}
+				}
+				if !slices.Equal(zeilen, want) {
+					t.Errorf("Wallbox-Zeilen = %v, want %v", zeilen, want)
+				}
+				if a.WallboxNichtZugeordnet != (tt.want.wallboxen && !wallboxVerteiltIn(ablesung.Kosten.Strom)) {
+					t.Errorf("Hinweis nicht zugeordnet = %v", a.WallboxNichtZugeordnet)
+				}
+				if a.WallboxEinzelHinweis && (!tt.want.wallboxen || !tt.want.w1 || !tt.want.w2) {
+					t.Errorf("Hinweis Einzelzähler ohne Recht oder Wohnungen")
 				}
 				if got := len(a.Apartments); got != btoi(tt.want.w1)+btoi(tt.want.w2) {
 					t.Errorf("Wohnungen = %d", got)
@@ -171,6 +205,8 @@ func TestSicht_BeschnitteneDatenJeRolle(t *testing.T) {
 		})
 	}
 }
+
+func wallboxVerteiltIn(s *calc.StromErgebnis) bool { return s.WallboxVerteilt }
 
 func btoi(b bool) int {
 	if b {

@@ -162,6 +162,12 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			Meters        []meterZeile
 			Strom         *calc.StromErgebnis
 			Kaskade       []kaskadeZeile
+			// Wallbox rows and notes of the Strom table, trimmed by the sicht (#574).
+			SiehtWallboxen         bool
+			WallboxZeilen          []wallboxZeile
+			WallboxNichtZugeordnet bool
+			WallboxEinzelHinweis   bool
+			WallboxEinzelSumme     float64
 			// SiehtW1/SiehtW2: the viewer may see that apartment, its columns,
 			// rows and switches are in the page only then (#551).
 			SiehtW1, SiehtW2 bool
@@ -183,26 +189,32 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			// a Teilstand the user may complete).
 			KannKorrigieren bool
 		}{
-			navData:          z.NavData(r),
-			TeilstandStatus:  status,
-			Aktuell:          "ablesungen-detail",
-			Period:           period,
-			AllPeriods:       periodListItems(allPeriods),
-			Apartments:       a.Apartments,
-			ZeitraumStart:    zeitraumStart,
-			Meters:           a.Meters,
-			Strom:            k.Strom,
-			Kaskade:          a.Kaskade,
-			SiehtW1:          a.SiehtW1,
-			SiehtW2:          a.SiehtW2,
-			PVSumme:          pvGedeckt(stromKWh),
-			Wasser:           k.Wasser,
-			Heizung:          k.Heizung,
-			Einspeisung:      k.Einspeisung,
-			KostenNote:       kostenHinweis(ablesung.Grund),
-			MonatLabel:       store.MonatLabel(period.Monat),
-			Fix:              fix,
-			FixkostenHinweis: hinweis,
+			navData:         z.NavData(r),
+			TeilstandStatus: status,
+			Aktuell:         "ablesungen-detail",
+			Period:          period,
+			AllPeriods:      periodListItems(allPeriods),
+			Apartments:      a.Apartments,
+			ZeitraumStart:   zeitraumStart,
+			Meters:          a.Meters,
+			Strom:           k.Strom,
+			Kaskade:         a.Kaskade,
+			SiehtWallboxen:  a.SiehtWallboxen,
+			WallboxZeilen:   a.WallboxZeilen,
+
+			WallboxNichtZugeordnet: a.WallboxNichtZugeordnet,
+			WallboxEinzelHinweis:   a.WallboxEinzelHinweis,
+			WallboxEinzelSumme:     a.WallboxEinzelSumme,
+			SiehtW1:                a.SiehtW1,
+			SiehtW2:                a.SiehtW2,
+			PVSumme:                pvGedeckt(stromKWh),
+			Wasser:                 k.Wasser,
+			Heizung:                k.Heizung,
+			Einspeisung:            k.Einspeisung,
+			KostenNote:             kostenHinweis(ablesung.Grund),
+			MonatLabel:             store.MonatLabel(period.Monat),
+			Fix:                    fix,
+			FixkostenHinweis:       hinweis,
 		}
 		data.KannKorrigieren = data.Vermieter || (data.IstTeilstand && data.KannAblesungAnlegen)
 		// One note per page: the banner only where the Kostenbereich shows none
