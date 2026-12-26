@@ -76,7 +76,7 @@ func TestSteuerSonderkosten_AuswahlwerteUndJahr(t *testing.T) {
 
 	// Reihenfolge und Gesamtzeile: Summe der Blöcke, ohne Einnahmen minus Kosten.
 	sum := func(titel string) float64 {
-		m := regexp.MustCompile(`Summe `+titel+` (-?[\d.]+,\d\d) €`).FindStringSubmatch(seite)
+		m := regexp.MustCompile(`Summe ` + titel + ` (-?[\d.]+,\d\d) €`).FindStringSubmatch(seite)
 		if m == nil {
 			t.Fatalf("Summe %s fehlt", titel)
 		}
