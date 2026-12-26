@@ -15,6 +15,9 @@ type steuerSeitenModell struct {
 // AnteilProzent is the Anteil as percent for the display.
 func (m steuerSeitenModell) AnteilProzent() float64 { return m.Kopf.Anteil * 100 }
 
+// FesteHinweise are the fixed hints at the end of the page.
+func (m steuerSeitenModell) FesteHinweise() []string { return steuer.FesteHinweise }
+
 // steuerJahr picks the year of the Steuerübersicht from the requested one,
 // jahre being newest first: a known requested year, else the newest year not
 // after jetzt, else the newest.

@@ -147,6 +147,56 @@ type Uebersicht struct {
 	// NichtBeruecksichtigt lists what is left out and why (#596; Sonderkosten
 	// and more follow).
 	NichtBeruecksichtigt []NichtBeruecksichtigt
+	// OhneMiete lists the months a Mietwohnung should be rented (status
+	// Vermietung, from "Mieter:innen seit") without Miete and Abschlag.
+	OhneMiete []MonatsHinweis
+	// VorMieterSeit lists the months with Miete or Abschlag before "Mieter:innen
+	// seit" (can come from the Vorbelegung when a month is entered late).
+	VorMieterSeit []MonatsHinweis
+}
+
+// MonatsHinweis names the months of one apartment a hint is about.
+type MonatsHinweis struct {
+	Wohnung string
+	Monate  []string
+	// Seit is the label of "Mieter:innen seit" (VorMieterSeit only).
+	Seit string
+}
+
+// FesteHinweise are shown below every Steuerübersicht.
+var FesteHinweise = []string{
+	"Der Verbrauch ist aus den Zählerständen errechnet.",
+	"Nicht enthalten sind Abschreibung, Schuldzinsen, Finanzierungskosten und Verwaltungskosten.",
+	"Reparaturen stehen voll im Zahlungsjahr. Verteilung, Abschreibung und Zuschüsse sind nicht berücksichtigt: Geförderte Rechnungen auf \"nicht abziehbar\" setzen und selbst rechnen.",
+	"Die Übersicht ist keine Steuerberatung.",
+	"Die Übersicht ist eine Arbeitshilfe zum Abtippen, kein ausgefülltes Formular.",
+}
+
+// monatshinweise fills OhneMiete and VorMieterSeit from the Eingaben of the
+// year (sorted by month). Only apartments with the status Vermietung count.
+func (u *Uebersicht) monatshinweise(apartments []store.Apartment, eingaben []*store.FixkostenEingabeDetails) {
+	for _, a := range apartments {
+		if !a.Vermietet() {
+			continue
+		}
+		var ohne, vor []string
+		for _, e := range eingaben {
+			vermietet := Vermietet(e, a.ID)
+			vorher := a.MieterSeit != "" && e.Monat < a.MieterSeit
+			switch {
+			case vorher && vermietet:
+				vor = append(vor, store.MonatLabel(e.Monat))
+			case !vorher && !vermietet:
+				ohne = append(ohne, store.MonatLabel(e.Monat))
+			}
+		}
+		if len(ohne) > 0 {
+			u.OhneMiete = append(u.OhneMiete, MonatsHinweis{Wohnung: a.Name, Monate: ohne})
+		}
+		if len(vor) > 0 {
+			u.VorMieterSeit = append(u.VorMieterSeit, MonatsHinweis{Wohnung: a.Name, Monate: vor, Seit: store.MonatLabel(a.MieterSeit)})
+		}
+	}
 }
 
 // Hinweise shown instead of numbers.
@@ -214,6 +264,7 @@ func Berechne(d abr.BerechnungsDaten, jahr int) Uebersicht {
 	}
 
 	u.Einnahmen = einnahmen(eingaben, apartments)
+	u.monatshinweise(apartments, eingaben)
 
 	if !hatWohnflaeche0(apartments) {
 		u.laufendeKosten(d, eingaben, vermieteteMonate)
