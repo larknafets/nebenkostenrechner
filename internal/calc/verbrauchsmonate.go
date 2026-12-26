@@ -68,7 +68,9 @@ type Verbrauchssumme struct {
 	Strom, Wallbox, Heizung, Wasser float64
 	Verbrauch                       float64
 	PVGutschrift                    float64
-	PVAnteilKWh                     float64
+	// HatPVGutschrift says that the unrounded PV-Gutschrift is not 0.
+	HatPVGutschrift bool
+	PVAnteilKWh     float64
 }
 
 // SummeVerbrauch sums the months for which imZeitraum is true.
@@ -86,6 +88,7 @@ func SummeVerbrauch(monate []Verbrauchsmonat, imZeitraum func(monat string) bool
 		s.PVAnteilKWh += m.PVAnteilKWh
 	}
 	s.Strom, s.Wallbox, s.Heizung, s.Wasser = Round2(s.Strom), Round2(s.Wallbox), Round2(s.Heizung), Round2(s.Wasser)
+	s.HatPVGutschrift = s.PVGutschrift != 0
 	s.PVGutschrift = Round2(s.PVGutschrift)
 	s.Verbrauch = Round2(s.Strom + s.Wallbox + s.Heizung + s.Wasser)
 	return s
