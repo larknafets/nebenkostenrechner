@@ -6,7 +6,7 @@ import (
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
-// Grund of an entry in NichtBeruecksichtigt.
+// GrundNichtAbziehbar is the Grund of an entry in NichtBeruecksichtigt.
 const GrundNichtAbziehbar = "Für die Steuer: nicht abziehbar"
 
 // AnteiligeZeile is a row of a cost that is split: Gesamt is the whole-house

@@ -255,7 +255,7 @@ func TestSteuerUebersicht_LaufendeKosten(t *testing.T) {
 	j := strings.Index(seite, "Umgelegte Kosten")
 	k := strings.Index(seite, "Nicht umgelegte Kosten")
 	l := strings.Index(seite, "Nicht berücksichtigt")
-	if !(i < j && j < k && k < l) {
+	if i >= j || j >= k || k >= l {
 		t.Errorf("Reihenfolge der Blöcke falsch: %d %d %d %d", i, j, k, l)
 	}
 }
