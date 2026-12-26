@@ -22,6 +22,12 @@ type Verbrauchsmonat struct {
 	StromKWh, WallboxKWh, HeizungWPKWh, HeizungMWh, WasserM3, PVAnteilKWh float64
 }
 
+// Verbrauch is the month's Verbrauchskosten: the four Posten summed unrounded,
+// rounded to the cent. The PV-Gutschrift is left out.
+func (m Verbrauchsmonat) Verbrauch() float64 {
+	return Round2(m.Strom + m.Wallbox + m.Heizung + m.Wasser)
+}
+
 // Verbrauchsmonate folds the Ablesungen into one Verbrauchsmonat per
 // Abrechnungsmonat for apartmentID, oldest month first. Ablesungen of one
 // month are summed in the order given.

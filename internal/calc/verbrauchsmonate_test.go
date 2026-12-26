@@ -21,6 +21,13 @@ func TestVerbrauchsmonate(t *testing.T) {
 		}
 	})
 
+	t.Run("Verbrauch des Monats: Posten ungerundet summiert, dann auf den Cent gerundet", func(t *testing.T) {
+		m := Verbrauchsmonate(1, []MonatsKosten{{Monat: "2026-01-01", Kosten: kostenW1(0.004, 0.004, 0, 0.003, 9)}})
+		if got := m[0].Verbrauch(); got != 0.01 {
+			t.Errorf("Verbrauch = %v, want 0,01 (die Gutschrift zählt nicht)", got)
+		}
+	})
+
 	t.Run("Summe über einen Zeitraum, je Posten auf den Cent gerundet", func(t *testing.T) {
 		m := Verbrauchsmonate(1, kosten)
 		s := SummeVerbrauch(m, func(monat string) bool { return monat >= "2026-01-01" })
