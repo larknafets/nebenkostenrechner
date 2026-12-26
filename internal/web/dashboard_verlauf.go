@@ -355,12 +355,10 @@ func mitJahreszeilen(monate []dashboardMonat) []dashboardVerlaufEintrag {
 	}
 	out := make([]dashboardVerlaufEintrag, 0, len(monate)+4)
 	for _, g := range gruppiereNachJahr(monate, func(m dashboardMonat) int { return m.Jahr }) {
-		var vSumme, fSumme, gSumme float64
+		betraege := make([]calc.Monatsbetraege, 0, len(g.Items))
 		var endstand *calc.AbschlagSaldo
 		for _, m := range g.Items {
-			vSumme += m.VerbrauchGesamt
-			fSumme += m.FixkostenGesamt
-			gSumme += m.PVGutschrift
+			betraege = append(betraege, calc.Monatsbetraege{Verbrauch: m.VerbrauchGesamt, Fixkosten: m.FixkostenGesamt, PVGutschrift: m.PVGutschrift})
 			// Endstand = the balance of this year's newest month that has
 			// a balance - since g.Items is newest-first, that's the
 			// first match.
@@ -369,11 +367,12 @@ func mitJahreszeilen(monate []dashboardMonat) []dashboardVerlaufEintrag {
 			}
 			out = append(out, dashboardVerlaufEintrag{Monat: &m})
 		}
+		s := calc.SummeJahr(betraege)
 		out = append(out, dashboardVerlaufEintrag{Jahreszeile: &dashboardJahreszeile{
 			Jahr: g.Jahr, IstLaufend: g.IstLaufend,
-			VerbrauchSumme: calc.Round2(vSumme), FixkostenSumme: calc.Round2(fSumme),
-			PVGutschriftSumme: calc.Round2(gSumme), GesamtSumme: calc.Round2(vSumme + fSumme - gSumme),
-			GesamtBruttoSumme: calc.Round2(vSumme + fSumme),
+			VerbrauchSumme: s.Verbrauch, FixkostenSumme: s.Fixkosten,
+			PVGutschriftSumme: s.PVGutschrift, GesamtSumme: s.Gesamt,
+			GesamtBruttoSumme: s.Brutto,
 			Endstand:          endstand,
 		}})
 	}
