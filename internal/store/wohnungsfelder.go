@@ -33,6 +33,9 @@ type Wohnungsfeld struct {
 	Feld Feldart
 	// Leer is the rule for an empty value.
 	Leer Leerregel
+	// FehltAlsNull: a form prefilled from an Eingabe shows 0 when the
+	// Eingabe has no value for a Wohnung, otherwise the field stays empty.
+	FehltAlsNull bool
 
 	// check is the field rule for one value.
 	check func(float64) error
@@ -77,7 +80,7 @@ var Wohnungsfelder = []Wohnungsfeld{
 		fixkostenDetail: func(f *FixkostenEingabeDetails) map[int64]float64 { return f.Personen },
 	},
 	{
-		Spalte: "abschlag", Ungueltig: "ungültiger Abschlag", Feld: FeldAbschlag, Leer: LeerNichtErfasst,
+		Spalte: "abschlag", Ungueltig: "ungültiger Abschlag", Feld: FeldAbschlag, Leer: LeerNichtErfasst, FehltAlsNull: true,
 		check:           betragsregel("Abschlag"),
 		fixkostenInput:  func(in *FixkostenInput) map[int64]float64 { return in.Abschlag },
 		fixkostenDetail: func(f *FixkostenEingabeDetails) map[int64]float64 { return f.Abschlag },

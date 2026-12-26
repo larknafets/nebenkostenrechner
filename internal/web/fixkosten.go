@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -79,41 +80,54 @@ type fixkostenFormData struct {
 	Haekchen         []fixkostenHaekchenFeld // the two switches of the month
 }
 
-// fixkostenMieteRow is the Abschlag and Miete input pair of one rented
-// apartment. The values are ready for value=, "" means nothing to prefill.
+// fixkostenMieteRow is the Abschlag, Miete and Einmalzahlung input of one
+// rented apartment. Werte holds the values ready for value= by
+// Wohnungsfeld.Spalte, "" means nothing to prefill.
 type fixkostenMieteRow struct {
-	ID              int64
-	Name            string
-	Abschlag, Miete string
-	// Einmalzahlung is the stored value of the Eingabe (#557), "" for none.
-	// The form "Neu" never prefills it.
-	Einmalzahlung string
+	ID    int64
+	Name  string
+	Werte map[string]string
 }
 
 // buildFixkostenMieteRows makes one row per apartment with Status Vermietung
-// (an owner-occupied apartment gets no field). abschlag and miete are the
-// stored values of the Eingabe to prefill from. A Miete that was never
-// recorded stays empty, so the required field asks for it. The Abschlag keeps
-// its older prefill: 0 when the Eingabe has no value for the apartment.
-func buildFixkostenMieteRows(apartments []store.Apartment, abschlag, miete, einmalzahlung map[int64]float64, hatVorlage bool) []fixkostenMieteRow {
+// (an owner-occupied apartment gets no field). vorlage holds the stored values
+// of the Eingabe to prefill from, by Wohnungsfeld.Spalte; the form "Neu"
+// never prefills the Einmalzahlung (#557), so it leaves it out. A value that
+// was never recorded stays empty, so the required field asks for it, except
+// for a field with FehltAlsNull (the Abschlag), which shows 0 when there is a
+// Vorlage at all (hatVorlage).
+func buildFixkostenMieteRows(apartments []store.Apartment, vorlage map[string]map[int64]float64, hatVorlage bool) []fixkostenMieteRow {
 	var rows []fixkostenMieteRow
 	for _, a := range apartments {
 		if !store.NewWohnungsregelnOhneHaus(a).Vermietung() {
 			continue
 		}
-		row := fixkostenMieteRow{ID: a.ID, Name: a.Name}
-		if hatVorlage {
-			row.Abschlag = inputNumber(abschlag[a.ID])
-		}
-		if v, ok := miete[a.ID]; ok {
-			row.Miete = inputNumber(v)
-		}
-		if v, ok := einmalzahlung[a.ID]; ok && store.NewWohnungsregelnOhneHaus(a).Vermietung() {
-			row.Einmalzahlung = inputNumber(v)
+		row := fixkostenMieteRow{ID: a.ID, Name: a.Name, Werte: map[string]string{}}
+		for _, f := range store.Wohnungsfelder {
+			if f.Leer == store.LeerPflicht {
+				continue
+			}
+			if v, ok := vorlage[f.Spalte][a.ID]; ok {
+				row.Werte[f.Spalte] = inputNumber(v)
+			} else if hatVorlage && f.FehltAlsNull {
+				row.Werte[f.Spalte] = inputNumber(0)
+			}
 		}
 		rows = append(rows, row)
 	}
 	return rows
+}
+
+// wohnungsfeldVorlage collects the field maps of an Eingabe by Spalte, the
+// fields that are in skip left out. get returns the map of one field.
+func wohnungsfeldVorlage(get func(store.Wohnungsfeld) map[int64]float64, skip ...string) map[string]map[int64]float64 {
+	m := map[string]map[int64]float64{}
+	for _, f := range store.Wohnungsfelder {
+		if !slices.Contains(skip, f.Spalte) {
+			m[f.Spalte] = get(f)
+		}
+	}
+	return m
 }
 
 // buildFixkostenPositionRows assembles one row per cost position, using
@@ -179,10 +193,10 @@ func handleFixkostenForm(z *Zugang) http.HandlerFunc {
 		var werte map[int64]store.FixkostenPositionWert
 		if latest != nil {
 			data.PreviousPersonen = latest.Personen
-			data.Vermietet = buildFixkostenMieteRows(apartments, latest.Abschlag, latest.Miete, nil, true)
+			data.Vermietet = buildFixkostenMieteRows(apartments, wohnungsfeldVorlage(func(f store.Wohnungsfeld) map[int64]float64 { return f.FixkostenDetail(latest) }, "einmalzahlung"), true)
 			werte = latest.Werte
 		} else {
-			data.Vermietet = buildFixkostenMieteRows(apartments, nil, nil, nil, false)
+			data.Vermietet = buildFixkostenMieteRows(apartments, nil, false)
 		}
 		data.Positionen = buildFixkostenPositionRows(kostenpositionen, werte)
 		data.Preise, data.Haekchen = buildFixkostenPreisFelder(latest)
@@ -236,7 +250,7 @@ func handleFixkostenEditForm(z *Zugang) http.HandlerFunc {
 			Monat:            monatForInput(target.Monat),
 			Apartments:       apartments,
 			PreviousPersonen: target.Personen,
-			Vermietet:        buildFixkostenMieteRows(apartments, target.Abschlag, target.Miete, target.Einmalzahlung, true),
+			Vermietet:        buildFixkostenMieteRows(apartments, wohnungsfeldVorlage(func(f store.Wohnungsfeld) map[int64]float64 { return f.FixkostenDetail(target) }), true),
 			Positionen:       positionen,
 		}
 		data.Preise, data.Haekchen = buildFixkostenPreisFelder(target)
