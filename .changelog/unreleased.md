@@ -52,7 +52,6 @@ Keep every section, an empty one included. Do not change the headings.
 - Dashboard: Die Jahreskarte zeigt „Wallbox 1“ und „Wallbox 2“ getrennt, auch wenn Wohnung 1 beide trägt. Jeder Block zeigt auch den PV-Anteil, und Monate ohne Zuordnung stehen bei der selbst genutzten Wohnung. Fehlt dafür der Zählerwert von Wallbox 2, steht der Betrag als „Wallboxen“ oder „Nicht aufgeteilt“ mit Hinweis auf die Monate. Beträge ohne Zuordnung sieht nur, wer das Recht „Wallboxen“ hat.
 - Dashboard: Guthaben oder Nachzahlung steht in der Jahreskarte nur noch bei Vermietung. Der Reiter „Abschlag“ im Monatsverlauf zeigt den Saldo weiter für jede Wohnung.
 - Ablesung: Ohne das Recht „Wallboxen“ fehlen der Zwischenzähler „Wallboxen“, die Kostenzeile „Wallboxen“, die Aufteilungskaskade und die Hinweise zu Wallbox-Mengen. Der eigene Anteil einer sichtbaren Wohnung bleibt als „Wallbox Wohnung N“ (#574).
-
 - Stammdaten: Die Berechtigungen stehen in drei Gruppen (Dashboard, Beträge je Wohnung, Seiten) mit neuen Namen. Neu ist das Recht „Sonderkosten (Jahreskarte)“, höchstens für die eigene Wohnung und zu Beginn für alle außer Vermieter:innen aus. Gesetzte Häkchen bleiben (#590).
 
 ## Fehlerkorrekturen
