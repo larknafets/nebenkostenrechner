@@ -167,6 +167,8 @@
     feld.classList.add("fehler-feld");
     feld.setAttribute("aria-invalid", "true");
     feld.addEventListener("input", entmarkiere, {once: true});
+    // A form that hides the field opens it (wizard.html).
+    feld.dispatchEvent(new Event("fehler-markiert"));
     markiert = feld;
   }
   function entmarkiere() {
@@ -473,6 +475,15 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .c-step-dot.active { background: var(--accent); color: white; }
   .c-pane { display: none; }
   .c-pane.active { display: block; }
+  /* Entry form of a new Ablesung (#604): the month as a line of text, the last
+     reading below each field and the steps as one slim bar. */
+  .monat-zeile { margin: calc(-1 * var(--feld-abstand)) 0 var(--feld-abstand); }
+  button.link-knopf { display: inline; width: auto; margin: 0; padding: .5rem; border: 0; background: none; color: var(--accent); font-size: inherit; text-decoration: underline; }
+  .zuletzt { display: block; margin: .15rem 0 0; font-size: .75rem; }
+  .c-steps.schmal { justify-content: center; padding: .25rem; border-radius: 6px; background: var(--accent-soft); }
+  .schmal .c-step-dot { flex: none; padding: 0; border-radius: 0; background: none; }
+  .schmal .c-step-dot.active { background: none; color: var(--accent); text-decoration: underline; text-underline-offset: .3em; }
+  .schmal .c-step-dot + .c-step-dot::before { content: "·"; content: "·" / ""; display: inline-block; margin-right: .5rem; }
   .formula { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: .75rem 1rem; font-size: .85rem; overflow-x: auto; white-space: pre; }
   .badge { display: inline-block; background: var(--accent-soft); color: var(--accent); font-size: .75rem; padding: .15rem .5rem; border-radius: 999px; }
   .badge-icon { display: inline-flex; align-items: center; gap: .25rem; }

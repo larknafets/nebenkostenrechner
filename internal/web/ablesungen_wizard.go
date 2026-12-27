@@ -70,6 +70,17 @@ type wizardData struct {
 	WallboxHinweisSichtbar bool
 }
 
+// Zuletzt is the reading of meter key in the last Ablesung, shown below its
+// field when a new one is recorded (#604), "" without one. PreviousReadings
+// holds only the meters the viewer may write, the same values as data-prev.
+func (d wizardData) Zuletzt(key string) string {
+	v, ok := d.PreviousReadings[key]
+	if d.IsEdit || !ok {
+		return ""
+	}
+	return formatDecimalDE3(v)
+}
+
 // einzelzaehlerFelder lists the optional Einzelzähler in form order, taken
 // from the store's meter descriptor.
 var einzelzaehlerFelder = func() []store.Meter {
