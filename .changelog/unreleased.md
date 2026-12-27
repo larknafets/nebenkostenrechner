@@ -65,7 +65,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Ablesungen: In der Liste ist nur das laufende Jahr offen, frühere Jahre lassen sich aufklappen. Der Zeitraum steht klein unter dem Ablesedatum, auch am Handy (#604).
 - Ablesung, Detail: Die Rechenblöcke sind zugeklappt und zeigen ihr Ergebnis in der Überschrift, die Zählerstände bleiben offen (#604).
 - Fixkosten: In der Eingabe ist jede Kostenposition eine Zeile mit Name und Betrag, Berechnungslogik, Typ und Wert erscheinen erst beim Klick, und „Speichern“ bleibt beim Scrollen sichtbar. In der Liste ist nur das laufende Jahr offen, im Detail steht die Berechnungslogik unter dem Namen der Position (#604).
-- Sonderkosten: „Korrigieren“ und „Löschen“ erscheinen erst nach einem Klick auf den Eintrag. Am Handy stehen die Filter Jahr, Art und Objekt in einer Zeile (#604).
+- Sonderkosten: „Beschreibung / Aktionen“ klappt je Eintrag die Beschreibung und darunter „Korrigieren“ und „Löschen“ auf. Am Handy stehen die Filter Jahr, Art und Objekt in einer Zeile (#604).
 - Stammdaten: Alle Abschnitte sind zugeklappt, und „Speichern“ bleibt beim Scrollen sichtbar. Vor dem Verschieben einer Kostenposition warnt die App, wenn im Formular etwas ungespeichert ist (#604).
 - Handy: Die Karten haben links und rechts weniger Innenabstand, Menü und Umschalter für hell und dunkel sind größer zum Antippen (#604).
 

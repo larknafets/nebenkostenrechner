@@ -311,24 +311,52 @@ func TestStammdatenSpeichern_FehlerNenntDasFeld(t *testing.T) {
 	}
 }
 
-// "Korrigieren" and "Löschen" show up after a click on the entry.
-func TestSonderkosten_KnoepfeErstNachKlick(t *testing.T) {
+// Each entry has one section: the description and below it "Korrigieren" and
+// "Löschen". Its label names what is inside.
+func TestSonderkosten_EinmalAufklappen(t *testing.T) {
 	mux, db, cookies := vermieterDemo(t)
+	if _, err := db.Exec(`UPDATE sonderkosten SET beschreibung = CASE WHEN id = (SELECT MIN(id) FROM sonderkosten) THEN 'Dichtung getauscht' ELSE '' END`); err != nil {
+		t.Fatalf("beschreibung: %v", err)
+	}
+	muster := regexp.MustCompile(`(?s)<details class="klapp sk-eintrag">\s*<summary[^>]*>(.*?)</summary>(.*?)</details>`)
+
 	body := seite(t, mux, cookies, "/sonderkosten?jahr=alle")
 	karten := strings.Count(body, `<div class="panel sk-karte">`)
-	eintraege := regexp.MustCompile(`(?s)<details class="klapp sk-eintrag">\s*<summary>(.*?)</summary>(.*?)</details>`).FindAllStringSubmatch(body, -1)
-	if karten == 0 || len(eintraege) != karten {
+	eintraege := muster.FindAllStringSubmatch(body, -1)
+	if karten < 2 || len(eintraege) != karten {
 		t.Fatalf("%d Einträge zum Aufklappen, want %d", len(eintraege), karten)
 	}
+	beschrieben := 0
 	for _, e := range eintraege {
-		mustNotContain(t, e[1], "Korrigieren", "Löschen")
+		label := "Aktionen"
+		if strings.Contains(e[2], "Dichtung getauscht") {
+			label = "Beschreibung / Aktionen"
+		}
+		if e[1] != label {
+			t.Errorf("Beschriftung %q, want %q", e[1], label)
+		}
+		mustNotContain(t, e[2], "<summary")
 		mustContain(t, e[2], "data-sk-korrigieren", "data-bestaetigen-titel=\"Sonderkosten löschen?\"")
+		if i := strings.Index(e[2], "Dichtung getauscht"); i >= 0 {
+			beschrieben++
+			if i > strings.Index(e[2], "data-sk-korrigieren") {
+				t.Error("Knöpfe stehen über der Beschreibung")
+			}
+		}
+	}
+	if beschrieben != 1 {
+		t.Errorf("%d Einträge mit Beschreibung, want 1", beschrieben)
 	}
 
+	// Without the Vermieter:innen only an entry with a description opens.
 	for _, z := range store.Zellen {
 		setzeZelle(t, db, z, store.RechtSonderkostenAnsehen, true)
 	}
 	anonym := seite(t, mux, nil, "/sonderkosten?jahr=alle")
 	mustContain(t, anonym, `<div class="panel sk-karte">`)
-	mustNotContain(t, anonym, "klapp sk-eintrag", "data-sk-korrigieren>", "/loeschen")
+	mustNotContain(t, anonym, "data-sk-korrigieren>", "/loeschen")
+	offen := muster.FindAllStringSubmatch(anonym, -1)
+	if len(offen) != 1 || offen[0][1] != "Beschreibung" || !strings.Contains(offen[0][2], "Dichtung getauscht") {
+		t.Errorf("%d Einträge zum Aufklappen für nicht Angemeldete, want 1 mit Beschreibung", len(offen))
+	}
 }

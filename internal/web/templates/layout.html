@@ -643,7 +643,8 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   /* Collapsed sections of a form and entries that show their buttons (#604). */
   details.klapp.panel > summary { margin-bottom: 0; }
   details.klapp.panel[open] > summary { margin-bottom: .75rem; }
-  .sk-inhalt { flex: 1; min-width: 0; }
+  .sk-eintrag > summary { margin-bottom: 0; }
+  .sk-eintrag[open] > summary { margin-bottom: .5rem; }
   details.position .grid { gap: .6rem; }
   details.position .field { margin-bottom: 0; }
   /* "Speichern" stays at the bottom edge while the form scrolls (#604). The
@@ -750,6 +751,9 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
     header nav details.dropdown > summary { display: flex; align-items: center; gap: .5rem; min-height: 44px; min-width: 44px; }
     header nav details.dropdown ul li a { display: flex; align-items: center; min-height: 44px; }
     header nav .theme-btn { width: 44px; height: 44px; }
+    /* "Beschreibung / Aktionen" of a Sonderkosten entry is a tap target too. */
+    .sk-eintrag > summary { min-height: 44px; }
+    .sk-eintrag:not([open]) > summary { margin-bottom: -.5rem; }
     /* The three filters of the Sonderkosten in one row, their labels only
        for screen readers. */
     /* Columns by the longest option, a small chevron: "Neuanschaffung" fits
