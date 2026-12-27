@@ -195,7 +195,7 @@ func handleFixkostenForm(z *Zugang) http.HandlerFunc {
 			return
 		}
 
-		monat := time.Now().Format("2006-01")
+		monat := string(monatInputFromStored(string(store.VorbelegterMonat(uhr(), ""))))
 
 		kostenpositionen, err := store.Kostenpositionen(db)
 		if err != nil {

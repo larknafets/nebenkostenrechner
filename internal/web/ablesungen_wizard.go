@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
-	"time"
 
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
@@ -26,9 +25,12 @@ type wizardData struct {
 	ReadingDate string
 	// Monat is the billing month (Abrechnungsmonat) field's value
 	// ("YYYY-MM", <input type="month">'s format), separate from
-	// ReadingDate - prefilled from the reading date in create mode, from
-	// the reading's own value in edit mode (Issue #86).
-	Monat               string
+	// ReadingDate - preassigned by store.VorbelegterMonat in create mode,
+	// from the reading's own value in edit mode (Issue #86).
+	Monat string
+	// Fruehestens is the month of the last reading ("YYYY-MM", "" without
+	// one), the lower bound of the preassigned Monat. Only in create mode.
+	Fruehestens         string
 	Apartments          []store.Apartment
 	HasPrevious         bool
 	PreviousReadings    map[string]float64
@@ -132,12 +134,19 @@ func handleWizardForm(z *Zugang) http.HandlerFunc {
 			return
 		}
 
+		heute := uhr()
+		var letzter store.Abrechnungsmonat
+		if previousPeriod != nil {
+			letzter = store.Abrechnungsmonat(previousPeriod.Monat)
+		}
+
 		data := wizardData{
 			navData:     z.NavData(r),
 			Aktuell:     "ablesungen",
 			FormAction:  requestBase(r) + "/ablesungen",
-			ReadingDate: time.Now().Format("2006-01-02"),
-			Monat:       time.Now().Format("2006-01"),
+			ReadingDate: heute.Format("2006-01-02"),
+			Monat:       string(monatInputFromStored(string(store.VorbelegterMonat(heute, letzter)))),
+			Fruehestens: string(monatInputFromStored(string(letzter))),
 			NoPeriods:   previousPeriod == nil,
 
 			EinzelzaehlerFelder: einzelzaehlerFelder,

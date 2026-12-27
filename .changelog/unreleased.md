@@ -60,6 +60,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Stammdaten: Die Berechtigungen stehen in drei Gruppen (Dashboard, Beträge je Wohnung, Seiten) mit neuen Namen. Neu ist das Recht „Sonderkosten (Jahreskarte)“, höchstens für die eigene Wohnung und zu Beginn für alle außer Vermieter:innen aus. Gesetzte Häkchen bleiben (#590).
 - Handy, Fixkosteneingabe: Jede Kostenposition beginnt jetzt mit einer Trennlinie und ihrem Namen als Überschrift (#602).
 - Handy, Ablesung erfassen: Die drei Schritt-Knöpfe stehen jetzt in einer Zeile statt in zweien (#602).
+- Ablesung und Fixkosteneingabe erfassen: Vom 1. bis 10. eines Monats ist der Vormonat vorbelegt, sonst der laufende Monat. Bei der Ablesung zählt dafür das Ablesedatum, und der Abrechnungsmonat liegt nie vor dem der letzten Ablesung (#604).
 
 ## Fehlerkorrekturen
 

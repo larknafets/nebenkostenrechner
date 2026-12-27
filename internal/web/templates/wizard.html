@@ -21,7 +21,7 @@
     </div>
     <div class="field" style="max-width:180px">
       <label for="monat">Abrechnungsmonat</label>
-      <input type="month" name="monat" id="monat" value="{{.Monat}}">
+      <input type="month" name="monat" id="monat" value="{{.Monat}}"{{if not .IsEdit}} data-fruehestens="{{.Fruehestens}}"{{end}}>
     </div>
   </div>
 
@@ -84,6 +84,7 @@
 
 <script>
   {{lueckenWarnungJS}}
+  {{vorbelegungJS}}
   const steps = Array.from(document.querySelectorAll('.c-pane')).map(el => el.dataset.step);
   let current = 0;
 
@@ -149,9 +150,10 @@
     checkGap();
   }
 
-  // Abrechnungsmonat folgt dem Ablesedatum, bis der Nutzer das Monat-Feld
-  // selbst anfasst (Issue #86) - danach bleibt die manuelle Wahl bestehen,
-  // auch wenn das Datum sich noch ändert.
+  // The Abrechnungsmonat follows the reading date until the user sets the
+  // month (Issue #86), a typed month is never overwritten. A new reading
+  // (data-fruehestens) follows the preassignment rule (#604), a correction the
+  // month of the date.
   const monatInput = document.getElementById('monat');
   let monatTouched = false;
 
@@ -177,10 +179,13 @@
     monatInput.addEventListener('change', zeigeWallboxHinweis);
   }
   if (monatInput) {
-    monatInput.addEventListener('input', () => { monatTouched = true; });
+    ['input', 'change'].forEach(typ => monatInput.addEventListener(typ, () => { monatTouched = true; }));
     if (dateInput) {
       dateInput.addEventListener('input', () => {
-        if (!monatTouched && dateInput.value) { monatInput.value = dateInput.value.slice(0, 7); zeigeWallboxHinweis(); }
+        if (monatTouched || !dateInput.value) return;
+        const frueh = monatInput.dataset.fruehestens;
+        monatInput.value = frueh === undefined ? dateInput.value.slice(0, 7) : vorbelegterMonat(dateInput.value, frueh);
+        zeigeWallboxHinweis();
       });
     }
   }
