@@ -48,6 +48,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Dashboard: Die Jahreskarte zeigt je Wohnung mit Sonderkosten die Zeile „Sonderkosten“: „X € bereits umgelegt · Y € trägt Vermieter:in“, für das Jahr bis zum gewählten Monat. Sie steht nur mit dem Recht „Sonderkosten (Jahreskarte)“ und ändert Summe, Guthaben/Nachzahlung, Monatsübersicht und Abrechnung nicht (#591).
 - Sonderkosten: Vermieter:innen tragen je Eintrag das Datum „bezahlt am“ und die Auswahl „Für die Steuer“ ein, auch in der CSV (Export und Import, zwei neue Spalten am Ende). Mieter:innen sehen beides nicht, ihre Einträge zählen „nicht abziehbar“. Abrechnung, Dashboard und Saldo bleiben unverändert (#594).
 - Steuerübersicht: Unter „Abrechnung“ wählen Vermieter:innen die Art „Steuerübersicht“ und ein Jahr und sehen Anschrift, Wohnfläche, Anteil, vermietete Monate je Wohnung und die Einnahmen (Kaltmiete, Nebenkostenabschläge, Einmalzahlungen). „Drucken“ ergibt ein A4-PDF. Abrechnung, Dashboard und Saldo bleiben unverändert (#595).
+- Steuerübersicht: Die Seite zeigt zusätzlich Reparaturen und Instandhaltung, umgelegte und nicht umgelegte Kosten, „abziehbare Kosten gesamt“, „Nicht berücksichtigt“ und am Ende „Hinweise“: Monate, die vermietet sein müssten, aber keine Miete oder keinen Abschlag haben, Monate mit Miete vor „Mieter:innen seit“ und feste Hinweise zu dem, was die Übersicht nicht enthält. Alles steht auch im A4-PDF. Abrechnung, Dashboard und Saldo bleiben unverändert (#596, #597, #598).
 
 ## Verbesserungen
 
