@@ -68,20 +68,6 @@ func fixkostenCsvSpalten(nimm func(store.Wohnungsfeld) bool, mitPreise bool) []s
 // store's seed().
 var fixkostenCsvWohnungen = [2]int64{1, 2}
 
-// fixkostenCsvEinmalzahlungSpalten are the last columns (#560): the
-// Wohnungsfelder after the prices.
-var fixkostenCsvEinmalzahlungSpalten = func() []string {
-	var cols []string
-	for _, w := range store.Wohnungsfelder {
-		if w.CSVNachPreisen {
-			for _, id := range fixkostenCsvWohnungen {
-				cols = append(cols, fmt.Sprintf("%s_%d", w.Spalte, id))
-			}
-		}
-	}
-	return cols
-}()
-
 // formatErfasst renders a recorded value, "" for a value that is not recorded.
 func formatErfasst(m map[int64]float64, id int64) string {
 	v, ok := m[id]

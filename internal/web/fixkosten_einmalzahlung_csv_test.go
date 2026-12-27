@@ -171,7 +171,7 @@ func TestParseImportFixkostenRow_EinmalzahlungLeereZelleLoescht(t *testing.T) {
 	for h, i := range mitSpalten {
 		ohneSpalten[h] = i
 	}
-	for _, col := range fixkostenCsvEinmalzahlungSpalten {
+	for _, col := range []string{"einmalzahlung_1", "einmalzahlung_2"} {
 		delete(ohneSpalten, col)
 	}
 	record := strings.Split(csvEinmalzahlungRow("", ""), ";")
