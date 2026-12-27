@@ -580,6 +580,11 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .abschlag-value .amount { font-size: 1.35rem; font-weight: 700; margin-top: .15rem; font-variant-numeric: tabular-nums; }
   .stat-sonderkosten .label { display: block; }
   .stat-sonderkosten .paar { white-space: nowrap; }
+  /* Phone: one amount per line, so the dot between them is not needed. */
+  @media (max-width: 480px) {
+    .stat-sonderkosten .paar { display: block; }
+    .stat-sonderkosten .trenner { display: none; }
+  }
   .abschlag-value.guthaben .amount { color: var(--success); }
   .abschlag-value.nachzahlung .amount { color: var(--danger); }
   .abschlag-value.ausgeglichen .amount { color: var(--muted); }
@@ -680,6 +685,10 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
     table.kaskade td:first-child { grid-column: 1 / -1; font-weight: 700; }
     table.kaskade td:empty { display: none; }
     table.kaskade td[data-l]::before { display: block; }
+  }
+  /* Narrower phones (375 px): the rights table needs a little less air. */
+  @media screen and (max-width: 389px) {
+    table.berechtigungen :is(th, td) { padding-inline: .15rem; }
   }
   /* Fixkosteneingabe on a phone: the fields stack, a line and a bold name show
      where the next Kostenposition starts. */
