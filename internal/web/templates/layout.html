@@ -672,18 +672,18 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
     table.kostenpositionen, table.kostenpositionen thead, table.kostenpositionen tbody { display: block; }
     table.kostenpositionen tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-bottom: 1px solid var(--border); }
     table.kostenpositionen :is(th, td) { border: 0; padding-inline: 0; }
-    table.kostenpositionen th:nth-child(3) { display: none; }
     table.kostenpositionen td[data-l] { grid-column: 1 / -1; display: flex; align-items: center; gap: .5rem; padding-top: 0; }
+    /* Headers and empty cells are only hidden from the eye: screen readers keep
+       the column of every cell (roles in the markup restore the table). */
+    table.kostenpositionen th:nth-child(3), table.kaskade thead, table.kaskade td:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     /* Labels of cells that lost their column header. */
-    :is(table.kostenpositionen, table.kaskade) td[data-l]::before { content: attr(data-l); color: var(--muted); font-size: .75rem; font-weight: 400; white-space: nowrap; }
+    :is(table.kostenpositionen, table.kaskade) td[data-l]::before { content: attr(data-l); content: attr(data-l) / ""; color: var(--muted); font-size: .75rem; font-weight: 400; white-space: nowrap; }
     table.kostenpositionen select { flex: 1; min-width: 0; margin-bottom: 0; }
     /* Five columns of kWh do not fit: one block per Stufe, labels from data-l. */
     table.kaskade, table.kaskade tbody { display: block; }
-    table.kaskade thead { display: none; }
     table.kaskade tr { display: grid; grid-template-columns: 1fr 1fr; padding-block: .3rem; border-bottom: 1px solid var(--border); }
     table.kaskade td { border: 0; padding-block: .1rem; }
     table.kaskade td:first-child { grid-column: 1 / -1; font-weight: 700; }
-    table.kaskade td:empty { display: none; }
     table.kaskade td[data-l]::before { display: block; }
   }
   /* Narrower phones (375 px): the rights table needs a little less air. */
