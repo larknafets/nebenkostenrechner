@@ -65,6 +65,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Handy: Die Tabellen in Stammdaten, Fixkosten, Ablesung und Sonderkosten sind ohne seitliches Wischen ganz sichtbar. Vorher waren rechte Spalten abgeschnitten (#602).
 - Handy, Ablesung: Die Auswahl „Andere Ablesung anzeigen“ zeigt Monat und Datum vollständig (#602).
 - Handy, Anmeldung: „Abbrechen“ und „Anmelden“ stehen in einer Zeile, und das Menü schließt sich, wenn sich der Dialog öffnet (#602).
+- Handy, Monatsübersicht: „Jahr 2025“ bleibt in der Jahreszeile in einer Zeile (#602).
 
 ## Wartung
 
