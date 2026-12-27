@@ -676,4 +676,10 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
     table.kaskade td:empty { display: none; }
     table.kaskade td[data-l]::before { content: attr(data-l); display: block; color: var(--muted); font-size: .7rem; font-weight: 400; }
   }
+  /* Fixkosteneingabe on a phone: the fields stack, a line and a bold name show
+     where the next Kostenposition starts. */
+  @media (max-width: 480px) {
+    .kp-zeile { border-top: 2px solid var(--border); padding-top: .8rem; margin-top: 1.25rem; }
+    .kp-name label { font-size: 1.1rem; font-weight: 700; }
+  }
 {{end}}

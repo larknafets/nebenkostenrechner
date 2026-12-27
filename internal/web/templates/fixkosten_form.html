@@ -56,8 +56,8 @@
   {{range .Positionen}}
   {{$posLogik := .Logik}}
   {{$posTyp := .Typ}}
-  <div class="grid grid-4" style="align-items:end;margin-bottom:.5rem">
-    <div class="field" style="margin-bottom:0"><label id="pos-{{.ID}}">{{.Label}}</label></div>
+  <div class="grid grid-4 kp-zeile" style="align-items:end;margin-bottom:.5rem">
+    <div class="field kp-name" style="margin-bottom:0"><label id="pos-{{.ID}}">{{.Label}}</label></div>
     <div class="field" style="margin-bottom:0">
       <label for="f-logik_{{.ID}}">Berechnungslogik</label>
       <select id="f-logik_{{.ID}}" aria-describedby="pos-{{.ID}}" name="logik_{{.ID}}">
