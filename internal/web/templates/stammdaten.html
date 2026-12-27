@@ -148,17 +148,26 @@
       if (field) { field.hidden = sel.value !== "vermietet"; }
     });
   });
+  // A field that differs from the page as the server sent it, as after the
+  // browser restores typed values (it fires no input event then).
+  function geaendert(form) {
+    return Array.from(form.elements).some(function (e) {
+      if (e.type === "checkbox" || e.type === "radio") return e.checked !== e.defaultChecked;
+      if (e.options) return e.selectedIndex !== Math.max(0, Array.from(e.options).findIndex(function (o) { return o.defaultSelected; }));
+      return e.defaultValue !== undefined && e.value !== e.defaultValue;
+    });
+  }
   document.querySelectorAll(".dirty-form").forEach(function (form) {
     var save = form.querySelector(".dirty-save");
-    ["input", "change"].forEach(function (ev) {
-      form.addEventListener(ev, function () {
-        save.disabled = false;
-        // Moving reloads the page and drops what is unsaved, so it asks first (#604).
-        document.querySelectorAll(".reihenfolge-aktionen").forEach(function (f) {
-          f.setAttribute("data-bestaetigen", "Die ungespeicherten Änderungen im Formular gehen beim Verschieben verloren.");
-        });
+    function merke() {
+      save.disabled = false;
+      // Moving reloads the page and drops what is unsaved, so it asks first (#604).
+      document.querySelectorAll(".reihenfolge-aktionen").forEach(function (f) {
+        f.setAttribute("data-bestaetigen", "Die ungespeicherten Änderungen im Formular gehen beim Verschieben verloren.");
       });
-    });
+    }
+    ["input", "change"].forEach(function (ev) { form.addEventListener(ev, merke); });
+    window.addEventListener("pageshow", function () { if (geaendert(form)) merke(); });
   });
   // After a move the page comes back with #reihenfolge: that section stays open.
   var reihenfolge = document.getElementById("reihenfolge");

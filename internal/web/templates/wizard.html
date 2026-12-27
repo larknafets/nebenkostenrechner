@@ -181,10 +181,10 @@
     document.getElementById('monat-aendern').addEventListener('click', () => { oeffneMonat(); monatInput.focus(); });
     // Server side error on the month (Fehler-Overlay, layout.html).
     monatInput.addEventListener('fehler-markiert', oeffneMonat);
-    // A browser may restore a typed month after this script ran: it counts as typed.
-    // What the rule gives for the date was not typed.
+    // A browser may restore a typed month after this script ran. The history
+    // entry remembers what was typed, so it still counts as typed.
     window.addEventListener('pageshow', () => {
-      if (monatInput.value !== monatInput.defaultValue && monatInput.value !== vorbelegterMonat(dateInput.value, monatInput.dataset.fruehestens)) monatTouched = true;
+      if (history.state && history.state.monat === monatInput.value) monatTouched = true;
       zeigeMonat();
     });
     zeigeMonat();
@@ -217,7 +217,10 @@
     monatInput.addEventListener('change', zeigeWallboxHinweis);
   }
   if (monatInput) {
-    ['input', 'change'].forEach(typ => monatInput.addEventListener(typ, () => { monatTouched = true; }));
+    ['input', 'change'].forEach(typ => monatInput.addEventListener(typ, () => {
+      monatTouched = true;
+      history.replaceState({monat: monatInput.value}, '');
+    }));
     if (dateInput) {
       dateInput.addEventListener('input', () => {
         if (monatTouched || !dateInput.value) return;

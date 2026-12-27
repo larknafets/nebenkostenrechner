@@ -36,6 +36,15 @@ func TestAblesungDetail_RechenbloeckeZugeklapptMitErgebnis(t *testing.T) {
 			t.Errorf("Überschriften %q ohne %q", koepfe, want)
 		}
 	}
+	// Each result is a number, not only its label and unit.
+	for _, muster := range []string{
+		`PV gedeckt: [\d.,]+&nbsp;kWh`, `Stromkosten Wohnung 1: [\d.,]+&nbsp;EUR`, `Wasserkosten Wohnung 1: [\d.,]+&nbsp;EUR`,
+		`Heizungskosten \(70/30-Split\) Wohnung 1: [\d.,]+&nbsp;EUR`, `Einspeisevergütung \(PV\) [^|]*[\d.,]+&nbsp;EUR`,
+	} {
+		if !regexp.MustCompile(muster).MatchString(koepfe) {
+			t.Errorf("Überschriften %q ohne Zahl %q", koepfe, muster)
+		}
+	}
 	// The meters stay open, in front of the first block.
 	vorBloecken, _, _ := strings.Cut(alles, `<details class="klapp block">`)
 	mustContain(t, vorBloecken, "<th>Zähler</th>")

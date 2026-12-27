@@ -71,10 +71,13 @@ func TestWizard_ZuletztAeltererStand(t *testing.T) {
 	if _, err := createPeriod(db, alt); err != nil {
 		t.Fatalf("CreatePeriod: %v", err)
 	}
-	neu := seedPeriodInputAt("2026-11-01")
-	delete(neu.Readings, wbW1)
-	if _, err := createPeriod(db, neu); err != nil {
-		t.Fatalf("CreatePeriod: %v", err)
+	// Longer ago than the four Ablesungen the warnings look at.
+	for _, datum := range []string{"2026-11-01", "2026-12-01", "2027-01-01", "2027-02-01", "2027-03-01"} {
+		neu := seedPeriodInputAt(datum)
+		delete(neu.Readings, wbW1)
+		if _, err := createPeriod(db, neu); err != nil {
+			t.Fatalf("CreatePeriod: %v", err)
+		}
 	}
 
 	if body := wizardBody(t, db); !strings.Contains(body, ">zuletzt: 70,000</small>") {

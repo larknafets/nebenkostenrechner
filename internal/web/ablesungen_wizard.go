@@ -37,8 +37,8 @@ type wizardData struct {
 	Apartments       []store.Apartment
 	HasPrevious      bool
 	PreviousReadings map[string]float64
-	// LetzteStaende is the newest value of each meter in the last four
-	// Ablesungen before this one, so a meter left blank last time still has one (#604).
+	// LetzteStaende is the newest value of each meter in the Ablesungen before
+	// this one, so a meter left blank last time still has one (#604).
 	LetzteStaende       map[string]float64
 	PreviousReadingDate string
 	HasOutlierBaseline  bool
@@ -90,6 +90,11 @@ func (d wizardData) Zuletzt(key string) string {
 	}
 	return formatDecimalDE3(v)
 }
+
+// ohneGrenze loads every Ablesung: "zuletzt:" reaches back as far as needed,
+// the warnings look at the newest four only. SQLite reads LIMIT -1 as none.
+// shortcut: one query per Ablesung, fine for the monthly readings of one house.
+const ohneGrenze = -1
 
 // letzteStaende takes the newest value of each meter from recent, newest first.
 func letzteStaende(recent []store.PeriodReadings) map[string]float64 {
@@ -156,11 +161,12 @@ func handleWizardForm(z *Zugang) http.HandlerFunc {
 		// baseline averages over (Ticket #13); the newest of them also
 		// doubles as "previous" for the negative-consumption/gap checks
 		// (Ticket #12).
-		recent, err := store.RecentPeriodReadings(db, 4)
+		alle, err := store.RecentPeriodReadings(db, ohneGrenze)
 		if err != nil {
 			http.Error(w, "recent periods: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
+		recent := alle[:min(4, len(alle))]
 
 		previousPeriod, err := store.GetLatestPeriod(db)
 		if err != nil {
@@ -188,7 +194,7 @@ func handleWizardForm(z *Zugang) http.HandlerFunc {
 		if len(recent) > 0 {
 			data.HasPrevious = true
 			data.PreviousReadings = recent[0].Readings
-			data.LetzteStaende = letzteStaende(recent)
+			data.LetzteStaende = letzteStaende(alle)
 			data.PreviousReadingDate = recent[0].ReadingDate
 		}
 		data.OutlierAvg, data.HasOutlierBaseline = outlierAvg(recent)
@@ -279,11 +285,12 @@ func handleEditWizardForm(z *Zugang) http.HandlerFunc {
 			return
 		}
 
-		recent, err := store.PeriodReadingsBefore(db, periodID, 4)
+		alle, err := store.PeriodReadingsBefore(db, periodID, ohneGrenze)
 		if err != nil {
 			http.Error(w, "recent periods: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
+		recent := alle[:min(4, len(alle))]
 
 		data := wizardData{
 			navData:             z.NavData(r),
@@ -299,7 +306,7 @@ func handleEditWizardForm(z *Zugang) http.HandlerFunc {
 		if len(recent) > 0 {
 			data.HasPrevious = true
 			data.PreviousReadings = recent[0].Readings
-			data.LetzteStaende = letzteStaende(recent)
+			data.LetzteStaende = letzteStaende(alle)
 			data.PreviousReadingDate = recent[0].ReadingDate
 		}
 		data.OutlierAvg, data.HasOutlierBaseline = outlierAvg(recent)
