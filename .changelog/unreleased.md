@@ -51,8 +51,8 @@ Keep every section, an empty one included. Do not change the headings.
 ## Verbesserungen
 
 - Abrechnung: Der Hinweis bei Eigennutzung spricht wie die Auswahl von der „Nebenkostenabrechnung“.
-- „Wie wird gerechnet?“: Die Seite erklärt jetzt die Sonderkosten und, für Vermieter:innen, die Steuerübersicht.
-- Sonderkosten: Die Eingabemaske ist in „Rechnung“, „Nebenkostenabrechnung (Mieter:innen)“ und „Steuer (Vermieter:innen)“ gegliedert, „Objekt“ steht bei der Umlage, freiwillige Felder sind als „optional“ markiert. „Objekt“ heißt „Ganzes Haus“ statt „Haus“ und zeigt je Wohnung, ob sie vermietet ist oder selbst genutzt wird.
+- „Wie wird gerechnet?“: Die Seite erklärt jetzt die Sonderkosten und, für Vermieter:innen, die Steuerübersicht (#578).
+- Sonderkosten: Die Eingabemaske ist in „Rechnung“, „Nebenkostenabrechnung (Mieter:innen)“ und „Steuer (Vermieter:innen)“ gegliedert, „Objekt“ steht bei der Umlage, freiwillige Felder sind als „optional“ markiert. „Objekt“ heißt „Ganzes Haus“ statt „Haus“ und zeigt je Wohnung, ob sie vermietet ist oder selbst genutzt wird (#578).
 - Wallbox: Nur noch das Häkchen „Wallboxen vollständig Wohnung 1“ der Fixkosteneingabe entscheidet je Monat, wer zahlt, in Dashboard und Jahresabrechnung gleich, auch bei Vermietung. „Wallbox weiterberechnen“ in den Stammdaten entfällt, ohne Anteil zeigt die Abrechnung keinen Wallbox-Block (#567).
 - Dashboard: Die Jahreskarte zeigt „Wallbox 1“ und „Wallbox 2“ getrennt, auch wenn Wohnung 1 beide trägt. Jeder Block zeigt auch den PV-Anteil, und Monate ohne Zuordnung stehen bei der selbst genutzten Wohnung. Fehlt dafür der Zählerwert von Wallbox 2, steht der Betrag als „Wallboxen“ oder „Nicht aufgeteilt“ mit Hinweis auf die Monate. Beträge ohne Zuordnung sieht nur, wer das Recht „Wallboxen“ hat.
 - Dashboard: Guthaben oder Nachzahlung steht in der Jahreskarte nur noch bei Vermietung. Der Reiter „Abschlag“ im Monatsverlauf zeigt den Saldo weiter für jede Wohnung.
