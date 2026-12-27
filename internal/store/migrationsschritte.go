@@ -982,13 +982,23 @@ func ensureKostenpositionenSteuerColumn(db *sql.DB) error {
 		return err
 	}
 	if !da {
-		if _, err := db.Exec(`ALTER TABLE kostenpositionen ADD COLUMN steuer TEXT NOT NULL DEFAULT 'wohnflaeche' CHECK (steuer IN ('wohnflaeche', 'abrechnung', 'nicht_abziehbar'))`); err != nil {
+		// One transaction: a stop in between leaves neither the column nor
+		// half of the starting values, so the next start does it all again.
+		tx, err := db.Begin()
+		if err != nil {
+			return fmt.Errorf("add kostenpositionen.steuer: %w", err)
+		}
+		defer func() { _ = tx.Rollback() }()
+		if _, err := tx.Exec(`ALTER TABLE kostenpositionen ADD COLUMN steuer TEXT NOT NULL DEFAULT 'wohnflaeche' CHECK (steuer IN ('wohnflaeche', 'abrechnung', 'nicht_abziehbar'))`); err != nil {
 			return fmt.Errorf("add kostenpositionen.steuer: %w", err)
 		}
 		for _, kp := range KostenpositionDefaults {
-			if _, err := db.Exec(`UPDATE kostenpositionen SET steuer = ? WHERE key = ?`, SteuerVorgabe(kp.Key), kp.Key); err != nil {
+			if _, err := tx.Exec(`UPDATE kostenpositionen SET steuer = ? WHERE key = ?`, SteuerVorgabe(kp.Key), kp.Key); err != nil {
 				return fmt.Errorf("set steuer for kostenposition %q: %w", kp.Key, err)
 			}
+		}
+		if err := tx.Commit(); err != nil {
+			return fmt.Errorf("add kostenpositionen.steuer: %w", err)
 		}
 	}
 	return nil
