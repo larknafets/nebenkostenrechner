@@ -402,7 +402,8 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .login-backdrop[hidden] { display: none; }
   #login-demo { order: -1; margin-right: auto; }
   .login-modal { background: var(--panel); border: 1px solid var(--border); border-radius: var(--pico-border-radius); padding: 1.5rem; width: 320px; max-width: 90vw; box-shadow: var(--pico-dropdown-box-shadow); }
-  @media (max-width: 480px) {
+  /* Below 768 px the buttons need the tighter spacing to stay in one row. */
+  @media (max-width: 767px) {
     .login-modal { padding: 1.25rem; }
     #login-form .btn-row { gap: .4rem; }
     #login-form .btn-row button { padding-inline: .55rem; }
@@ -652,7 +653,8 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   /* Phone: tables fit the width without sideways scrolling (#602). */
   @media screen and (max-width: 480px) {
     .liste-schmal .panel:has(table) { padding-inline: .75rem; }
-    /* Only long words break ("Nebenkostenabschlag"), not "Wohnung". */
+    /* Meant for long words ("Nebenkostenabschlag"). Safari ignores the
+       limit and may split shorter header words too. */
     table.letzte { hyphens: auto; hyphenate-limit-chars: 10; }
     table.letzte :is(th, td), table.berechtigungen :is(th, td) { font-size: .8rem; padding-inline: .25rem; }
     /* The inline 40 % of the first column is meant for wide screens. */
@@ -666,8 +668,9 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
     table.kostenpositionen tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-bottom: 1px solid var(--border); }
     table.kostenpositionen :is(th, td) { border: 0; padding-inline: 0; }
     table.kostenpositionen th:nth-child(3) { display: none; }
-    table.kostenpositionen td:nth-child(3) { grid-column: 1 / -1; display: flex; align-items: center; gap: .5rem; padding-top: 0; }
-    table.kostenpositionen td:nth-child(3)::before { content: attr(data-l); color: var(--muted); font-size: .75rem; white-space: nowrap; }
+    table.kostenpositionen td[data-l] { grid-column: 1 / -1; display: flex; align-items: center; gap: .5rem; padding-top: 0; }
+    /* Labels of cells that lost their column header. */
+    :is(table.kostenpositionen, table.kaskade) td[data-l]::before { content: attr(data-l); color: var(--muted); font-size: .75rem; font-weight: 400; white-space: nowrap; }
     table.kostenpositionen select { flex: 1; min-width: 0; margin-bottom: 0; }
     /* Five columns of kWh do not fit: one block per Stufe, labels from data-l. */
     table.kaskade, table.kaskade tbody { display: block; }
@@ -676,12 +679,12 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
     table.kaskade td { border: 0; padding-block: .1rem; }
     table.kaskade td:first-child { grid-column: 1 / -1; font-weight: 700; }
     table.kaskade td:empty { display: none; }
-    table.kaskade td[data-l]::before { content: attr(data-l); display: block; color: var(--muted); font-size: .7rem; font-weight: 400; }
+    table.kaskade td[data-l]::before { display: block; }
   }
   /* Fixkosteneingabe on a phone: the fields stack, a line and a bold name show
      where the next Kostenposition starts. */
   @media (max-width: 480px) {
-    .kp-zeile { border-top: 2px solid var(--border); padding-top: .8rem; margin-top: 1.25rem; }
-    .kp-name label { font-size: 1.1rem; font-weight: 700; }
+    .kostenposition-zeile { border-top: 2px solid var(--border); padding-top: .8rem; margin-top: 1.25rem; }
+    .kostenposition-name label { font-size: 1.1rem; font-weight: 700; }
   }
 {{end}}

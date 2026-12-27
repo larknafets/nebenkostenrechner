@@ -58,16 +58,17 @@ Keep every section, an empty one included. Do not change the headings.
 - Dashboard: Guthaben oder Nachzahlung steht in der Jahreskarte nur noch bei Vermietung. Der Reiter „Abschlag“ im Monatsverlauf zeigt den Saldo weiter für jede Wohnung.
 - Ablesung: Ohne das Recht „Wallboxen“ fehlen der Zwischenzähler „Wallboxen“, die Kostenzeile „Wallboxen“, die Aufteilungskaskade und die Hinweise zu Wallbox-Mengen. Der eigene Anteil einer sichtbaren Wohnung bleibt als „Wallbox Wohnung N“ (#574).
 - Stammdaten: Die Berechtigungen stehen in drei Gruppen (Dashboard, Beträge je Wohnung, Seiten) mit neuen Namen. Neu ist das Recht „Sonderkosten (Jahreskarte)“, höchstens für die eigene Wohnung und zu Beginn für alle außer Vermieter:innen aus. Gesetzte Häkchen bleiben (#590).
+- Handy, Fixkosteneingabe: Jede Kostenposition beginnt jetzt mit einer Trennlinie und ihrem Namen als Überschrift (#602).
+- Handy, Ablesung erfassen: Die drei Schritt-Knöpfe stehen jetzt in einer Zeile statt in zweien (#602).
 
 ## Fehlerkorrekturen
 
 - „Wie wird gerechnet?“: Die Seite beschreibt jetzt, wie die Wallbox-Kosten und die PV auf Wallbox 1 und 2 verteilt werden. Der Hinweis, die Wallboxen hätten keine Zuordnung zu den Wohnungen, ist entfallen.
 - Handy: Die Tabellen in Stammdaten, Fixkosten, Ablesung und Sonderkosten sind ohne seitliches Wischen ganz sichtbar. Vorher waren rechte Spalten abgeschnitten (#602).
-- Handy, Ablesung: Die Auswahl „Andere Ablesung anzeigen“ zeigt Monat und Datum vollständig (#602).
-- Handy, Anmeldung: „Abbrechen“ und „Anmelden“ stehen in einer Zeile, und das Menü schließt sich, wenn sich der Dialog öffnet (#602).
-- Handy, Monatsübersicht: „Jahr 2025“ bleibt in der Jahreszeile in einer Zeile (#602).
-- Handy, Fixkosteneingabe: Jede Kostenposition beginnt mit einer Trennlinie und ihrem Namen als Überschrift (#602).
-- Handy, Ablesung erfassen: Die drei Schritt-Knöpfe stehen in einer Zeile (#602).
+- Handy, Ablesung: Die Auswahl „Andere Ablesung anzeigen“ zeigt Monat und Datum vollständig. Vorher war das Datum abgeschnitten (#602).
+- Handy, Anmeldung: „Abbrechen“ und „Anmelden“ stehen in einer Zeile, und das Menü schließt sich, wenn sich der Dialog öffnet. Vorher brachen die Knöpfe um und das Menü blieb offen (#602).
+- Handy, Monatsübersicht: „Jahr 2025“ bleibt in einer Zeile. Vorher stand die Jahreszahl in der nächsten (#602).
+
 ## Wartung
 
 - Beim ersten Start entfernt die App die Datenbankspalte für „Wallbox weiterberechnen“. War das Häkchen aus und nur Wohnung 2 vermietet, setzt sie vorher „Wallboxen vollständig Wohnung 1“ in allen Fixkosteneingaben (#567).
