@@ -68,7 +68,7 @@
         <tr>
           <td>{{.Label}}</td>
           <td><input type="checkbox" name="umlagefaehig_{{.ID}}" value="1" {{if .Umlagefaehig}}checked{{end}} {{if not $.Vermieter}}disabled{{end}} aria-label="{{.Label}}: In der Abrechnung"></td>
-          {{if $.Vermieter}}<td><select name="steuer_{{.ID}}" aria-label="{{.Label}}: Für die Steuer">
+          {{if $.Vermieter}}<td data-l="Für die Steuer"><select name="steuer_{{.ID}}" aria-label="{{.Label}}: Für die Steuer">
             {{$gewaehlt := .Steuer}}{{range $.SteuerOptionen}}<option value="{{.Wert}}" {{if eq .Wert $gewaehlt}}selected{{end}}>{{.Label}}</option>{{end}}
           </select></td>{{end}}
         </tr>

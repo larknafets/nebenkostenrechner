@@ -630,4 +630,34 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   }
   .nur-mobil { display: none; }
   @media (max-width: 480px) { .nur-mobil { display: block; font-size: .75rem; color: var(--muted); } }
+
+  /* Phone: tables fit the width without sideways scrolling (#602). */
+  @media screen and (max-width: 480px) {
+    .liste-schmal .panel:has(table) { padding-inline: .75rem; }
+    /* Only long words break ("Nebenkostenabschlag"), not "Wohnung". */
+    table.letzte { hyphens: auto; hyphenate-limit-chars: 10; }
+    table.letzte :is(th, td), table.berechtigungen :is(th, td) { font-size: .8rem; padding-inline: .25rem; }
+    /* The inline 40 % of the first column is meant for wide screens. */
+    table.letzte th:first-child { width: auto !important; }
+    table.letzte td > a { white-space: nowrap; }
+    /* Names keep whole words, the checkbox columns take only what they need. */
+    table.letzte td:first-child { hyphens: manual; }
+    table.berechtigungen thead tr:first-child th:first-child { width: 100%; }
+    /* Kostenpositionen: name and checkbox in one line, the tax choice below. */
+    table.kostenpositionen, table.kostenpositionen thead, table.kostenpositionen tbody { display: block; }
+    table.kostenpositionen tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-bottom: 1px solid var(--border); }
+    table.kostenpositionen :is(th, td) { border: 0; padding-inline: 0; }
+    table.kostenpositionen th:nth-child(3) { display: none; }
+    table.kostenpositionen td:nth-child(3) { grid-column: 1 / -1; display: flex; align-items: center; gap: .5rem; padding-top: 0; }
+    table.kostenpositionen td:nth-child(3)::before { content: attr(data-l); color: var(--muted); font-size: .75rem; white-space: nowrap; }
+    table.kostenpositionen select { flex: 1; min-width: 0; margin-bottom: 0; }
+    /* Five columns of kWh do not fit: one block per Stufe, labels from data-l. */
+    table.kaskade, table.kaskade tbody { display: block; }
+    table.kaskade thead { display: none; }
+    table.kaskade tr { display: grid; grid-template-columns: 1fr 1fr; padding-block: .3rem; border-bottom: 1px solid var(--border); }
+    table.kaskade td { border: 0; padding-block: .1rem; }
+    table.kaskade td:first-child { grid-column: 1 / -1; font-weight: 700; }
+    table.kaskade td:empty { display: none; }
+    table.kaskade td[data-l]::before { content: attr(data-l); display: block; color: var(--muted); font-size: .7rem; font-weight: 400; }
+  }
 {{end}}
