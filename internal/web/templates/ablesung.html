@@ -54,7 +54,8 @@
   {{end}}
 
   {{if .Kaskade}}
-  <h3 style="margin-top:1.25rem">Stromverbrauch und PV-Zuteilung</h3>
+  <details class="klapp block">
+  <summary><h3>Stromverbrauch und PV-Zuteilung <span class="klapp-ergebnis"><span>PV gedeckt: {{de2 .PVSumme}}&nbsp;kWh</span></span></h3></summary>
   <p class="muted">Der Netzbezug wird von oben nach unten verteilt. Jede Stufe nimmt höchstens so viel, wie noch übrig ist. Was ein Zähler mehr verbraucht hat, als ihm vom Netzbezug zugeteilt wurde, deckte die PV.</p>
   <table class="letzte kaskade" role="table">
     <thead role="rowgroup"><tr role="row"><th role="columnheader">Stufe</th><th role="columnheader">Verbrauch laut Zähler</th><th role="columnheader">davon aus Netzbezug</th><th role="columnheader" title="Nicht dem Netzbezug zugeordnet (PV)">davon aus PV</th><th role="columnheader">Netzbezug übrig</th></tr></thead>
@@ -66,6 +67,7 @@
     </tbody>
   </table>
   <p class="muted">Verbrauch = davon aus Netzbezug + davon aus PV. Die PV deckt, was die Zähler von Wohnung 2, Wärmepumpe und Wallboxen mehr verbrauchten, als der Netzbezug hergab. Wohnung 1 hat keinen Zähler: Ihr Verbrauch ist nicht gemessen, sie bekommt nur den Rest des Netzbezugs. Ist dieser Rest 0, hat die PV ihren ganzen Verbrauch gedeckt, wie viel das war, ist nicht messbar.</p>
+  </details>
   {{end}}
 
   {{if .FixkostenHinweis}}
@@ -74,10 +76,12 @@
 
   {{if .SiehtWallboxen}}<p class="muted">Die Aufteilung der Wallbox auf die Wohnungen hängt am Häkchen "Wallboxen vollständig Wohnung 1" der Fixkosten. Sie ist offen, bis die Fixkosten erfasst sind.</p>{{end}}
   {{else}}
-  <h3 style="margin-top:1.25rem">Stromkosten</h3>
   {{if .KostenNote}}
+  <h3 style="margin-top:1.25rem">Stromkosten</h3>
   <p class="muted">{{.KostenNote}}</p>
   {{else if .Strom}}
+  <details class="klapp block">
+  <summary><h3>Stromkosten <span class="klapp-ergebnis">{{if .SiehtW1}}<span>Wohnung 1: {{deEUR .Strom.KostenW1}}&nbsp;EUR</span>{{end}}{{if and .SiehtW1 .SiehtW2}} · {{end}}{{if .SiehtW2}}<span>Wohnung 2: {{deEUR .Strom.KostenW2}}&nbsp;EUR</span>{{end}}{{if not (or .SiehtW1 .SiehtW2)}}<span>Wärmepumpe: {{deEUR .Strom.KostenWPGesamtUnrounded}}&nbsp;EUR</span>{{end}}</span></h3></summary>
   <table class="letzte">
     <thead><tr><th>Position</th><th>Menge</th><th>Kosten</th></tr></thead>
     <tbody>
@@ -92,16 +96,19 @@
   {{if .WallboxNichtZugeordnet}}
   <p class="muted">Die Wallbox-Kosten sind keiner Wohnung zugeordnet (weder Schalter "Wallboxen vollständig Wohnung 1" noch Einzelzähler Wallbox Wohnung 2 mit Verbrauch), sie bleiben informativ.</p>
   {{end}}
+  </details>
   {{if .WallboxEinzelHinweis}}
   <p class="text-warning">Plausibilität Wallbox-Einzelzähler: Die Summe der Einzelzähler ({{de2 .WallboxEinzelSumme}}&nbsp;kWh) weicht um mehr als 5&nbsp;% oder 2&nbsp;kWh vom Verbrauch des Zwischenzählers Wallboxen ab. Bitte die Zählerstände prüfen, die Berechnung bleibt davon unberührt.</p>
   {{end}}
   {{end}}
 
   {{if or .SiehtW1 .SiehtW2}}
-  <h3 style="margin-top:1.25rem">Wasserkosten</h3>
   {{if .KostenNote}}
+  <h3 style="margin-top:1.25rem">Wasserkosten</h3>
   <p class="muted">{{.KostenNote}}</p>
   {{else if .Wasser}}
+  <details class="klapp block">
+  <summary><h3>Wasserkosten <span class="klapp-ergebnis">{{if .SiehtW1}}<span>Wohnung 1: {{deEUR .WasserW1}}&nbsp;EUR</span>{{end}}{{if and .SiehtW1 .SiehtW2}} · {{end}}{{if .SiehtW2}}<span>Wohnung 2: {{deEUR .WasserW2}}&nbsp;EUR</span>{{end}}</span></h3></summary>
   <table class="letzte">
     <thead><tr><th></th>{{if .SiehtW1}}<th>Wohnung 1</th>{{end}}{{if .SiehtW2}}<th>Wohnung 2</th>{{end}}</tr></thead>
     <tbody>
@@ -113,14 +120,17 @@
       <tr><td><strong>Kosten Abwasser</strong></td>{{if .SiehtW1}}<td><strong>{{deEUR .Wasser.KostenAbwasserW1}}&nbsp;EUR</strong></td>{{end}}{{if .SiehtW2}}<td><strong>{{deEUR .Wasser.KostenAbwasserW2}}&nbsp;EUR</strong></td>{{end}}</tr>
     </tbody>
   </table>
+  </details>
   {{end}}
   {{end}}
 
   {{if or .SiehtW1 .SiehtW2}}
-  <h3 style="margin-top:1.25rem">Heizungskosten (70/30-Split)</h3>
   {{if .KostenNote}}
+  <h3 style="margin-top:1.25rem">Heizungskosten (70/30-Split)</h3>
   <p class="muted">{{.KostenNote}}</p>
   {{else if .Heizung}}
+  <details class="klapp block">
+  <summary><h3>Heizungskosten (70/30-Split) <span class="klapp-ergebnis">{{if .SiehtW1}}<span>Wohnung 1: {{deEUR .Heizung.KostenHeizungW1}}&nbsp;EUR</span>{{end}}{{if and .SiehtW1 .SiehtW2}} · {{end}}{{if .SiehtW2}}<span>Wohnung 2: {{deEUR .Heizung.KostenHeizungW2}}&nbsp;EUR</span>{{end}}</span></h3></summary>
   <table class="letzte">
     <thead><tr><th></th>{{if .SiehtW1}}<th>Wohnung 1</th>{{end}}{{if .SiehtW2}}<th>Wohnung 2</th>{{end}}</tr></thead>
     <tbody>
@@ -130,13 +140,16 @@
       <tr><td><strong>Kosten Heizung/Warmwasser</strong></td>{{if .SiehtW1}}<td><strong>{{deEUR .Heizung.KostenHeizungW1}}&nbsp;EUR</strong></td>{{end}}{{if .SiehtW2}}<td><strong>{{deEUR .Heizung.KostenHeizungW2}}&nbsp;EUR</strong></td>{{end}}</tr>
     </tbody>
   </table>
+  </details>
   {{end}}
   {{end}}
 
-  <h3 style="margin-top:1.25rem">Einspeisevergütung (PV)</h3>
   {{if .KostenNote}}
+  <h3 style="margin-top:1.25rem">Einspeisevergütung (PV)</h3>
   <p class="muted">{{.KostenNote}}</p>
   {{else if .Einspeisung}}
+  <details class="klapp block">
+  <summary><h3>Einspeisevergütung (PV) <span class="klapp-ergebnis"><span>{{deEUR .Einspeisung.Ertrag}}&nbsp;EUR</span></span></h3></summary>
   <table class="letzte">
     <tbody>
       <tr><td>Einspeisung</td><td>{{de2 .Einspeisung.EinspeisungKWh}}&nbsp;kWh</td></tr>
@@ -144,6 +157,7 @@
       {{if and .Fix.PVGutschriftW1 .SiehtW1}}<tr><td>Davon PV-Gutschrift Wohnung 1</td><td>{{deEUR .Einspeisung.Ertrag}}&nbsp;EUR</td></tr>{{end}}
     </tbody>
   </table>
+  </details>
   {{end}}
   {{end}}
 </div>

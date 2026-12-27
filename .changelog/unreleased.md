@@ -64,6 +64,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Ablesung und Fixkosteneingabe erfassen: Vom 1. bis 10. eines Monats ist der Vormonat vorbelegt, sonst der laufende Monat. Bei der Ablesung zählt dafür das Ablesedatum, und der Abrechnungsmonat liegt nie vor dem der letzten Ablesung (#604).
 - Dashboard: „Neue Ablesung“ und „Neue Fixkosteneingabe“ stehen direkt unter der Überschrift. In der Monatsübersicht ist nur das laufende Jahr offen, die Jahreszeile steht jetzt über ihren Monaten und klappt frühere Jahre auf. Am Handy stehen Wärmepumpe, Wallboxen und PV-Anlage in einer Karte mit je einer Zeile, und die Ansicht der Monatsübersicht wählt man in einem Auswahlfeld (#604).
 - Ablesungen: In der Liste ist nur das laufende Jahr offen, frühere Jahre lassen sich aufklappen. Der Zeitraum steht klein unter dem Ablesedatum, auch am Handy (#604).
+- Ablesung, Detail: Die Rechenblöcke sind zugeklappt und zeigen ihr Ergebnis in der Überschrift, die Zählerstände bleiben offen (#604).
 
 ## Fehlerkorrekturen
 

@@ -172,11 +172,13 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			// rows and switches are in the page only then (#551).
 			SiehtW1, SiehtW2 bool
 			PVSumme          float64
-			Wasser           *calc.WasserErgebnis
-			Heizung          *calc.HeizungErgebnis
-			Einspeisung      *calc.EinspeisungErgebnis
-			KostenNote       string
-			MonatLabel       string
+			// WasserW1/W2 are the results in the heading of the Wasser block.
+			WasserW1, WasserW2 float64
+			Wasser             *calc.WasserErgebnis
+			Heizung            *calc.HeizungErgebnis
+			Einspeisung        *calc.EinspeisungErgebnis
+			KostenNote         string
+			MonatLabel         string
 			// FixkostenBanner is set right after saving an Ablesung whose
 			// Abrechnungsmonat lacks its Fixkosten (#366).
 			FixkostenBanner *fixkostenHinweis
@@ -215,6 +217,10 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			MonatLabel:             store.MonatLabel(period.Monat),
 			Fix:                    fix,
 			FixkostenHinweis:       hinweis,
+		}
+		if wa := k.Wasser; wa != nil {
+			data.WasserW1 = calc.SummeGerundet(wa.KostenFrischwasserW1, wa.KostenAbwasserW1)
+			data.WasserW2 = calc.SummeGerundet(wa.KostenFrischwasserW2, wa.KostenAbwasserW2)
 		}
 		data.KannKorrigieren = data.Vermieter || (data.IstTeilstand && data.KannAblesungAnlegen)
 		// One note per page: the banner only where the Kostenbereich shows none
