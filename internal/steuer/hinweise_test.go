@@ -2,6 +2,7 @@ package steuer
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 
 	abr "github.com/larknafets/nebenkostenrechner/internal/abrechnung"
@@ -65,7 +66,10 @@ func TestBerechne_Monatshinweise(t *testing.T) {
 }
 
 func TestFesteHinweise(t *testing.T) {
-	if len(FesteHinweise) != 5 {
-		t.Errorf("FesteHinweise = %d, want 5", len(FesteHinweise))
+	alle := strings.Join(FesteHinweise, "\n")
+	for _, want := range []string{"Zählerständen", "Abschreibung", "Schuldzinsen", "Zuschüsse", "nicht abziehbar", "Steuerberatung"} {
+		if !strings.Contains(alle, want) {
+			t.Errorf("FesteHinweise enthält %q nicht: %q", want, alle)
+		}
 	}
 }
