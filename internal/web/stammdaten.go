@@ -238,43 +238,27 @@ func stammdatenAusFormular(form url.Values, wohnungen []store.Apartment, kostenp
 // stammdatenFehler maps an error of stammdatenAusFormular or of
 // store.SaveStammdaten to the HTTP status and the German text of the answer:
 // 400 for a form error and for the three errors of saving, 500 for the rest.
+// feld names the form field, "" for none: the overlay opens its collapsed
+// section (#604).
 // rohGewichtung is the Heizungs-Gewichtung as submitted, for its message.
-func stammdatenFehler(err error, rohGewichtung string) (status int, text string) {
+func stammdatenFehler(err error, rohGewichtung string) (status int, text, feld string) {
 	var form *formularFehler
 	var wohnungsstatus *store.InvalidStatusError
 	var mieterSeit *store.InvalidMieterSeitError
 	var ungueltigeGewichtung *store.InvalidHeizungGewichtungError
 	switch {
 	case errors.As(err, &form):
-		return http.StatusBadRequest, form.Error()
+		return http.StatusBadRequest, form.Error(), form.feld
 	case errors.As(err, &wohnungsstatus):
-		return http.StatusBadRequest, "ungültiger Wohnungsstatus für Wohnung " + strconv.FormatInt(wohnungsstatus.ApartmentID, 10)
+		id := strconv.FormatInt(wohnungsstatus.ApartmentID, 10)
+		return http.StatusBadRequest, "ungültiger Wohnungsstatus für Wohnung " + id, "status_" + id
 	case errors.As(err, &mieterSeit):
-		return http.StatusBadRequest, "ungültiges Datum für \"Mieter:innen seit\" bei Wohnung " + strconv.FormatInt(mieterSeit.ApartmentID, 10)
+		id := strconv.FormatInt(mieterSeit.ApartmentID, 10)
+		return http.StatusBadRequest, "ungültiges Datum für \"Mieter:innen seit\" bei Wohnung " + id, "mieter_seit_" + id
 	case errors.As(err, &ungueltigeGewichtung):
-		return http.StatusBadRequest, heizungGewichtungFehler(rohGewichtung).Error()
+		return http.StatusBadRequest, heizungGewichtungFehler(rohGewichtung).Error(), "heizung_gewichtung"
 	}
-	return http.StatusInternalServerError, "save: " + err.Error()
-}
-
-// stammdatenFehlerFeld names the form field of a stammdatenFehler, "" if it
-// is about none. The overlay opens the collapsed section of that field (#604).
-func stammdatenFehlerFeld(err error) string {
-	var form *formularFehler
-	var wohnungsstatus *store.InvalidStatusError
-	var mieterSeit *store.InvalidMieterSeitError
-	var ungueltigeGewichtung *store.InvalidHeizungGewichtungError
-	switch {
-	case errors.As(err, &form):
-		return form.feld
-	case errors.As(err, &wohnungsstatus):
-		return "status_" + strconv.FormatInt(wohnungsstatus.ApartmentID, 10)
-	case errors.As(err, &mieterSeit):
-		return "mieter_seit_" + strconv.FormatInt(mieterSeit.ApartmentID, 10)
-	case errors.As(err, &ungueltigeGewichtung):
-		return "heizung_gewichtung"
-	}
-	return ""
+	return http.StatusInternalServerError, "save: " + err.Error(), ""
 }
 
 // stammdatenSicht is what the viewer of z gets to see on /stammdaten: without
@@ -395,8 +379,8 @@ func handleUpdateStammdaten() http.HandlerFunc {
 			err = store.SaveStammdaten(db, save)
 		}
 		if err != nil {
-			status, text := stammdatenFehler(err, r.Form.Get("heizung_gewichtung"))
-			if feld := stammdatenFehlerFeld(err); feld != "" {
+			status, text, feld := stammdatenFehler(err, r.Form.Get("heizung_gewichtung"))
+			if feld != "" {
 				w.Header().Set(fehlerFeldHeader, feld)
 			}
 			http.Error(w, text, status)

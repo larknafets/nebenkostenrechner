@@ -37,8 +37,8 @@ type wizardData struct {
 	Apartments       []store.Apartment
 	HasPrevious      bool
 	PreviousReadings map[string]float64
-	// LetzteStaende is the newest value of each meter in the Ablesungen before
-	// this one, so a meter left blank last time still has one (#604).
+	// LetzteStaende is the newest value of each meter in the last four
+	// Ablesungen before this one, so a meter left blank last time still has one (#604).
 	LetzteStaende       map[string]float64
 	PreviousReadingDate string
 	HasOutlierBaseline  bool
@@ -383,9 +383,9 @@ func ablesungFormularFehler(err error) error {
 	}
 	switch ef.Feld {
 	case store.FeldReadingDate:
-		return &feldFehler{fmt.Sprintf("ungültiges Ablesedatum %q (Format JJJJ-MM-TT)", ef.Wert), "reading_date"}
+		return imFeld("reading_date", "ungültiges Ablesedatum %q (Format JJJJ-MM-TT)", ef.Wert)
 	case store.FeldMonat:
-		return &feldFehler{fmt.Sprintf("ungültiger Abrechnungsmonat %q (Format JJJJ-MM)", ef.Wert), "monat"}
+		return imFeld("monat", "ungültiger Abrechnungsmonat %q (Format JJJJ-MM)", ef.Wert)
 	}
 	return err
 }

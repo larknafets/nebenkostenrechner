@@ -126,7 +126,7 @@ func TestStammdatenAusFormular_Steuerauswahl(t *testing.T) {
 		t.Errorf("Steuer = %v, want %v (11 fehlt im Formular und bleibt unberührt)", got.Flags.Steuer, want)
 	}
 	_, err = stammdatenAusFormular(gueltigesFormular(url.Values{"steuer_10": {"quatsch"}}), testWohnungen, testPositionen, nil)
-	if status, _ := stammdatenFehler(err, ""); err == nil || status != http.StatusBadRequest {
+	if status, _, _ := stammdatenFehler(err, ""); err == nil || status != http.StatusBadRequest {
 		t.Errorf("ungültige Steuerauswahl: err = %v, status %d, want 400", err, status)
 	}
 }

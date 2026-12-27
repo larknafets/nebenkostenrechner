@@ -306,7 +306,7 @@ func parseFixkostenInput(r *http.Request, apartments []store.Apartment) (store.F
 
 		v, err := strconv.ParseFloat(r.FormValue("wert_"+idStr), 64)
 		if err != nil {
-			return store.FixkostenInput{}, &feldFehler{"ungültiger Wert für " + kp.Label, "wert_" + idStr}
+			return store.FixkostenInput{}, imFeld("wert_"+idStr, "ungültiger Wert für %s", kp.Label)
 		}
 		// Logik and Typ are checked by FixkostenInput.Validate below.
 		werte[kp.ID] = store.FixkostenPositionWert{Logik: r.FormValue("logik_" + idStr), Typ: r.FormValue("typ_" + idStr), Wert: v}
@@ -379,7 +379,7 @@ func mitPositionsFeld(err, formular error) error {
 	if praefix == "" {
 		return formular
 	}
-	return &feldFehler{formular.Error(), praefix + strconv.FormatInt(ef.ID, 10)}
+	return &formularFehler{err: formular, feld: praefix + strconv.FormatInt(ef.ID, 10)}
 }
 
 // personenKeineZahl is the form error for a Personenzahl field that does not

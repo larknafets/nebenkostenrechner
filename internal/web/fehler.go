@@ -18,17 +18,12 @@ func badRequestFeld(w http.ResponseWriter, msg, feld string) {
 	http.Error(w, msg, http.StatusBadRequest)
 }
 
-// feldFehler is a form error that names the form field it is about.
-type feldFehler struct{ msg, feld string }
-
-func (e *feldFehler) Error() string { return e.msg }
-
 // badRequestParse answers a form parse error with 400, with the field name if
 // the error carries one.
 func badRequestParse(w http.ResponseWriter, err error) {
-	var f *feldFehler
+	var f *formularFehler
 	if errors.As(err, &f) {
-		badRequestFeld(w, f.msg, f.feld)
+		badRequestFeld(w, f.Error(), f.feld)
 		return
 	}
 	http.Error(w, err.Error(), http.StatusBadRequest)
