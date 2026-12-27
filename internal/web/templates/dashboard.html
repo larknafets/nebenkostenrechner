@@ -10,6 +10,10 @@
 <p class="muted">Noch keine Ablesung oder Fixkosteneingabe erfasst.</p>
 {{end}}
 {{else}}
+<div class="btn-row dash-neu">
+  {{if .KannAblesungAnlegen}}<a href="{{.Base}}/ablesungen/neu" role="button" class="button success">Neue Ablesung</a>{{end}}
+  {{if .Vermieter}}<a href="{{.Base}}/fixkosten/neu" role="button" class="button success">Neue Fixkosteneingabe</a>{{end}}
+</div>
 {{with .FixkostenHinweis}}<div class="dashboard-hinweis">
   <p>{{.Text}}{{if $.Vermieter}} <a href="{{$.Base}}{{.Pfad}}">{{.LinkText}}</a>{{end}}</p>
 </div>{{end}}
@@ -90,11 +94,6 @@
   </div>
   {{end}}
 </div>{{end}}
-
-<div class="btn-row">
-  {{if .KannAblesungAnlegen}}<a href="{{.Base}}/ablesungen/neu" role="button" class="button success">Neue Ablesung</a>{{end}}
-  {{if .Vermieter}}<a href="{{.Base}}/fixkosten/neu" role="button" class="button success">Neue Fixkosteneingabe</a>{{end}}
-</div>
 {{if not .VerlaufAuswahl}}
 <p class="muted">Für dich ist hier noch nichts freigegeben. Die Vermieter:innen stellen das in den Stammdaten unter "Berechtigungen" ein.</p>
 {{end}}
@@ -139,7 +138,14 @@
       document.querySelectorAll("[data-modus-btn]").forEach(function (btn) {
         btn.classList.toggle("active", btn.getAttribute("data-modus-btn") === modus);
       });
+      document.querySelectorAll("[data-modus-select]").forEach(function (s) { s.value = modus; });
       fitVerlaufBarText();
+    }
+
+    function waehleModus(m) {
+      modus = m;
+      applyModus(modus);
+      try { localStorage.setItem(STORAGE_KEY, modus); } catch (e) {}
     }
 
     var modus = "verbrauch";
@@ -150,11 +156,10 @@
     applyModus(modus);
 
     document.querySelectorAll("[data-modus-btn]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        modus = btn.getAttribute("data-modus-btn");
-        applyModus(modus);
-        try { localStorage.setItem(STORAGE_KEY, modus); } catch (e) {}
-      });
+      btn.addEventListener("click", function () { waehleModus(btn.getAttribute("data-modus-btn")); });
+    });
+    document.querySelectorAll("[data-modus-select]").forEach(function (s) {
+      s.addEventListener("change", function () { waehleModus(s.value); });
     });
   })();
 
@@ -209,6 +214,9 @@
     }
     document.querySelectorAll("[data-modus-btn]").forEach(function (btn) {
       btn.addEventListener("click", pingUpdateCheck);
+    });
+    document.querySelectorAll("[data-modus-select]").forEach(function (s) {
+      s.addEventListener("change", pingUpdateCheck);
     });
     var auswahl = document.getElementById("wohnung-select");
     if (auswahl) auswahl.addEventListener("change", pingUpdateCheck);
