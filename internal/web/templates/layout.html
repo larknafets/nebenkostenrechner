@@ -92,12 +92,12 @@
   </div>
 </div>
 <script>
-// Bestätigungs-Overlay: Ein Formular mit data-bestaetigen (Frage, weitere
-// Zeilen in data-bestaetigen-zusatz) fragt vor dem Absenden nach, Titel aus
-// data-bestaetigen-titel, Knopftext aus data-bestaetigen-knopf (sonst
-// "Löschen"). Esc und Klick auf den Hintergrund brechen ab, der Fokus liegt
-// auf "Abbrechen". Ohne JavaScript sendet das Formular normal ab.
-// Läuft vor dem Fehler-Overlay, das ein abgebrochenes Submit überspringt.
+// Confirm overlay: a form with data-bestaetigen (the question, more lines in
+// data-bestaetigen-zusatz) asks before it is sent, title from
+// data-bestaetigen-titel, button text from data-bestaetigen-knopf (else
+// "Löschen"). Esc and a click on the backdrop cancel, the focus is on
+// "Abbrechen". Without JavaScript the form is sent as usual.
+// Runs before the error overlay, which skips a cancelled submit.
 (function () {
   var overlay = document.getElementById("bestaetigen-overlay");
   var nein = document.getElementById("bestaetigen-nein");
@@ -115,9 +115,9 @@
     var f = form;
     overlay.hidden = true;
     if (!f) return;
-    // submit() löst kein submit-Ereignis aus, es gibt also keine zweite
-    // Rückfrage. Es lässt aber Name und Wert des gedrückten Knopfs weg: hat
-    // er welche, sendet requestSubmit() und das Kennzeichen lässt durch.
+    // submit() fires no submit event, so there is no second question. It drops
+    // name and value of the pressed button though: with a name requestSubmit()
+    // sends it and the flag lets it pass.
     if (!knopf || !knopf.name) return f.submit();
     f.bestaetigt = true;
     f.requestSubmit(knopf);

@@ -62,6 +62,31 @@ func TestWizard_Zuletzt(t *testing.T) {
 	}
 }
 
+// An optional meter left blank last time still shows its last value, filtered
+// by the same right as the others.
+func TestWizard_ZuletztAeltererStand(t *testing.T) {
+	db := openTestDB(t)
+	alt := seedPeriodInputAt("2026-10-01")
+	alt.Readings[wbW1] = 70
+	if _, err := createPeriod(db, alt); err != nil {
+		t.Fatalf("CreatePeriod: %v", err)
+	}
+	neu := seedPeriodInputAt("2026-11-01")
+	delete(neu.Readings, wbW1)
+	if _, err := createPeriod(db, neu); err != nil {
+		t.Fatalf("CreatePeriod: %v", err)
+	}
+
+	if body := wizardBody(t, db); !strings.Contains(body, ">zuletzt: 70,000</small>") {
+		t.Error("Formular ohne den älteren Stand der Wallbox Wohnung 1")
+	}
+	w := httptest.NewRecorder()
+	handleWizardForm(mieterZugang(2))(w, requestWithDB(httptest.NewRequest(http.MethodGet, "/ablesungen/neu", nil), db))
+	if strings.Contains(w.Body.String(), "70,000") {
+		t.Error("Mieter:in 2 sieht den Stand der Wallbox Wohnung 1")
+	}
+}
+
 func TestWizard_TeilstandVervollstaendigen(t *testing.T) {
 	db := openTestDB(t)
 	in := seedPeriodInputAt("2026-10-01")

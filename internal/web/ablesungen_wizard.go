@@ -33,10 +33,13 @@ type wizardData struct {
 	Monat string
 	// Fruehestens is the month of the last reading ("YYYY-MM", "" without
 	// one), the lower bound of the preassigned Monat. Only in create mode.
-	Fruehestens         string
-	Apartments          []store.Apartment
-	HasPrevious         bool
-	PreviousReadings    map[string]float64
+	Fruehestens      string
+	Apartments       []store.Apartment
+	HasPrevious      bool
+	PreviousReadings map[string]float64
+	// LetzteStaende is the newest value of each meter in the Ablesungen before
+	// this one, so a meter left blank last time still has one (#604).
+	LetzteStaende       map[string]float64
 	PreviousReadingDate string
 	HasOutlierBaseline  bool
 	OutlierAvg          map[string]float64
@@ -77,15 +80,28 @@ type wizardData struct {
 // completion of a Teilstand (#604).
 func (d wizardData) AmZaehler() bool { return !d.IsEdit || d.Vervollstaendigen }
 
-// Zuletzt is the reading of meter key in the last Ablesung, shown below its
-// field while at the meter (#604), "" without one. PreviousReadings
-// holds only the meters the viewer may write, the same values as data-prev.
+// Zuletzt is the last value of meter key, shown below its field while at the
+// meter (#604), "" without one. LetzteStaende holds only the meters the viewer
+// may write.
 func (d wizardData) Zuletzt(key string) string {
-	v, ok := d.PreviousReadings[key]
+	v, ok := d.LetzteStaende[key]
 	if !d.AmZaehler() || !ok {
 		return ""
 	}
 	return formatDecimalDE3(v)
+}
+
+// letzteStaende takes the newest value of each meter from recent, newest first.
+func letzteStaende(recent []store.PeriodReadings) map[string]float64 {
+	werte := map[string]float64{}
+	for _, p := range recent {
+		for key, v := range p.Readings {
+			if _, ok := werte[key]; !ok {
+				werte[key] = v
+			}
+		}
+	}
+	return werte
 }
 
 // einzelzaehlerFelder lists the optional Einzelzähler in form order, taken
@@ -172,6 +188,7 @@ func handleWizardForm(z *Zugang) http.HandlerFunc {
 		if len(recent) > 0 {
 			data.HasPrevious = true
 			data.PreviousReadings = recent[0].Readings
+			data.LetzteStaende = letzteStaende(recent)
 			data.PreviousReadingDate = recent[0].ReadingDate
 		}
 		data.OutlierAvg, data.HasOutlierBaseline = outlierAvg(recent)
@@ -282,6 +299,7 @@ func handleEditWizardForm(z *Zugang) http.HandlerFunc {
 		if len(recent) > 0 {
 			data.HasPrevious = true
 			data.PreviousReadings = recent[0].Readings
+			data.LetzteStaende = letzteStaende(recent)
 			data.PreviousReadingDate = recent[0].ReadingDate
 		}
 		data.OutlierAvg, data.HasOutlierBaseline = outlierAvg(recent)

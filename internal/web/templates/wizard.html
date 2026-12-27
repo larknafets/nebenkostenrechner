@@ -182,16 +182,18 @@
     // Server side error on the month (Fehler-Overlay, layout.html).
     monatInput.addEventListener('fehler-markiert', oeffneMonat);
     // A browser may restore a typed month after this script ran: it counts as typed.
+    // What the rule gives for the date was not typed.
     window.addEventListener('pageshow', () => {
-      if (monatInput.value !== monatInput.defaultValue) monatTouched = true;
+      if (monatInput.value !== monatInput.defaultValue && monatInput.value !== vorbelegterMonat(dateInput.value, monatInput.dataset.fruehestens)) monatTouched = true;
       zeigeMonat();
     });
     zeigeMonat();
-    document.querySelectorAll('.zuletzt').forEach((el, i) => {
-      el.id = 'zuletzt-' + i;
-      el.previousElementSibling.setAttribute('aria-describedby', el.id);
-    });
   }
+  // "zuletzt:" is read with its field, also when completing a Teilstand.
+  document.querySelectorAll('.zuletzt').forEach((el, i) => {
+    el.id = 'zuletzt-' + i;
+    el.previousElementSibling.setAttribute('aria-describedby', el.id);
+  });
 
   // Wallbox note: the state of the switch in the Fixkosteneingabe of the chosen
   // month (#359), updated whenever the month changes.
