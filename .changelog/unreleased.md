@@ -67,6 +67,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Handy, Anmeldung: „Abbrechen“ und „Anmelden“ stehen in einer Zeile, und das Menü schließt sich, wenn sich der Dialog öffnet (#602).
 - Handy, Monatsübersicht: „Jahr 2025“ bleibt in der Jahreszeile in einer Zeile (#602).
 - Handy, Fixkosteneingabe: Jede Kostenposition beginnt mit einer Trennlinie und ihrem Namen als Überschrift (#602).
+- Handy, Ablesung erfassen: Die drei Schritt-Knöpfe stehen in einer Zeile (#602).
 
 ## Wartung
 
