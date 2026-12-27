@@ -162,7 +162,7 @@ func TestSteuerUebersicht_HinweisStattZahlen(t *testing.T) {
 		setStatus(t, db, 1, store.StatusEigennutzung)
 		seite := text(between(steuerSeite(t, db, "2023"), `<div class="panel abrechnung"`, "</html>"))
 		mustContain(t, seite, "Keine Mietwohnung und keine Einmalzahlung in diesem Jahr")
-		mustNotContain(t, seite, "Summe Einnahmen", "Kaltmiete")
+		mustNotContain(t, seite, "Summe Einnahmen", "Kaltmiete", "Wohnfläche gesamt", "Monate vermietet")
 	})
 	t.Run("Wohnfläche 0", func(t *testing.T) {
 		db := steuerDB2025(t)
@@ -171,7 +171,7 @@ func TestSteuerUebersicht_HinweisStattZahlen(t *testing.T) {
 		}
 		seite := text(between(steuerSeite(t, db, "2025"), `<div class="panel abrechnung"`, "</html>"))
 		mustContain(t, seite, "Eine Wohnfläche ist 0")
-		mustNotContain(t, seite, "Summe Einnahmen", "Kaltmiete")
+		mustNotContain(t, seite, "Summe Einnahmen", "Kaltmiete", "Wohnfläche gesamt", "Monate vermietet")
 	})
 }
 

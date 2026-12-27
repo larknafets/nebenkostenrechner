@@ -50,6 +50,7 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Verbesserungen
 
+- Abrechnung: Der Hinweis bei Eigennutzung spricht wie die Auswahl von der „Nebenkostenabrechnung“.
 - „Wie wird gerechnet?“: Die Seite erklärt jetzt die Sonderkosten und, für Vermieter:innen, die Steuerübersicht.
 - Sonderkosten: Die Eingabemaske ist in „Rechnung“, „Nebenkostenabrechnung (Mieter:innen)“ und „Steuer (Vermieter:innen)“ gegliedert, „Objekt“ steht bei der Umlage, freiwillige Felder sind als „optional“ markiert. „Objekt“ heißt „Ganzes Haus“ statt „Haus“ und zeigt je Wohnung, ob sie vermietet ist oder selbst genutzt wird.
 - Wallbox: Nur noch das Häkchen „Wallboxen vollständig Wohnung 1“ der Fixkosteneingabe entscheidet je Monat, wer zahlt, in Dashboard und Jahresabrechnung gleich, auch bei Vermietung. „Wallbox weiterberechnen“ in den Stammdaten entfällt, ohne Anteil zeigt die Abrechnung keinen Wallbox-Block (#567).

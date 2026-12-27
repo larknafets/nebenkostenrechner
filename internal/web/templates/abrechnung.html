@@ -165,7 +165,7 @@
 {{end}}
 
 <div class="panel abrechnung" style="margin-top:1rem">
-  {{if .Eigennutzung}}<div class="abr-banner">Interne Übersicht, keine Betriebskostenabrechnung</div>{{end}}
+  {{if .Eigennutzung}}<div class="abr-banner">Interne Übersicht, keine Nebenkostenabrechnung</div>{{end}}
 
   <h2>{{$ab.Zeitraum.Titel}}</h2>
   <p class="muted">Objekt: <span style="white-space:pre-line">{{.Haus.ObjektAnschrift}}</span><br>
@@ -506,6 +506,9 @@
   <div class="abr-banner">In diesem Jahr ist keine Miete erfasst. Kosten sind nur abziehbar, wenn damals schon vermietet werden sollte.</div>
   {{end}}
 
+  {{if $s.Hinweis}}
+  <div class="abr-banner">{{$s.Hinweis}}</div>
+  {{else}}
   <table>
     <tbody>
       <tr><td>Wohnfläche gesamt</td><td class="r">{{de $s.Kopf.WohnflaecheGesamt}}&nbsp;m²</td></tr>
@@ -517,9 +520,6 @@
     </tbody>
   </table>
 
-  {{if $s.Hinweis}}
-  <div class="abr-banner">{{$s.Hinweis}}</div>
-  {{else}}
   <h3>Einnahmen</h3>
   <table>
     <tbody>

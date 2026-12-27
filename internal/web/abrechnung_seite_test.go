@@ -192,7 +192,7 @@ func TestAbrechnungSeite_FixkostenUnvollstaendig(t *testing.T) {
 func TestAbrechnungSeite_Eigennutzung(t *testing.T) {
 	mux := demoMux(t)
 	_, body := getAbrechnung(t, mux, "?jahr=2024&wohnung=1", nil)
-	mustContain(t, body, "Interne Übersicht, keine Betriebskostenabrechnung", "(Eigennutzung)", "Rundungsdifferenzen")
+	mustContain(t, body, "Interne Übersicht, keine Nebenkostenabrechnung", "(Eigennutzung)", "Rundungsdifferenzen")
 	// No tenant block, no legal notes, no screen notes for the own use.
 	mustNotContain(t, body, "<strong>Mieter:innen</strong>", "Belege können auf Verlangen", "Einwendungen", "Hinweise zur Abrechnung", "Bankverbindung")
 }
