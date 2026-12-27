@@ -98,6 +98,7 @@ await shot('fixkosten-neu', '/fixkosten/neu');
 await shot('sonderkosten', '/sonderkosten', { js: "document.getElementById('sk-summen').open = true" });
 await shot('stammdaten', '/stammdaten');
 await shot('abrechnung', '/abrechnung', { maxHeight: 1900 });
+await shot('steuer', '/abrechnung?art=steuer', { maxHeight: 1900 });
 
 ws.close();
 chrome.kill();

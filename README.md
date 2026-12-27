@@ -32,20 +32,22 @@ Alle Bilder stammen aus dem [Demo-Modus](#demo-modus), die Daten sind erfunden.
 | Fixkosten | [Liste](docs/screenshots/fixkosten.webp), [Detail](docs/screenshots/fixkosten-detail.webp), [neue Eingabe](docs/screenshots/fixkosten-neu.webp) |
 | Sonderkosten | [Liste](docs/screenshots/sonderkosten.webp) |
 | Stammdaten | [Stammdaten](docs/screenshots/stammdaten.webp) |
-| Abrechnung | [Jahresabrechnung](docs/screenshots/abrechnung.webp) |
+| Abrechnung | [Jahresabrechnung](docs/screenshots/abrechnung.webp), [Steuerübersicht](docs/screenshots/steuer.webp) |
 
 ## Funktionen
 
 - **Ablesungen:** Zählerstände einmal im Monat in einem Wizard (Strom, Wärme, Wasser) erfassen. Auch ein Teilstand ist möglich und wird später vervollständigt. Warnungen bei negativem Verbrauch und bei Ausreißern.
 - **Fixkosten:** Je Monat eine Eingabe mit Kostenpositionen (Grundsteuer, Versicherung, Abfall, Grundgebühren, Wartung u. a.), Preisen, Personenzahl, Nebenkostenabschlag, Miete und optionaler Einmalzahlung.
   Die Einmalzahlung ist ein Betrag je vermieteter Wohnung für den Monat, in dem sie gezahlt wurde (positiv eine Einzahlung der Mieter:in, negativ eine Auszahlung, leer oder 0 löscht sie), z. B. um einen Saldo aus dem Vorjahr auszugleichen.
-- **Dashboard:** Jahreskarten je Wohnung (mit Wohnungsstatus, Guthaben oder Nachzahlung nur bei Vermietung), Karten für Wärmepumpe, Wallboxen und PV-Anlage, Monatsverlauf mit Saldo.
-- **Sonderkosten:** Einzelne Rechnungen, die in keine Kostenposition passen (Reparatur, Neuanschaffung, Wartung u. a.), mit Abrechnungsmonat, Art, Firma, Betrag, Objekt (Haus, Wohnung 1 oder Wohnung 2) und optionalem Rechnungsdatum. Die Seite lässt sich nach Jahr, Art und Objekt filtern, ein einklappbarer Block "Summen" (zuerst eingeklappt) zeigt die Summenkarten und eine Tabelle der Rechnungsbeträge nach Art und Objekt. Umlegbare Einträge gehen voll in den Abrechnungsmonat ein, in Monatssumme, Jahreskarten, Saldo und Jahresabrechnung, die übrigen trägt die Vermieter:in und sie stehen nur in der Übersicht. Das Rechnungsdatum ändert den Abrechnungsmonat nicht.
-- **Jahresabrechnung:** Betriebskostenabrechnung je Wohnung und Jahr (auch für einen Teilzeitraum), druckbar als PDF mit Anlagen. Umlegbare Sonderkosten stehen als Zeile "Sonderkosten" in der Kostenübersicht und als eigene Anlage 8 mit allen Einträgen der Wohnung.
-- **Stammdaten:** Wohnungsgrößen, Wohnungsstatus (Vermietung oder Eigennutzung), Namen und Anschriften, Heizungsgewichtung, Reihenfolge und Umlagefähigkeit der Kostenpositionen.
+- **Dashboard:** Jahreskarten je Wohnung (mit Wohnungsstatus, Guthaben oder Nachzahlung nur bei Vermietung, mit dem Wallbox-Anteil je Ladepunkt und, mit dem Recht "Sonderkosten (Jahreskarte)", der Zeile "Sonderkosten"), Karten für Wärmepumpe, Wallboxen und PV-Anlage, Monatsverlauf mit Saldo.
+- **Sonderkosten:** Einzelne Rechnungen, die in keine Kostenposition passen (Reparatur, Neuanschaffung, Wartung u. a.), mit Abrechnungsmonat, Art, Betreff, Betrag und Objekt (Ganzes Haus, Wohnung 1 oder Wohnung 2), optional mit Firma, Kurzbeschreibung, Rechnungsnummer und Rechnungsdatum. Vermieter:innen tragen dazu "Bezahlt am" und "Für die Steuer" ein. Die Seite lässt sich nach Jahr, Art und Objekt filtern, ein einklappbarer Block "Summen" (zuerst eingeklappt) zeigt die Summenkarten und eine Tabelle der Rechnungsbeträge nach Art und Objekt. Umlegbare Einträge gehen voll in den Abrechnungsmonat ein, in Monatssumme, Jahreskarten, Saldo und Jahresabrechnung, die übrigen trägt die Vermieter:in und sie stehen nur in der Übersicht. Das Rechnungsdatum ändert den Abrechnungsmonat nicht.
+- **Jahresabrechnung:** Nebenkostenabrechnung je Wohnung und Jahr (auch für einen Teilzeitraum), druckbar als PDF mit Anlagen. Umlegbare Sonderkosten stehen als Zeile "Sonderkosten" in der Kostenübersicht und als eigene Anlage 8 mit allen Einträgen der Wohnung.
+- **Steuerübersicht:** Unter "Abrechnung" je Jahr, nur für Vermieter:innen: eine Arbeitshilfe zum Abtippen der Anlage V mit Einnahmen, abziehbaren Kosten und Hinweisen zu Lücken, druckbar als PDF. Sie ist keine Steuerberatung.
+  Was zählt, legt "Für die Steuer" fest: je Kostenposition in den Stammdaten (mit einem Vorschlag vorbelegt, bitte prüfen) und je Sonderkosten-Eintrag (Vorgabe "Nicht abziehbar").
+- **Stammdaten:** Wohnungsgrößen, Wohnungsstatus (Vermietung oder Eigennutzung), Namen und Anschriften, Heizungsgewichtung, Reihenfolge, Umlagefähigkeit und "Für die Steuer" der Kostenpositionen.
 - **CSV:** Export und Import von Ablesungen, Fixkosten und Sonderkosten (Sonderkosten nur für Vermieter:innen, der Import nur, solange noch keine Sonderkosten existieren).
   Zahlen im CSV haben keinen Tausenderpunkt: Der Export schreibt sie mit Komma auf zwei Stellen gerundet (`2345,43`), der Import liest Punkt oder Komma als Dezimaltrenner (`12,50` und `12.50` ergeben 12,5).
-  Der Fixkosten-CSV hat am Ende die Spalten `einmalzahlung_1` und `einmalzahlung_2`.
+  Der Fixkosten-CSV hat am Ende die Spalten `einmalzahlung_1` und `einmalzahlung_2`, der Sonderkosten-CSV die Spalten `rechnungsdatum`, `bezahlt_am` und `steuer`.
   Eine ältere Datei ohne sie lässt sich weiter importieren (gespeicherte Werte bleiben), eine leere Zelle oder 0 löscht einen Wert, für eine eigengenutzte Wohnung lehnt der Import einen Wert ungleich 0 ab (Stammdaten zuerst wiederherstellen).
   Zahlen mit Tausenderpunkt (`1.234,50`), mehreren Trennern, Exponent (`1e3`), `NaN`, `Inf` oder Leerzeichen in der Zahl werden mit Zeile, Feld und Wert abgelehnt, dann wird nichts importiert.
   Alte Dateien mit Tausenderpunkt ohne Komma (`1.200`) werden als 1,2 gelesen und sind vor dem Import zu prüfen.
@@ -65,7 +67,7 @@ Die Formeln stehen in der App auf der Seite "Wie wird gerechnet?".
 - **Saldo:** Abschläge minus Fixkosten und Verbrauch, fortlaufend seit Erfassungsbeginn.
 
 Preise und Personenzahl werden je Monat bei den Fixkosten erfasst.
-Die Zählerverschachtelung und die PV-Verrechnung zeigt [docs/pv-verrechnung.md](docs/pv-verrechnung.md).
+Die Zählerverschachtelung, die PV-Verrechnung und die Aufteilung der Wallboxen zeigt [docs/pv-verrechnung.md](docs/pv-verrechnung.md).
 
 ## Tech-Stack
 
@@ -110,9 +112,9 @@ Jede Wohnung hat ein eigenes Kennwort, ein Haus-Login gibt es nicht. `MIETER_PAS
 "Anmelden" öffnet ein Overlay mit der Wahl der Rolle (**Mieter:in Wohnung 1**, **Mieter:in Wohnung 2**, **Vermieter:in**) und einem Kennwort.
 Der Button **Demo** öffnet die gewählte Rolle ohne Kennwort auf den Demodaten.
 Die Vermieter:innen dürfen alles, was nicht angemeldete Personen und Mieter:innen sehen und tun dürfen, stellen sie auf der Stammdaten-Seite unter "Berechtigungen" ein.
-Die Tabelle hat die Spalten "Nicht angemeldet" und "Angemeldet" (eigene Wohnung, fremde Wohnung).
+Die Tabelle hat die Spalten "Nicht angemeldet" und "Angemeldet" (eigene Wohnung, fremde Wohnung) und drei Gruppen: Dashboard, Beträge je Wohnung und Seiten.
 Bei Wohnung 1 und Wohnung 2 gilt für Mieter:innen, ob sie ihre eigene oder eine fremde Wohnung betrachten.
-Miete und Einmalzahlung sehen sie höchstens für die eigene Wohnung, bei den übrigen Rechten gilt ein Häkchen für alle Angemeldeten.
+Miete, Einmalzahlung und "Sonderkosten (Jahreskarte)" sehen sie höchstens für die eigene Wohnung, bei den übrigen Rechten gilt ein Häkchen für alle Angemeldeten.
 Zu den Berechtigungen gehören auch "Sonderkosten ansehen" (die Seite) und "Sonderkosten erfassen" (neue Einträge anlegen), beide standardmäßig aus.
 Korrigieren, Löschen sowie CSV-Export und -Import der Sonderkosten bleiben den Vermieter:innen vorbehalten.
 Die App gehört nicht direkt ins Internet, sondern hinter Home Assistant Ingress oder ins Heimnetz.
