@@ -309,7 +309,14 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
     overlay.hidden = true;
   }
 
-  openLinks.forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); open(); }); });
+  openLinks.forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      var menu = a.closest("details");
+      if (menu) menu.open = false;
+      open();
+    });
+  });
   cancelBtn.addEventListener("click", close);
   overlay.addEventListener("click", function (e) { if (e.target === overlay) close(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !overlay.hidden) close(); });
@@ -395,6 +402,11 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .login-backdrop[hidden] { display: none; }
   #login-demo { order: -1; margin-right: auto; }
   .login-modal { background: var(--panel); border: 1px solid var(--border); border-radius: var(--pico-border-radius); padding: 1.5rem; width: 320px; max-width: 90vw; box-shadow: var(--pico-dropdown-box-shadow); }
+  @media (max-width: 480px) {
+    .login-modal { padding: 1.25rem; }
+    #login-form .btn-row { gap: .4rem; }
+    #login-form .btn-row button { padding-inline: .55rem; }
+  }
   .login-error { color: var(--danger); font-size: .8rem; margin: .3rem 0 .6rem; }
   .fehler-backdrop { position: fixed; inset: 0; background: var(--pico-modal-overlay-background-color); display: flex; align-items: center; justify-content: center; z-index: 200; }
   .fehler-backdrop[hidden] { display: none; }

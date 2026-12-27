@@ -64,6 +64,7 @@ Keep every section, an empty one included. Do not change the headings.
 - „Wie wird gerechnet?“: Die Seite beschreibt jetzt, wie die Wallbox-Kosten und die PV auf Wallbox 1 und 2 verteilt werden. Der Hinweis, die Wallboxen hätten keine Zuordnung zu den Wohnungen, ist entfallen.
 - Handy: Die Tabellen in Stammdaten, Fixkosten, Ablesung und Sonderkosten sind ohne seitliches Wischen ganz sichtbar. Vorher waren rechte Spalten abgeschnitten (#602).
 - Handy, Ablesung: Die Auswahl „Andere Ablesung anzeigen“ zeigt Monat und Datum vollständig (#602).
+- Handy, Anmeldung: „Abbrechen“ und „Anmelden“ stehen in einer Zeile, und das Menü schließt sich, wenn sich der Dialog öffnet (#602).
 
 ## Wartung
 
