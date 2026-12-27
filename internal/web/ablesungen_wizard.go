@@ -168,16 +168,10 @@ func handleWizardForm(z *Zugang) http.HandlerFunc {
 		}
 		recent := alle[:min(4, len(alle))]
 
-		previousPeriod, err := store.GetLatestPeriod(db)
-		if err != nil {
-			http.Error(w, "latest period: "+err.Error(), http.StatusInternalServerError)
-			return
-		}
-
 		heute := uhr()
 		var letzter store.Abrechnungsmonat
-		if previousPeriod != nil {
-			letzter = store.Abrechnungsmonat(previousPeriod.Monat)
+		if len(alle) > 0 {
+			letzter = store.Abrechnungsmonat(alle[0].Monat)
 		}
 
 		data := wizardData{
@@ -187,7 +181,7 @@ func handleWizardForm(z *Zugang) http.HandlerFunc {
 			ReadingDate: heute.Format("2006-01-02"),
 			Monat:       string(monatInputFromStored(string(store.VorbelegterMonat(heute, letzter)))),
 			Fruehestens: string(monatInputFromStored(string(letzter))),
-			NoPeriods:   previousPeriod == nil,
+			NoPeriods:   len(alle) == 0,
 
 			EinzelzaehlerFelder: einzelzaehlerFelder,
 		}

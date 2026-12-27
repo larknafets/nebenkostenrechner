@@ -182,6 +182,14 @@ func TestPeriod_Monat_Roundtrip(t *testing.T) {
 	if len(allDetails) != 1 || allDetails[0].Monat != "2026-08-01" {
 		t.Errorf("AllPeriodDetails[0].Monat = %q, want 2026-08-01", allDetails[0].Monat)
 	}
+
+	recent, err := RecentPeriodReadings(db, 1)
+	if err != nil {
+		t.Fatalf("RecentPeriodReadings: %v", err)
+	}
+	if len(recent) != 1 || recent[0].Monat != "2026-08-01" {
+		t.Errorf("RecentPeriodReadings = %+v, want Monat 2026-08-01", recent)
+	}
 }
 
 // TestUpdatePeriod_Monat_Roundtrip verifies Issue #86: UpdatePeriod persists
