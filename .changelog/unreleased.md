@@ -68,6 +68,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Handy, Monatsübersicht: „Jahr 2025“ bleibt in der Jahreszeile in einer Zeile (#602).
 - Handy, Fixkosteneingabe: Jede Kostenposition beginnt mit einer Trennlinie und ihrem Namen als Überschrift (#602).
 - Handy, Ablesung erfassen: Die drei Schritt-Knöpfe stehen in einer Zeile (#602).
+- Stammdaten: Die Zwischenüberschriften der Berechtigungen sind als Überschriften erkennbar (#602).
 
 ## Wartung
 
