@@ -68,7 +68,13 @@ Die aus dem Verbrauch einer Ablesung berechneten Kosten (Strom, Wasser, Heizung,
 _Avoid_: Monatskosten (mehrere Ablesungen pro Abrechnungsmonat möglich)
 
 **Abrechnungsmonat**:
-Der Monat, dem eine Ablesung für die Abrechnung zugeordnet ist (`periods.monat`) - unabhängig vom Ablesedatum, das nur der tatsächliche Erfassungszeitpunkt ist. Wird beim Anlegen aus dem Ablesedatum vorbelegt, ist aber manuell überschreibbar; mehrere Ablesungen desselben Abrechnungsmonats (untermonatige Ablesungen) bleiben als eigene Datensätze erhalten, ihre Kosten werden für die Monatsanzeige summiert. Muss chronologisch monoton nicht-fallend mit dem Ablesedatum bleiben.
+Der Monat, dem eine Ablesung für die Abrechnung zugeordnet ist (`periods.monat`) - unabhängig vom Ablesedatum, das nur der tatsächliche Erfassungszeitpunkt ist.
+Wird beim Anlegen aus dem Ablesedatum vorbelegt: am 1. bis 10. eines Monats mit dem Vormonat (im Januar mit dem Dezember des Vorjahres), sonst mit dem Monat des Ablesedatums, nie aber vor dem Abrechnungsmonat der letzten Ablesung.
+Die Vorbelegung folgt dem Ablesedatum, bis der Monat von Hand gesetzt wird, und ist immer überschreibbar.
+Der Monat einer neuen Fixkosteneingabe ist nach derselben Regel aus dem heutigen Tag vorbelegt.
+Korrigieren und CSV-Import wenden sie nicht an.
+Mehrere Ablesungen desselben Abrechnungsmonats (untermonatige Ablesungen) bleiben als eigene Datensätze erhalten, ihre Kosten werden für die Monatsanzeige summiert.
+Muss chronologisch monoton nicht-fallend mit dem Ablesedatum bleiben.
 _Avoid_: Zeitraum, Monat (zu unspezifisch - Ablesedatum trägt ebenfalls einen Monat)
 
 **Anzeigejahr**:
