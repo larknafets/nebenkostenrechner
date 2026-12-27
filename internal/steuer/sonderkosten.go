@@ -37,31 +37,39 @@ type ReparaturBlock struct {
 // "nicht abziehbar" (entries of a Mieter:in are stored so).
 const GrundSonderkostenNichtAbziehbar = "Sonderkosten: für die Steuer nicht abziehbar"
 
+// nichtAbziehbar reports whether an entry is left out of the deduction:
+// set to "nicht abziehbar", or "nach Objekt" for a Wohnung that is no
+// Mietwohnung of the year.
+func nichtAbziehbar(s store.Sonderkosten, mieten map[int64]bool) bool {
+	switch s.Steuer {
+	case store.SonderkostenSteuerNichtAbziehbar:
+		return true
+	case store.SonderkostenSteuerObjekt:
+		switch s.Objekt {
+		case store.ObjektWohnung1:
+			return !mieten[1]
+		case store.ObjektWohnung2:
+			return !mieten[2]
+		}
+	}
+	return false
+}
+
 // sonderkostenAnteil is the deductible share (0 to 1) of an entry that is
-// not "nicht abziehbar": "ganzes Haus" the Anteil of the Mietwohnungen of the
-// year, "nur Mietwohnung" all of it, "nach Objekt" all of it for a Wohnung
-// that is a Mietwohnung (nothing otherwise) and the Anteil for the Haus.
-func sonderkostenAnteil(s store.Sonderkosten, u *Uebersicht, mieten map[int64]bool) float64 {
+// not nichtAbziehbar: "nur Mietwohnung" all of it, "nach Objekt" all of it
+// for a Wohnung (which is a Mietwohnung then), else the Anteil of the
+// Mietwohnungen of the year (also "ganzes Haus").
+func sonderkostenAnteil(s store.Sonderkosten, u *Uebersicht) float64 {
 	switch s.Steuer {
 	case store.SonderkostenSteuerMietwohnung:
 		return 1
 	case store.SonderkostenSteuerHaus:
 		return u.Kopf.Anteil
 	}
-	switch s.Objekt {
-	case store.ObjektWohnung1:
-		return b2f(mieten[1])
-	case store.ObjektWohnung2:
-		return b2f(mieten[2])
-	}
-	return u.Kopf.Anteil
-}
-
-func b2f(b bool) float64 {
-	if b {
+	if s.Objekt == store.ObjektWohnung1 || s.Objekt == store.ObjektWohnung2 {
 		return 1
 	}
-	return 0
+	return u.Kopf.Anteil
 }
 
 // sonderkosten fills Reparaturen, the umlegbare rows of Umgelegt and the
@@ -88,16 +96,12 @@ func (u *Uebersicht) sonderkosten(d abr.BerechnungsDaten) {
 
 	u.Reparaturen.Titel = "Reparaturen und Instandhaltung"
 	for _, s := range eintraege {
-		// "nach Objekt" for a Wohnung that is no Mietwohnung of the year
-		// counts as "nicht abziehbar".
-		fremd := s.Steuer == store.SonderkostenSteuerObjekt &&
-			((s.Objekt == store.ObjektWohnung1 && !mieten[1]) || (s.Objekt == store.ObjektWohnung2 && !mieten[2]))
-		if s.Steuer == store.SonderkostenSteuerNichtAbziehbar || fremd {
+		if nichtAbziehbar(s, mieten) {
 			u.NichtBeruecksichtigt = append(u.NichtBeruecksichtigt, NichtBeruecksichtigt{
 				Bezeichnung: artLabel(s.Art) + ": " + s.Betreff, Grund: GrundSonderkostenNichtAbziehbar, Betrag: calc.Round2(s.Betrag)})
 			continue
 		}
-		anteil := sonderkostenAnteil(s, u, mieten)
+		anteil := sonderkostenAnteil(s, u)
 		abziehbar := calc.Round2(s.Betrag * anteil)
 		if s.Umlegbar {
 			if abziehbar != 0 {
