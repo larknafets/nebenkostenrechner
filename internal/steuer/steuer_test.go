@@ -164,7 +164,15 @@ func TestBerechne_LaufendeKosten_DreiSteuerwerte(t *testing.T) {
 
 // Without a rented month no cost counts.
 func TestBerechne_LaufendeKosten_NurVermieteteMonate(t *testing.T) {
-	u := Berechne(kostenDaten(), 2024) // only December 2024 has no Eingabe
+	d := kostenDaten()
+	// December 2024 has costs but no Miete and no Abschlag.
+	e := *d.Pruef.Eingaben[0]
+	e.ID, e.Monat = 99, "2024-12-01"
+	e.Miete = map[int64]float64{1: 0, 2: 0}
+	e.Abschlag = map[int64]float64{1: 0, 2: 0}
+	d.Pruef.Eingaben = append(d.Pruef.Eingaben, &e)
+	d.Fixkosten = calc.NewFixkostenreihe(calc.FixkostenDaten{Eingaben: d.Pruef.Eingaben, Kostenpositionen: d.Kostenpositionen, Apartments: d.Pruef.Apartments})
+	u := Berechne(d, 2024)
 	if len(u.Umgelegt.Anteilig)+len(u.NichtUmgelegt.Anteilig)+len(u.Umgelegt.Direkt) != 0 {
 		t.Errorf("Jahr ohne vermietete Monate hat Kosten: %+v", u)
 	}
