@@ -58,10 +58,23 @@
       <label><input type="checkbox" name="strom_weiterberechnen" value="1" {{if .Haus.StromWeiterberechnen}}checked{{end}} {{if not .Vermieter}}disabled{{end}}> Stromverbrauch weiterberechnen (ohne Wallbox)</label>
       <p class="muted klein">Gilt für eine vermietete Wohnung: ohne Haken steht ihr Strom nicht in der Abrechnung. Bei Eigennutzung steht der Strom immer in der Abrechnung.</p>
     </div>
-    <h3>Umlagefähige Kostenpositionen</h3>
-    {{range .Kostenpositionen}}
-    <div class="field"><label><input type="checkbox" name="umlagefaehig_{{.ID}}" value="1" {{if .Umlagefaehig}}checked{{end}} {{if not $.Vermieter}}disabled{{end}}> {{.Label}}</label></div>
-    {{end}}
+    <h3>Kostenpositionen</h3>
+    <table class="kostenpositionen">
+      <thead>
+        <tr><th>Kostenposition</th><th>In der Abrechnung</th>{{if .Vermieter}}<th>Für die Steuer</th>{{end}}</tr>
+      </thead>
+      <tbody>
+        {{range .Kostenpositionen}}
+        <tr>
+          <td>{{.Label}}</td>
+          <td><input type="checkbox" name="umlagefaehig_{{.ID}}" value="1" {{if .Umlagefaehig}}checked{{end}} {{if not $.Vermieter}}disabled{{end}} aria-label="{{.Label}}: In der Abrechnung"></td>
+          {{if $.Vermieter}}<td><select name="steuer_{{.ID}}" aria-label="{{.Label}}: Für die Steuer">
+            {{$gewaehlt := .Steuer}}{{range $.SteuerOptionen}}<option value="{{.Wert}}" {{if eq .Wert $gewaehlt}}selected{{end}}>{{.Label}}</option>{{end}}
+          </select></td>{{end}}
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
   </div>
 
   {{if .Vermieter}}

@@ -10,6 +10,7 @@ import (
 
 	abr "github.com/larknafets/nebenkostenrechner/internal/abrechnung"
 	"github.com/larknafets/nebenkostenrechner/internal/calc"
+	"github.com/larknafets/nebenkostenrechner/internal/steuer"
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
@@ -112,6 +113,10 @@ type abrechnungSeite struct {
 	Apartment    store.Apartment
 	Haus         store.Haus
 
+	// Steuer is the Steuerübersicht (art=steuer), nil for the Nebenkosten-
+	// abrechnung. The page then shows only Art and Jahr.
+	Steuer *steuerSeitenModell
+
 	Ergebnis abr.Ergebnis
 	// Von/Bis are the period's days ("YYYY-MM-DD") and Erstellt the day of
 	// the call, for the head.
@@ -143,6 +148,17 @@ func handleAbrechnung(z *Zugang, jahrJetzt func() int) http.HandlerFunc {
 		apartments, haus := daten.Pruef.Apartments, daten.Pruef.Haus
 
 		data := abrechnungSeite{navData: z.NavData(r), Aktuell: "abrechnung", Apartments: apartments, Haus: haus}
+		if r.URL.Query().Get("art") == "steuer" {
+			data.Jahre = steuer.Jahre(daten)
+			if len(data.Jahre) == 0 {
+				data.KeineDaten = true
+			} else {
+				data.Jahr = steuerJahr(data.Jahre, r.URL.Query().Get("jahr"), jahrJetzt())
+				data.Steuer = &steuerSeitenModell{Uebersicht: steuer.Berechne(daten, data.Jahr)}
+			}
+			renderAbrechnung(w, data)
+			return
+		}
 		data.Jahre = abrechnungJahre(daten.Pruef)
 		if len(data.Jahre) == 0 {
 			data.KeineDaten = true

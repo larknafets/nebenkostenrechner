@@ -46,6 +46,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Dashboard: Die Jahreskarte zeigt je Wohnung als Bubble, ob sie „Vermietet“ ist oder in „Eigennutzung“.
 - Sonderkosten in der Jahreskarte: Jede Wohnungskarte zeigt unter „Miete“ die Zeile „Sonderkosten“ mit dem bereits umgelegten Betrag und dem, was Vermieter:in trägt. Sie erscheint nur mit dem neuen Recht „Sonderkosten (Jahreskarte)“ und nur für die eigene Wohnung, und die Berechtigungen in den Stammdaten stehen dazu in drei Gruppen. Summe, Guthaben/Nachzahlung, Monatsübersicht und Abrechnung bleiben unverändert (#590, #591).
 - Dashboard: Die Jahreskarte zeigt je Wohnung mit Sonderkosten die Zeile „Sonderkosten“: „X € bereits umgelegt · Y € trägt Vermieter:in“, für das Jahr bis zum gewählten Monat. Sie steht nur mit dem Recht „Sonderkosten (Jahreskarte)“ und ändert Summe, Guthaben/Nachzahlung, Monatsübersicht und Abrechnung nicht (#591).
+- Steuerübersicht: Unter „Abrechnung“ wählen Vermieter:innen die Art „Steuerübersicht“ und ein Jahr und sehen Anschrift, Wohnfläche, Anteil, vermietete Monate je Wohnung, Einnahmen (Kaltmiete, Nebenkostenabschläge, Einmalzahlungen), Reparaturen und Instandhaltung, umgelegte und nicht umgelegte Kosten, „abziehbare Kosten gesamt“, „Nicht berücksichtigt“ und „Hinweise“ zu Lücken und zu dem, was die Übersicht nicht enthält. Dazu tragen sie bei Sonderkosten je Eintrag „bezahlt am“ und „Für die Steuer“ ein, auch in der CSV (zwei neue Spalten am Ende), und je Kostenposition in den Stammdaten „Für die Steuer“. Mieter:innen sehen nichts davon. „Drucken“ ergibt ein A4-PDF. Abrechnung, Dashboard und Saldo bleiben unverändert (#594, #595, #596, #597, #598).
 
 ## Verbesserungen
 
@@ -62,3 +63,4 @@ Keep every section, an empty one included. Do not change the headings.
 ## Wartung
 
 - Beim ersten Start entfernt die App die Datenbankspalte für „Wallbox weiterberechnen“. War das Häkchen aus und nur Wohnung 2 vermietet, setzt sie vorher „Wallboxen vollständig Wohnung 1“ in allen Fixkosteneingaben (#567).
+- Beim ersten Start ergänzt die App die Datenbank (Schema 12) um die Steuerauswahl der Kostenpositionen, das Zahlungsdatum und die Steuerauswahl der Sonderkosten. Bestehende Daten erhalten die Vorgaben, vor der Änderung entsteht eine Sicherung (#593).

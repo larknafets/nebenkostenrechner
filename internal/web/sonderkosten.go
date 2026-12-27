@@ -3,6 +3,7 @@ package web
 import (
 	"errors"
 	"net/http"
+	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -40,11 +41,15 @@ type sonderkostenMaske struct {
 	S                 store.Sonderkosten
 	Arten, Objekte    []store.Auswahl
 	Logiken, Hinweise []store.Auswahl
+	// Steuerfelder shows "bezahlt am" and "Für die Steuer", for the Vermieter only (#594).
+	Steuerfelder bool
+	Steuern      []store.Auswahl
 }
 
 func neueMaske(p string, s store.Sonderkosten, monat, betrag string) sonderkostenMaske {
 	return sonderkostenMaske{P: p, ID: s.ID, Monat: monat, Betrag: betrag, S: s, Arten: store.SonderkostenArten,
-		Objekte: store.SonderkostenObjekte, Logiken: sonderkostenLogiken, Hinweise: sonderkostenHinweise}
+		Objekte: store.SonderkostenObjekte, Logiken: sonderkostenLogiken, Hinweise: sonderkostenHinweise,
+		Steuern: store.SonderkostenSteuerOptionen}
 }
 
 // sonderkostenMonat is the group of one Abrechnungsmonat.
@@ -143,11 +148,35 @@ func sonderkostenSichtbareAus(z Zugriff, alle []store.Sonderkosten) []store.Sond
 	})
 }
 
+// sonderkostenSteuerAusForm sets BezahltAm and Steuer of s (#594). Only the
+// Vermieter may send them, and a field missing in the form (an old tab) keeps
+// the value of bisher. Anybody else's new entry is "nicht abziehbar" and has no
+// date. bisher is nil for a new entry.
+func sonderkostenSteuerAusForm(s *store.Sonderkosten, f url.Values, vermieter bool, bisher *store.Sonderkosten) {
+	if !vermieter {
+		s.BezahltAm, s.Steuer = "", store.SonderkostenSteuerNichtAbziehbar
+		if bisher != nil {
+			s.BezahltAm, s.Steuer = bisher.BezahltAm, bisher.Steuer
+		}
+		return
+	}
+	s.Steuer = store.SonderkostenSteuerObjekt
+	if bisher != nil {
+		s.BezahltAm, s.Steuer = bisher.BezahltAm, bisher.Steuer
+	}
+	if f.Has("bezahlt_am") {
+		s.BezahltAm = strings.TrimSpace(f.Get("bezahlt_am"))
+	}
+	if f.Has("steuer") {
+		s.Steuer = f.Get("steuer")
+	}
+}
+
 // sonderkostenAusForm reads and validates the entry form, for Erfassen and
 // Korrigieren alike. The Logik is dropped unless it applies (the form always
 // sends its hidden select), then store.PruefeSonderkosten decides. On an
 // error it has answered already and returns false.
-func sonderkostenAusForm(w http.ResponseWriter, r *http.Request) (store.Sonderkosten, bool) {
+func sonderkostenAusForm(w http.ResponseWriter, r *http.Request, vermieter bool, bisher *store.Sonderkosten) (store.Sonderkosten, bool) {
 	db := dbFromContext(r.Context())
 	if err := r.ParseForm(); err != nil {
 		http.Error(w, "invalid form: "+err.Error(), http.StatusBadRequest)
@@ -160,6 +189,7 @@ func sonderkostenAusForm(w http.ResponseWriter, r *http.Request) (store.Sonderko
 		Rechnungsdatum: strings.TrimSpace(f.Get("rechnungsdatum")),
 		Objekt:         f.Get("objekt"), Umlegbar: f.Get("umlegbar") != "", Logik: f.Get("logik"),
 	}
+	sonderkostenSteuerAusForm(&s, f, vermieter, bisher)
 	// An unparsable month or amount stays empty/0, the validation reports it.
 	s.Monat, _ = parseFixkostenMonat(f.Get("monat"))
 	s.Betrag, _ = parseDecimalDE(f.Get("betrag"))
@@ -201,7 +231,7 @@ func handleSonderkostenSpeichern(z *Zugang) http.HandlerFunc {
 			http.Error(w, "Für dieses Objekt darfst du keine Sonderkosten erfassen.", http.StatusForbidden)
 			return
 		}
-		s, ok := sonderkostenAusForm(w, r)
+		s, ok := sonderkostenAusForm(w, r, z.Zugriff(r).Vermieter, nil)
 		if !ok {
 			return
 		}
@@ -227,7 +257,18 @@ func handleSonderkostenKorrigieren() http.HandlerFunc {
 			http.Error(w, "invalid sonderkosten id", http.StatusBadRequest)
 			return
 		}
-		s, ok := sonderkostenAusForm(w, r)
+		alle, err := store.AllSonderkosten(dbFromContext(r.Context()))
+		if err != nil {
+			http.Error(w, "sonderkosten: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+		i := slices.IndexFunc(alle, func(e store.Sonderkosten) bool { return e.ID == id })
+		if i < 0 {
+			http.NotFound(w, r)
+			return
+		}
+		// Korrigieren is for the Vermieter only (routen.go).
+		s, ok := sonderkostenAusForm(w, r, true, &alle[i])
 		if !ok {
 			return
 		}
@@ -325,6 +366,7 @@ func handleSonderkostenListe(z *Zugang) http.HandlerFunc {
 			NeuMaske: neueMaske("sk", store.Sonderkosten{Art: store.ArtReparatur, Objekt: store.ObjektHaus}, heute.Format("2006-01"), ""),
 		}
 		data.NeuMaske.Objekte = sk.ErfassbareObjekte
+		data.NeuMaske.Steuerfelder = zg.Vermieter
 		if err := sonderkostenTemplate.ExecuteTemplate(w, "layout", data); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 		}

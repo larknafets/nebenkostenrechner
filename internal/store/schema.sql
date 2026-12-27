@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS kostenpositionen (
     key          TEXT NOT NULL UNIQUE,
     label        TEXT NOT NULL,
     umlagefaehig INTEGER NOT NULL DEFAULT 1,
+    steuer       TEXT NOT NULL DEFAULT 'wohnflaeche' CHECK (steuer IN ('wohnflaeche', 'abrechnung', 'nicht_abziehbar')),
     sort         INTEGER NOT NULL DEFAULT 0
 );
 
@@ -135,6 +136,8 @@ CREATE TABLE IF NOT EXISTS sonderkosten (
     firma           TEXT NOT NULL,
     rechnungsnummer TEXT NOT NULL DEFAULT '',
     rechnungsdatum  TEXT NOT NULL DEFAULT '',
+    bezahlt_am      TEXT NOT NULL DEFAULT '',
+    steuer          TEXT NOT NULL DEFAULT 'objekt',
     betrag          REAL NOT NULL CHECK (betrag > 0),
     objekt          TEXT NOT NULL CHECK (objekt IN ('haus', 'wohnung1', 'wohnung2')),
     umlegbar        INTEGER NOT NULL CHECK (umlegbar IN (0, 1)),

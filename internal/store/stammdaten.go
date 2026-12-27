@@ -147,7 +147,10 @@ func ValidHeizungGewichtung(v float64) bool {
 type StammdatenFlags struct {
 	// Umlagefaehig maps a kostenposition id to its flag. Only the given
 	// positions are touched.
-	Umlagefaehig         map[int64]bool
+	Umlagefaehig map[int64]bool
+	// Steuer maps a kostenposition id to its Steuerauswahl (#593). Only the
+	// given positions are touched: a form without the column leaves them.
+	Steuer               map[int64]string
 	StromWeiterberechnen bool
 }
 
@@ -158,6 +161,11 @@ func updateFlagsTx(tx *sql.Tx, in StammdatenFlags) error {
 			boolToInt(umlagefaehig), kostenpositionID,
 		); err != nil {
 			return fmt.Errorf("update umlagefaehig for kostenposition %d: %w", kostenpositionID, err)
+		}
+	}
+	for kostenpositionID, steuer := range in.Steuer {
+		if _, err := tx.Exec(`UPDATE kostenpositionen SET steuer = ? WHERE id = ?`, steuer, kostenpositionID); err != nil {
+			return fmt.Errorf("update steuer for kostenposition %d: %w", kostenpositionID, err)
 		}
 	}
 	if _, err := tx.Exec(`UPDATE haus SET strom_weiterberechnen = ? WHERE id = 1`, boolToInt(in.StromWeiterberechnen)); err != nil {

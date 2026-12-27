@@ -191,8 +191,40 @@ Bestimmt den Startmonat für den **Übertrag Vorjahre** der Monatstabelle in der
 Wer die Abrechnung des Vormieters nach dem Eintragen noch braucht, sichert sie vorher als PDF.
 _Avoid_: Mietbeginn, Einzugsdatum (das Feld hat nur den Monat)
 
+**bezahlt am**:
+Ein optionales Datum je Sonderkosten-Eintrag: wann die Rechnung bezahlt wurde.
+Es bestimmt später das Steuerjahr des Eintrags, ohne Datum zählt das Jahr des Abrechnungsmonats.
+Abrechnung, Dashboard und Saldo bleiben beim Abrechnungsmonat.
+Nur Vermieter:innen sehen und setzen es, wie die Auswahl "Für die Steuer" des Eintrags (nach Objekt, ganzes Haus, nur Mietwohnung, nicht abziehbar).
+Legt jemand anderes einen Eintrag an, wird er mit "nicht abziehbar" gespeichert.
+Beide Angaben stehen in der Sonderkosten-CSV als letzte Spalten `bezahlt_am` und `steuer`.
+_Avoid_: Zahlungsdatum, Rechnungsdatum (das ist das Datum auf der Rechnung)
+
+**Für die Steuer**:
+Eine Auswahl je Kostenposition in der Tabelle "Kostenpositionen" der Stammdaten, Spalte "Für die Steuer": nach Wohnfläche, wie in der Abrechnung oder nicht abziehbar.
+Sie gilt wie das Häkchen "In der Abrechnung" für alle Jahre und ändert die Abrechnung nicht.
+Nur Vermieter:innen sehen und setzen sie, für alle anderen steht sie nicht auf der Seite.
+Vorgabe: die vier Abfallpositionen "wie in der Abrechnung", PV-Wartung und Streaming-Dienste "nicht abziehbar", alle anderen "nach Wohnfläche".
+_Avoid_: steuerlich absetzbar, Steuerflag
+
+**Steuerübersicht**:
+Die Art "Steuerübersicht" unter "Abrechnung" (`/abrechnung?art=steuer`), je Jahr, nur für Vermieter:innen: eine Arbeitshilfe zum Abtippen der Anlage V, kein ausgefülltes Formular und keine Steuerberatung.
+Sie hat nur die Jahresauswahl und druckt als A4-PDF ohne Menü und Auswahlfelder.
+Ein Monat gilt für eine Wohnung als **vermietet**, wenn an seiner Fixkosteneingabe eine Miete oder ein Nebenkostenabschlag größer 0 für sie gespeichert ist, gleich welcher Wohnungsstatus heute gilt (`steuer.Vermietet`).
+Die **Mietwohnungen eines Jahres** sind die Wohnungen mit mindestens einem vermieteten Monat, ohne einen solchen die Wohnungen mit Status Vermietung heute, und die Seite warnt, dass in diesem Jahr keine Miete erfasst ist.
+Der **Anteil** ist die Wohnfläche der vermieteten Wohnungen geteilt durch die gesamte Wohnfläche, bei Fixkosten je Monat, bei Sonderkosten mit den Mietwohnungen des Jahres (`steuer.Anteil`).
+Einnahmen sind Kaltmiete und Nebenkostenabschläge der vermieteten Monate und jede im Jahr gespeicherte **Einmalzahlung** einzeln mit Vorzeichen, auch ohne Mietwohnung.
+Die laufenden Kosten zählen nur vermietete Monate: **Umgelegte Kosten** sind Positionen mit "In der Abrechnung" und einem Betrag größer 0 für die Mietwohnungen, alle anderen stehen unter **Nicht umgelegte Kosten**, je Block getrennt in direkt zugeordnete Beträge (Heizung, Wasser, Strom, Wallbox aus `calc.Verbrauchsmonate`, wie in der Jahresabrechnung) und anteilige mit Gesamtbetrag und Anteil.
+Positionen mit "nicht abziehbar" stehen mit dem Grund unter **Nicht berücksichtigt**.
+Sonderkosten zählen im **Steuerjahr** ihres Eintrags (Jahr von **bezahlt am**, sonst des Abrechnungsmonats) und mit dem Anteil der Mietwohnungen des Jahres, auch wenn sie vor dem ersten vermieteten Monat liegen: Die Auswahl "Für die Steuer" des Eintrags entscheidet, "nach Objekt" (Haus mit dem Anteil, Wohnung 1 oder 2 ganz, wenn sie Mietwohnung ist, sonst gar nicht), "ganzes Haus" (mit dem Anteil) oder "nur Mietwohnung" (ganz); "nicht abziehbar" steht unter **Nicht berücksichtigt**.
+Nicht umlegbare Einträge stehen einzeln (Zahlungsdatum, Art, Betrag, Anteil, abziehbarer Betrag) im Block **Reparaturen und Instandhaltung**, umlegbare einzeln unter **Umgelegte Kosten**.
+Die Zeile **abziehbare Kosten gesamt** addiert die gerundeten Summen der drei Kostenblöcke.
+Am Ende stehen die **Hinweise**: je Wohnung mit Status Vermietung die Monate des Jahres ab "Mieter:innen seit" (ohne Einzugsmonat alle erfassten), die vermietet sein müssten, aber weder Miete noch Abschlag haben, und die Monate mit Miete oder Abschlag vor "Mieter:innen seit" (kann beim Nachtragen aus der Vorbelegung stammen), danach feste Hinweise (Verbrauch aus Zählerständen, nicht enthaltene Kosten, Reparaturen voll im Zahlungsjahr, keine Steuerberatung).
+Jede Zeile ist auf den Cent gerundet, Summen addieren die gerundeten Zeilen; es gibt keine Zeile "Einnahmen minus Kosten" und keine Zeilennummern der Anlage V.
+_Avoid_: Steuerbescheinigung, Anlage V (die Übersicht füllt sie nicht aus)
+
 **Umlagefähig**:
-Ein Ja/Nein-Flag je Kostenposition in den Stammdaten: Nur umlagefähige Positionen erscheinen in der Jahresabrechnung.
+Ein Ja/Nein-Flag je Kostenposition in der Tabelle "Kostenpositionen" der Stammdaten, Spalte "In der Abrechnung": Nur umlagefähige Positionen erscheinen in der Jahresabrechnung.
 Ein einzelner aktueller Wert ohne Jahresbezug, wirkt rückwirkend auf alle Jahre.
 Dashboard, Monatsverlauf und Jahreskarten ignorieren das Flag und zeigen weiterhin alle Positionen.
 Es ersetzt nicht die Berechnungslogik: Eine teilweise umlagefähige Position teilen die Vermieter:innen über die Logik der Fixkosteneingabe auf.

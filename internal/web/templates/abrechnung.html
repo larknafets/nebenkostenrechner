@@ -115,11 +115,19 @@
 <form method="get" action="{{.Base}}/abrechnung" class="no-print">
   <div class="panel">
     <div class="field" style="max-width:200px">
+      <label for="f-art">Art</label>
+      <select id="f-art" name="art">
+        <option value=""{{if not .Steuer}} selected{{end}}>Nebenkostenabrechnung</option>
+        <option value="steuer"{{if .Steuer}} selected{{end}}>Steuerübersicht</option>
+      </select>
+    </div>
+    <div class="field" style="max-width:200px">
       <label for="f-jahr">Jahr</label>
       <select id="f-jahr" name="jahr">
         {{range .Jahre}}<option value="{{.}}" {{if eq . $.Jahr}}selected{{end}}>{{.}}</option>{{end}}
       </select>
     </div>
+    {{if not .Steuer}}
     <div class="field" style="max-width:200px">
       <label for="f-wohnung">Wohnung</label>
       <select id="f-wohnung" name="wohnung">
@@ -135,15 +143,18 @@
       <div class="field"><label for="f-bis">Bis Monat</label>
         <select id="f-bis" name="bis">{{range .Monate}}<option value="{{.Nr}}" {{if eq .Nr $.Bereich.Bis}}selected{{end}}>{{.Name}}</option>{{end}}</select></div>
     </div>
+    {{end}}
     <div class="btn-row abr-aktionen">
       <button type="submit" class="primary">Anzeigen</button>
-      {{if .Ergebnis.Abrechnung}}<button type="button" class="primary" onclick="window.print()">Drucken</button>{{end}}
+      {{if or .Steuer .Ergebnis.Abrechnung}}<button type="button" class="primary" onclick="window.print()">Drucken</button>{{end}}
     </div>
-    {{if .Ergebnis.Abrechnung}}<p class="muted">Zum Sichern als PDF: Drucken, Ziel PDF.</p>{{end}}
+    {{if or .Steuer .Ergebnis.Abrechnung}}<p class="muted">Zum Sichern als PDF: Drucken, Ziel PDF.</p>{{end}}
   </div>
 </form>
 
-{{if .Ergebnis.Abrechnung}}
+{{if .Steuer}}
+{{template "steuer" .}}
+{{else if .Ergebnis.Abrechnung}}
 {{$ab := .Ergebnis.Abrechnung}}
 
 {{if .Hinweise}}
@@ -481,5 +492,99 @@
 </div>
 {{end}}
 
+{{end}}
+{{end}}
+
+{{define "steuer"}}
+{{$s := .Steuer}}
+<div class="panel abrechnung" style="margin-top:1rem">
+  <h2>Steuerübersicht {{$s.Jahr}}</h2>
+  <p class="muted klein">Arbeitshilfe zum Abtippen der Anlage V, kein ausgefülltes Formular und keine Steuerberatung.</p>
+  <p class="muted">Objekt: <span style="white-space:pre-line">{{$s.Kopf.Anschrift}}</span></p>
+
+  {{if $s.KeineMiete}}
+  <div class="abr-banner">In diesem Jahr ist keine Miete erfasst. Kosten sind nur abziehbar, wenn damals schon vermietet werden sollte.</div>
+  {{end}}
+
+  <table>
+    <tbody>
+      <tr><td>Wohnfläche gesamt</td><td class="r">{{de $s.Kopf.WohnflaecheGesamt}}&nbsp;m²</td></tr>
+      <tr><td>Wohnfläche vermietet</td><td class="r">{{de $s.Kopf.WohnflaecheVermietet}}&nbsp;m²</td></tr>
+      <tr><td>Anteil</td><td class="r">{{de0 $s.AnteilProzent}}&nbsp;%</td></tr>
+      {{range $s.Kopf.Monate}}
+      <tr><td>{{.Wohnung.Name}}</td><td class="r">{{.Monate}}&nbsp;{{if eq .Monate 1}}Monat{{else}}Monate{{end}} vermietet</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+
+  {{if $s.Hinweis}}
+  <div class="abr-banner">{{$s.Hinweis}}</div>
+  {{else}}
+  <h3>Einnahmen</h3>
+  <table>
+    <tbody>
+      {{range $s.Einnahmen.Kaltmiete}}<tr><td>{{.Bezeichnung}}</td><td class="r">{{deEUR .Betrag}}&nbsp;€</td></tr>{{end}}
+      {{range $s.Einnahmen.Abschlaege}}<tr><td>{{.Bezeichnung}}</td><td class="r">{{deEUR .Betrag}}&nbsp;€</td></tr>{{end}}
+      {{range $s.Einnahmen.Einmalzahlungen}}<tr><td>{{.Bezeichnung}}</td><td class="r">{{deEUR .Betrag}}&nbsp;€</td></tr>{{end}}
+      <tr class="summe"><td>Summe Einnahmen</td><td class="r">{{deEUR $s.Einnahmen.Summe}}&nbsp;€</td></tr>
+    </tbody>
+  </table>
+
+  <h3>{{$s.Reparaturen.Titel}}</h3>
+  {{if $s.Reparaturen.Zeilen}}
+  <table>
+    <thead><tr><th>Zahlungsdatum</th><th>Art</th><th class="r">Betrag</th><th class="r">Anteil</th><th class="r">Abziehbarer Betrag</th></tr></thead>
+    <tbody>
+      {{range $s.Reparaturen.Zeilen}}<tr><td>{{.Zahlungsdatum}}</td><td>{{.Art}}: {{.Betreff}}</td><td class="r">{{deEUR .Betrag}}&nbsp;€</td><td class="r">{{de0 .Prozent}}&nbsp;%</td><td class="r">{{deEUR .Abziehbar}}&nbsp;€</td></tr>{{end}}
+      <tr class="summe"><td colspan="4">Summe {{$s.Reparaturen.Titel}}</td><td class="r">{{deEUR $s.Reparaturen.Summe}}&nbsp;€</td></tr>
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">Keine Kosten in diesem Block.</p>
+  {{end}}
+
+  {{template "steuerKostenBlock" $s.Umgelegt}}
+  {{template "steuerKostenBlock" $s.NichtUmgelegt}}
+
+  <table>
+    <tbody>
+      <tr class="summe"><td>abziehbare Kosten gesamt</td><td class="r">{{deEUR $s.AbziehbarGesamt}}&nbsp;€</td></tr>
+    </tbody>
+  </table>
+
+  {{if $s.NichtBeruecksichtigt}}
+  <h3>Nicht berücksichtigt</h3>
+  <table>
+    <tbody>
+      {{range $s.NichtBeruecksichtigt}}<tr><td>{{.Bezeichnung}}</td><td>{{.Grund}}</td></tr>{{end}}
+    </tbody>
+  </table>
+  {{end}}
+  {{end}}
+
+  <h3>Hinweise</h3>
+  <ul>
+    {{range $s.OhneMiete}}{{$w := .Wohnung}}{{range .Monate}}<li>{{$w}}: {{.}} sollte vermietet sein, hat aber weder Miete noch Abschlag.</li>{{end}}{{end}}
+    {{range $s.VorMieterSeit}}{{$w := .Wohnung}}{{$seit := .Seit}}{{range .Monate}}<li>{{$w}}: {{.}} hat Miete oder Abschlag vor „Mieter:innen seit“ ({{$seit}}), das kann beim Nachtragen aus der Vorbelegung stammen.</li>{{end}}{{end}}
+    {{range $s.FesteHinweise}}<li>{{.}}</li>{{end}}
+  </ul>
+</div>
+{{end}}
+
+{{define "steuerKostenBlock"}}
+{{$b := .}}
+<h3>{{.Titel}}</h3>
+{{if or $b.Direkt $b.Anteilig}}
+<table>
+  <tbody>
+    {{if $b.Direkt}}<tr><th colspan="2">Direkt zugeordnet</th></tr>{{end}}
+    {{range $b.Direkt}}<tr><td>{{.Bezeichnung}}</td><td class="r">{{deEUR .Betrag}}&nbsp;€</td></tr>{{end}}
+    {{if $b.Anteilig}}<tr><th colspan="2">Anteilig</th></tr>{{end}}
+    {{range $b.Anteilig}}<tr><td>{{.Bezeichnung}} (gesamt {{deEUR .Gesamt}}&nbsp;€, Anteil {{de0 .Prozent}}&nbsp;%)</td><td class="r">{{deEUR .Betrag}}&nbsp;€</td></tr>{{end}}
+    <tr class="summe"><td>Summe {{.Titel}}</td><td class="r">{{deEUR $b.Summe}}&nbsp;€</td></tr>
+  </tbody>
+</table>
+{{else}}
+<p class="muted">Keine Kosten in diesem Block.</p>
 {{end}}
 {{end}}

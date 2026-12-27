@@ -70,7 +70,15 @@ func parseSonderkostenImportRow(db *sql.DB, record []string, colIdx map[string]i
 	if i, ok := colIdx["rechnungsdatum"]; ok && i < len(record) { // optional column
 		s.Rechnungsdatum = strings.TrimSpace(record[i])
 	}
+	if i, ok := colIdx["bezahlt_am"]; ok && i < len(record) { // optional column
+		s.BezahltAm = strings.TrimSpace(record[i])
+	}
 	var ok bool
+	if i, has := colIdx["steuer"]; has && i < len(record) && strings.TrimSpace(record[i]) != "" { // optional column
+		if s.Steuer, ok = sonderkostenSteuerSchluessel(strings.TrimSpace(record[i])); !ok {
+			return fehler(fmt.Sprintf("Für die Steuer ist ungültig: %q", strings.TrimSpace(record[i])))
+		}
+	}
 	if s.Art, ok = sonderkostenArtSchluessel(cell("art")); !ok {
 		return fehler(fmt.Sprintf("Die Art ist ungültig: %q", cell("art")))
 	}
