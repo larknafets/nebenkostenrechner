@@ -10,7 +10,8 @@ import (
 )
 
 // ablesung_erfassen_test.go covers the entry form of a new Ablesung (#604).
-// The "korrigieren" form keeps its layout.
+// The "korrigieren" form keeps its layout, completing a Teilstand gets keypad
+// and "zuletzt:".
 
 func TestWizard_ErfassenKompakt(t *testing.T) {
 	body := wizardBody(t, openTestDB(t))
@@ -58,6 +59,29 @@ func TestWizard_Zuletzt(t *testing.T) {
 				t.Errorf("%d mal zuletzt, %d mal data-prev, want gleich viele", z, p)
 			}
 		})
+	}
+}
+
+func TestWizard_TeilstandVervollstaendigen(t *testing.T) {
+	db := openTestDB(t)
+	in := seedPeriodInputAt("2026-10-01")
+	in.Readings["strom_gesamt"] = 1234.5
+	if _, err := createPeriod(db, in); err != nil {
+		t.Fatalf("CreatePeriod: %v", err)
+	}
+	teil := seedPeriodInputAt("2026-11-01")
+	delete(teil.Readings, "strom_gesamt")
+	id, err := createPeriod(db, teil)
+	if err != nil {
+		t.Fatalf("CreatePeriod Teilstand: %v", err)
+	}
+
+	body := editWizardBody(t, db, id)
+	if tag := inputTag(t, body, "strom_gesamt"); !strings.Contains(tag, `inputmode="decimal"`) {
+		t.Errorf("Vervollständigen ohne Zifferntastatur: %s", tag)
+	}
+	if !strings.Contains(body, ">zuletzt: 1.234,500</small>") {
+		t.Error("Vervollständigen ohne den letzten Stand")
 	}
 }
 

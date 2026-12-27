@@ -19,10 +19,13 @@ import (
 // the reading being edited itself.
 type wizardData struct {
 	navData
-	Aktuell     string
-	FormAction  string
-	IsEdit      bool
-	ReadingDate string
+	Aktuell    string
+	FormAction string
+	IsEdit     bool
+	// Vervollstaendigen: the edit form completes a Teilstand, the reader is at
+	// the meter as for a new reading.
+	Vervollstaendigen bool
+	ReadingDate       string
 	// Monat is the billing month (Abrechnungsmonat) field's value
 	// ("YYYY-MM", <input type="month">'s format), separate from
 	// ReadingDate - preassigned by store.VorbelegterMonat in create mode,
@@ -70,12 +73,16 @@ type wizardData struct {
 	WallboxHinweisSichtbar bool
 }
 
+// AmZaehler is true where values are read off the meters: a new reading and the
+// completion of a Teilstand (#604).
+func (d wizardData) AmZaehler() bool { return !d.IsEdit || d.Vervollstaendigen }
+
 // Zuletzt is the reading of meter key in the last Ablesung, shown below its
-// field when a new one is recorded (#604), "" without one. PreviousReadings
+// field while at the meter (#604), "" without one. PreviousReadings
 // holds only the meters the viewer may write, the same values as data-prev.
 func (d wizardData) Zuletzt(key string) string {
 	v, ok := d.PreviousReadings[key]
-	if d.IsEdit || !ok {
+	if !d.AmZaehler() || !ok {
 		return ""
 	}
 	return formatDecimalDE3(v)
@@ -266,6 +273,7 @@ func handleEditWizardForm(z *Zugang) http.HandlerFunc {
 			Aktuell:             "ablesungen",
 			FormAction:          fmt.Sprintf("%s/ablesungen/%d", requestBase(r), target.ID),
 			IsEdit:              true,
+			Vervollstaendigen:   target.Teilstand().IstTeilstand,
 			ReadingDate:         target.ReadingDate,
 			Monat:               string(monatInputFromStored(target.Monat)),
 			EditReadings:        target.Readings,
