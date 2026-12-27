@@ -125,7 +125,7 @@ func TestStammdatenAusFormular_Formularfehler(t *testing.T) {
 			if err == nil || err.Error() != c.want {
 				t.Fatalf("err = %v, want %q", err, c.want)
 			}
-			if status, text := stammdatenFehler(err, f.Get("heizung_gewichtung")); status != http.StatusBadRequest || text != c.want {
+			if status, text, _ := stammdatenFehler(err, f.Get("heizung_gewichtung")); status != http.StatusBadRequest || text != c.want {
 				t.Errorf("stammdatenFehler = %d %q", status, text)
 			}
 		})
@@ -224,7 +224,7 @@ func TestStammdatenFehler(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			status, text := stammdatenFehler(c.err, c.roh)
+			status, text, _ := stammdatenFehler(c.err, c.roh)
 			if status != c.status || text != c.text {
 				t.Errorf("= %d %q, want %d %q", status, text, c.status, c.text)
 			}

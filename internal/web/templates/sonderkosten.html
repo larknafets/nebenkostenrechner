@@ -31,22 +31,22 @@
 </form>
 {{end}}
 {{else}}
-<form method="get" style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:1rem">
-  <div class="field" style="min-width:8rem">
+<form method="get" class="sk-filter">
+  <div class="field sk-filter-jahr">
     <label for="jahr">Jahr</label>
     <select id="jahr" name="jahr" onchange="this.form.submit()">
       {{range .Jahre}}<option value="{{.}}"{{if and (not $.AlleJahre) (eq . $.Jahr)}} selected{{end}}>{{.}}</option>{{end}}
       <option value="alle"{{if .AlleJahre}} selected{{end}}>Alle Jahre</option>
     </select>
   </div>
-  <div class="field" style="min-width:10rem">
+  <div class="field">
     <label for="art">Art</label>
     <select id="art" name="art" onchange="this.form.submit()">
       <option value="">Alle Arten</option>
       {{range .Arten}}<option value="{{.Wert}}"{{if eq .Wert $.Art}} selected{{end}}>{{.Label}}</option>{{end}}
     </select>
   </div>
-  <div class="field" style="min-width:10rem">
+  <div class="field">
     <label for="objekt">Objekt</label>
     <select id="objekt" name="objekt" onchange="this.form.submit()">
       <option value="">Alle Objekte</option>
@@ -92,11 +92,15 @@
   <div class="sk-zeile1"><strong>{{.Betreff}}</strong><span class="sk-betrag">{{deEUR .Betrag}}&nbsp;€</span></div>
   <div class="muted">{{.Firma}}{{if .Rechnungsnummer}} · Nr. {{.Rechnungsnummer}}{{end}}{{if .Rechnungsdatum}} · {{deDatum .Rechnungsdatum}}{{end}}</div>
   <div class="muted">{{if .Umlegbar}}umlegbar{{else}}nicht umlegbar{{end}} · {{.Zuordnung}}{{if .NichtBerechenbar}} <span class="badge badge-warning">nicht berechenbar, Fixkosteneingabe fehlt</span>{{end}}</div>
-  {{if .Beschreibung}}<details><summary class="muted">Beschreibung</summary><div class="muted" style="white-space:pre-line">{{.Beschreibung}}</div></details>{{end}}
-  {{if $.Vermieter}}<div class="btn-row" style="justify-content:flex-start">
+  {{/* One section per entry: the description, below it "Korrigieren" and "Löschen" (#604). */}}
+  {{if or $.Vermieter .Beschreibung}}<details class="klapp sk-eintrag">
+  <summary class="muted">{{if .Beschreibung}}Beschreibung{{if $.Vermieter}} / {{end}}{{end}}{{if $.Vermieter}}Aktionen{{end}}</summary>
+  {{if .Beschreibung}}<div class="muted" style="white-space:pre-line">{{.Beschreibung}}</div>{{end}}
+  {{if $.Vermieter}}<div class="btn-row" style="justify-content:flex-start;margin:.5rem 0">
     <button type="button" class="secondary" data-sk-korrigieren>Korrigieren</button>
     <form method="post" action="{{$.Base}}/sonderkosten/{{.ID}}/loeschen" data-bestaetigen-titel="Sonderkosten löschen?" data-bestaetigen="Sonderkosten &quot;{{.Betreff}}&quot; wirklich löschen?"{{if .LoeschenZusatz}} data-bestaetigen-zusatz="{{.LoeschenZusatz}}"{{end}}><button type="submit" class="danger">Löschen</button></form>
   </div>{{end}}
+  </details>{{end}}
   </div>
   {{if $.Vermieter}}<form method="post" action="{{$.Base}}/sonderkosten/{{.ID}}" class="sk-maske" data-fehler-overlay hidden>
     {{template "sk-felder" .Maske}}

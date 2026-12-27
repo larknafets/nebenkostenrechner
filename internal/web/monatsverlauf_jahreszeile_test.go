@@ -10,9 +10,9 @@ import (
 // yearRowSpans returns the per-mode spans of every Jahreszeile in body.
 func yearRowSpans(body string) map[string]string {
 	out := map[string]string{}
-	parts := strings.Split(body, `<div class="verlauf-year-row">`)
+	parts := strings.Split(body, `<summary class="verlauf-year-row">`)
 	for _, row := range parts[1:] {
-		row, _, _ = strings.Cut(row, "</div>")
+		row, _, _ = strings.Cut(row, "</summary>")
 		for _, modus := range []string{"verbrauch", "verbrauchswerte", "fixkosten", "kombiniert"} {
 			_, rest, ok := strings.Cut(row, `<span data-modus="`+modus+`">`)
 			if !ok {

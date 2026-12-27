@@ -76,6 +76,7 @@ func (d *wizardData) beschraenkeAuf(z Zugriff, db *sql.DB, apartments []store.Ap
 		}
 	}
 	d.PreviousReadings = nurSchreibbare(d.PreviousReadings, d.Schreibbar)
+	d.LetzteStaende = nurSchreibbare(d.LetzteStaende, d.Schreibbar)
 	d.OutlierAvg = nurSchreibbare(d.OutlierAvg, d.Schreibbar)
 	d.EditReadings = nurSchreibbare(d.EditReadings, d.Schreibbar)
 	d.WallboxHinweisSichtbar = z.Sichtbar(wohnungEntitaet(1))

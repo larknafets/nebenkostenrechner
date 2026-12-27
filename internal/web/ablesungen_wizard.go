@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
-	"time"
 
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
@@ -20,18 +19,27 @@ import (
 // the reading being edited itself.
 type wizardData struct {
 	navData
-	Aktuell     string
-	FormAction  string
-	IsEdit      bool
-	ReadingDate string
+	Aktuell    string
+	FormAction string
+	IsEdit     bool
+	// Vervollstaendigen: the edit form completes a Teilstand, the reader is at
+	// the meter as for a new reading.
+	Vervollstaendigen bool
+	ReadingDate       string
 	// Monat is the billing month (Abrechnungsmonat) field's value
 	// ("YYYY-MM", <input type="month">'s format), separate from
-	// ReadingDate - prefilled from the reading date in create mode, from
-	// the reading's own value in edit mode (Issue #86).
-	Monat               string
-	Apartments          []store.Apartment
-	HasPrevious         bool
-	PreviousReadings    map[string]float64
+	// ReadingDate - preassigned by store.VorbelegterMonat in create mode,
+	// from the reading's own value in edit mode (Issue #86).
+	Monat string
+	// Fruehestens is the month of the last reading ("YYYY-MM", "" without
+	// one), the lower bound of the preassigned Monat. Only in create mode.
+	Fruehestens      string
+	Apartments       []store.Apartment
+	HasPrevious      bool
+	PreviousReadings map[string]float64
+	// LetzteStaende is the newest value of each meter in the Ablesungen before
+	// this one, so a meter left blank last time still has one (#604).
+	LetzteStaende       map[string]float64
 	PreviousReadingDate string
 	HasOutlierBaseline  bool
 	OutlierAvg          map[string]float64
@@ -66,6 +74,39 @@ type wizardData struct {
 	// WallboxHinweisSichtbar is false when Wohnung 1, whose switch the note
 	// is about, is not visible to the viewer.
 	WallboxHinweisSichtbar bool
+}
+
+// AmZaehler is true where values are read off the meters: a new reading and the
+// completion of a Teilstand (#604).
+func (d wizardData) AmZaehler() bool { return !d.IsEdit || d.Vervollstaendigen }
+
+// Zuletzt is the last value of meter key, shown below its field while at the
+// meter (#604), "" without one. LetzteStaende holds only the meters the viewer
+// may write.
+func (d wizardData) Zuletzt(key string) string {
+	v, ok := d.LetzteStaende[key]
+	if !d.AmZaehler() || !ok {
+		return ""
+	}
+	return formatDecimalDE3(v)
+}
+
+// ohneGrenze loads every Ablesung: "zuletzt:" reaches back as far as needed,
+// the warnings look at the newest four only. SQLite reads LIMIT -1 as none.
+// shortcut: one query per Ablesung, fine for the monthly readings of one house.
+const ohneGrenze = -1
+
+// letzteStaende takes the newest value of each meter from recent, newest first.
+func letzteStaende(recent []store.PeriodReadings) map[string]float64 {
+	werte := map[string]float64{}
+	for _, p := range recent {
+		for key, v := range p.Readings {
+			if _, ok := werte[key]; !ok {
+				werte[key] = v
+			}
+		}
+	}
+	return werte
 }
 
 // einzelzaehlerFelder lists the optional Einzelzähler in form order, taken
@@ -120,11 +161,12 @@ func handleWizardForm(z *Zugang) http.HandlerFunc {
 		// baseline averages over (Ticket #13); the newest of them also
 		// doubles as "previous" for the negative-consumption/gap checks
 		// (Ticket #12).
-		recent, err := store.RecentPeriodReadings(db, 4)
+		alle, err := store.RecentPeriodReadings(db, ohneGrenze)
 		if err != nil {
 			http.Error(w, "recent periods: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
+		recent := alle[:min(4, len(alle))]
 
 		previousPeriod, err := store.GetLatestPeriod(db)
 		if err != nil {
@@ -132,12 +174,19 @@ func handleWizardForm(z *Zugang) http.HandlerFunc {
 			return
 		}
 
+		heute := uhr()
+		var letzter store.Abrechnungsmonat
+		if previousPeriod != nil {
+			letzter = store.Abrechnungsmonat(previousPeriod.Monat)
+		}
+
 		data := wizardData{
 			navData:     z.NavData(r),
 			Aktuell:     "ablesungen",
 			FormAction:  requestBase(r) + "/ablesungen",
-			ReadingDate: time.Now().Format("2006-01-02"),
-			Monat:       time.Now().Format("2006-01"),
+			ReadingDate: heute.Format("2006-01-02"),
+			Monat:       string(monatInputFromStored(string(store.VorbelegterMonat(heute, letzter)))),
+			Fruehestens: string(monatInputFromStored(string(letzter))),
 			NoPeriods:   previousPeriod == nil,
 
 			EinzelzaehlerFelder: einzelzaehlerFelder,
@@ -145,6 +194,7 @@ func handleWizardForm(z *Zugang) http.HandlerFunc {
 		if len(recent) > 0 {
 			data.HasPrevious = true
 			data.PreviousReadings = recent[0].Readings
+			data.LetzteStaende = letzteStaende(alle)
 			data.PreviousReadingDate = recent[0].ReadingDate
 		}
 		data.OutlierAvg, data.HasOutlierBaseline = outlierAvg(recent)
@@ -235,17 +285,19 @@ func handleEditWizardForm(z *Zugang) http.HandlerFunc {
 			return
 		}
 
-		recent, err := store.PeriodReadingsBefore(db, periodID, 4)
+		alle, err := store.PeriodReadingsBefore(db, periodID, ohneGrenze)
 		if err != nil {
 			http.Error(w, "recent periods: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
+		recent := alle[:min(4, len(alle))]
 
 		data := wizardData{
 			navData:             z.NavData(r),
 			Aktuell:             "ablesungen",
 			FormAction:          fmt.Sprintf("%s/ablesungen/%d", requestBase(r), target.ID),
 			IsEdit:              true,
+			Vervollstaendigen:   target.Teilstand().IstTeilstand,
 			ReadingDate:         target.ReadingDate,
 			Monat:               string(monatInputFromStored(target.Monat)),
 			EditReadings:        target.Readings,
@@ -254,6 +306,7 @@ func handleEditWizardForm(z *Zugang) http.HandlerFunc {
 		if len(recent) > 0 {
 			data.HasPrevious = true
 			data.PreviousReadings = recent[0].Readings
+			data.LetzteStaende = letzteStaende(alle)
 			data.PreviousReadingDate = recent[0].ReadingDate
 		}
 		data.OutlierAvg, data.HasOutlierBaseline = outlierAvg(recent)
@@ -328,12 +381,6 @@ func parsePeriodInput(r *http.Request) (store.PeriodInput, error) {
 	return in, nil
 }
 
-// ablesungFormFehler is a parsePeriodInput error that names the form field it is
-// about, so the 400 response can carry the field for the Fehler-Overlay.
-type ablesungFormFehler struct{ msg, feld string }
-
-func (e *ablesungFormFehler) Error() string { return e.msg }
-
 // ablesungFormularFehler turns the *store.EingabeFehler of PeriodInput.Validate
 // into the German form message.
 func ablesungFormularFehler(err error) error {
@@ -343,9 +390,9 @@ func ablesungFormularFehler(err error) error {
 	}
 	switch ef.Feld {
 	case store.FeldReadingDate:
-		return &ablesungFormFehler{fmt.Sprintf("ungültiges Ablesedatum %q (Format JJJJ-MM-TT)", ef.Wert), "reading_date"}
+		return imFeld("reading_date", "ungültiges Ablesedatum %q (Format JJJJ-MM-TT)", ef.Wert)
 	case store.FeldMonat:
-		return &ablesungFormFehler{fmt.Sprintf("ungültiger Abrechnungsmonat %q (Format JJJJ-MM)", ef.Wert), "monat"}
+		return imFeld("monat", "ungültiger Abrechnungsmonat %q (Format JJJJ-MM)", ef.Wert)
 	}
 	return err
 }
@@ -359,17 +406,6 @@ func ablesungStoreFehler(err error) error {
 		return nil
 	}
 	return ablesungFormularFehler(ef)
-}
-
-// badRequestParse answers a parsePeriodInput error with 400, with the field
-// name if the error carries one.
-func badRequestParse(w http.ResponseWriter, err error) {
-	var f *ablesungFormFehler
-	if errors.As(err, &f) {
-		badRequestFeld(w, f.msg, f.feld)
-		return
-	}
-	http.Error(w, err.Error(), http.StatusBadRequest)
 }
 
 func handleCreateAblesung(z *Zugang) http.HandlerFunc {

@@ -61,6 +61,8 @@ async function shot(name, path, { js, theme = 'light', maxHeight } = {}) {
   await evalJs(`localStorage.setItem('theme','${theme}')`);
   await go(path);
   if (js) { await evalJs(js); await sleep(400); }
+  // The sticky "Speichern" bar would sit mid-page in a full-page capture.
+  await evalJs(`document.head.insertAdjacentHTML('beforeend', '<style>.speichern-leiste{position:static}</style>')`);
   const h = Math.min(await evalJs('Math.ceil(document.documentElement.scrollHeight)'), maxHeight || Infinity);
   const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: WIDTH, height: h, scale: 1 } });
   writeFileSync(join(OUT, `${name}.png`), Buffer.from(r.data, 'base64'));
@@ -94,9 +96,10 @@ await shot('ablesung-detail', `/ablesungen/${ablesungId}`);
 await shot('ablesung-bearbeiten', `/ablesungen/${ablesungId}/bearbeiten`);
 await shot('fixkosten', '/fixkosten');
 await shot('fixkosten-detail', `/fixkosten/${fixkostenId}`);
-await shot('fixkosten-neu', '/fixkosten/neu');
-await shot('sonderkosten', '/sonderkosten', { js: "document.getElementById('sk-summen').open = true" });
-await shot('stammdaten', '/stammdaten');
+// Collapsed sections: one each is opened to show what a click reveals.
+await shot('fixkosten-neu', '/fixkosten/neu', { js: "document.querySelector('details.position').open = true" });
+await shot('sonderkosten', '/sonderkosten', { js: "document.getElementById('sk-summen').open = true; document.querySelector('.sk-eintrag')?.setAttribute('open', '')" });
+await shot('stammdaten', '/stammdaten', { js: "[...document.querySelectorAll('details.panel')].slice(0, 2).forEach(d => d.open = true)" });
 await shot('abrechnung', '/abrechnung', { maxHeight: 1900 });
 await shot('steuer', '/abrechnung?art=steuer', { maxHeight: 1900 });
 

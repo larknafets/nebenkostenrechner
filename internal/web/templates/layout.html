@@ -15,13 +15,23 @@
       }
     } catch (e) {}
   })();
+  // Collapsed years and blocks (#604) are opened for printing, so a printout
+  // keeps its content. Registered in the head to run before other print hooks.
+  (function () {
+    var zu = [];
+    window.addEventListener("beforeprint", function () {
+      zu = Array.from(document.querySelectorAll("details.klapp:not([open])"));
+      zu.forEach(function (d) { d.open = true; });
+    });
+    window.addEventListener("afterprint", function () { zu.forEach(function (d) { d.open = false; }); });
+  })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nebenkostenrechner</title>
 <link rel="stylesheet" href="{{.Base}}{{picoPfad}}">
 <style>{{template "styles"}}</style>
 </head>
-<body>
+<body data-seite="{{.Aktuell}}">
 <header class="no-print"><div class="container">
 {{template "nav" .}}
 </div></header>
@@ -82,16 +92,17 @@
   </div>
 </div>
 <script>
-// Bestätigungs-Overlay: Ein Formular mit data-bestaetigen (Frage, weitere
-// Zeilen in data-bestaetigen-zusatz) fragt vor dem Absenden nach, Titel aus
-// data-bestaetigen-titel. Esc und Klick auf den Hintergrund brechen ab, der
-// Fokus liegt auf "Abbrechen". Ohne JavaScript sendet das Formular normal ab.
-// Läuft vor dem Fehler-Overlay, das ein abgebrochenes Submit überspringt.
+// Confirm overlay: a form with data-bestaetigen (the question, more lines in
+// data-bestaetigen-zusatz) asks before it is sent, title from
+// data-bestaetigen-titel, button text from data-bestaetigen-knopf (else
+// "Löschen"). Esc and a click on the backdrop cancel, the focus is on
+// "Abbrechen". Without JavaScript the form is sent as usual.
+// Runs before the error overlay, which skips a cancelled submit.
 (function () {
   var overlay = document.getElementById("bestaetigen-overlay");
   var nein = document.getElementById("bestaetigen-nein");
   var ja = document.getElementById("bestaetigen-ja");
-  var form = null, vorher = null;
+  var form = null, vorher = null, knopf = null;
 
   function zu() {
     overlay.hidden = true;
@@ -103,15 +114,23 @@
   ja.addEventListener("click", function () {
     var f = form;
     overlay.hidden = true;
-    // submit() löst kein submit-Ereignis aus, es gibt also keine zweite Rückfrage.
-    if (f) f.submit();
+    if (!f) return;
+    // submit() fires no submit event, so there is no second question. It drops
+    // name and value of the pressed button though: with a name requestSubmit()
+    // sends it and the flag lets it pass.
+    if (!knopf || !knopf.name) return f.submit();
+    f.bestaetigt = true;
+    f.requestSubmit(knopf);
+    f.bestaetigt = false;
   });
 
   document.addEventListener("submit", function (e) {
     var f = e.target;
-    if (!f.hasAttribute || !f.hasAttribute("data-bestaetigen")) return;
+    if (!f.hasAttribute || !f.hasAttribute("data-bestaetigen") || f.bestaetigt) return;
     e.preventDefault();
     form = f;
+    knopf = e.submitter;
+    ja.textContent = f.getAttribute("data-bestaetigen-knopf") || "Löschen";
     vorher = document.activeElement;
     document.getElementById("bestaetigen-titel").textContent = f.getAttribute("data-bestaetigen-titel") || "Wirklich löschen?";
     var text = document.getElementById("bestaetigen-text");
@@ -160,13 +179,24 @@
     okBtn.focus();
   }
 
+  // A field inside a collapsed section cannot be focused: open it, for an
+  // answer of the server and for the browser's own validation (#604).
+  function aufklappen(el) {
+    for (var d = el.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
+  }
+  document.addEventListener("invalid", function (e) { aufklappen(e.target); }, true);
+
   function markiere(form, feldName) {
     entmarkiere();
     var feld = feldName && form.elements[feldName];
     if (!feld) return;
+    if (!feld.classList) feld = feld[0]; // radio buttons
+    aufklappen(feld);
     feld.classList.add("fehler-feld");
     feld.setAttribute("aria-invalid", "true");
     feld.addEventListener("input", entmarkiere, {once: true});
+    // A form that hides the field opens it (wizard.html).
+    feld.dispatchEvent(new Event("fehler-markiert"));
     markiert = feld;
   }
   function entmarkiere() {
@@ -433,6 +463,16 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .dash-haus { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); margin-top: 1rem; }
   .dash-kompakt { padding: .8rem 1rem; }
   .dash-kompakt .stat-value { font-size: 1.2rem; }
+  .dash-neu { margin: 0 0 1rem; }
+  /* Phone: the house values are one card with a row each, without bars (#604). */
+  @media screen and (max-width: 480px) {
+    .dash-haus { gap: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--pico-card-box-shadow); padding: .25rem 1rem; }
+    .dash-haus .dash-kompakt { display: grid; grid-template-columns: minmax(0, 1fr) auto 6.5rem; align-items: center; gap: .75rem; padding: .5rem 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+    .dash-haus .dash-kompakt + .dash-kompakt { border-top: 1px solid var(--border); }
+    .dash-haus .stat-bar-track { display: none; }
+    .dash-haus .dash-kompakt .stat-value { font-size: 1rem; margin: 0; white-space: nowrap; }
+    .dash-haus .stat-kategorien { flex-direction: column; align-items: flex-end; margin: 0; white-space: nowrap; }
+  }
   .wohnung-auswahl { flex-wrap: wrap; }
   /* Narrow beside its button, on a phone wide enough for month and date. */
   .ablesung-auswahl { max-width: 220px; }
@@ -473,6 +513,15 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .c-step-dot.active { background: var(--accent); color: white; }
   .c-pane { display: none; }
   .c-pane.active { display: block; }
+  /* Entry form of a new Ablesung (#604): the month as a line of text, the last
+     reading below each field and the steps as one slim bar. */
+  .monat-zeile { margin: calc(-1 * var(--feld-abstand)) 0 var(--feld-abstand); }
+  button.link-knopf { display: inline; width: auto; margin: 0; padding: .5rem; border: 0; background: none; color: var(--accent); font-size: inherit; text-decoration: underline; }
+  .zuletzt { display: block; margin: .15rem 0 0; font-size: .75rem; }
+  .c-steps.schmal { justify-content: center; padding: .25rem; border-radius: 6px; background: var(--accent-soft); }
+  .schmal .c-step-dot { flex: none; padding: 0; border-radius: 0; background: none; }
+  .schmal .c-step-dot.active { background: none; color: var(--accent); text-decoration: underline; text-underline-offset: .3em; }
+  .schmal .c-step-dot + .c-step-dot::before { content: "·"; content: "·" / ""; display: inline-block; margin-right: .5rem; }
   .formula { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: .75rem 1rem; font-size: .85rem; overflow-x: auto; white-space: pre; }
   .badge { display: inline-block; background: var(--accent-soft); color: var(--accent); font-size: .75rem; padding: .15rem .5rem; border-radius: 999px; }
   .badge-icon { display: inline-flex; align-items: center; gap: .25rem; }
@@ -542,6 +591,11 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .mode-toggle { order: -1; flex: 1 0 100%; margin-bottom: .3rem; display: flex; justify-content: flex-end; gap: .3rem; flex-wrap: wrap; }
   .mode-toggle button { padding: .25rem .6rem; font-size: .72rem; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; }
   .mode-toggle button.active { background: var(--accent); color: white; border-color: var(--accent); }
+  .mode-toggle select { display: none; margin-bottom: 0; }
+  @media screen and (max-width: 480px) {
+    .mode-toggle button { display: none; }
+    .mode-toggle select { display: block; }
+  }
   [data-modus] { display: none; } /* JS setzt die aktive Modus-Variante wieder sichtbar (leerer inline style, siehe applyModus) - jede Regel unten fuer ein data-modus-Element muss ihr eigenes display deklarieren, sonst gewinnt diese Regel per Cascade weiter */
   .verlauf-year-row span[data-modus] { display: inline; } /* die Modus-Varianten der Jahreszeilen-Summe sind klassenlose <span>, brauchen daher diese explizite Regel statt eine eigene .stat-*-Klasse */
   .legend-item { display: inline-flex; align-items: center; }
@@ -570,6 +624,43 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .verlauf-row-offen { flex-wrap: wrap; }
   .verlauf-none { display: flex; align-items: center; justify-content: center; flex: 1; height: 100%; text-align: center; font-size: .72rem; color: var(--muted); }
   .verlauf-year-row { display: flex; justify-content: space-between; align-items: center; background: var(--accent-soft); border-radius: 6px; padding: .5rem .7rem; margin-bottom: .5rem; font-weight: 700; font-size: .85rem; color: var(--accent); gap: 1rem; }
+
+  /* Collapsible years and calculation blocks (#604): native details, Pico draws
+     the chevron and the keyboard focus. */
+  details.klapp { margin-bottom: 0; --pico-accordion-close-summary-color: var(--text); --pico-accordion-open-summary-color: var(--text); --pico-accordion-active-summary-color: var(--text); }
+  details.klapp > summary { display: flex; align-items: center; gap: .75rem; line-height: var(--pico-line-height); margin-bottom: .5rem; }
+  details.klapp > summary::after { flex: none; margin-inline-start: 0; }
+  details.klapp > summary :is(h2, h3) { flex: 1; min-width: 0; margin: 0; }
+  details.verlauf-jahr { --pico-accordion-close-summary-color: var(--accent); --pico-accordion-open-summary-color: var(--accent); --pico-accordion-active-summary-color: var(--accent); }
+  details.verlauf-jahr > summary > span:first-child { margin-right: auto; }
+  /* Phone: the sums of a year take their own line, not a narrow column. */
+  @media screen and (max-width: 480px) {
+    details.verlauf-jahr > summary { flex-wrap: wrap; row-gap: .1rem; }
+    details.verlauf-jahr > summary > span[data-modus] { order: 1; flex-basis: 100%; }
+  }
+  details.liste-jahr h2 { font-size: 1rem; }
+  .zeitraum, .unterzeile { display: block; font-size: .72rem; }
+  /* Collapsed sections of a form and entries that show their buttons (#604). */
+  details.klapp.panel > summary { margin-bottom: 0; }
+  details.klapp.panel[open] > summary { margin-bottom: .75rem; }
+  .sk-eintrag > summary { margin-bottom: 0; }
+  .sk-eintrag[open] > summary { margin-bottom: .5rem; }
+  details.position .grid { gap: .6rem; }
+  details.position .field { margin-bottom: 0; }
+  /* "Speichern" stays at the bottom edge while the form scrolls (#604). The
+     padding keeps a focused field above the bar. */
+  .speichern-leiste { position: sticky; bottom: 0; z-index: 10; background: var(--bg); border-top: 1px solid var(--border); padding-block: .6rem; }
+  .panel > .speichern-leiste { background: var(--panel); }
+  html:has(.speichern-leiste) { scroll-padding-bottom: 5rem; }
+  @media print { .speichern-leiste { position: static; border-top: 0; padding-block: 0; } }
+  .sk-filter { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
+  .sk-filter .field { min-width: 10rem; }
+  .sk-filter .sk-filter-jahr { min-width: 8rem; }
+  details.block { border-top: 1px solid var(--border); padding-top: .75rem; margin-top: .75rem; }
+  .klapp-ergebnis { display: block; font-size: .85rem; font-weight: 400; color: var(--muted); }
+  .klapp-ergebnis span { white-space: nowrap; }
+  /* Printouts show the opened blocks as before, without the chevron. */
+  @media print { details.klapp > summary::after { display: none; } }
 
   /* Nebenkostenabschlag - Formular-/Stammdaten-Abstandshalter (zeigt: Abschlag zaehlt nicht zu den Fixkosten) */
   .abschlag-divider { border-top: 1px dashed var(--border); margin: 1.1rem 0; }
@@ -648,16 +739,29 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
     .bar-track { order: 3; flex-basis: 100%; }
     .bar-track-center { order: 3; flex-basis: 100%; }
     .verbrauch-liste { order: 3; flex-basis: 100%; }
-    .hide-mobil { display: none; }
     .verlauf-year-row > span:first-child { white-space: nowrap; }
     .badge-umbruch { display: block; width: fit-content; margin-top: .2rem; }
   }
-  .nur-mobil { display: none; }
-  @media (max-width: 480px) { .nur-mobil { display: block; font-size: .75rem; color: var(--muted); } }
 
   /* Phone: tables fit the width without sideways scrolling (#602). */
   @media screen and (max-width: 480px) {
-    .liste-schmal .panel:has(table) { padding-inline: .75rem; }
+    /* Cards have less padding left and right, the Abrechnung stays (#604). */
+    :where(body:not([data-seite="abrechnung"])) .panel, .dash-haus { padding-inline: .75rem; }
+    /* Tap targets of the header are at least 44 px (#604). */
+    header nav details.dropdown > summary { display: flex; align-items: center; gap: .5rem; min-height: 44px; min-width: 44px; }
+    header nav details.dropdown ul li a { display: flex; align-items: center; min-height: 44px; }
+    header nav .theme-btn { width: 44px; height: 44px; }
+    /* "Beschreibung / Aktionen" of a Sonderkosten entry is a tap target too. */
+    .sk-eintrag > summary { min-height: 44px; }
+    .sk-eintrag:not([open]) > summary { margin-bottom: -.5rem; }
+    /* The three filters of the Sonderkosten in one row, their labels only
+       for screen readers. */
+    /* Columns by the longest option, a small chevron: "Neuanschaffung" fits
+       an iPhone at 16px, below which iOS would zoom in. */
+    .sk-filter { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: .4rem; }
+    .sk-filter .field { min-width: 0; }
+    .sk-filter label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .sk-filter select { padding-left: .35rem; padding-right: 1.1rem; background-position: center right .2rem; background-size: .75rem auto; text-overflow: ellipsis; }
     /* Meant for long words ("Nebenkostenabschlag"). Safari ignores the
        limit and may split shorter header words too. */
     table.letzte { hyphens: auto; hyphenate-limit-chars: 10; }
@@ -689,11 +793,5 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   /* Narrower phones (375 px): the rights table needs a little less air. */
   @media screen and (max-width: 389px) {
     table.berechtigungen :is(th, td) { padding-inline: .15rem; }
-  }
-  /* Fixkosteneingabe on a phone: the fields stack, a line and a bold name show
-     where the next Kostenposition starts. */
-  @media (max-width: 480px) {
-    .kostenposition-zeile { border-top: 2px solid var(--border); padding-top: .8rem; margin-top: 1.25rem; }
-    .kostenposition-name label { font-size: 1.1rem; font-weight: 700; }
   }
 {{end}}

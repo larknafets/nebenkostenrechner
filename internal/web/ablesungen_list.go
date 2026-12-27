@@ -1,6 +1,7 @@
 package web
 
 import (
+	"cmp"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -48,7 +49,13 @@ type periodOverviewRow struct {
 // cell.
 type periodMonatGroup struct {
 	MonatLabel string
+	Jahr       int
 	Rows       []periodOverviewRow
+}
+
+// periodenJahre groups the months by year for the list's collapsible years.
+func periodenJahre(gruppen []periodMonatGroup) []jahresGruppe[periodMonatGroup] {
+	return gruppiereNachJahr(gruppen, func(g periodMonatGroup) int { return g.Jahr })
 }
 
 // periodOverviewGroups builds one periodMonatGroup per distinct month,
@@ -76,7 +83,14 @@ func periodOverviewGroups(periods []store.PeriodSummary, teilstandID int64) []pe
 			continue
 		}
 		currentMonat = p.Monat
-		out = append(out, periodMonatGroup{MonatLabel: store.MonatLabel(p.Monat), Rows: []periodOverviewRow{row}})
+		// A Teilstand without Abrechnungsmonat belongs to the year of the
+		// Ablesung before it, so it stays in the open year.
+		var vorMonat string
+		if i+1 < len(periods) {
+			vorMonat = periods[i+1].Monat
+		}
+		jahr, _ := store.Abrechnungsmonat(cmp.Or(p.Monat, vorMonat, p.ReadingDate)).Jahr()
+		out = append(out, periodMonatGroup{MonatLabel: store.MonatLabel(p.Monat), Jahr: jahr, Rows: []periodOverviewRow{row}})
 	}
 	return out
 }
@@ -132,13 +146,13 @@ func handleAblesungenListe(z *Zugang) http.HandlerFunc {
 		data := struct {
 			navData
 			Aktuell       string
-			MonatGruppen  []periodMonatGroup
+			Jahre         []jahresGruppe[periodMonatGroup]
 			ImportedCount int
 			Warnings      []string
 		}{
 			navData:       z.NavData(r),
 			Aktuell:       "ablesungen",
-			MonatGruppen:  gruppen,
+			Jahre:         periodenJahre(gruppen),
 			ImportedCount: importedCount,
 			Warnings:      r.URL.Query()["warning"],
 		}

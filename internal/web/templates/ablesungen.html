@@ -20,23 +20,28 @@
 </div>
 {{end}}
 
-{{if not .MonatGruppen}}
+{{if not .Jahre}}
 <p class="muted" style="margin-top:1rem">Noch keine Ablesung erfasst.{{if .KannAblesungAnlegen}} <a href="{{.Base}}/ablesungen/neu">Jetzt erfassen</a>.{{end}}</p>
 {{else}}
 <div class="panel" style="margin-top:1rem">
+  {{range .Jahre}}
+  <details class="klapp liste-jahr"{{if .IstLaufend}} open{{end}}>
+  <summary><h2>Jahr {{.Jahr}}</h2></summary>
   <table class="letzte">
-    <thead><tr><th>Monat</th><th>Ablesedatum</th><th class="hide-mobil">Zeitraum</th><th></th></tr></thead>
+    <thead><tr><th style="width:40%">Monat</th><th>Ablesedatum</th><th></th></tr></thead>
     <tbody>
-      {{range $group := .MonatGruppen}}
+      {{range $group := .Items}}
       {{range $i, $row := $group.Rows}}
       <tr>
         {{if eq $i 0}}<td rowspan="{{len $group.Rows}}" style="vertical-align:top; font-weight:600">{{$group.MonatLabel}}</td>{{end}}
-        <td>{{$row.ReadingDate}}{{if or $row.IstTeilstand $row.FixkostenFehlen}} <span class="badge badge-warning badge-umbruch">unvollständig{{if $row.FixkostenFehlen}} · Fixkosten fehlen{{end}}</span>{{end}}</td><td class="hide-mobil">{{$row.Zeitraum}}</td><td><a href="{{$.Base}}/ablesungen/{{$row.ID}}">Details</a></td>
+        <td>{{$row.ReadingDate}}{{if or $row.IstTeilstand $row.FixkostenFehlen}} <span class="badge badge-warning badge-umbruch">unvollständig{{if $row.FixkostenFehlen}} · Fixkosten fehlen{{end}}</span>{{end}}<small class="muted zeitraum">{{$row.Zeitraum}}</small></td><td><a href="{{$.Base}}/ablesungen/{{$row.ID}}">Details</a></td>
       </tr>
       {{end}}
       {{end}}
     </tbody>
   </table>
+  </details>
+  {{end}}
 </div>
 
 {{if .Vermieter}}

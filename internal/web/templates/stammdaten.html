@@ -3,12 +3,15 @@
 <h1>Stammdaten</h1>
 
 <style>
-  .stammdaten-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }</style>
+  /* Flex, not grid: a grid item cannot stick beyond its own row, "Speichern" has to (#604). */
+  .stammdaten-form { display: flex; flex-direction: column; gap: 1rem; }
+  /* An opened section does not stretch its closed neighbour. */
+  .stammdaten-form .grid { align-items: start; }</style>
 <form method="post" action="{{.Base}}/stammdaten" class="dirty-form stammdaten-form" data-fehler-overlay>
   <div class="grid grid-2">
     {{range .Apartments}}
-    <div class="panel">
-      <h3>{{.Name}}</h3>
+    <details class="klapp panel">
+      <summary><h3>{{.Name}}</h3></summary>
       <div class="field"><label for="f-qm_{{.ID}}">Wohnungsgröße (m²)</label><input id="f-qm_{{.ID}}" type="number" step="any" name="qm_{{.ID}}" value="{{.QM}}" required {{if not $.Vermieter}}disabled{{end}}></div>
       <div class="field"><label for="f-flurstueck_groesse_{{.ID}}">Flurstücksgröße (m²)</label><input id="f-flurstueck_groesse_{{.ID}}" type="number" step="any" name="flurstueck_groesse_{{.ID}}" value="{{.FlurstueckGroesse}}" required {{if not $.Vermieter}}disabled{{end}}></div>
       <div class="field"><label for="f-status_{{.ID}}">Wohnungsstatus</label>
@@ -22,24 +25,24 @@
       <div class="field"><label for="f-mieter_anschrift_{{.ID}}">Zustellanschrift</label><textarea id="f-mieter_anschrift_{{.ID}}" name="mieter_anschrift_{{.ID}}" rows="3">{{.MieterAnschrift}}</textarea></div>
       <div class="field mieter-seit" {{if not .Vermietet}}hidden{{end}}><label for="f-mieter_seit_{{.ID}}">Mieter:innen seit (Einzugsmonat)</label><input id="f-mieter_seit_{{.ID}}" type="month" name="mieter_seit_{{.ID}}" value="{{mieterSeit .MieterSeit}}"><p class="muted klein">Leer: ab Erfassungsbeginn. Der Übertrag in der Abrechnung zählt erst ab diesem Monat.</p></div>
       {{end}}
-    </div>
+    </details>
     {{end}}
   </div>
 
   {{if .Personenbezug}}
-  <div class="panel">
-    <h3>Vermieter:innen und Objekt</h3>
+  <details class="klapp panel">
+    <summary><h3>Vermieter:innen und Objekt</h3></summary>
     <p class="muted">Erscheinen im Kopf der Jahresabrechnung. Die IBAN ist optional und erscheint nur bei einer Nachzahlung.</p>
     <div class="field"><label for="f-vermieter_name">Name der Vermieter:innen</label><input id="f-vermieter_name" type="text" name="vermieter_name" value="{{.Haus.VermieterName}}"></div>
     <div class="field"><label for="f-vermieter_anschrift">Anschrift der Vermieter:innen</label><textarea id="f-vermieter_anschrift" name="vermieter_anschrift" rows="3">{{.Haus.VermieterAnschrift}}</textarea></div>
     <div class="field"><label for="f-objekt_anschrift">Anschrift des Objekts</label><textarea id="f-objekt_anschrift" name="objekt_anschrift" rows="3">{{.Haus.ObjektAnschrift}}</textarea></div>
     <div class="field"><label for="f-iban">IBAN (optional)</label><input id="f-iban" type="text" name="iban" value="{{.Haus.IBAN}}"></div>
     <div class="field"><label for="f-kontoinhaber">Kontoinhaber (optional, sonst die Vermieter:innen)</label><input id="f-kontoinhaber" type="text" name="kontoinhaber" value="{{.Haus.Kontoinhaber}}"></div>
-  </div>
+  </details>
   {{end}}
 
-  <div class="panel">
-    <h3>Heizung und Warmwasser</h3>
+  <details class="klapp panel">
+    <summary><h3>Heizung und Warmwasser</h3></summary>
     <p class="muted">Der Mietvertrag legt die Verteilung für das ganze Jahr fest. Der Wert gilt für alle Monate, auch rückwirkend, und wirkt auf Dashboard, Verlauf und Abrechnung.</p>
     <div class="field">
       <label id="gewichtung-titel">Heizung/Warmwasser-Gewichtung (Wärmeverbrauch / Wohnungsgröße)</label>
@@ -49,10 +52,10 @@
         {{end}}
       </div>
     </div>
-  </div>
+  </details>
 
-  <div class="panel">
-    <h3>Jahresabrechnung</h3>
+  <details class="klapp panel">
+    <summary><h3>Jahresabrechnung</h3></summary>
     <p class="muted">Gilt für alle Monate und Jahre. Dashboard und Verlauf zeigen weiterhin alle Positionen.</p>
     <div class="field">
       <label><input type="checkbox" name="strom_weiterberechnen" value="1" {{if .Haus.StromWeiterberechnen}}checked{{end}} {{if not .Vermieter}}disabled{{end}}> Stromverbrauch weiterberechnen (ohne Wallbox)</label>
@@ -75,11 +78,11 @@
         {{end}}
       </tbody>
     </table>
-  </div>
+  </details>
 
   {{if .Vermieter}}
-  <div class="panel" id="berechtigungen">
-    <h3>Berechtigungen</h3>
+  <details class="klapp panel" id="berechtigungen">
+    <summary><h3>Berechtigungen</h3></summary>
     <p class="muted">Was Nicht angemeldete und die Mieter:innen sehen und tun dürfen. Bei den Wohnungen entscheidet, ob eine Mieter:in ihre eigene oder eine fremde Wohnung betrachtet. Miete, Sonderkosten und Einmalzahlung sehen Mieter:innen höchstens für die eigene Wohnung. Die Vermieter:innen dürfen immer alles.</p>
     <input type="hidden" name="berechtigung_zelle" value="nicht_angemeldet">
     <input type="hidden" name="berechtigung_zelle" value="angemeldet_eigene">
@@ -111,30 +114,30 @@
       </tbody>
     </table>
     <p class="muted klein">Nur die Vermieter:innen dürfen: Fixkosten erfassen und ändern, Abrechnung, personenbezogene Stammdaten, Stammdaten und Berechtigungen ändern, Ablesungen bearbeiten und löschen, CSV-Export und -Import.</p>
-  </div>
+  </details>
 
-  <div class="btn-row">
+  <div class="btn-row speichern-leiste">
     <button type="submit" class="primary dirty-save" disabled>Speichern</button>
   </div>
   {{end}}
 </form>
 
 {{if .Vermieter}}
-<div class="panel" id="reihenfolge" style="margin-top:1rem">
-  <h3>Reihenfolge der Kostenpositionen</h3>
+<details class="klapp panel" id="reihenfolge" style="margin-top:1rem">
+  <summary><h3>Reihenfolge der Kostenpositionen</h3></summary>
   <p class="muted">Gilt für Fixkosteneingabe, Fixkosten-Anzeige und Abrechnung. Ungespeicherte Änderungen im Formular oben gehen beim Verschieben verloren.</p>
   {{range $i, $kp := .Kostenpositionen}}
   <div class="reihenfolge-zeile">
     <span class="reihenfolge-nr">{{inc $i}}</span>
     <span class="reihenfolge-label">{{$kp.Label}}</span>
-    <form class="reihenfolge-aktionen" method="post" action="{{$.Base}}/stammdaten/sortierung">
+    <form class="reihenfolge-aktionen" method="post" action="{{$.Base}}/stammdaten/sortierung" data-bestaetigen-titel="Ungespeicherte Änderungen" data-bestaetigen-knopf="Trotzdem verschieben">
       <input type="hidden" name="id" value="{{$kp.ID}}">
       <button class="icon-btn" type="submit" name="richtung" value="hoch" aria-label="{{$kp.Label}} nach oben" title="Nach oben" {{if eq $i 0}}disabled{{end}}>{{template "pfeil-hoch"}}</button>
       <button class="icon-btn" type="submit" name="richtung" value="runter" aria-label="{{$kp.Label}} nach unten" title="Nach unten" {{if eq $i $.LetzterIndex}}disabled{{end}}>{{template "pfeil-runter"}}</button>
     </form>
   </div>
   {{end}}
-</div>
+</details>
 {{end}}
 
 <script>
@@ -145,12 +148,33 @@
       if (field) { field.hidden = sel.value !== "vermietet"; }
     });
   });
+  // A field that differs from the page as the server sent it, as after the
+  // browser restores typed values (it fires no input event then).
+  function geaendert(form) {
+    return Array.from(form.elements).some(function (e) {
+      if (e.type === "checkbox" || e.type === "radio") return e.checked !== e.defaultChecked;
+      if (e.options) return e.selectedIndex !== Math.max(0, Array.from(e.options).findIndex(function (o) { return o.defaultSelected; }));
+      return e.defaultValue !== undefined && e.value !== e.defaultValue;
+    });
+  }
   document.querySelectorAll(".dirty-form").forEach(function (form) {
     var save = form.querySelector(".dirty-save");
-    ["input", "change"].forEach(function (ev) {
-      form.addEventListener(ev, function () { save.disabled = false; });
-    });
+    function merke() {
+      save.disabled = false;
+      // Moving reloads the page and drops what is unsaved, so it asks first (#604).
+      document.querySelectorAll(".reihenfolge-aktionen").forEach(function (f) {
+        f.setAttribute("data-bestaetigen", "Die ungespeicherten Änderungen im Formular gehen beim Verschieben verloren.");
+      });
+    }
+    ["input", "change"].forEach(function (ev) { form.addEventListener(ev, merke); });
+    window.addEventListener("pageshow", function () { if (geaendert(form)) merke(); });
   });
+  // After a move the page comes back with #reihenfolge: that section stays open.
+  var reihenfolge = document.getElementById("reihenfolge");
+  if (reihenfolge && location.hash === "#reihenfolge") {
+    reihenfolge.open = true;
+    reihenfolge.scrollIntoView();
+  }
 </script>
 </div>
 {{end}}

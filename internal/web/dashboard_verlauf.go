@@ -316,6 +316,36 @@ func (s *dashboardVerlaufSpalte) ohneEinmalzahlung() {
 	}
 }
 
+// verlaufJahr is one year of a Monatsverlauf as the Dashboard collapses it:
+// the year-summary row and the months it sums up.
+type verlaufJahr[E any] struct {
+	Zeile  E
+	Monate []E
+}
+
+// nachJahren splits the rows after each year-summary row, which follows its
+// months (mitJahreszeilen).
+func nachJahren[E any](eintraege []E, istZeile func(E) bool) (out []verlaufJahr[E]) {
+	start := 0
+	for i, e := range eintraege {
+		if istZeile(e) {
+			out = append(out, verlaufJahr[E]{Zeile: e, Monate: eintraege[start:i]})
+			start = i + 1
+		}
+	}
+	return out
+}
+
+// Jahre groups the rows by year for the template.
+func (s dashboardVerlaufSpalte) Jahre() []verlaufJahr[dashboardVerlaufEintrag] {
+	return nachJahren(s.Eintraege, func(e dashboardVerlaufEintrag) bool { return e.Jahreszeile != nil })
+}
+
+// Jahre groups the rows by year for the template.
+func (s dashboardSimpleSpalte) Jahre() []verlaufJahr[dashboardSimpleEintrag] {
+	return nachJahren(s.Eintraege, func(e dashboardSimpleEintrag) bool { return e.Jahreszeile != nil })
+}
+
 // jahresGruppe is a contiguous, newest-first run of one calendar year
 // within a newest-first sorted list.
 type jahresGruppe[T any] struct {
