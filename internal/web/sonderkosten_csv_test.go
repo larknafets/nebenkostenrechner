@@ -24,10 +24,10 @@ func TestSonderkostenExport_AlleEintraegeNachMonat(t *testing.T) {
 	lines := strings.Split(strings.TrimSpace(strings.TrimPrefix(w.Body.String(), "\uFEFF")), "\n")
 	want := []string{
 		"monat;betreff;beschreibung;art;firma;rechnungsnummer;betrag;objekt;umlegbar;logik;rechnungsdatum;bezahlt_am;steuer",
-		"2025-03-01;Wasserhahn;;Reparatur;Sanitär Lehmann;;184,3;Wohnung 1;0;;;;nach Objekt",
-		"2026-09-01;Spülmaschine;;Neuanschaffung;Elektro Schmitt;;649;Wohnung 2;1;;;;nach Objekt",
-		"2026-10-01;Heizungspumpe;Pumpe Heizkreis 2;Reparatur;Meier GmbH;RE-412;1000;Haus;1;wohneinheit;2026-10-05;;nach Objekt",
-		"2026-10-01;Rauchmelder;;Wartung;Brandschutz Nord;;96;Haus;0;;;;nach Objekt",
+		"2025-03-01;Wasserhahn;;Reparatur;Sanitär Lehmann;;184,3;Wohnung 1;0;;;;Nicht abziehbar",
+		"2026-09-01;Spülmaschine;;Neuanschaffung;Elektro Schmitt;;649;Wohnung 2;1;;;;Nicht abziehbar",
+		"2026-10-01;Heizungspumpe;Pumpe Heizkreis 2;Reparatur;Meier GmbH;RE-412;1000;Ganzes Haus;1;wohneinheit;2026-10-05;;Nicht abziehbar",
+		"2026-10-01;Rauchmelder;;Wartung;Brandschutz Nord;;96;Ganzes Haus;0;;;;Nicht abziehbar",
 	}
 	if len(lines) != len(want) {
 		t.Fatalf("%d Zeilen, want %d:\n%s", len(lines), len(want), w.Body.String())

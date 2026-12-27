@@ -69,8 +69,8 @@ func TestOpen_Schema11BekommtSteuerVorgaben(t *testing.T) {
 		if err := db.QueryRow(`SELECT steuer, bezahlt_am FROM sonderkosten`).Scan(&steuer, &bezahlt); err != nil {
 			t.Fatalf("Lauf %d: sonderkosten: %v", lauf, err)
 		}
-		if steuer != "objekt" || bezahlt != "" {
-			t.Errorf("Lauf %d: sonderkosten steuer=%q bezahlt_am=%q, want objekt und leer", lauf, steuer, bezahlt)
+		if steuer != "nicht_abziehbar" || bezahlt != "" {
+			t.Errorf("Lauf %d: sonderkosten steuer=%q bezahlt_am=%q, want nicht_abziehbar und leer", lauf, steuer, bezahlt)
 		}
 		if v := userVersion(t, db); v != schemaVersion {
 			t.Errorf("Lauf %d: user_version = %d, want %d", lauf, v, schemaVersion)

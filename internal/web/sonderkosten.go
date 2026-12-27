@@ -141,6 +141,25 @@ func sonderkostenObjekteFuer(ok func(objekt string) bool) []store.Auswahl {
 	return out
 }
 
+// sonderkostenMitStatus returns liste with "(vermietet)" or "(Eigennutzung)"
+// behind each Wohnung, for the dropdowns of the form.
+func sonderkostenMitStatus(liste []store.Auswahl, apartments []store.Apartment) []store.Auswahl {
+	out := slices.Clone(liste)
+	for i := range out {
+		id, ok := sonderkostenWohnung(out[i].Wert)
+		for _, a := range apartments {
+			switch {
+			case !ok || a.ID != id:
+			case a.Vermietet():
+				out[i].Label += " (vermietet)"
+			default:
+				out[i].Label += " (Eigennutzung)"
+			}
+		}
+	}
+	return out
+}
+
 // sonderkostenSichtbareAus returns the entries of alle that z may see.
 func sonderkostenSichtbareAus(z Zugriff, alle []store.Sonderkosten) []store.Sonderkosten {
 	return slices.DeleteFunc(slices.Clone(alle), func(s store.Sonderkosten) bool {
@@ -153,16 +172,12 @@ func sonderkostenSichtbareAus(z Zugriff, alle []store.Sonderkosten) []store.Sond
 // the value of bisher. Anybody else's new entry is "nicht abziehbar" and has no
 // date. bisher is nil for a new entry.
 func sonderkostenSteuerAusForm(s *store.Sonderkosten, f url.Values, vermieter bool, bisher *store.Sonderkosten) {
-	if !vermieter {
-		s.BezahltAm, s.Steuer = "", store.SonderkostenSteuerNichtAbziehbar
-		if bisher != nil {
-			s.BezahltAm, s.Steuer = bisher.BezahltAm, bisher.Steuer
-		}
-		return
-	}
-	s.Steuer = store.SonderkostenSteuerObjekt
+	s.BezahltAm, s.Steuer = "", store.SonderkostenSteuerNichtAbziehbar
 	if bisher != nil {
 		s.BezahltAm, s.Steuer = bisher.BezahltAm, bisher.Steuer
+	}
+	if !vermieter {
+		return
 	}
 	if f.Has("bezahlt_am") {
 		s.BezahltAm = strings.TrimSpace(f.Get("bezahlt_am"))
@@ -341,6 +356,19 @@ func handleSonderkostenListe(z *Zugang) http.HandlerFunc {
 		filter := sonderkostenFilterAus(r.URL.Query().Get("jahr"), r.URL.Query().Get("art"), r.URL.Query().Get("objekt"), jahre, heute.Year())
 		liste := baueSonderkostenListe(alle, fixMonate, filter)
 
+		apartments, err := store.Apartments(dbFromContext(r.Context()))
+		if err != nil {
+			http.Error(w, "sonderkosten: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+		objekte := sonderkostenMitStatus(store.SonderkostenObjekte, apartments)
+		steuern := sonderkostenMitStatus(store.SonderkostenSteuerOptionen, apartments)
+		for _, m := range liste.Monate {
+			for i := range m.Karten {
+				m.Karten[i].Maske.Objekte, m.Karten[i].Maske.Steuern = objekte, steuern
+			}
+		}
+
 		data := struct {
 			navData
 			Aktuell string
@@ -365,7 +393,8 @@ func handleSonderkostenListe(z *Zugang) http.HandlerFunc {
 			NeuMonat: heute.Format("2006-01"), FixMonate: fixMonate,
 			NeuMaske: neueMaske("sk", store.Sonderkosten{Art: store.ArtReparatur, Objekt: store.ObjektHaus}, heute.Format("2006-01"), ""),
 		}
-		data.NeuMaske.Objekte = sk.ErfassbareObjekte
+		data.NeuMaske.Objekte = sonderkostenMitStatus(sk.ErfassbareObjekte, apartments)
+		data.NeuMaske.Steuern = steuern
 		data.NeuMaske.Steuerfelder = zg.Vermieter
 		if err := sonderkostenTemplate.ExecuteTemplate(w, "layout", data); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)

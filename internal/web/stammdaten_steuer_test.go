@@ -28,7 +28,7 @@ func steuerWerte(t *testing.T, db *sql.DB) map[int64]string {
 func TestStammdaten_TabelleKostenpositionenFuerVermieter(t *testing.T) {
 	mux, _ := rechteMux(t)
 	body := stammdatenSeite(t, mux, loginCookies(t, mux, "vermieter", "geheim"))
-	for _, want := range []string{"Kostenpositionen", "In der Abrechnung", "Für die Steuer", `name="umlagefaehig_1"`, `name="steuer_1"`, "nach Wohnfläche", "wie in der Abrechnung", "nicht abziehbar"} {
+	for _, want := range []string{"Kostenpositionen", "In der Abrechnung", "Für die Steuer", `name="umlagefaehig_1"`, `name="steuer_1"`, "Nach Wohnfläche", "Wie in der Abrechnung", "Nicht abziehbar"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("%q fehlt auf den Stammdaten der Vermieter:in", want)
 		}
@@ -51,7 +51,7 @@ func TestStammdaten_SteuerauswahlNurFuerVermieterSichtbar(t *testing.T) {
 		if !strings.Contains(body, "In der Abrechnung") {
 			t.Errorf("%s: Spalte „In der Abrechnung“ fehlt", name)
 		}
-		for _, verboten := range []string{"Für die Steuer", "steuer_", "nicht abziehbar", "nicht_abziehbar", "nach Wohnfläche"} {
+		for _, verboten := range []string{"Für die Steuer", "steuer_", "Nicht abziehbar", "nicht_abziehbar", "Nach Wohnfläche"} {
 			if strings.Contains(body, verboten) {
 				t.Errorf("%s: %q steht im Quelltext der Stammdaten", name, verboten)
 			}

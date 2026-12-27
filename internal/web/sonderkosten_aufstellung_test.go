@@ -83,7 +83,7 @@ func TestSonderkosten_AufstellungObjektfilterBehaeltSpalten(t *testing.T) {
 	mux, _ := sonderkostenMux(t, beispielSonderkosten...)
 	c := loginCookies(t, mux, "vermieter", "geheim")
 	a := aufstellung(getMitCookies(t, mux, "/sonderkosten?jahr=alle&objekt=wohnung2", c).Body.String())
-	for _, want := range []string{">Haus<", ">Wohnung 1<", ">Wohnung 2<", ">Zwischensumme<", "0,00", "649,00", "Neuanschaffung"} {
+	for _, want := range []string{">Ganzes Haus<", ">Wohnung 1<", ">Wohnung 2<", ">Zwischensumme<", "0,00", "649,00", "Neuanschaffung"} {
 		if !strings.Contains(a, want) {
 			t.Errorf("Aufstellung enthält %q nicht: %s", want, a)
 		}

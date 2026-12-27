@@ -31,16 +31,16 @@ func letzterEintrag(t *testing.T, db *sql.DB) store.Sonderkosten {
 func TestSonderkostenSteuer_VermieterSpeichertUndAendertBeides(t *testing.T) {
 	mux, db := sonderkostenMux(t)
 	c := loginCookies(t, mux, "vermieter", "geheim")
-	f := steuerForm(url.Values{"bezahlt_am": {"2026-11-03"}, "steuer": {"mietwohnung"}})
+	f := steuerForm(url.Values{"bezahlt_am": {"2026-11-03"}, "steuer": {"wohnung2"}})
 	if w := postSonderkosten(t, mux, c, f); w.Code != http.StatusFound {
 		t.Fatalf("status %d: %s", w.Code, w.Body)
 	}
 	s := letzterEintrag(t, db)
-	if s.BezahltAm != "2026-11-03" || s.Steuer != "mietwohnung" {
+	if s.BezahltAm != "2026-11-03" || s.Steuer != "wohnung2" {
 		t.Errorf("gespeichert: bezahlt_am=%q steuer=%q", s.BezahltAm, s.Steuer)
 	}
 	body := getMitCookies(t, mux, "/sonderkosten", c).Body.String()
-	for _, want := range []string{`name="bezahlt_am"`, `value="2026-11-03"`, `name="steuer"`, "ganzes Haus", "nur Mietwohnung", "nicht abziehbar", "nach Objekt", `value="mietwohnung" selected`} {
+	for _, want := range []string{`name="bezahlt_am"`, `value="2026-11-03"`, `name="steuer"`, "Ganzes Haus", "Nicht abziehbar", "Wohnung 1 (Eigennutzung)", "Wohnung 2 (vermietet)", `value="wohnung2" selected`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("%q fehlt in der Liste der Vermieter:in", want)
 		}
@@ -69,15 +69,15 @@ func TestSonderkostenSteuer_UngueltigeWerteGeben400(t *testing.T) {
 }
 
 // Without the fields in the form the Vermieter's entry gets the default
-// "nach Objekt" and no date.
+// "Nicht abziehbar" and no date.
 func TestSonderkostenSteuer_VermieterOhneFelderBekommtVorgabe(t *testing.T) {
 	mux, db := sonderkostenMux(t)
 	c := loginCookies(t, mux, "vermieter", "geheim")
 	if w := postSonderkosten(t, mux, c, gueltigesSonderkostenForm()); w.Code != http.StatusFound {
 		t.Fatalf("status %d", w.Code)
 	}
-	if s := letzterEintrag(t, db); s.BezahltAm != "" || s.Steuer != "objekt" {
-		t.Errorf("bezahlt_am=%q steuer=%q, want leer und objekt", s.BezahltAm, s.Steuer)
+	if s := letzterEintrag(t, db); s.BezahltAm != "" || s.Steuer != "nicht_abziehbar" {
+		t.Errorf("bezahlt_am=%q steuer=%q, want leer und nicht_abziehbar", s.BezahltAm, s.Steuer)
 	}
 }
 
@@ -88,18 +88,18 @@ func TestSonderkostenSteuer_NurVermieterSiehtDieFelder(t *testing.T) {
 		if !strings.Contains(body, "Rechnungsdatum") {
 			t.Fatalf("%s: Maske fehlt, Test sagt nichts", wer)
 		}
-		for _, verboten := range []string{"bezahlt am", "bezahlt_am", "Für die Steuer", `name="steuer"`, "nicht_abziehbar", "nicht abziehbar", "nur Mietwohnung", "ganzes Haus", "nach Objekt"} {
+		for _, verboten := range []string{"bezahlt am", "Bezahlt am", "bezahlt_am", "Für die Steuer", `name="steuer"`, "nicht_abziehbar", "Nicht abziehbar"} {
 			if strings.Contains(body, verboten) {
 				t.Errorf("%s: %q steht im Quelltext", wer, verboten)
 			}
 		}
 	}
-	if body := getMitCookies(t, mux, "/sonderkosten?jahr=alle", c["vermieter"]).Body.String(); !strings.Contains(body, "Für die Steuer") || !strings.Contains(body, "bezahlt am") {
+	if body := getMitCookies(t, mux, "/sonderkosten?jahr=alle", c["vermieter"]).Body.String(); !strings.Contains(body, "Für die Steuer") || !strings.Contains(body, "Bezahlt am") {
 		t.Error("Vermieter:in sieht die Felder nicht")
 	}
 }
 
-// Anybody else's entry is "nicht abziehbar", whatever the form sent; only the
+// Anybody else's entry is "Nicht abziehbar", whatever the form sent; only the
 // Vermieter makes it deductible.
 func TestSonderkostenSteuer_FremderEintragIstNichtAbziehbar(t *testing.T) {
 	mux, db := sonderkostenMux(t)
@@ -146,7 +146,7 @@ func TestSonderkostenSteuer_FehlendeFelderLassenWerteStehen(t *testing.T) {
 
 func TestSonderkostenSteuer_CsvRundlauf(t *testing.T) {
 	mux, db := sonderkostenMux(t,
-		store.Sonderkosten{Monat: "2026-03-01", Betreff: "A", Art: store.ArtWartung, Betrag: 10, Objekt: store.ObjektHaus, BezahltAm: "2025-12-30", Steuer: "mietwohnung"},
+		store.Sonderkosten{Monat: "2026-03-01", Betreff: "A", Art: store.ArtWartung, Betrag: 10, Objekt: store.ObjektHaus, BezahltAm: "2025-12-30", Steuer: "wohnung2"},
 		store.Sonderkosten{Monat: "2026-04-01", Betreff: "B", Art: store.ArtWartung, Betrag: 20, Objekt: store.ObjektHaus, Steuer: "nicht_abziehbar"},
 		store.Sonderkosten{Monat: "2026-05-01", Betreff: "C", Art: store.ArtWartung, Betrag: 30, Objekt: store.ObjektHaus},
 	)
@@ -156,7 +156,7 @@ func TestSonderkostenSteuer_CsvRundlauf(t *testing.T) {
 	if !strings.HasSuffix(strings.TrimSpace(lines[0]), ";rechnungsdatum;bezahlt_am;steuer") {
 		t.Errorf("Kopfzeile = %q", lines[0])
 	}
-	for i, want := range []string{";;2025-12-30;nur Mietwohnung", ";;;nicht abziehbar", ";;;nach Objekt"} {
+	for i, want := range []string{";;2025-12-30;Wohnung 2", ";;;Nicht abziehbar", ";;;Nicht abziehbar"} {
 		if !strings.HasSuffix(strings.TrimSpace(lines[i+1]), want) {
 			t.Errorf("Zeile %d = %q, want Ende %q", i+1, lines[i+1], want)
 		}
@@ -192,14 +192,14 @@ func TestSonderkostenSteuer_ImportOhneSpaltenUndUnbekannterWert(t *testing.T) {
 	if w := postSonderkostenImport(t, mux, c, skKopf+"\n"+zeile+"\n"); w.Code != http.StatusFound {
 		t.Fatalf("status %d: %s", w.Code, w.Body)
 	}
-	if g := alle(); len(g) != 1 || g[0].Steuer != "objekt" || g[0].BezahltAm != "" {
+	if g := alle(); len(g) != 1 || g[0].Steuer != "nicht_abziehbar" || g[0].BezahltAm != "" {
 		t.Errorf("ohne Spalten: %+v", g)
 	}
 	for name, kopf := range map[string]string{"steuer": ";rechnungsdatum;bezahlt_am;steuer", "datum": ";rechnungsdatum;bezahlt_am;steuer"} {
 		mux, c, alle := skImportMux(t)
 		z := zeile + ";;;quatsch"
 		if name == "datum" {
-			z = zeile + ";;30.08.2026;nach Objekt"
+			z = zeile + ";;30.08.2026;Nicht abziehbar"
 		}
 		w := postSonderkostenImport(t, mux, c, skKopf+kopf+"\n"+z+"\n")
 		if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "Zeile 2") {

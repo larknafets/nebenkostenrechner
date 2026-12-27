@@ -67,7 +67,7 @@ func TestBerechne_Monatshinweise(t *testing.T) {
 
 func TestFesteHinweise(t *testing.T) {
 	alle := strings.Join(FesteHinweise, "\n")
-	for _, want := range []string{"Zählerständen", "Abschreibung", "Schuldzinsen", "Zuschüsse", "nicht abziehbar", "Steuerberatung"} {
+	for _, want := range []string{"Zählerständen", "Abschreibung", "Schuldzinsen", "Zuschüsse", "Nicht abziehbar", "Steuerberatung"} {
 		if !strings.Contains(alle, want) {
 			t.Errorf("FesteHinweise enthält %q nicht: %q", want, alle)
 		}

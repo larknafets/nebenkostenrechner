@@ -37,39 +37,28 @@ type ReparaturBlock struct {
 // "nicht abziehbar" (entries of a Mieter:in are stored so).
 const GrundSonderkostenNichtAbziehbar = "Sonderkosten: für die Steuer nicht abziehbar"
 
-// nichtAbziehbar reports whether an entry is left out of the deduction:
-// set to "nicht abziehbar", or "nach Objekt" for a Wohnung that is no
-// Mietwohnung of the year.
+// nichtAbziehbar reports whether an entry is left out of the deduction: it is
+// neither set to "Ganzes Haus" nor to a Mietwohnung of the year.
 func nichtAbziehbar(s store.Sonderkosten, mieten map[int64]bool) bool {
 	switch s.Steuer {
-	case store.SonderkostenSteuerNichtAbziehbar:
-		return true
-	case store.SonderkostenSteuerObjekt:
-		switch s.Objekt {
-		case store.ObjektWohnung1:
-			return !mieten[1]
-		case store.ObjektWohnung2:
-			return !mieten[2]
-		}
+	case store.ObjektHaus:
+		return false
+	case store.ObjektWohnung1:
+		return !mieten[1]
+	case store.ObjektWohnung2:
+		return !mieten[2]
 	}
-	return false
+	return true
 }
 
-// sonderkostenAnteil is the deductible share (0 to 1) of an entry that is
-// not nichtAbziehbar: "nur Mietwohnung" all of it, "nach Objekt" all of it
-// for a Wohnung (which is a Mietwohnung then), else the Anteil of the
-// Mietwohnungen of the year (also "ganzes Haus").
+// sonderkostenAnteil is the deductible share (0 to 1) of an entry that is not
+// nichtAbziehbar: all of it for a Mietwohnung, for "Ganzes Haus" the Anteil of
+// the Mietwohnungen of the year.
 func sonderkostenAnteil(s store.Sonderkosten, u *Uebersicht) float64 {
-	switch s.Steuer {
-	case store.SonderkostenSteuerMietwohnung:
-		return 1
-	case store.SonderkostenSteuerHaus:
+	if s.Steuer == store.ObjektHaus {
 		return u.Kopf.Anteil
 	}
-	if s.Objekt == store.ObjektWohnung1 || s.Objekt == store.ObjektWohnung2 {
-		return 1
-	}
-	return u.Kopf.Anteil
+	return 1
 }
 
 // sonderkosten fills Reparaturen, the umlegbare rows of Umgelegt and the

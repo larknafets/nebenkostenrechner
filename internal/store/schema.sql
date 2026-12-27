@@ -137,7 +137,7 @@ CREATE TABLE IF NOT EXISTS sonderkosten (
     rechnungsnummer TEXT NOT NULL DEFAULT '',
     rechnungsdatum  TEXT NOT NULL DEFAULT '',
     bezahlt_am      TEXT NOT NULL DEFAULT '',
-    steuer          TEXT NOT NULL DEFAULT 'objekt',
+    steuer          TEXT NOT NULL DEFAULT 'nicht_abziehbar',
     betrag          REAL NOT NULL CHECK (betrag > 0),
     objekt          TEXT NOT NULL CHECK (objekt IN ('haus', 'wohnung1', 'wohnung2')),
     umlegbar        INTEGER NOT NULL CHECK (umlegbar IN (0, 1)),

@@ -224,8 +224,8 @@ func TestSteuerUebersicht_NurVermieter(t *testing.T) {
 }
 
 // #596: Wohnung 2 is rented August to December 2025 (5 months, Anteil 40 %).
-// The Kostenpositionen keep their Vorgaben (Grundsteuer "nach Wohnfläche",
-// Wartungskosten PV-Anlage "nicht abziehbar"); Grundsteuer is set to 600 EUR
+// The Kostenpositionen keep their Vorgaben (Grundsteuer "Nach Wohnfläche",
+// Wartungskosten PV-Anlage "Nicht abziehbar"); Grundsteuer is set to 600 EUR
 // per year: 5 x 50 x 40 % = 100,00 from a total of 250,00.
 func TestSteuerUebersicht_LaufendeKosten(t *testing.T) {
 	db := steuerDB(t)

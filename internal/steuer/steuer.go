@@ -167,7 +167,7 @@ type MonatsHinweis struct {
 var FesteHinweise = []string{
 	"Der Verbrauch ist aus den Zählerständen errechnet.",
 	"Nicht enthalten sind Abschreibung, Schuldzinsen, Finanzierungskosten und Verwaltungskosten.",
-	"Reparaturen stehen voll im Zahlungsjahr. Verteilung, Abschreibung und Zuschüsse sind nicht berücksichtigt: Geförderte Rechnungen auf \"nicht abziehbar\" setzen und selbst rechnen.",
+	"Reparaturen stehen voll im Zahlungsjahr. Verteilung, Abschreibung und Zuschüsse sind nicht berücksichtigt: Geförderte Rechnungen auf \"Nicht abziehbar\" setzen und selbst rechnen.",
 	"Die Übersicht ist keine Steuerberatung.",
 	"Die Übersicht ist eine Arbeitshilfe zum Abtippen, kein ausgefülltes Formular.",
 }
