@@ -68,9 +68,6 @@ Keep every section, an empty one included. Do not change the headings.
 - Handy, Monatsübersicht: „Jahr 2025“ bleibt in der Jahreszeile in einer Zeile (#602).
 - Handy, Fixkosteneingabe: Jede Kostenposition beginnt mit einer Trennlinie und ihrem Namen als Überschrift (#602).
 - Handy, Ablesung erfassen: Die drei Schritt-Knöpfe stehen in einer Zeile (#602).
-- Stammdaten: Die Zwischenüberschriften der Berechtigungen sind als Überschriften erkennbar (#602).
-- Dashboard: Die Zeile „Sonderkosten“ der Jahreskarte ist wie die anderen Werte der Karte gestaltet (#602).
-
 ## Wartung
 
 - Beim ersten Start entfernt die App die Datenbankspalte für „Wallbox weiterberechnen“. War das Häkchen aus und nur Wohnung 2 vermietet, setzt sie vorher „Wallboxen vollständig Wohnung 1“ in allen Fixkosteneingaben (#567).
