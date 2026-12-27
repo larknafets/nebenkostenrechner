@@ -421,6 +421,9 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .dash-kompakt { padding: .8rem 1rem; }
   .dash-kompakt .stat-value { font-size: 1.2rem; }
   .wohnung-auswahl { flex-wrap: wrap; }
+  /* Narrow beside its button, on a phone wide enough for month and date. */
+  .ablesung-auswahl { max-width: 220px; }
+  @media (max-width: 480px) { .ablesung-auswahl { flex: 1 0 100%; max-width: none; } }
   /* Timeline on a phone: label only every third month and the selected one, all dots stay tappable. */
   @media (max-width: 480px) {
     .zeit .zeit-p b { display: none; }
