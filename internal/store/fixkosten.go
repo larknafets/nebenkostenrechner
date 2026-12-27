@@ -65,9 +65,9 @@ const (
 
 // SteuerOptionen lists the Steuerauswahl values in display order.
 var SteuerOptionen = []Auswahl{
-	{Wert: SteuerWohnflaeche, Label: "nach Wohnfläche"},
-	{Wert: SteuerAbrechnung, Label: "wie in der Abrechnung"},
-	{Wert: SteuerNichtAbziehbar, Label: "nicht abziehbar"},
+	{Wert: SteuerWohnflaeche, Label: "Nach Wohnfläche"},
+	{Wert: SteuerAbrechnung, Label: "Wie in der Abrechnung"},
+	{Wert: SteuerNichtAbziehbar, Label: "Nicht abziehbar"},
 }
 
 // ValidSteuer reports whether s is one of SteuerOptionen.

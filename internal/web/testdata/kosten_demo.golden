@@ -14804,7 +14804,7 @@ Dashboard:
           Umlegbar: true
           Logik: ""
           BezahltAm: ""
-          Steuer: "objekt"
+          Steuer: "wohnung1"
       [1]:
         Monat: "2026-09-01"
         Logik: "wohneinheit"
@@ -14823,7 +14823,7 @@ Dashboard:
           Umlegbar: true
           Logik: "wohneinheit"
           BezahltAm: ""
-          Steuer: "objekt"
+          Steuer: "haus"
       [2]:
         Monat: "2026-09-01"
         Logik: "qm"
@@ -14842,7 +14842,7 @@ Dashboard:
           Umlegbar: true
           Logik: "qm"
           BezahltAm: ""
-          Steuer: "objekt"
+          Steuer: "haus"
     2: [2]
       [0]:
         Monat: "2026-09-01"
@@ -14862,7 +14862,7 @@ Dashboard:
           Umlegbar: true
           Logik: "wohneinheit"
           BezahltAm: ""
-          Steuer: "objekt"
+          Steuer: "haus"
       [1]:
         Monat: "2026-09-01"
         Logik: "qm"
@@ -14881,7 +14881,7 @@ Dashboard:
           Umlegbar: true
           Logik: "qm"
           BezahltAm: ""
-          Steuer: "objekt"
+          Steuer: "haus"
   sonderkostenAlle: [4]
     [0]:
       ID: 4
@@ -14897,7 +14897,7 @@ Dashboard:
       Umlegbar: true
       Logik: ""
       BezahltAm: ""
-      Steuer: "objekt"
+      Steuer: "wohnung1"
     [1]:
       ID: 3
       Monat: "2026-08-01"
@@ -14912,7 +14912,7 @@ Dashboard:
       Umlegbar: false
       Logik: ""
       BezahltAm: ""
-      Steuer: "objekt"
+      Steuer: "wohnung2"
     [2]:
       ID: 1
       Monat: "2026-09-01"
@@ -14927,7 +14927,7 @@ Dashboard:
       Umlegbar: true
       Logik: "wohneinheit"
       BezahltAm: ""
-      Steuer: "objekt"
+      Steuer: "haus"
     [3]:
       ID: 2
       Monat: "2026-09-01"
@@ -14942,7 +14942,7 @@ Dashboard:
       Umlegbar: true
       Logik: "qm"
       BezahltAm: ""
-      Steuer: "objekt"
+      Steuer: "haus"
   Jahr: 2026
   Monate: [39]
     [0]: "2026-10-01"

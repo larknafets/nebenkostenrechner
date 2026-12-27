@@ -49,6 +49,9 @@ func sonderkostenObjektLabel(key string) string {
 }
 
 func sonderkostenObjektSchluessel(label string) (string, bool) {
+	if label == "Haus" { // exported up to v0.27.0
+		return store.ObjektHaus, true
+	}
 	return auswahlSchluessel(store.SonderkostenObjekte, label)
 }
 

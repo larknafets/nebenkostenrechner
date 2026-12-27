@@ -39,7 +39,7 @@ var SonderkostenArten = []Auswahl{
 
 // SonderkostenObjekte lists the Objekte in display order.
 var SonderkostenObjekte = []Auswahl{
-	{ObjektHaus, "Haus"},
+	{ObjektHaus, "Ganzes Haus"},
 	{ObjektWohnung1, "Wohnung 1"},
 	{ObjektWohnung2, "Wohnung 2"},
 }
@@ -63,31 +63,22 @@ type Sonderkosten struct {
 	Logik          string
 	// BezahltAm is "YYYY-MM-DD" or empty (#594). It only matters for the Steuerübersicht.
 	BezahltAm string
-	// Steuer is the Auswahl "Für die Steuer", one of SonderkostenSteuer*; empty
-	// counts as SonderkostenSteuerObjekt (#594).
+	// Steuer is the Auswahl "Für die Steuer", one of SonderkostenSteuerOptionen;
+	// empty counts as SonderkostenSteuerNichtAbziehbar (#594).
 	Steuer string
 }
 
-// Auswahl "Für die Steuer" of a Sonderkosten entry (#594).
-const (
-	SonderkostenSteuerObjekt         = "objekt"          // nach Objekt (Vorgabe)
-	SonderkostenSteuerHaus           = "haus"            // ganzes Haus
-	SonderkostenSteuerMietwohnung    = "mietwohnung"     // nur Mietwohnung
-	SonderkostenSteuerNichtAbziehbar = "nicht_abziehbar" // nicht abziehbar
-)
+// SonderkostenSteuerNichtAbziehbar is the Vorgabe of "Für die Steuer" (#594),
+// the other values are the Objekte.
+const SonderkostenSteuerNichtAbziehbar = "nicht_abziehbar"
 
 // SonderkostenSteuerOptionen lists the Auswahl "Für die Steuer" in display order.
-var SonderkostenSteuerOptionen = []Auswahl{
-	{SonderkostenSteuerObjekt, "nach Objekt"},
-	{SonderkostenSteuerHaus, "ganzes Haus"},
-	{SonderkostenSteuerMietwohnung, "nur Mietwohnung"},
-	{SonderkostenSteuerNichtAbziehbar, "nicht abziehbar"},
-}
+var SonderkostenSteuerOptionen = append([]Auswahl{{SonderkostenSteuerNichtAbziehbar, "Nicht abziehbar"}}, SonderkostenObjekte...)
 
-// steuerOderVorgabe returns the stored Steuer, "nach Objekt" for an empty one.
+// steuerOderVorgabe returns the stored Steuer, the Vorgabe for an empty one.
 func (s Sonderkosten) steuerOderVorgabe() string {
 	if s.Steuer == "" {
-		return SonderkostenSteuerObjekt
+		return SonderkostenSteuerNichtAbziehbar
 	}
 	return s.Steuer
 }
@@ -217,7 +208,7 @@ func validiereSonderkosten(s Sonderkosten, hatFixkosteneingabe bool) []string {
 		fehler = append(fehler, "Das Rechnungsdatum ist ungültig.")
 	}
 	if s.BezahltAm != "" && !validDatum(s.BezahltAm) {
-		fehler = append(fehler, "Das Datum „bezahlt am“ ist ungültig.")
+		fehler = append(fehler, "Das Datum „Bezahlt am“ ist ungültig.")
 	}
 	if !slices.ContainsFunc(SonderkostenSteuerOptionen, func(a Auswahl) bool { return a.Wert == s.steuerOderVorgabe() }) {
 		fehler = append(fehler, "Die Auswahl „Für die Steuer“ ist ungültig.")

@@ -11,6 +11,8 @@ Zähler
 │  ├─ Wohnung 2 (strom_wohnung2)            ← Unterzähler, ROHER Verbrauch (vor PV-Abzug)
 │  ├─ Wärmepumpe (strom_waermepumpe)        ← Unterzähler, ROHER Verbrauch (vor PV-Abzug)
 │  ├─ Wallboxen (strom_wallbox)             ← Unterzähler, ROHER Verbrauch (vor PV-Abzug)
+│  │  ├─ Wallbox Wohnung 1                  ← optional, nur zur Kontrolle
+│  │  └─ Wallbox Wohnung 2                  ← optional, bestimmt den Anteil von Wohnung 2
 │  └─ Einspeisung (strom_einspeisung)       ← PV-Überschuss ins Netz
 ├─ Wärme
 │  ├─ Wohnung 1 (waerme_wohnung1)           ← Wärmemengenzähler
@@ -40,14 +42,14 @@ Netzbezug Gesamt (netto)
         ▼
 ┌───────────────────────┐  strom_waermepumpe (roh) ┐
 │ Stufe 2: Wärmepumpe     │                          │
-│ Anteil = min(Rest1, WP-roh)      ← Basis für Heizungskosten (70/30-Split)
+│ Anteil = min(Rest1, WP-roh)      ← Basis für Heizungskosten (Gewichtung, Default 70/30)
 └───────────┬────────────┘                          │
    Rest2 = Rest1 − WP-Anteil          PV-Anteil WP = WP-roh − WP-Anteil
         │
         ▼
 ┌───────────────────────┐  strom_wallbox (roh) ────┐
 │ Stufe 3: Wallboxen      │                          │
-│ Anteil = min(Rest2, Wallbox-roh)   ← rein informativ, keine Wohnungs-Zuteilung
+│ Anteil = min(Rest2, Wallbox-roh)   ← beide Ladepunkte zusammen, Aufteilung siehe unten
 └───────────┬────────────┘                          │
    Rest3 = Rest2 − Wallbox-Anteil    PV-Anteil Wallbox = Wallbox-roh − Wallbox-Anteil
         │
@@ -57,5 +59,11 @@ Netzbezug Gesamt (netto)
 ```
 
 **Kernidee:** Jede Stufe bekommt zuerst ihren vollen eigenen Verbrauch abgerechnet, solange Netzbezug reicht. Reicht er nicht, deckt PV die Lücke (`PV-Anteil`, angezeigt als "nicht dem Netzbezug zugeordnet (PV)", kostet nichts). Was nach allen 3 Stufen an Netzbezug übrig bleibt, geht komplett an Wohnung 1 (als deren Strom-Kostenposition) - dort gibt es keinen eigenen Zähler, also auch keinen sichtbaren PV-Anteil für Wohnung 1 selbst (der steckt bereits unsichtbar im Unterschied zwischen Netzbezug Gesamt und der Summe aller Rohverbräuche).
+
+## Wallboxen je Wohnung
+
+Wallbox 2 bekommt zuerst den Netzstrom der Wallboxen, höchstens so viel, wie ihr Zähler zeigt, Wallbox 1 ist der Rest. Die PV geht deshalb zuerst an Wallbox 1.
+
+Wohnung 2 zahlt Wallbox 2, Wohnung 1 den Rest. Mit dem Häkchen "Wallboxen vollständig Wohnung 1" der Fixkosteneingabe zahlt Wohnung 1 alles. Fehlt der Zählerstand von Wallbox 2 und ist das Häkchen nicht gesetzt, wird der Betrag keiner Wohnung berechnet. Die Formeln stehen in der App auf der Seite "Wie wird gerechnet?".
 
 Siehe `internal/calc/strom.go` für die Implementierung.

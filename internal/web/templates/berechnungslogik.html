@@ -140,6 +140,36 @@ Wohnung 2               : 0 / 100</pre>
 </div>
 
 <div class="panel" style="margin-top:1rem">
+  <h2>Sonderkosten</h2>
+  <p>Eine Rechnung der Seite <a href="{{.Base}}/sonderkosten">Sonderkosten</a> fällt voll in ihren Abrechnungsmonat, sie wird nicht durch 12 geteilt. Nur umlegbare Einträge zählen in Dashboard, Saldo und Jahresabrechnung, alle anderen trägt die Vermieter:in.</p>
+  <pre class="formula">Wohnung 1 oder Wohnung 2 : ganz auf diese Wohnung
+Ganzes Haus              : W1 = Round2(Betrag * Ratio_W1)
+                           W2 = Betrag - W1</pre>
+  <p class="muted">Das Verhältnis folgt der beim Eintrag gewählten Berechnungslogik, wie bei den Fixkosten. "Je Anzahl Personen" braucht die Fixkosteneingabe des Abrechnungsmonats, ohne sie zählt der Eintrag nirgends. Die Jahreskarte zeigt mit dem Recht "Sonderkosten (Jahreskarte)" auch, was die Vermieter:in trägt, bei "Ganzes Haus" je Wohnung die Hälfte.</p>
+</div>
+
+{{if .Vermieter}}
+<div class="panel" style="margin-top:1rem">
+  <h2>Steuerübersicht</h2>
+  <p>Unter <a href="{{.Base}}/abrechnung?art=steuer">Abrechnung</a>, je Jahr: eine Arbeitshilfe zum Abtippen der Anlage V, keine Steuerberatung. Sie ändert nichts an Abrechnung und Saldo.</p>
+  <pre class="formula">Vermieteter Monat = Miete oder Nebenkostenabschlag größer 0 gespeichert
+Anteil            = Wohnfläche der vermieteten Wohnungen / gesamte Wohnfläche
+Einnahmen         = Kaltmiete + Nebenkostenabschläge der vermieteten Monate
+                    + Einmalzahlungen des Jahres</pre>
+  <p>Heizung, Warmwasser, Wasser, Wallbox und weiterberechneter Strom zählen mit dem Betrag der Mietwohnungen in ihren vermieteten Monaten. Bei den Fixkosten entscheidet je Kostenposition "Für die Steuer" in den Stammdaten:</p>
+  <pre class="formula">Nach Wohnfläche       : Monatswert * Anteil des Monats
+Wie in der Abrechnung : was die Mietwohnungen in der Abrechnung tragen
+Nicht abziehbar       : zählt nicht</pre>
+  <p>Bei Sonderkosten entscheidet die Auswahl des Eintrags. Die Berechnungslogik spielt dabei keine Rolle:</p>
+  <pre class="formula">Ganzes Haus           : Betrag * Anteil des Jahres
+Wohnung 1 / Wohnung 2 : ganzer Betrag, wenn die Wohnung im Jahr vermietet ist
+Nicht abziehbar       : zählt nicht (Vorgabe)</pre>
+  <p class="muted">Ist im ganzen Jahr keine Miete erfasst, gelten für die Sonderkosten die Wohnungen mit dem heutigen Status "Vermietung" als vermietet, die Übersicht warnt dann.</p>
+  <p class="muted">Ein Eintrag zählt im Jahr von "Bezahlt am", ohne Datum im Jahr seines Abrechnungsmonats. Abschreibung, Verteilung über mehrere Jahre, Zuschüsse und Schuldzinsen sind nicht enthalten.</p>
+</div>
+{{end}}
+
+<div class="panel" style="margin-top:1rem">
   <h2>Rundung</h2>
   <p>Jede Kostenposition (Strom, Heizung/Warmwasser, Frischwasser, Abwasser, jede Fixkosten-Position) wird einzeln je Wohnung kaufmännisch auf Cent gerundet (0,5 Cent immer aufgerundet), erst nach der vollständigen Berechnung mit float-Genauigkeit. Die angezeigte Gesamtsumme je Wohnung kann dadurch um 1-2 Cent von der rechnerisch exakten Summe abweichen - das ist akzeptiert, es gibt keinen Korrekturmechanismus.</p>
 </div>

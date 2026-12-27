@@ -11,7 +11,7 @@ func TestSonderkosten_AendernUndLoeschen(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	neu := Sonderkosten{ID: id, Monat: "2026-04-01", Betreff: "Zaun", Beschreibung: "neu", Art: ArtNeuanschaffung, Firma: "F", Rechnungsnummer: "R1", Betrag: 55.5, Objekt: ObjektWohnung2, Steuer: SonderkostenSteuerObjekt}
+	neu := Sonderkosten{ID: id, Monat: "2026-04-01", Betreff: "Zaun", Beschreibung: "neu", Art: ArtNeuanschaffung, Firma: "F", Rechnungsnummer: "R1", Betrag: 55.5, Objekt: ObjektWohnung2, Steuer: ObjektHaus}
 	if err := UpdateSonderkosten(db, neu); err != nil {
 		t.Fatalf("UpdateSonderkosten: %v", err)
 	}

@@ -1005,12 +1005,12 @@ func ensureKostenpositionenSteuerColumn(db *sql.DB) error {
 }
 
 // ensureSonderkostenSteuerColumns adds sonderkosten.bezahlt_am (empty) and
-// sonderkosten.steuer ("objekt") to existing Sonderkosten (#593). A fresh
+// sonderkosten.steuer ("nicht_abziehbar") to existing Sonderkosten (#593). A fresh
 // database has them from schema.sql.
 func ensureSonderkostenSteuerColumns(db *sql.DB) error {
 	for _, c := range []struct{ name, stmt string }{
 		{"bezahlt_am", `ALTER TABLE sonderkosten ADD COLUMN bezahlt_am TEXT NOT NULL DEFAULT ''`},
-		{"steuer", `ALTER TABLE sonderkosten ADD COLUMN steuer TEXT NOT NULL DEFAULT 'objekt'`},
+		{"steuer", `ALTER TABLE sonderkosten ADD COLUMN steuer TEXT NOT NULL DEFAULT 'nicht_abziehbar'`},
 	} {
 		da, err := hasColumn(db, "sonderkosten", c.name)
 		if err != nil || da {
