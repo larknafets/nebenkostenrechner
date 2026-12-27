@@ -1,0 +1,334 @@
+package web
+
+import (
+	"database/sql"
+	"fmt"
+	"html"
+	"net/http"
+	"net/url"
+	"reflect"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/larknafets/nebenkostenrechner/internal/store"
+)
+
+// formulare_zuklappen_test.go covers the collapsed sections of the
+// Fixkosten, Sonderkosten and Stammdaten pages (#604).
+
+var (
+	reFeld    = regexp.MustCompile(`(?s)<(input)\b([^>]*)>|<(select)\b([^>]*)>(.*?)</select>|<(textarea)\b([^>]*)>(.*?)</textarea>`)
+	reAttr    = regexp.MustCompile(`([a-zA-Z_-]+)(?:="([^"]*)")?`)
+	reOption  = regexp.MustCompile(`<option\b([^>]*)>`)
+	reTags    = regexp.MustCompile(`<[^>]*>`)
+	reLeer    = regexp.MustCompile(`\s+`)
+	reDetails = regexp.MustCompile(`<details class="([^"]*)"[^>]*>\s*<summary>`)
+)
+
+func attribute(tag string) map[string]string {
+	m := map[string]string{}
+	for _, a := range reAttr.FindAllStringSubmatch(tag, -1) {
+		m[a[1]] = html.UnescapeString(a[2])
+	}
+	return m
+}
+
+// formularWerte is what a browser submits for the rendered form that starts
+// with start, collapsed sections included.
+func formularWerte(t *testing.T, body, start string) url.Values {
+	t.Helper()
+	_, rest, ok := strings.Cut(body, start)
+	if !ok {
+		t.Fatalf("Formular %q fehlt", start)
+	}
+	rest, _, _ = strings.Cut(rest, "</form>")
+	werte := url.Values{}
+	for _, m := range reFeld.FindAllStringSubmatch(rest, -1) {
+		a := attribute(m[2] + m[4] + m[7])
+		if _, aus := a["disabled"]; aus || a["name"] == "" {
+			continue
+		}
+		switch m[1] + m[3] + m[6] {
+		case "input":
+			if _, an := a["checked"]; !an && (a["type"] == "checkbox" || a["type"] == "radio") {
+				continue
+			}
+			werte.Add(a["name"], a["value"])
+		case "textarea":
+			werte.Add(a["name"], html.UnescapeString(m[8]))
+		case "select":
+			var wahl string
+			for i, o := range reOption.FindAllStringSubmatch(m[5], -1) {
+				oa := attribute(o[1])
+				if _, an := oa["selected"]; an || i == 0 {
+					wahl = oa["value"]
+				}
+			}
+			werte.Add(a["name"], wahl)
+		}
+	}
+	return werte
+}
+
+// dbAbzug is every row of every table, so a test sees any change of the data.
+// The rights are left out: saving writes the defaults as rows, so a test
+// compares their effective values.
+func dbAbzug(t *testing.T, db *sql.DB) []string {
+	t.Helper()
+	rows, err := db.Query(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name <> 'berechtigungen'`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var tabellen []string
+	for rows.Next() {
+		var n string
+		if err := rows.Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		tabellen = append(tabellen, n)
+	}
+	if err := rows.Close(); err != nil {
+		t.Fatal(err)
+	}
+	var out []string
+	for _, n := range tabellen {
+		r, err := db.Query(`SELECT * FROM "` + n + `"`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		spalten, err := r.Columns()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for r.Next() {
+			werte := make([]any, len(spalten))
+			ziele := make([]any, len(spalten))
+			for i := range werte {
+				ziele[i] = &werte[i]
+			}
+			if err := r.Scan(ziele...); err != nil {
+				t.Fatal(err)
+			}
+			out = append(out, fmt.Sprint(n, spalten, werte))
+		}
+		if err := r.Close(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+func gleicherAbzug(t *testing.T, vorher, nachher []string) {
+	t.Helper()
+	for _, z := range vorher {
+		if !slices.Contains(nachher, z) {
+			t.Errorf("verschwunden oder geändert: %s", z)
+		}
+	}
+	for _, z := range nachher {
+		if !slices.Contains(vorher, z) {
+			t.Errorf("neu oder geändert: %s", z)
+		}
+	}
+}
+
+// vermieterDemo is the demo data behind the login, with the Vermieter:in logged in.
+func vermieterDemo(t *testing.T) (*http.ServeMux, *sql.DB, []*http.Cookie) {
+	t.Helper()
+	mux, db := rechteMux(t)
+	return mux, db, loginCookies(t, mux, "vermieter", "geheim")
+}
+
+func seite(t *testing.T, mux *http.ServeMux, cookies []*http.Cookie, pfad string) string {
+	t.Helper()
+	w := getMitCookies(t, mux, pfad, cookies)
+	if w.Code != http.StatusOK {
+		t.Fatalf("GET %s: %d: %s", pfad, w.Code, w.Body.String())
+	}
+	return w.Body.String()
+}
+
+// koepfe returns the summary text of every <details> with the given classes.
+// A section that starts open does not match.
+func koepfe(body, klassen string) []string {
+	var out []string
+	for _, m := range regexp.MustCompile(`(?s)<details class="`+klassen+`"(?: id="[^"]*")?(?: style="[^"]*")?>\s*<summary>(.*?)</summary>`).FindAllStringSubmatch(body, -1) {
+		out = append(out, strings.TrimSpace(reLeer.ReplaceAllString(reTags.ReplaceAllString(m[1], " "), " ")))
+	}
+	return out
+}
+
+func neuesteFixkostenID(t *testing.T, db *sql.DB) string {
+	t.Helper()
+	latest, err := store.GetLatestFixkostenEingabe(db)
+	if err != nil || latest == nil {
+		t.Fatalf("latest: %v, %v", latest, err)
+	}
+	return strconv.FormatInt(latest.ID, 10)
+}
+
+func TestFixkostenForm_PositionenZugeklappt(t *testing.T) {
+	mux, db, cookies := vermieterDemo(t)
+	kps, err := store.Kostenpositionen(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, pfad := range []string{"/fixkosten/neu", "/fixkosten/" + neuesteFixkostenID(t, db) + "/bearbeiten"} {
+		body := seite(t, mux, cookies, pfad)
+		zeilen := koepfe(body, "klapp block position")
+		if len(zeilen) != len(kps) {
+			t.Fatalf("%s: %d zugeklappte Positionen, want %d", pfad, len(zeilen), len(kps))
+		}
+		for i, z := range zeilen {
+			if ok, _ := regexp.MatchString(`^`+regexp.QuoteMeta(kps[i].Label)+` · [0-9.,]+\x{00a0}€ (jährlich|monatlich)$`, html.UnescapeString(z)); !ok {
+				t.Errorf("%s: Zeile %q", pfad, z)
+			}
+		}
+		mustContain(t, body, `class="btn-row speichern-leiste"`)
+	}
+}
+
+func TestFixkostenSpeichern_UnveraendertAendertNichts(t *testing.T) {
+	mux, db, cookies := vermieterDemo(t)
+	id := neuesteFixkostenID(t, db)
+	bearbeiten := func() url.Values {
+		return formularWerte(t, seite(t, mux, cookies, "/fixkosten/"+id+"/bearbeiten"), `class="panel" data-fehler-overlay>`)
+	}
+	speichern := func(form url.Values) {
+		if w := postPfad(t, mux, cookies, "/fixkosten/"+id, form); w.Code != http.StatusFound {
+			t.Fatalf("POST %d: %s", w.Code, w.Body.String())
+		}
+	}
+	// The demo entry lacks a required Miete: complete it first.
+	form := bearbeiten()
+	form.Set("miete_1", "0")
+	speichern(form)
+
+	vorher := dbAbzug(t, db)
+	speichern(bearbeiten())
+	gleicherAbzug(t, vorher, dbAbzug(t, db))
+}
+
+// The overlay opens the collapsed position of the field the answer names.
+func TestFixkostenSpeichern_FehlerNenntDasFeld(t *testing.T) {
+	mux, db, cookies := vermieterDemo(t)
+	id := neuesteFixkostenID(t, db)
+	form := formularWerte(t, seite(t, mux, cookies, "/fixkosten/"+id+"/bearbeiten"), `class="panel" data-fehler-overlay>`)
+	form.Set("miete_1", "0")
+	for feld, wert := range map[string]string{"wert_3": "x", "wert_4": "NaN", "typ_5": "nie", "logik_6": "egal"} {
+		f := url.Values{}
+		for k, v := range form {
+			f[k] = v
+		}
+		f.Set(feld, wert)
+		w := postPfad(t, mux, cookies, "/fixkosten/"+id, f)
+		if w.Code != http.StatusBadRequest || w.Header().Get(fehlerFeldHeader) != feld {
+			t.Errorf("%s=%s: %d, Feld %q: %s", feld, wert, w.Code, w.Header().Get(fehlerFeldHeader), w.Body.String())
+		}
+	}
+}
+
+func TestFixkostenListe_NurLaufendesJahrOffen(t *testing.T) {
+	mux, _, cookies := vermieterDemo(t)
+	body := seite(t, mux, cookies, "/fixkosten")
+	jahre := regexp.MustCompile(`<details class="klapp liste-jahr"( open)?>\s*<summary><h2>Jahr (\d{4})`).FindAllStringSubmatch(body, -1)
+	if len(jahre) != 4 {
+		t.Fatalf("Jahre = %v, want 2023 bis 2026", jahre)
+	}
+	for _, j := range jahre {
+		if offen := j[1] != ""; offen != (j[2] == "2026") {
+			t.Errorf("Jahr %s offen = %v", j[2], offen)
+		}
+	}
+}
+
+func TestFixkostenDetail_LogikUnterDemNamen(t *testing.T) {
+	mux, db, cookies := vermieterDemo(t)
+	body := seite(t, mux, cookies, "/fixkosten/"+neuesteFixkostenID(t, db))
+	mustNotContain(t, body, ">Logik</th>", `class="hide-mobil"`)
+	mustContain(t, body, `<td>Grundsteuer<small class="muted unterzeile">`)
+}
+
+func TestStammdaten_AbschnitteZugeklappt(t *testing.T) {
+	mux, _, cookies := vermieterDemo(t)
+	body := seite(t, mux, cookies, "/stammdaten")
+	want := []string{"Wohnung 1", "Wohnung 2", "Vermieter:innen und Objekt", "Heizung und Warmwasser", "Jahresabrechnung", "Berechtigungen", "Reihenfolge der Kostenpositionen"}
+	if got := koepfe(body, "klapp panel"); !slices.Equal(got, want) {
+		t.Errorf("zugeklappte Abschnitte = %q, want %q", got, want)
+	}
+	for _, m := range reDetails.FindAllStringSubmatch(body, -1) {
+		if strings.Contains(m[0], " open") {
+			t.Errorf("offen: %s", m[0])
+		}
+	}
+	mustContain(t, body, `class="btn-row speichern-leiste"`, `data-bestaetigen-knopf="Trotzdem verschieben"`)
+}
+
+func TestStammdatenSpeichern_UnveraendertAendertNichts(t *testing.T) {
+	mux, db, cookies := vermieterDemo(t)
+	// Free text with line breaks and markup survives the round trip too.
+	if _, err := db.Exec(`UPDATE haus SET vermieter_name = 'A & B "C"', vermieter_anschrift = 'Weg 1' || char(10) || '<12345> Ort', iban = 'DE00'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`UPDATE apartments SET mieter_name = 'M', mieter_seit = '2024-03-01' WHERE status = 'vermietet'`); err != nil {
+		t.Fatal(err)
+	}
+	form := formularWerte(t, seite(t, mux, cookies, "/stammdaten"), `stammdaten-form" data-fehler-overlay>`)
+	vorher := dbAbzug(t, db)
+	rechte, err := store.GetBerechtigungen(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if w := postPfad(t, mux, cookies, "/stammdaten", form); w.Code != http.StatusFound {
+		t.Fatalf("POST %d: %s", w.Code, w.Body.String())
+	}
+	gleicherAbzug(t, vorher, dbAbzug(t, db))
+	if nachher, err := store.GetBerechtigungen(db); err != nil || !reflect.DeepEqual(rechte, nachher) {
+		t.Errorf("Berechtigungen geändert: %v, want %v (%v)", nachher, rechte, err)
+	}
+}
+
+func TestStammdatenSpeichern_FehlerNenntDasFeld(t *testing.T) {
+	mux, _, cookies := vermieterDemo(t)
+	form := formularWerte(t, seite(t, mux, cookies, "/stammdaten"), `stammdaten-form" data-fehler-overlay>`)
+	for feld, wert := range map[string]string{
+		"qm_2": "x", "flurstueck_groesse_1": "", "status_1": "leer", "mieter_seit_2": "gestern",
+		"heizung_gewichtung": "0.8", "steuer_3": "egal",
+	} {
+		f := url.Values{}
+		for k, v := range form {
+			f[k] = v
+		}
+		f.Set(feld, wert)
+		w := postPfad(t, mux, cookies, "/stammdaten", f)
+		if w.Code != http.StatusBadRequest || w.Header().Get(fehlerFeldHeader) != feld {
+			t.Errorf("%s=%q: %d, Feld %q: %s", feld, wert, w.Code, w.Header().Get(fehlerFeldHeader), w.Body.String())
+		}
+	}
+}
+
+// "Korrigieren" and "Löschen" show up after a click on the entry.
+func TestSonderkosten_KnoepfeErstNachKlick(t *testing.T) {
+	mux, db, cookies := vermieterDemo(t)
+	body := seite(t, mux, cookies, "/sonderkosten?jahr=alle")
+	karten := strings.Count(body, `<div class="panel sk-karte">`)
+	eintraege := regexp.MustCompile(`(?s)<details class="klapp sk-eintrag">\s*<summary>(.*?)</summary>(.*?)</details>`).FindAllStringSubmatch(body, -1)
+	if karten == 0 || len(eintraege) != karten {
+		t.Fatalf("%d Einträge zum Aufklappen, want %d", len(eintraege), karten)
+	}
+	for _, e := range eintraege {
+		mustNotContain(t, e[1], "Korrigieren", "Löschen")
+		mustContain(t, e[2], "data-sk-korrigieren", "data-bestaetigen-titel=\"Sonderkosten löschen?\"")
+	}
+
+	for _, z := range store.Zellen {
+		setzeZelle(t, db, z, store.RechtSonderkostenAnsehen, true)
+	}
+	anonym := seite(t, mux, nil, "/sonderkosten?jahr=alle")
+	mustContain(t, anonym, `<div class="panel sk-karte">`)
+	mustNotContain(t, anonym, "klapp sk-eintrag", "data-sk-korrigieren>", "/loeschen")
+}

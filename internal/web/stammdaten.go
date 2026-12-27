@@ -14,8 +14,12 @@ import (
 )
 
 // formularFehler is a user-facing problem with the submitted form (a field
-// that does not parse). stammdatenFehler answers it with 400 and its text.
-type formularFehler struct{ err error }
+// that does not parse). stammdatenFehler answers it with 400 and its text,
+// feld names the form field it is about.
+type formularFehler struct {
+	err  error
+	feld string
+}
 
 func (e *formularFehler) Error() string { return e.err.Error() }
 func (e *formularFehler) Unwrap() error { return e.err }
@@ -24,13 +28,18 @@ func formFehler(format string, args ...any) error {
 	return &formularFehler{err: fmt.Errorf(format, args...)}
 }
 
+// imFeld is formFehler for one form field.
+func imFeld(feld, format string, args ...any) error {
+	return &formularFehler{err: fmt.Errorf(format, args...), feld: feld}
+}
+
 // parseFormFloat reads and parses one form field, returning a German
 // user-facing error naming fieldLabel/apartmentID on failure - shared by
 // /stammdaten's per-apartment Wohnungsgröße/Flurstücksgröße fields.
 func parseFormFloat(form url.Values, name, fieldLabel, apartmentID string) (float64, error) {
 	v, err := strconv.ParseFloat(form.Get(name), 64)
 	if err != nil {
-		return 0, formFehler("ungültiger Wert für %s bei Wohnung %s", fieldLabel, apartmentID)
+		return 0, imFeld(name, "ungültiger Wert für %s bei Wohnung %s", fieldLabel, apartmentID)
 	}
 	return v, nil
 }
@@ -75,7 +84,7 @@ func heizungGewichtungFehler(raw string) error {
 func parseHeizungGewichtung(raw string) (float64, error) {
 	v, err := strconv.ParseFloat(raw, 64)
 	if err != nil {
-		return 0, &formularFehler{err: heizungGewichtungFehler(raw)}
+		return 0, &formularFehler{err: heizungGewichtungFehler(raw), feld: "heizung_gewichtung"}
 	}
 	return v, nil
 }
@@ -194,7 +203,7 @@ func stammdatenAusFormular(form url.Values, wohnungen []store.Apartment, kostenp
 			continue
 		}
 		if !store.ValidSteuer(raw[0]) {
-			return store.StammdatenSave{}, formFehler("ungültige Steuerauswahl für Kostenposition %d", kp.ID)
+			return store.StammdatenSave{}, imFeld("steuer_"+strconv.FormatInt(kp.ID, 10), "ungültige Steuerauswahl für Kostenposition %d", kp.ID)
 		}
 		if flags.Steuer == nil {
 			flags.Steuer = make(map[int64]string, len(kostenpositionen))
@@ -246,6 +255,26 @@ func stammdatenFehler(err error, rohGewichtung string) (status int, text string)
 		return http.StatusBadRequest, heizungGewichtungFehler(rohGewichtung).Error()
 	}
 	return http.StatusInternalServerError, "save: " + err.Error()
+}
+
+// stammdatenFehlerFeld names the form field of a stammdatenFehler, "" if it
+// is about none. The overlay opens the collapsed section of that field (#604).
+func stammdatenFehlerFeld(err error) string {
+	var form *formularFehler
+	var wohnungsstatus *store.InvalidStatusError
+	var mieterSeit *store.InvalidMieterSeitError
+	var ungueltigeGewichtung *store.InvalidHeizungGewichtungError
+	switch {
+	case errors.As(err, &form):
+		return form.feld
+	case errors.As(err, &wohnungsstatus):
+		return "status_" + strconv.FormatInt(wohnungsstatus.ApartmentID, 10)
+	case errors.As(err, &mieterSeit):
+		return "mieter_seit_" + strconv.FormatInt(mieterSeit.ApartmentID, 10)
+	case errors.As(err, &ungueltigeGewichtung):
+		return "heizung_gewichtung"
+	}
+	return ""
 }
 
 // stammdatenSicht is what the viewer of z gets to see on /stammdaten: without
@@ -367,6 +396,9 @@ func handleUpdateStammdaten() http.HandlerFunc {
 		}
 		if err != nil {
 			status, text := stammdatenFehler(err, r.Form.Get("heizung_gewichtung"))
+			if feld := stammdatenFehlerFeld(err); feld != "" {
+				w.Header().Set(fehlerFeldHeader, feld)
+			}
 			http.Error(w, text, status)
 			return
 		}

@@ -356,12 +356,6 @@ func parsePeriodInput(r *http.Request) (store.PeriodInput, error) {
 	return in, nil
 }
 
-// ablesungFormFehler is a parsePeriodInput error that names the form field it is
-// about, so the 400 response can carry the field for the Fehler-Overlay.
-type ablesungFormFehler struct{ msg, feld string }
-
-func (e *ablesungFormFehler) Error() string { return e.msg }
-
 // ablesungFormularFehler turns the *store.EingabeFehler of PeriodInput.Validate
 // into the German form message.
 func ablesungFormularFehler(err error) error {
@@ -371,9 +365,9 @@ func ablesungFormularFehler(err error) error {
 	}
 	switch ef.Feld {
 	case store.FeldReadingDate:
-		return &ablesungFormFehler{fmt.Sprintf("ungültiges Ablesedatum %q (Format JJJJ-MM-TT)", ef.Wert), "reading_date"}
+		return &feldFehler{fmt.Sprintf("ungültiges Ablesedatum %q (Format JJJJ-MM-TT)", ef.Wert), "reading_date"}
 	case store.FeldMonat:
-		return &ablesungFormFehler{fmt.Sprintf("ungültiger Abrechnungsmonat %q (Format JJJJ-MM)", ef.Wert), "monat"}
+		return &feldFehler{fmt.Sprintf("ungültiger Abrechnungsmonat %q (Format JJJJ-MM)", ef.Wert), "monat"}
 	}
 	return err
 }
@@ -387,17 +381,6 @@ func ablesungStoreFehler(err error) error {
 		return nil
 	}
 	return ablesungFormularFehler(ef)
-}
-
-// badRequestParse answers a parsePeriodInput error with 400, with the field
-// name if the error carries one.
-func badRequestParse(w http.ResponseWriter, err error) {
-	var f *ablesungFormFehler
-	if errors.As(err, &f) {
-		badRequestFeld(w, f.msg, f.feld)
-		return
-	}
-	http.Error(w, err.Error(), http.StatusBadRequest)
 }
 
 func handleCreateAblesung(z *Zugang) http.HandlerFunc {

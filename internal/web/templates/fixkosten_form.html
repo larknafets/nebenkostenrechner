@@ -53,34 +53,49 @@
 
   <h3>Fixkosten</h3>
   <p class="muted">Bei Typ "jährlich" ist der Wert ein Jahresgesamtbetrag (wird für die Berechnung durch 12 geteilt), bei "monatlich" ein direkter Monatsbetrag. Alle Felder sind vorbelegt (letzte erfasste Eingabe bzw. Standardwerte bei der allerersten), aber jeden Monat frei überschreibbar.</p>
+  {{/* One row per position (#604): closed fields are submitted all the same */}}
   {{range .Positionen}}
   {{$posLogik := .Logik}}
   {{$posTyp := .Typ}}
-  <div class="grid grid-4 kostenposition-zeile" style="align-items:end;margin-bottom:.5rem">
-    <div class="field kostenposition-name" style="margin-bottom:0"><label id="pos-{{.ID}}">{{.Label}}</label></div>
-    <div class="field" style="margin-bottom:0">
-      <label for="f-logik_{{.ID}}">Berechnungslogik</label>
-      <select id="f-logik_{{.ID}}" aria-describedby="pos-{{.ID}}" name="logik_{{.ID}}">
-        {{range logikOptions}}
-        <option value="{{.Value}}" {{if eq .Value $posLogik}}selected{{end}}>{{.Label}}</option>
-        {{end}}
-      </select>
+  <details class="klapp block position">
+    <summary><span><strong id="pos-{{.ID}}">{{.Label}}</strong> · <span class="position-kurz">{{de .Wert}}&nbsp;€ {{if eq $posTyp "monatlich"}}monatlich{{else}}jährlich{{end}}</span></span></summary>
+    <div class="grid grid-3">
+      <div class="field">
+        <label for="f-logik_{{.ID}}">Berechnungslogik</label>
+        <select id="f-logik_{{.ID}}" aria-describedby="pos-{{.ID}}" name="logik_{{.ID}}">
+          {{range logikOptions}}
+          <option value="{{.Value}}" {{if eq .Value $posLogik}}selected{{end}}>{{.Label}}</option>
+          {{end}}
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-typ_{{.ID}}">Typ</label>
+        <select id="f-typ_{{.ID}}" aria-describedby="pos-{{.ID}}" name="typ_{{.ID}}">
+          <option value="jaehrlich" {{if eq $posTyp "jaehrlich"}}selected{{end}}>jährlich</option>
+          <option value="monatlich" {{if eq $posTyp "monatlich"}}selected{{end}}>monatlich</option>
+        </select>
+      </div>
+      <div class="field"><label for="f-wert_{{.ID}}">Wert (EUR)</label><input id="f-wert_{{.ID}}" aria-describedby="pos-{{.ID}}" type="number" step="any" name="wert_{{.ID}}" value="{{.Wert}}" required></div>
     </div>
-    <div class="field" style="margin-bottom:0">
-      <label for="f-typ_{{.ID}}">Typ</label>
-      <select id="f-typ_{{.ID}}" aria-describedby="pos-{{.ID}}" name="typ_{{.ID}}">
-        <option value="jaehrlich" {{if eq $posTyp "jaehrlich"}}selected{{end}}>jährlich</option>
-        <option value="monatlich" {{if eq $posTyp "monatlich"}}selected{{end}}>monatlich</option>
-      </select>
-    </div>
-    <div class="field" style="margin-bottom:0"><label for="f-wert_{{.ID}}">Wert (EUR)</label><input id="f-wert_{{.ID}}" aria-describedby="pos-{{.ID}}" type="number" step="any" name="wert_{{.ID}}" value="{{.Wert}}" required></div>
-  </div>
+  </details>
   {{end}}
 
-  <div class="btn-row">
+  <div class="btn-row speichern-leiste">
     <button type="submit" class="primary">Speichern</button>
     <a href="{{.Base}}/fixkosten" role="button" class="button secondary">Abbrechen</a>
   </div>
 </form>
+<script>
+  // The row of a position follows its fields, also after the browser restores them.
+  document.querySelectorAll("details.position").forEach(function (d) {
+    function zeige() {
+      var wert = d.querySelector("input"), typ = d.querySelector('select[name^="typ_"]');
+      var betrag = wert.value === "" ? "–" : Number(wert.value).toLocaleString("de-DE", {maximumFractionDigits: 2});
+      d.querySelector(".position-kurz").textContent = betrag + "\u00a0€ " + typ.options[typ.selectedIndex].text;
+    }
+    d.addEventListener("input", zeige);
+    window.addEventListener("pageshow", zeige);
+  });
+</script>
 </div>
 {{end}}

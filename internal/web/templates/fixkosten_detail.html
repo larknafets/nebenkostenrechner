@@ -41,12 +41,12 @@
   </table>
 
   <table class="letzte" style="margin-top:1.25rem">
-    <thead><tr><th style="width:40%">Position</th><th class="hide-mobil">Logik</th>{{range .Spalten}}<th>{{.}}</th>{{end}}</tr></thead>
+    <thead><tr><th style="width:40%">Position</th>{{range .Spalten}}<th>{{.}}</th>{{end}}</tr></thead>
     <tbody>
       {{range .Positionen}}
-      <tr><td>{{.Label}}<span class="nur-mobil">{{.LogikLabel}}</span></td><td class="hide-mobil">{{.LogikLabel}}</td>{{range .Kosten}}<td>{{deEUR .}}&nbsp;€</td>{{end}}</tr>
+      <tr><td>{{.Label}}<small class="muted unterzeile">{{.LogikLabel}}</small></td>{{range .Kosten}}<td>{{deEUR .}}&nbsp;€</td>{{end}}</tr>
       {{end}}
-      <tr><td><strong>Summe</strong></td><td class="hide-mobil"></td>{{range .Summen}}<td><strong>{{deEUR .}}&nbsp;€</strong></td>{{end}}</tr>
+      <tr><td><strong>Summe</strong></td>{{range .Summen}}<td><strong>{{deEUR .}}&nbsp;€</strong></td>{{end}}</tr>
     </tbody>
   </table>
 </div>

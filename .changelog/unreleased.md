@@ -58,13 +58,16 @@ Keep every section, an empty one included. Do not change the headings.
 - Dashboard: Guthaben oder Nachzahlung steht in der Jahreskarte nur noch bei Vermietung. Der Reiter „Abschlag“ im Monatsverlauf zeigt den Saldo weiter für jede Wohnung.
 - Ablesung: Ohne das Recht „Wallboxen“ fehlen der Zwischenzähler „Wallboxen“, die Kostenzeile „Wallboxen“, die Aufteilungskaskade und die Hinweise zu Wallbox-Mengen. Der eigene Anteil einer sichtbaren Wohnung bleibt als „Wallbox Wohnung N“ (#574).
 - Stammdaten: Die Berechtigungen stehen in drei Gruppen (Dashboard, Beträge je Wohnung, Seiten) mit neuen Namen. Neu ist das Recht „Sonderkosten (Jahreskarte)“, höchstens für die eigene Wohnung und zu Beginn für alle außer Vermieter:innen aus. Gesetzte Häkchen bleiben (#590).
-- Handy, Fixkosteneingabe: Jede Kostenposition beginnt jetzt mit einer Trennlinie und ihrem Namen als Überschrift (#602).
 - Handy, Ablesung korrigieren: Die drei Schritt-Knöpfe stehen jetzt in einer Zeile statt in zweien (#602).
-- Ablesung erfassen und Teilstand vervollständigen: Am Handy öffnet sich die Zifferntastatur mit Komma, und unter jedem Zählerfeld steht der letzte Stand („zuletzt: …“). Beim Erfassen steht vor den Feldern steht weniger: Der Abrechnungsmonat ist eine Zeile unter dem Ablesedatum mit „ändern“, und statt Fortschrittstext und Balken zeigt eine schmale Leiste die Schritte, etwa „Strom 0/5“ (#604).
+- Ablesung erfassen und Teilstand vervollständigen: Am Handy öffnet sich die Zifferntastatur mit Komma, und unter jedem Zählerfeld steht der letzte Stand („zuletzt: …“). Beim Erfassen steht vor den Feldern weniger: Der Abrechnungsmonat ist eine Zeile unter dem Ablesedatum mit „ändern“, und statt Fortschrittstext und Balken zeigt eine schmale Leiste die Schritte, etwa „Strom 0/5“ (#604).
 - Ablesung und Fixkosteneingabe erfassen: Vom 1. bis 10. eines Monats ist der Vormonat vorbelegt, sonst der laufende Monat. Bei der Ablesung zählt dafür das Ablesedatum, und der Abrechnungsmonat liegt nie vor dem der letzten Ablesung (#604).
 - Dashboard: „Neue Ablesung“ und „Neue Fixkosteneingabe“ stehen direkt unter der Überschrift. In der Monatsübersicht ist nur das laufende Jahr offen, die Jahreszeile steht jetzt über ihren Monaten und klappt frühere Jahre auf. Am Handy stehen Wärmepumpe, Wallboxen und PV-Anlage in einer Karte mit je einer Zeile, und die Ansicht der Monatsübersicht wählt man in einem Auswahlfeld (#604).
 - Ablesungen: In der Liste ist nur das laufende Jahr offen, frühere Jahre lassen sich aufklappen. Der Zeitraum steht klein unter dem Ablesedatum, auch am Handy (#604).
 - Ablesung, Detail: Die Rechenblöcke sind zugeklappt und zeigen ihr Ergebnis in der Überschrift, die Zählerstände bleiben offen (#604).
+- Fixkosten: In der Eingabe ist jede Kostenposition eine Zeile mit Name und Betrag, Berechnungslogik, Typ und Wert erscheinen erst beim Klick, und „Speichern“ bleibt beim Scrollen sichtbar. In der Liste ist nur das laufende Jahr offen, im Detail steht die Berechnungslogik unter dem Namen der Position (#604).
+- Sonderkosten: „Korrigieren“ und „Löschen“ erscheinen erst nach einem Klick auf den Eintrag. Am Handy stehen die Filter Jahr, Art und Objekt in einer Zeile (#604).
+- Stammdaten: Alle Abschnitte sind zugeklappt, und „Speichern“ bleibt beim Scrollen sichtbar. Vor dem Verschieben einer Kostenposition warnt die App, wenn im Formular etwas ungespeichert ist (#604).
+- Handy: Die Karten haben links und rechts weniger Innenabstand, Menü und Umschalter für hell und dunkel sind größer zum Antippen (#604).
 
 ## Fehlerkorrekturen
 

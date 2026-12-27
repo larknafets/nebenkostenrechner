@@ -306,7 +306,7 @@ func parseFixkostenInput(r *http.Request, apartments []store.Apartment) (store.F
 
 		v, err := strconv.ParseFloat(r.FormValue("wert_"+idStr), 64)
 		if err != nil {
-			return store.FixkostenInput{}, fmt.Errorf("ungültiger Wert für %s", kp.Label)
+			return store.FixkostenInput{}, &feldFehler{"ungültiger Wert für " + kp.Label, "wert_" + idStr}
 		}
 		// Logik and Typ are checked by FixkostenInput.Validate below.
 		werte[kp.ID] = store.FixkostenPositionWert{Logik: r.FormValue("logik_" + idStr), Typ: r.FormValue("typ_" + idStr), Wert: v}
@@ -363,9 +363,23 @@ func parseFixkostenInput(r *http.Request, apartments []store.Apartment) (store.F
 		return store.FixkostenInput{}, err
 	}
 	if err := in.Validate(); err != nil {
-		return store.FixkostenInput{}, fixkostenFormularFehler(err, labels, names)
+		return store.FixkostenInput{}, mitPositionsFeld(err, fixkostenFormularFehler(err, labels, names))
 	}
 	return in, nil
+}
+
+// mitPositionsFeld names the form field if err is about a Kostenposition: the
+// form keeps the positions collapsed and opens the one with the error (#604).
+func mitPositionsFeld(err, formular error) error {
+	var ef *store.EingabeFehler
+	if !errors.As(err, &ef) {
+		return formular
+	}
+	praefix := map[store.Feldart]string{store.FeldLogik: "logik_", store.FeldTyp: "typ_", store.FeldWert: "wert_"}[ef.Feld]
+	if praefix == "" {
+		return formular
+	}
+	return &feldFehler{formular.Error(), praefix + strconv.FormatInt(ef.ID, 10)}
 }
 
 // personenKeineZahl is the form error for a Personenzahl field that does not
@@ -438,7 +452,7 @@ func handleCreateFixkosten() http.HandlerFunc {
 
 		in, err := parseFixkostenInput(r, apartments)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
+			badRequestParse(w, err)
 			return
 		}
 
@@ -498,7 +512,7 @@ func handleUpdateFixkosten() http.HandlerFunc {
 
 		in, err := parseFixkostenInput(r, apartments)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
+			badRequestParse(w, err)
 			return
 		}
 
@@ -560,6 +574,7 @@ func handleDeleteFixkosten() http.HandlerFunc {
 type fixkostenListItem struct {
 	ID    int64
 	Label string
+	Jahr  int // year of the Monat, for the collapsible years of the list
 	// Summen holds the Summe of each visible apartment, in the order of
 	// handleFixkostenListe (list only; the detail dropdown leaves it empty).
 	Summen []float64
@@ -608,14 +623,14 @@ func handleFixkostenListe(z *Zugang) http.HandlerFunc {
 		data := struct {
 			navData
 			Aktuell       string
-			Eingaben      []fixkostenListItem
+			Jahre         []jahresGruppe[fixkostenListItem]
 			Spalten       []string
 			ImportedCount int
 			Hinweise      []fixkostenHinweis
 		}{
 			navData:       z.NavData(r),
 			Aktuell:       "fixkosten",
-			Eingaben:      liste.Eingaben,
+			Jahre:         gruppiereNachJahr(liste.Eingaben, func(i fixkostenListItem) int { return i.Jahr }),
 			Spalten:       liste.Spalten,
 			ImportedCount: importedCount,
 			Hinweise:      hinweise,

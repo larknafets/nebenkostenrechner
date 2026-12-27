@@ -14,7 +14,7 @@
 <p class="panel" style="border-color:#2e7d32; margin-top:1rem">✓ {{.ImportedCount}} Fixkosteneingaben importiert.</p>
 {{end}}
 
-{{if not .Eingaben}}
+{{if not .Jahre}}
 {{if .Vermieter}}
 <p class="muted" style="margin-top:1rem">Noch keine Fixkosteneingabe erfasst. <a href="{{.Base}}/fixkosten/neu">Jetzt erfassen</a>.</p>
 {{else}}
@@ -22,10 +22,13 @@
 {{end}}
 {{else}}
 <div class="panel" style="margin-top:1rem">
+  {{range .Jahre}}
+  <details class="klapp liste-jahr"{{if .IstLaufend}} open{{end}}>
+  <summary><h2>Jahr {{.Jahr}}</h2></summary>
   <table class="letzte">
-    <thead><tr><th>Monat</th>{{range .Spalten}}<th>Summe {{.}}</th>{{end}}<th></th></tr></thead>
+    <thead><tr><th>Monat</th>{{range $.Spalten}}<th>Summe {{.}}</th>{{end}}<th></th></tr></thead>
     <tbody>
-      {{range .Eingaben}}
+      {{range .Items}}
       <tr>
         <td>{{.Label}}</td>
         {{range .Summen}}<td>{{deEUR .}}&nbsp;€</td>{{end}}
@@ -34,6 +37,8 @@
       {{end}}
     </tbody>
   </table>
+  </details>
+  {{end}}
 </div>
 
 {{if .Vermieter}}

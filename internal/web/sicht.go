@@ -166,7 +166,8 @@ func (s sicht) FixkostenListe(reihe *calc.Fixkostenreihe) fixkostenListeSicht {
 		l.Spalten = append(l.Spalten, a.Name)
 	}
 	for _, m := range reihe.Neueste() {
-		item := fixkostenListItem{ID: m.Eingabe.ID, Label: store.MonatLabel(m.Eingabe.Monat)}
+		jahr, _ := store.Abrechnungsmonat(m.Eingabe.Monat).Jahr()
+		item := fixkostenListItem{ID: m.Eingabe.ID, Label: store.MonatLabel(m.Eingabe.Monat), Jahr: jahr}
 		for _, a := range s.Wohnungen {
 			item.Summen = append(item.Summen, m.Ergebnis.KostenFor(a.ID))
 		}
