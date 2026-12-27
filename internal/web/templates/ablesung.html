@@ -7,7 +7,7 @@
 {{end}}
 
 <div class="select-row">
-<div class="field" style="max-width:220px">
+<div class="field ablesung-auswahl">
   <label for="f-auswahl">Andere Ablesung anzeigen</label>
   <select id="f-auswahl" onchange="if(this.value) location.href=this.value">
     {{range .AllPeriods}}
@@ -56,13 +56,13 @@
   {{if .Kaskade}}
   <h3 style="margin-top:1.25rem">Stromverbrauch und PV-Zuteilung</h3>
   <p class="muted">Der Netzbezug wird von oben nach unten verteilt. Jede Stufe nimmt höchstens so viel, wie noch übrig ist. Was ein Zähler mehr verbraucht hat, als ihm vom Netzbezug zugeteilt wurde, deckte die PV.</p>
-  <table class="letzte">
-    <thead><tr><th>Stufe</th><th>Verbrauch laut Zähler</th><th>davon aus Netzbezug</th><th title="Nicht dem Netzbezug zugeordnet (PV)">davon aus PV</th><th>Netzbezug übrig</th></tr></thead>
-    <tbody>
+  <table class="letzte kaskade" role="table">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader">Stufe</th><th role="columnheader">Verbrauch laut Zähler</th><th role="columnheader">davon aus Netzbezug</th><th role="columnheader" title="Nicht dem Netzbezug zugeordnet (PV)">davon aus PV</th><th role="columnheader">Netzbezug übrig</th></tr></thead>
+    <tbody role="rowgroup">
       {{range .Kaskade}}
-      <tr><td>{{.Label}}</td><td>{{if .HatVerbrauch}}{{de2 .Verbrauch}}&nbsp;kWh{{else if not .Gesamt}}<span class="muted">nicht gemessen</span>{{end}}</td><td>{{if not .Gesamt}}{{if lt .Anteil 0.0}}{{de2 .Anteil}}{{else}}-&nbsp;{{de2 .Anteil}}{{end}}&nbsp;kWh{{end}}</td><td>{{if .HatVerbrauch}}{{de2 .PV}}&nbsp;kWh{{else if not .Gesamt}}<span class="muted">{{if .Anteil}}nicht messbar{{else}}von PV gedeckt, Menge nicht messbar{{end}}</span>{{end}}</td><td><strong>{{de2 .Uebrig}}&nbsp;kWh</strong></td></tr>
+      <tr role="row"><td role="cell">{{.Label}}</td><td role="cell" data-l="Verbrauch laut Zähler">{{if .HatVerbrauch}}{{de2 .Verbrauch}}&nbsp;kWh{{else if not .Gesamt}}<span class="muted">nicht gemessen</span>{{end}}</td><td role="cell" data-l="davon aus Netzbezug">{{if not .Gesamt}}{{if lt .Anteil 0.0}}{{de2 .Anteil}}{{else}}-&nbsp;{{de2 .Anteil}}{{end}}&nbsp;kWh{{end}}</td><td role="cell" data-l="davon aus PV">{{if .HatVerbrauch}}{{de2 .PV}}&nbsp;kWh{{else if not .Gesamt}}<span class="muted">{{if .Anteil}}nicht messbar{{else}}von PV gedeckt, Menge nicht messbar{{end}}</span>{{end}}</td><td role="cell" data-l="Netzbezug übrig"><strong>{{de2 .Uebrig}}&nbsp;kWh</strong></td></tr>
       {{end}}
-      <tr><td><strong>PV gedeckt, Summe</strong></td><td></td><td></td><td><strong>{{de2 .PVSumme}}&nbsp;kWh</strong></td><td></td></tr>
+      <tr role="row"><td role="cell"><strong>PV gedeckt, Summe</strong></td><td role="cell"></td><td role="cell"></td><td role="cell" data-l="davon aus PV"><strong>{{de2 .PVSumme}}&nbsp;kWh</strong></td><td role="cell"></td></tr>
     </tbody>
   </table>
   <p class="muted">Verbrauch = davon aus Netzbezug + davon aus PV. Die PV deckt, was die Zähler von Wohnung 2, Wärmepumpe und Wallboxen mehr verbrauchten, als der Netzbezug hergab. Wohnung 1 hat keinen Zähler: Ihr Verbrauch ist nicht gemessen, sie bekommt nur den Rest des Netzbezugs. Ist dieser Rest 0, hat die PV ihren ganzen Verbrauch gedeckt, wie viel das war, ist nicht messbar.</p>

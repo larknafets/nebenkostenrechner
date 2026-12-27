@@ -59,16 +59,16 @@
       <p class="muted klein">Gilt für eine vermietete Wohnung: ohne Haken steht ihr Strom nicht in der Abrechnung. Bei Eigennutzung steht der Strom immer in der Abrechnung.</p>
     </div>
     <h3>Kostenpositionen</h3>
-    <table class="kostenpositionen">
-      <thead>
-        <tr><th>Kostenposition</th><th>In der Abrechnung</th>{{if .Vermieter}}<th>Für die Steuer</th>{{end}}</tr>
+    <table class="kostenpositionen" role="table">
+      <thead role="rowgroup">
+        <tr role="row"><th role="columnheader">Kostenposition</th><th role="columnheader">In der Abrechnung</th>{{if .Vermieter}}<th role="columnheader">Für die Steuer</th>{{end}}</tr>
       </thead>
-      <tbody>
+      <tbody role="rowgroup">
         {{range .Kostenpositionen}}
-        <tr>
-          <td>{{.Label}}</td>
-          <td><input type="checkbox" name="umlagefaehig_{{.ID}}" value="1" {{if .Umlagefaehig}}checked{{end}} {{if not $.Vermieter}}disabled{{end}} aria-label="{{.Label}}: In der Abrechnung"></td>
-          {{if $.Vermieter}}<td><select name="steuer_{{.ID}}" aria-label="{{.Label}}: Für die Steuer">
+        <tr role="row">
+          <td role="cell">{{.Label}}</td>
+          <td role="cell"><input type="checkbox" name="umlagefaehig_{{.ID}}" value="1" {{if .Umlagefaehig}}checked{{end}} {{if not $.Vermieter}}disabled{{end}} aria-label="{{.Label}}: In der Abrechnung"></td>
+          {{if $.Vermieter}}<td role="cell" data-l="Für die Steuer"><select name="steuer_{{.ID}}" aria-label="{{.Label}}: Für die Steuer">
             {{$gewaehlt := .Steuer}}{{range $.SteuerOptionen}}<option value="{{.Wert}}" {{if eq .Wert $gewaehlt}}selected{{end}}>{{.Label}}</option>{{end}}
           </select></td>{{end}}
         </tr>

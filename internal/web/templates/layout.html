@@ -309,7 +309,14 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
     overlay.hidden = true;
   }
 
-  openLinks.forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); open(); }); });
+  openLinks.forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      var menu = a.closest("details");
+      if (menu) menu.open = false;
+      open();
+    });
+  });
   cancelBtn.addEventListener("click", close);
   overlay.addEventListener("click", function (e) { if (e.target === overlay) close(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !overlay.hidden) close(); });
@@ -395,6 +402,12 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .login-backdrop[hidden] { display: none; }
   #login-demo { order: -1; margin-right: auto; }
   .login-modal { background: var(--panel); border: 1px solid var(--border); border-radius: var(--pico-border-radius); padding: 1.5rem; width: 320px; max-width: 90vw; box-shadow: var(--pico-dropdown-box-shadow); }
+  /* Below 768 px the buttons need the tighter spacing to stay in one row. */
+  @media (max-width: 767px) {
+    .login-modal { padding: 1.25rem; }
+    #login-form .btn-row { gap: .4rem; }
+    #login-form .btn-row button { padding-inline: .55rem; }
+  }
   .login-error { color: var(--danger); font-size: .8rem; margin: .3rem 0 .6rem; }
   .fehler-backdrop { position: fixed; inset: 0; background: var(--pico-modal-overlay-background-color); display: flex; align-items: center; justify-content: center; z-index: 200; }
   .fehler-backdrop[hidden] { display: none; }
@@ -421,6 +434,9 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .dash-kompakt { padding: .8rem 1rem; }
   .dash-kompakt .stat-value { font-size: 1.2rem; }
   .wohnung-auswahl { flex-wrap: wrap; }
+  /* Narrow beside its button, on a phone wide enough for month and date. */
+  .ablesung-auswahl { max-width: 220px; }
+  @media (max-width: 480px) { .ablesung-auswahl { flex: 1 0 100%; max-width: none; } }
   /* Timeline on a phone: label only every third month and the selected one, all dots stay tappable. */
   @media (max-width: 480px) {
     .zeit .zeit-p b { display: none; }
@@ -487,6 +503,7 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .stat-kategorien span { font-weight: normal; }
   .berechtigungen th, .berechtigungen td { text-align: center; font-size: .9rem; }
   .berechtigungen th:first-child, .berechtigungen td:first-child { text-align: left; }
+  .berechtigungen tr.gruppe th { background: var(--accent-soft); color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
   .stat-wallbox { margin-top: .7rem; padding-top: .7rem; border-top: 1px solid var(--border); }
 
   .wohnung-auswahl { margin: 1.5rem 0 1rem; display: flex; align-items: center; gap: .6rem; }
@@ -561,6 +578,13 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .abschlag-value { margin-top: .7rem; padding-top: .7rem; border-top: 1px solid var(--border); }
   .abschlag-value .label { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
   .abschlag-value .amount { font-size: 1.35rem; font-weight: 700; margin-top: .15rem; font-variant-numeric: tabular-nums; }
+  .stat-sonderkosten .label { display: block; }
+  .stat-sonderkosten .paar { white-space: nowrap; }
+  /* Phone: one amount per line, so the dot between them is not needed. */
+  @media (max-width: 480px) {
+    .stat-sonderkosten .paar { display: block; }
+    .stat-sonderkosten .trenner { display: none; }
+  }
   .abschlag-value.guthaben .amount { color: var(--success); }
   .abschlag-value.nachzahlung .amount { color: var(--danger); }
   .abschlag-value.ausgeglichen .amount { color: var(--muted); }
@@ -617,8 +641,7 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
 
   @media (max-width: 480px) {
     .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-    .c-steps { flex-wrap: wrap; }
-    .c-step-dot { flex: 1 1 45%; font-size: .75rem; }
+    .c-step-dot { font-size: .75rem; padding-inline: .25rem; }
     .verlauf-row { flex-wrap: wrap; row-gap: .2rem; }
     .month-label { order: 1; }
     .value-label { order: 2; margin-left: auto; }
@@ -626,8 +649,51 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
     .bar-track-center { order: 3; flex-basis: 100%; }
     .verbrauch-liste { order: 3; flex-basis: 100%; }
     .hide-mobil { display: none; }
+    .verlauf-year-row > span:first-child { white-space: nowrap; }
     .badge-umbruch { display: block; width: fit-content; margin-top: .2rem; }
   }
   .nur-mobil { display: none; }
   @media (max-width: 480px) { .nur-mobil { display: block; font-size: .75rem; color: var(--muted); } }
+
+  /* Phone: tables fit the width without sideways scrolling (#602). */
+  @media screen and (max-width: 480px) {
+    .liste-schmal .panel:has(table) { padding-inline: .75rem; }
+    /* Meant for long words ("Nebenkostenabschlag"). Safari ignores the
+       limit and may split shorter header words too. */
+    table.letzte { hyphens: auto; hyphenate-limit-chars: 10; }
+    table.letzte :is(th, td), table.berechtigungen :is(th, td) { font-size: .8rem; padding-inline: .25rem; }
+    /* The inline 40 % of the first column is meant for wide screens. */
+    table.letzte th:first-child { width: auto !important; }
+    table.letzte td > a { white-space: nowrap; }
+    /* Names keep whole words, the checkbox columns take only what they need. */
+    table.letzte td:first-child { hyphens: manual; }
+    table.berechtigungen thead tr:first-child th:first-child { width: 100%; }
+    /* Kostenpositionen: name and checkbox in one line, the tax choice below. */
+    table.kostenpositionen, table.kostenpositionen thead, table.kostenpositionen tbody { display: block; }
+    table.kostenpositionen tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-bottom: 1px solid var(--border); }
+    table.kostenpositionen :is(th, td) { border: 0; padding-inline: 0; }
+    table.kostenpositionen td[data-l] { grid-column: 1 / -1; display: flex; align-items: center; gap: .5rem; padding-top: 0; }
+    /* Headers and empty cells are only hidden from the eye: screen readers keep
+       the column of every cell (roles in the markup restore the table). */
+    table.kostenpositionen th:nth-child(3), table.kaskade thead, table.kaskade td:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    /* Labels of cells that lost their column header. */
+    :is(table.kostenpositionen, table.kaskade) td[data-l]::before { content: attr(data-l); content: attr(data-l) / ""; color: var(--muted); font-size: .75rem; font-weight: 400; white-space: nowrap; }
+    table.kostenpositionen select { flex: 1; min-width: 0; margin-bottom: 0; }
+    /* Five columns of kWh do not fit: one block per Stufe, labels from data-l. */
+    table.kaskade, table.kaskade tbody { display: block; }
+    table.kaskade tr { display: grid; grid-template-columns: 1fr 1fr; padding-block: .3rem; border-bottom: 1px solid var(--border); }
+    table.kaskade td { border: 0; padding-block: .1rem; }
+    table.kaskade td:first-child { grid-column: 1 / -1; font-weight: 700; }
+    table.kaskade td[data-l]::before { display: block; }
+  }
+  /* Narrower phones (375 px): the rights table needs a little less air. */
+  @media screen and (max-width: 389px) {
+    table.berechtigungen :is(th, td) { padding-inline: .15rem; }
+  }
+  /* Fixkosteneingabe on a phone: the fields stack, a line and a bold name show
+     where the next Kostenposition starts. */
+  @media (max-width: 480px) {
+    .kostenposition-zeile { border-top: 2px solid var(--border); padding-top: .8rem; margin-top: 1.25rem; }
+    .kostenposition-name label { font-size: 1.1rem; font-weight: 700; }
+  }
 {{end}}
