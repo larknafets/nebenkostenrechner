@@ -25,25 +25,25 @@ func steuerSonderkosten(t *testing.T, eintraege ...store.Sonderkosten) string {
 
 func TestSteuerSonderkosten_AuswahlwerteUndJahr(t *testing.T) {
 	seite := steuerSonderkosten(t,
-		// Ganzes Haus 40 %, Wohnung 2 (Mietwohnung) 100 %, Wohnung 1 (keine Mietwohnung) nicht abziehbar.
+		// Ganzes Haus 40 %, Wohnung 2 (rented) 100 %, Wohnung 1 (not rented) not deductible.
 		store.Sonderkosten{Monat: "2025-09-01", Betreff: "Pumpe", Art: store.ArtReparatur, Betrag: 1000, Objekt: store.ObjektHaus, BezahltAm: "2025-09-10", Steuer: store.ObjektHaus},
 		store.Sonderkosten{Monat: "2025-10-01", Betreff: "Hahn", Art: store.ArtReparatur, Betrag: 600, Objekt: store.ObjektWohnung2, Steuer: store.ObjektWohnung2},
 		store.Sonderkosten{Monat: "2025-10-01", Betreff: "Fenster", Art: store.ArtWartung, Betrag: 300, Objekt: store.ObjektWohnung1, Steuer: store.ObjektWohnung1},
-		// Die Auswahl zählt, nicht das Objekt: Ganzes Haus bei Objekt Wohnung 1.
+		// The tax choice counts, not the Objekt: Ganzes Haus with Objekt Wohnung 1.
 		store.Sonderkosten{Monat: "2025-11-01", Betreff: "Dach", Art: store.ArtReparatur, Betrag: 500, Objekt: store.ObjektWohnung1, Steuer: store.ObjektHaus},
-		// Mietwohnung: 100 % auch bei Objekt Haus.
+		// Rented Wohnung: 100 % also with Objekt Ganzes Haus.
 		store.Sonderkosten{Monat: "2025-11-01", Betreff: "Tür", Art: store.ArtSonstiges, Betrag: 250, Objekt: store.ObjektHaus, Steuer: store.ObjektWohnung2},
-		// nicht abziehbar, so stored for an entry of a Mieter:in.
+		// Not deductible, so stored for an entry of a Mieter:in.
 		store.Sonderkosten{Monat: "2025-11-01", Betreff: "Zaun Mieter", Art: store.ArtSonstiges, Betrag: 77, Objekt: store.ObjektHaus, Steuer: store.SonderkostenSteuerNichtAbziehbar},
-		// ohne Auswahl gilt die Vorgabe "Nicht abziehbar".
+		// Without a choice the Vorgabe "Nicht abziehbar" applies.
 		store.Sonderkosten{Monat: "2025-11-01", Betreff: "Ohne Auswahl", Art: store.ArtReparatur, Betrag: 33, Objekt: store.ObjektHaus},
-		// vor dem ersten vermieteten Monat (Juli), zählt mit dem Anteil des Jahres.
+		// Before the first rented month (July): counts with the Anteil of the year.
 		store.Sonderkosten{Monat: "2025-03-01", Betreff: "Vorab", Art: store.ArtReparatur, Betrag: 100, Objekt: store.ObjektHaus, Steuer: store.ObjektHaus},
-		// bezahlt am bestimmt das Jahr: Monat 2026, bezahlt 2025.
+		// The payment date decides the year: month 2026, paid 2025.
 		store.Sonderkosten{Monat: "2026-01-01", Betreff: "Spät abgerechnet", Art: store.ArtReparatur, Betrag: 90, Objekt: store.ObjektHaus, BezahltAm: "2025-12-28", Steuer: store.ObjektWohnung2},
-		// und umgekehrt: Monat 2025, bezahlt 2026, nicht in 2025.
+		// And the other way round: month 2025, paid 2026, not in 2025.
 		store.Sonderkosten{Monat: "2025-12-01", Betreff: "Erst 2026 bezahlt", Art: store.ArtReparatur, Betrag: 55, Objekt: store.ObjektHaus, BezahltAm: "2026-01-05", Steuer: store.ObjektHaus},
-		// umlegbar: einzeln unter Umgelegte Kosten, 40 % von 300.
+		// Umlegbar: on its own under Umgelegte Kosten, 40 % of 300.
 		store.Sonderkosten{Monat: "2025-10-01", Betreff: "Umlage Rohr", Art: store.ArtReparatur, Betrag: 300, Objekt: store.ObjektHaus, Umlegbar: true, Logik: store.LogikWohneinheit, Steuer: store.ObjektHaus},
 	)
 	rep := between(seite, "Reparaturen und Instandhaltung", "Umgelegte Kosten")
@@ -73,6 +73,9 @@ func TestSteuerSonderkosten_AuswahlwerteUndJahr(t *testing.T) {
 	nb := between(seite[strings.LastIndex(seite, "Nicht berücksichtigt"):], "Nicht berücksichtigt", "(function")
 	if !strings.Contains(nb, "Fenster") {
 		t.Errorf("Nicht berücksichtigt ohne Fenster (Wohnung 1 keine Mietwohnung)\n%s", nb)
+	}
+	if !strings.Contains(nb, "Ohne Auswahl") {
+		t.Errorf("Nicht berücksichtigt ohne Ohne Auswahl\n%s", nb)
 	}
 	if !strings.Contains(nb, "Zaun Mieter") || !strings.Contains(nb, "Nicht abziehbar") {
 		t.Errorf("Nicht berücksichtigt ohne Zaun Mieter\n%s", nb)
