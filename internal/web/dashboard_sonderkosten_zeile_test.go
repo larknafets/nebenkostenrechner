@@ -15,13 +15,15 @@ import (
 // ("X € bereits umgelegt · Y € trägt Vermieter:in"), through the HTTP seam.
 
 var sonderkostenZeileRegexp = regexp.MustCompile(`<div class="[^"]*stat-sonderkosten[^"]*"[^>]*>(.*?)</div>`)
+var htmlTagRegexp = regexp.MustCompile(`<[^>]*>`)
 
 // zeilen returns the text of every Sonderkosten row of the page, in the order
-// of the cards, &nbsp; as a plain space.
+// of the cards: tags dropped, &nbsp; as a plain space.
 func sonderkostenZeilen(body string) []string {
 	var out []string
 	for _, m := range sonderkostenZeileRegexp.FindAllStringSubmatch(body, -1) {
-		out = append(out, strings.ReplaceAll(m[1], "&nbsp;", " "))
+		text := htmlTagRegexp.ReplaceAllString(m[1], "")
+		out = append(out, strings.ReplaceAll(text, "&nbsp;", " "))
 	}
 	return out
 }
@@ -74,11 +76,21 @@ func TestDashboard_SonderkostenZeileVierArten(t *testing.T) {
 	// Wohnung 1: 50 of the Pumpe, 25,50 own + 16,67 of the Rauchmelder.
 	// Wohnung 2: 50 + 40 umgelegt, 999 own + 16,66 of the Rauchmelder (16,67 + 16,66 = 33,33).
 	want := []string{
-		"Sonderkosten: 50,00 € bereits umgelegt · 42,17 € trägt Vermieter:in",
-		"Sonderkosten: 90,00 € bereits umgelegt · 1.015,66 € trägt Vermieter:in",
+		"Sonderkosten 50,00 € bereits umgelegt · 42,17 € trägt Vermieter:in",
+		"Sonderkosten 90,00 € bereits umgelegt · 1.015,66 € trägt Vermieter:in",
 	}
 	if len(got) != 2 || got[0] != want[0] || got[1] != want[1] {
 		t.Errorf("Zeilen = %q, want %q", got, want)
+	}
+	// Styled like the other values of the card (#602), not like a hint.
+	for _, want := range []string{
+		`<div class="abschlag-value stat-sonderkosten"><span class="label">Sonderkosten</span>`,
+		`<span class="amount">50,00&nbsp;€</span> bereits umgelegt`,
+		`<span class="amount">42,17&nbsp;€</span> trägt Vermieter:in`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("Jahreskarte ohne %q", want)
+		}
 	}
 }
 
@@ -86,7 +98,7 @@ func TestDashboard_SonderkostenZeileNurMitEintrag(t *testing.T) {
 	// Only Wohnung 1 has an entry, not umlegbar: Wohnung 2 gets no row.
 	db := sonderkostenJahreskarteDB(t, store.Sonderkosten{Monat: "2026-10-01", Betreff: "Wasserhahn", Art: store.ArtReparatur, Betrag: 25.5, Objekt: store.ObjektWohnung1})
 	got := sonderkostenZeilen(dashboardHTMLUnter(t, db, newZugang("", nil), ""))
-	if len(got) != 1 || got[0] != "Sonderkosten: 0,00 € bereits umgelegt · 25,50 € trägt Vermieter:in" {
+	if len(got) != 1 || got[0] != "Sonderkosten 0,00 € bereits umgelegt · 25,50 € trägt Vermieter:in" {
 		t.Errorf("Zeilen = %q", got)
 	}
 	if got := sonderkostenZeilen(dashboardHTMLUnter(t, sonderkostenJahreskarteDB(t), newZugang("", nil), "")); len(got) != 0 {
@@ -98,7 +110,7 @@ func TestDashboard_SonderkostenZeileEigennutzung(t *testing.T) {
 	db := sonderkostenJahreskarteDB(t, vierArtenSonderkosten()...)
 	setStatus(t, db, 2, store.StatusEigennutzung)
 	got := sonderkostenZeilen(dashboardHTMLUnter(t, db, newZugang("", nil), ""))
-	if len(got) != 2 || got[1] != "Sonderkosten: 90,00 € bereits umgelegt · 1.015,66 € trägt Vermieter:in" {
+	if len(got) != 2 || got[1] != "Sonderkosten 90,00 € bereits umgelegt · 1.015,66 € trägt Vermieter:in" {
 		t.Errorf("Zeilen = %q", got)
 	}
 }
@@ -106,7 +118,7 @@ func TestDashboard_SonderkostenZeileEigennutzung(t *testing.T) {
 func TestDashboard_SonderkostenZeileBisMonat(t *testing.T) {
 	db := sonderkostenJahreskarteDB(t, vierArtenSonderkosten()...)
 	got := sonderkostenZeilen(dashboardHTMLUnter(t, db, newZugang("", nil), "?bis=2026-10-01"))
-	if len(got) != 1 || got[0] != "Sonderkosten: 0,00 € bereits umgelegt · 25,50 € trägt Vermieter:in" {
+	if len(got) != 1 || got[0] != "Sonderkosten 0,00 € bereits umgelegt · 25,50 € trägt Vermieter:in" {
 		t.Errorf("Zeilen bis Oktober = %q", got)
 	}
 }
