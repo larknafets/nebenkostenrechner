@@ -142,8 +142,9 @@ func TestCreatePeriod_GetLatestPeriod_AllPeriods_Roundtrip(t *testing.T) {
 // through every read path.
 func TestPeriod_Monat_Roundtrip(t *testing.T) {
 	db := openTestDB(t)
+	// Read on the 1st for the month before: a month taken from the date fails.
 	p1, err := CreatePeriod(db, PeriodInput{
-		ReadingDate: "2026-08-31",
+		ReadingDate: "2026-09-01",
 		Monat:       "2026-08-01",
 		Readings:    baseReadings(nil),
 	})
@@ -181,6 +182,14 @@ func TestPeriod_Monat_Roundtrip(t *testing.T) {
 	}
 	if len(allDetails) != 1 || allDetails[0].Monat != "2026-08-01" {
 		t.Errorf("AllPeriodDetails[0].Monat = %q, want 2026-08-01", allDetails[0].Monat)
+	}
+
+	recent, err := RecentPeriodReadings(db, 1)
+	if err != nil {
+		t.Fatalf("RecentPeriodReadings: %v", err)
+	}
+	if len(recent) != 1 || recent[0].Monat != "2026-08-01" {
+		t.Errorf("RecentPeriodReadings = %+v, want Monat 2026-08-01", recent)
 	}
 }
 

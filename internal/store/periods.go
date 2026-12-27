@@ -235,14 +235,16 @@ type LatestPeriod struct {
 type PeriodReadings struct {
 	ID          int64
 	ReadingDate string
+	Monat       string
 	Readings    map[string]float64
 }
 
-// idDate is a period's id/reading_date pair, ordered a query returns them
+// idDate is a period's id/reading_date/monat, ordered a query returns them
 // in - the input periodReadingsFor turns into full PeriodReadings.
 type idDate struct {
-	id   int64
-	date string
+	id    int64
+	date  string
+	monat string
 }
 
 // periodReadingsFor fetches each id's readings and zips them with the
@@ -255,7 +257,7 @@ func periodReadingsFor(db *sql.DB, ids []idDate) ([]PeriodReadings, error) {
 		if err != nil {
 			return nil, fmt.Errorf("readings for period %d: %w", d.id, err)
 		}
-		out = append(out, PeriodReadings{ID: d.id, ReadingDate: d.date, Readings: readings})
+		out = append(out, PeriodReadings{ID: d.id, ReadingDate: d.date, Monat: d.monat, Readings: readings})
 	}
 	return out, nil
 }
@@ -264,7 +266,7 @@ func periodReadingsFor(db *sql.DB, ids []idDate) ([]PeriodReadings, error) {
 // first) together with their per-meter Zählerstand.
 func RecentPeriodReadings(db *sql.DB, limit int) ([]PeriodReadings, error) {
 	rows, err := db.Query(
-		`SELECT id, reading_date FROM periods ORDER BY reading_date DESC, id DESC LIMIT ?`,
+		`SELECT id, reading_date, monat FROM periods ORDER BY reading_date DESC, id DESC LIMIT ?`,
 		limit,
 	)
 	if err != nil {
@@ -275,7 +277,7 @@ func RecentPeriodReadings(db *sql.DB, limit int) ([]PeriodReadings, error) {
 	var ids []idDate
 	for rows.Next() {
 		var d idDate
-		if err := rows.Scan(&d.id, &d.date); err != nil {
+		if err := rows.Scan(&d.id, &d.date, &d.monat); err != nil {
 			return nil, fmt.Errorf("scan period: %w", err)
 		}
 		ids = append(ids, d)
@@ -411,7 +413,7 @@ func PeriodReadingsBefore(db *sql.DB, periodID int64, limit int) ([]PeriodReadin
 	}
 
 	rows, err := db.Query(
-		`SELECT id, reading_date FROM periods
+		`SELECT id, reading_date, monat FROM periods
 		 WHERE reading_date < ? OR (reading_date = ? AND id < ?)
 		 ORDER BY reading_date DESC, id DESC LIMIT ?`,
 		target.ReadingDate, target.ReadingDate, target.ID, limit,
@@ -424,7 +426,7 @@ func PeriodReadingsBefore(db *sql.DB, periodID int64, limit int) ([]PeriodReadin
 	var ids []idDate
 	for rows.Next() {
 		var d idDate
-		if err := rows.Scan(&d.id, &d.date); err != nil {
+		if err := rows.Scan(&d.id, &d.date, &d.monat); err != nil {
 			return nil, fmt.Errorf("scan period: %w", err)
 		}
 		ids = append(ids, d)
