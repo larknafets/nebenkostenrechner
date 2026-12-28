@@ -2,6 +2,7 @@ package web
 
 import (
 	"database/sql"
+	"strings"
 	"testing"
 
 	"github.com/larknafets/nebenkostenrechner/internal/store"
@@ -91,4 +92,21 @@ func TestAbrechnungSeite_PVReihenfolgeNurAusgangsstand(t *testing.T) {
 	abrechnungStammdaten(t, db, false)
 	legeAblesungAn(t, db, 0, "2026-12-15", "2026-12-01")
 	mustContain(t, pvHinweise(t, db, "?jahr=2026&wohnung=2"), standard)
+}
+
+// A change of the order within the year warns the Vermieter:in of a rented
+// apartment on screen, without a change nothing does.
+func TestAbrechnungSeite_PVReihenfolgeWechselHinweis(t *testing.T) {
+	const hinweis = "Wechsel der PV-Reihenfolge im Jahr."
+	db := teiljahrDB(t, false)
+	mustNotContain(t, abrechnungsSeite(t, db, "?jahr=2026&wohnung=2"), hinweis)
+
+	setzePVReihenfolge(t, db, "2026-12-01", pvUmgekehrt, store.PVWallbox1)
+	body := abrechnungsSeite(t, db, "?jahr=2026&wohnung=2")
+	mustContain(t, between(body, "Hinweise zur Abrechnung", `<div class="panel abrechnung"`), hinweis)
+	if n := strings.Count(body, hinweis); n != 1 {
+		t.Errorf("%d Hinweise, want 1", n)
+	}
+	// Wohnung 1 is not rented, there is nothing to announce.
+	mustNotContain(t, abrechnungsSeite(t, db, "?jahr=2026&wohnung=1"), hinweis)
 }
