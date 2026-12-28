@@ -72,7 +72,7 @@ func TestFixkostenFormular_WallboxZuordnungSpeichern(t *testing.T) {
 		f := fixkostenForm("2026-06")
 		f.Set("wallbox_zuordnung", bad)
 		w := postFixkosten(t, db, f)
-		if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "Wallbox-Zuordnung") {
+		if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "Zuordnung der Wallbox-Kosten") {
 			t.Errorf("%q: status %d (%s), want 400", bad, w.Code, w.Body.String())
 		}
 		if all, _ := store.AllFixkostenEingaben(db); len(all) != 0 {
@@ -167,7 +167,7 @@ func TestFixkostenCSV_WallboxZuordnung(t *testing.T) {
 func TestFixkostenFormular_HinweisAlleZuWohnung1(t *testing.T) {
 	db := openTestDB(t)
 	mustContain(t, getFixkostenForm(t, db, ""),
-		"alle zu Wohnung 1: Wohnung 1 zahlt beide Wallboxen, die Einzelzähler bestimmen die Kosten nicht.")
+		"Alle zu Wohnung 1: Wohnung 1 zahlt beide Wallboxen, die Einzelzähler ändern daran nichts.")
 
 	w2 := 15.0
 	wallboxAblesungen(t, db, nil, &w2, true)

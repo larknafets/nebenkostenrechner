@@ -19,7 +19,7 @@ var pvUmgekehrt = store.NeuePVReihenfolge(store.PVWohnung2, store.PVWaermepumpe,
 // pvPlaetze returns the preselected value of each of the three places.
 func pvPlaetze(t *testing.T, body string) (out []string) {
 	t.Helper()
-	if !strings.Contains(body, "Wer bekommt die PV zuerst?") {
+	if !strings.Contains(body, "Wer bekommt den PV-Strom zuerst?") {
 		t.Fatal("keine Frage nach der PV-Reihenfolge im Formular")
 	}
 	for _, name := range []string{"pv_platz_1", "pv_platz_2", "pv_platz_3"} {
@@ -178,7 +178,7 @@ func TestWohnung1RestZeile_PVReihenfolge(t *testing.T) {
 func pvWallboxZuerst(t *testing.T, body string) string {
 	t.Helper()
 	i := strings.Index(body, `name="pv_wallbox_zuerst"`)
-	if i < 0 || !strings.Contains(body, "In den Wallboxen zuerst") {
+	if i < 0 || !strings.Contains(body, "Welche Wallbox zuerst?") {
 		t.Fatal("keine Auswahl für die Wallboxen")
 	}
 	sel := body[i : i+strings.Index(body[i:], "</select>")]
@@ -221,7 +221,7 @@ func TestFixkostenFormular_WallboxZuerstAbgelehnt(t *testing.T) {
 		f := fixkostenForm("2026-06")
 		f.Set("pv_wallbox_zuerst", wert)
 		w := postFixkosten(t, db, f)
-		if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "In den Wallboxen zuerst") {
+		if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "Welche Wallbox zuerst?") {
 			t.Errorf("%s: status %d (%s), want 400", name, w.Code, w.Body.String())
 		}
 		if all, _ := store.AllFixkostenEingaben(db); len(all) != 0 {
@@ -242,7 +242,7 @@ func TestFixkostenDetail_WallboxZuerst(t *testing.T) {
 	pfad := strconv.FormatInt(id, 10)
 	for _, wallboxen := range []bool{true, false} {
 		body := ablesungGet(t, anzeigeZugang(wallboxen), db, "/fixkosten/"+pfad, pfad, handleFixkostenDetail)
-		if want := "<td>In den Wallboxen zuerst</td><td>Wallbox 2</td>"; !strings.Contains(body, want) {
+		if want := "<td>Wallbox zuerst</td><td>Wallbox 2</td>"; !strings.Contains(body, want) {
 			t.Errorf("Recht Wallboxen %v: Detail ohne %q", wallboxen, want)
 		}
 	}

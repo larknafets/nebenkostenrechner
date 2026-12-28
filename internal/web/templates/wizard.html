@@ -42,6 +42,7 @@
   </div>
 
   <div class="c-pane active" data-step="1">
+    <p class="muted">Alle Nachkommastellen eintragen, die der Zähler zeigt, möglichst 2.</p>
     <div class="grid grid-2">
       <div class="field"><label for="f-strom_gesamt">Netzbezug 1.8.0 (kWh)</label><input id="f-strom_gesamt" type="number" step="any"{{if $.AmZaehler}} inputmode="decimal"{{end}} name="strom_gesamt" {{if hasReading $.EditReadings "strom_gesamt"}}value="{{inputNumber (index $.EditReadings "strom_gesamt")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "strom_gesamt"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "strom_gesamt"}}"{{end}}>{{with $.Zuletzt "strom_gesamt"}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-strom_gesamt"></div></div>
       <div class="field"><label for="f-strom_einspeisung">Einspeisung 2.8.0 (kWh)</label><input id="f-strom_einspeisung" type="number" step="any"{{if $.AmZaehler}} inputmode="decimal"{{end}} name="strom_einspeisung" {{if hasReading $.EditReadings "strom_einspeisung"}}value="{{inputNumber (index $.EditReadings "strom_einspeisung")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "strom_einspeisung"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "strom_einspeisung"}}"{{end}}>{{with $.Zuletzt "strom_einspeisung"}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-strom_einspeisung"></div></div>
@@ -62,6 +63,7 @@
   </div>
 
   <div class="c-pane" data-step="2">
+    <p class="muted">Bitte 3 Nachkommastellen eintragen. Zeigt der Zähler weniger, alle, die er hat.</p>
     <div class="grid grid-2">
       {{range .Apartments}}
       {{$key := printf "waerme_wohnung%d" .ID}}
@@ -71,6 +73,7 @@
   </div>
 
   <div class="c-pane" data-step="3">
+    <p class="muted">Bitte 3 Nachkommastellen eintragen, beim Hauptwasserzähler (Gesamt) 4. Zeigt der Zähler weniger, alle, die er hat.</p>
     <div class="grid grid-3">
       <div class="field"><label for="f-wasser_gesamt">Gesamt (m³)</label><input id="f-wasser_gesamt" type="number" step="any"{{if $.AmZaehler}} inputmode="decimal"{{end}} name="wasser_gesamt" {{if hasReading $.EditReadings "wasser_gesamt"}}value="{{inputNumber (index $.EditReadings "wasser_gesamt")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "wasser_gesamt"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "wasser_gesamt"}}"{{end}}>{{with $.Zuletzt "wasser_gesamt"}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-wasser_gesamt"></div></div>
       {{if index $.Schreibbar "wasser_wohnung2"}}

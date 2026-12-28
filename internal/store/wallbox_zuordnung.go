@@ -27,11 +27,11 @@ func (z WallboxZuordnung) Gueltig() bool { return slices.Contains(WallboxZuordnu
 func (z WallboxZuordnung) Label() string {
 	switch z {
 	case WallboxWohnung1:
-		return "alle zu Wohnung 1"
+		return "Alle zu Wohnung 1"
 	case WallboxJeWohnung:
-		return "je Wohnung eine"
+		return "Je Wohnung eine"
 	case WallboxGetrennt:
-		return "getrennt"
+		return "Keiner Wohnung"
 	}
 	return ""
 }

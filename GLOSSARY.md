@@ -28,13 +28,14 @@ _Avoid_: Messwert, Reading
 Die zwei optionalen Einzelzähler (kWh) hinter dem Zwischenzähler "Wallboxen", vom Wallbox-Display abgelesen (`strom_wallbox_wohnung1`, `strom_wallbox_wohnung2`).
 Fehlt ein Stand, ist er "nicht erfasst" (nie 0) und die Ablesung bleibt vollständig, also kein Teilstand.
 Ihr Verbrauch ist nur mit Stand in der Ablesung und in der direkten Vorperiode berechenbar, sonst "nicht berechenbar".
-Wallbox Wohnung 2 bestimmt (samt Vorperiode) nur bei der **Wallbox-Zuordnung** "je Wohnung eine" die Kosten von Wohnung 2.
+Wallbox Wohnung 2 bestimmt (samt Vorperiode) nur bei der **Wallbox-Zuordnung** "Je Wohnung eine" die Kosten von Wohnung 2.
 Wallbox Wohnung 1 dient nur der Plausibilität.
 _Avoid_: Wallbox-Zähler (unklar gegenüber dem Zwischenzähler "Wallboxen")
 
 **Wallbox-Zuordnung**:
-Die Wahl je Fixkosteneingabe (nicht je Ablesung), wer die Wallboxen in ihrem Monat zahlt: **alle zu Wohnung 1** (alle Wallbox-Kosten, kWh und EUR inkl. Solarzuteilung, auf Wohnung 1, die Einzelzähler bestimmen die Kosten nicht), **je Wohnung eine** (jede Wohnung zahlt ihre Wallbox) oder **getrennt** (keiner Wohnung zugeordnet).
-Neue Eingaben belegen sie aus der letzten vor, ohne Vorgänger gilt "je Wohnung eine".
+Die Wahl je Fixkosteneingabe (nicht je Ablesung), wer die Wallboxen in ihrem Monat zahlt: **Alle zu Wohnung 1** (alle Wallbox-Kosten, kWh und EUR inkl. Solarzuteilung, auf Wohnung 1, die Einzelzähler bestimmen die Kosten nicht), **Je Wohnung eine** (jede Wohnung zahlt ihre Wallbox) oder **Keiner Wohnung** (nicht zugeordnet, im CSV `getrennt`).
+In der Oberfläche heißt die Wahl "Zuordnung der Wallbox-Kosten".
+Neue Eingaben belegen sie aus der letzten vor, ohne Vorgänger gilt "Je Wohnung eine".
 Alle Ablesungen eines Abrechnungsmonats nutzen die Wahl dieser Eingabe.
 _Avoid_: Wallbox-Schalter, Wallbox-Häkchen
 
@@ -45,7 +46,7 @@ Jeder Block zeigt auch den PV-Anteil in kWh.
 Welche Box die PV zuerst bekommt, sagt die **PV-Reihenfolge** des Monats: Die andere erhält den Netzbezug-Anteil des Zwischenzählers "Wallboxen" zuerst, was ihr Verbrauch darüber hinaus zeigt, ist PV-Anteil.
 Was keiner Wohnung zugeordnet ist, steht auf keiner Wohnungskarte, sondern nur auf der haus-weiten Karte "Wallboxen" (mit dem Recht "Wallboxen"); ohne solche Kosten gibt es Karte und Monatsübersicht "Wallboxen" nicht.
 Deren Einzelwerte "Wallbox 1" und "Wallbox 2" sieht nur, wer beide Wohnungen sehen darf.
-Wohnung 2 hat nur "Wallbox 2", Monate mit der **Wallbox-Zuordnung** "alle zu Wohnung 1" zählen bei ihr nicht.
+Wohnung 2 hat nur "Wallbox 2", Monate mit der **Wallbox-Zuordnung** "Alle zu Wohnung 1" zählen bei ihr nicht.
 In diesen Monaten ist bei Wohnung 1 "Wallbox 2" ihr Netzbezug-Anteil nach dieser Aufteilung und "Wallbox 1" der Rest; ohne das Recht für Wohnung 2 bleibt dafür ein gemeinsamer Block "Wallboxen".
 Fehlt der Wert, ist der Betrag nicht aufteilbar: ohne jede Aufteilung heißt der Block "Wallboxen", neben aufgeteilten Monaten "Nicht aufgeteilt" mit einem Hinweis auf die Monate.
 Die Wallbox steht dann nicht mehr im Hauptbalken und bei den Chips der Jahreskarte, Gesamt und Saldo enthalten sie weiter.
@@ -53,16 +54,19 @@ Der PV-Anteil kostet nichts und zählt in keine Summe.
 _Avoid_: Wallbox-Zeile
 
 **Wallbox (Kostenposition)**:
-Die Kosten des Zwischenzählers "Wallboxen" (Netzbezug-Anteil mal Strompreis), je Ablesung (mit den Werten der Fixkosteneingabe ihres Monats) auf Wohnung 1 und Wohnung 2 verteilt, je nach **Wallbox-Zuordnung**: bei "alle zu Wohnung 1" alles Wohnung 1, bei "je Wohnung eine" zahlt Wohnung 2 den Netzbezug-Anteil ihrer Wallbox mal Strompreis (gerundet) und Wohnung 1 den Rest.
+Die Kosten des Zwischenzählers "Wallboxen" (Netzbezug-Anteil mal Strompreis), je Ablesung (mit den Werten der Fixkosteneingabe ihres Monats) auf Wohnung 1 und Wohnung 2 verteilt, je nach **Wallbox-Zuordnung**: bei "Alle zu Wohnung 1" alles Wohnung 1, bei "Je Wohnung eine" zahlt Wohnung 2 den Netzbezug-Anteil ihrer Wallbox mal Strompreis (gerundet) und Wohnung 1 den Rest.
 Der Verbrauch von Wallbox Wohnung 2 ist ihr Einzelzähler, mindestens 0 und höchstens der Zwischenzähler, der von Wallbox Wohnung 1 der Rest.
 Welche der beiden den Netzbezug-Anteil zuerst erhält, folgt aus der **PV-Reihenfolge** des Monats.
-Bei "getrennt" und bei "je Wohnung eine" ohne berechenbaren Verbrauch von Wallbox Wohnung 2 bleibt sie informativ und keiner Wohnung zugeordnet.
+Bei "Keiner Wohnung" und bei "Je Wohnung eine" ohne berechenbaren Verbrauch von Wallbox Wohnung 2 bleibt sie informativ und keiner Wohnung zugeordnet.
 Auf der Ablesung zeigen die Kostenzeile "Wallboxen", die Aufteilungskaskade, der Zwischenzähler "Wallboxen" und die Hinweise zu Wallbox-Mengen nur, wem das Recht "Wallboxen" gegeben ist.
 Ohne das Recht bleibt der eigene Anteil einer sichtbaren Wohnung als "Wallbox Wohnung N" (statt "davon Wohnung N").
 
 **PV-Gutschrift**:
-Die Einspeisevergütung einer Ablesung (`Einspeisung.Ertrag`), per Schalter "PV-Gutschrift Wohnung 1" der Fixkosteneingabe des Monats Wohnung 1 zugeordnet. Sie erhöht deren Guthaben im Saldo ohne Deckel, ist aber keine Kostenposition (kein Umlagefähig-Flag, keine Berechnungslogik) und mindert nicht die Verbrauchskosten. Ohne Schalter gibt es sie nicht, die Einspeisung bleibt haus-weit und informativ. Wohnung 2 hat nie eine.
-_Avoid_: Einspeisevergütung (das ist der haus-weite Ertrag, nicht die Zuordnung)
+Die Einspeisevergütung einer Ablesung (`Einspeisung.Ertrag`), per Schalter "Einspeisevergütung an Wohnung 1 gutschreiben" der Fixkosteneingabe des Monats Wohnung 1 zugeordnet.
+Sie erhöht deren Guthaben im Saldo ohne Deckel, ist aber keine Kostenposition (kein Umlagefähig-Flag, keine Berechnungslogik) und mindert nicht die Verbrauchskosten.
+Ohne Schalter gibt es sie nicht, die Einspeisung bleibt haus-weit und informativ.
+Wohnung 2 hat nie eine.
+_Avoid_: Einspeisevergütung als Name des Betrags von Wohnung 1 (das ist der haus-weite Ertrag)
 
 **Verbrauch**:
 Die Differenz zwischen dem Zählerstand einer Ablesung und dem der chronologisch nächst-älteren Ablesung desselben Zählers.
@@ -203,9 +207,11 @@ Welche Posten in der Abrechnung einer Wohnung stehen:
 | Status der Wohnung | Block "Strom" (ihr Strom) | Block "Wallbox" (ihr Anteil) | Block "PV-Gutschrift" (nur Wohnung 1, wenn der Schalter der Ablesung an ist) |
 |---|---|---|---|
 | Eigennutzung | immer (das Flag "Stromverbrauch weiterberechnen" gilt nicht) | wenn ihr ein Anteil zugeordnet ist | immer |
-| Vermietung | nur mit gesetztem Flag "Stromverbrauch weiterberechnen" | wenn ihr ein Anteil zugeordnet ist | nie |
+| Vermietung | nur mit gesetztem Flag "Stromverbrauch weiterberechnen" | wenn ihr ein Anteil zugeordnet ist | immer |
 
-Sind beide Wohnungen vermietet und das Flag ist aus, steht der Strom in keiner Abrechnung und die PV-Gutschrift nirgends. Die PV-Gutschrift folgt ihrer Zuordnung zu Wohnung 1, auch wenn Wohnung 1 vermietet und Wohnung 2 Eigennutzung ist. Kein Personenbezug, deshalb auch ohne Anmeldung sichtbar (nicht änderbar).
+Sind beide Wohnungen vermietet und das Flag ist aus, steht der Strom in keiner Abrechnung.
+Die PV-Gutschrift folgt ihrer Zuordnung zu Wohnung 1, unabhängig vom Status beider Wohnungen.
+Kein Personenbezug, deshalb auch ohne Anmeldung sichtbar (nicht änderbar).
 _Avoid_: Vermietungsstatus, Nutzungsart
 
 **Mieter:innen seit**:
@@ -266,7 +272,7 @@ Die Tabelle steht unter **Wohnungsstatus**.
 Der Stromverbrauch ist keine Betriebskostenart, deshalb ein eigenes Flag statt des Umlagefähig-Flags einer Kostenposition.
 
 **Fixkosteneingabe**:
-Eine monatliche Erfassung, analog zur Ablesung, aber **genau eine je Monat** (beim Anlegen, beim Ändern des Monats und beim CSV-Import erzwungen, per UNIQUE-Index abgesichert; anders als bei Ablesungen gibt es keine untermonatigen Zusatzeingaben): Personenzahl je Wohnung (Dezimalzahl mit höchstens 2 Nachkommastellen, z. B. 1,25; 0 erlaubt; die einzige Personenzahl der App), die vier Preise (Strom, Einspeisung, Frischwasser, Abwasser; Pflicht im Formular, 0 erlaubt), die **Wallbox-Zuordnung**, die **PV-Reihenfolge** und das Häkchen "PV-Gutschrift Wohnung 1" (Gruppe "Preise und Einstellungen des Monats"), für Wohnungen mit Status Vermietung Nebenkostenabschlag und **Miete / Mieteinnahmen** und für jede Kostenposition ihre Berechnungslogik, ihr Typ und ihr Wert.
+Eine monatliche Erfassung, analog zur Ablesung, aber **genau eine je Monat** (beim Anlegen, beim Ändern des Monats und beim CSV-Import erzwungen, per UNIQUE-Index abgesichert; anders als bei Ablesungen gibt es keine untermonatigen Zusatzeingaben): Personenzahl je Wohnung (Dezimalzahl mit höchstens 2 Nachkommastellen, z. B. 1,25; 0 erlaubt; die einzige Personenzahl der App), die vier Preise (Strom, Einspeisung, Frischwasser, Abwasser; Pflicht im Formular, 0 erlaubt), die **Wallbox-Zuordnung**, die **PV-Reihenfolge** und das Häkchen "Einspeisevergütung an Wohnung 1 gutschreiben" (Gruppe "Preise und Einstellungen des Monats"), für Wohnungen mit Status Vermietung Nebenkostenabschlag und **Miete / Mieteinnahmen** und für jede Kostenposition ihre Berechnungslogik, ihr Typ und ihr Wert.
 Eine **vollständige Eingabe** hat alle vier Preise erfasst, sonst ist sie unvollständig.
 Anders als die Ablesung hängt sie nicht von einer Vorperiode ab (kein Verbrauch, keine Zählerstand-Differenz); Logik/Typ/Wert sind, wie Personen und der Nebenkostenabschlag, je Eingabe unabhängig gespeichert und von der letzten Eingabe vorbelegt, nicht jahresweise zentral gepflegt.
 _Avoid_: Fixkosten-Eintrag, Fixkosten-Periode, Fixkosten-Eingabe (mit Bindestrich)
@@ -295,13 +301,15 @@ X ist der umgelegte Anteil der Wohnung wie in den Fixkosten.
 Y sind die nicht umlegbaren Einträge: Objekt Wohnung 1 oder 2 ganz bei dieser Wohnung, Objekt Ganzes Haus je zur Hälfte (Wohnung 1 auf den Cent gerundet, Wohnung 2 der Rest, zusammen genau der Rechnungsbetrag).
 Ein nicht umlegbarer Eintrag legt keinen Abrechnungsmonat und kein Jahr an und zählt, sobald sein Monat im Dashboard wählbar ist.
 Ein umlegbarer Eintrag mit Objekt Ganzes Haus und Logik Je Anzahl Personen braucht die Fixkosteneingabe seines Abrechnungsmonats, ohne sie ist er nicht berechenbar und zählt nirgends.
-In der Jahresabrechnung steht eine Zeile "Sonderkosten" in der Kostenübersicht und die **Anlage** 8 mit allen Einträgen der abgerechneten Wohnung. "Gesamt" der Zeile ist die Summe der Rechnungsbeträge genau dieser Einträge, nicht aller Sonderkosten des Hauses.
+In der Jahresabrechnung steht eine Zeile "Sonderkosten" in der Kostenübersicht und die **Anlage** 9 mit allen Einträgen der abgerechneten Wohnung.
+"Gesamt" der Zeile ist die Summe der Rechnungsbeträge genau dieser Einträge, nicht aller Sonderkosten des Hauses.
 Zugriff über die zwei **Rechte** "Sonderkosten ansehen" und "Sonderkosten erfassen" (neu anlegen), beide standardmäßig aus. Korrigieren, Löschen und der CSV-Export und -Import (Import nur, solange noch keine Sonderkosten existieren) sind den Vermieter:innen fest vorbehalten.
 _Avoid_: Umsetzung (heißt jetzt **Objekt**), Sonderposten, Einmalkosten, Sonder-Kostenposition (Sonderkosten sind keine **Kostenposition**: keine feste Struktur, kein Typ, kein Jahreswert, kein Umlagefähig-Flag in den Stammdaten)
 
 **Zuordnung (Sonderkosten)**:
 Wer einen Sonderkosten-Eintrag trägt: die Vermieter:in (nicht umlegbar), Wohnung 1, Wohnung 2 oder beide Wohnungen nach der **Berechnungslogik** des Eintrags (Objekt Ganzes Haus, umlegbar). Zur Zuordnung gehört, ob der Eintrag **berechenbar** ist, ein nicht berechenbarer Eintrag zählt nirgends. Die Zuordnung sagt, wer zahlt, das **Objekt** sagt, worauf sich die Rechnung bezieht.
-Im Code bestimmt `calc.SonderkostenMonate` je Wohnung, welche Einträge zählen und unter welchem Schlüssel. Seine Liste aus `MonatsSonderkosten` (samt dem Eintrag) lesen Dashboard und Anlage 8, es gibt keine zweite Herleitung.
+Im Code bestimmt `calc.SonderkostenMonate` je Wohnung, welche Einträge zählen und unter welchem Schlüssel.
+Seine Liste aus `MonatsSonderkosten` (samt dem Eintrag) lesen Dashboard und Anlage 9, es gibt keine zweite Herleitung.
 _Avoid_: Umsetzung, Träger, Verteilung
 
 **Typ (jährlich/monatlich)**:
@@ -383,7 +391,8 @@ Im Code `abrechnung.Berechne` (`internal/abrechnung/berechnung.go`): Übertrag u
 _Avoid_: Vortrag, Saldovortrag
 
 **Anlage**:
-Ein nummerierter Teil des Anhangs der Jahresabrechnung (1 Verteilerschlüssel bis 7 Zählerstände, 8 Sonderkosten nur mit umlegbaren Sonderkosten), aufgelistet auf Seite 1 und im Druck nicht umbrechend. Anlage 7 steht allein im Querformat, Anlage 8 folgt dahinter.
+Ein nummerierter Teil des Anhangs der Jahresabrechnung (1 Verteilung des PV-Stroms mit der PV-Reihenfolge des Zeitraums, 2 Verteilerschlüssel bis 8 Zählerstände, 9 Sonderkosten nur mit umlegbaren Sonderkosten), aufgelistet auf Seite 1 und im Druck nicht umbrechend.
+Anlage 8 steht allein im Querformat, Anlage 9 folgt dahinter.
 
 **Jahressaldo**:
 Der Saldo des Abrechnungszeitraums allein, ohne Übertrag: Vorauszahlungen (Nebenkostenabschläge des Zeitraums, ein fehlender zählt als 0) plus die **Einmalzahlung** des Zeitraums minus die Betriebskosten der Jahresabrechnung minus den Strom der Wohnung minus die Wallbox plus die PV-Gutschrift, jeweils nur, wenn der Posten laut Tabelle unter **Wohnungsstatus** in der Abrechnung steht.

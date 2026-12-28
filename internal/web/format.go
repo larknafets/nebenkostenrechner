@@ -54,12 +54,6 @@ func groupThousandsDE(s string) string {
 	return out
 }
 
-// round2String rounds to at most 2 decimal places and renders with "." and no
-// trailing zeros. Shared by formatDecimalDE and formatCSVZahl.
-func round2String(x float64) string {
-	return strconv.FormatFloat(math.Round(x*100)/100, 'f', -1, 64)
-}
-
 // formatDecimalDE renders a float64 the way store.MonatLabel renders a
 // date: German convention, decimal comma instead of point (Ticket #36),
 // rounded to at most 2 decimal places (Ticket #37 - raw calc.go values
@@ -69,7 +63,7 @@ func round2String(x float64) string {
 // places is wanted (EUR amounts). Thousands grouped with "." (e.g.
 // "2.345,43").
 func formatDecimalDE(x float64) string {
-	return groupThousandsDE(strings.Replace(round2String(x), ".", ",", 1))
+	return groupThousandsDE(strings.Replace(strconv.FormatFloat(math.Round(x*100)/100, 'f', -1, 64), ".", ",", 1))
 }
 
 // inputNumber renders a prefilled meter reading or price for the value= of an

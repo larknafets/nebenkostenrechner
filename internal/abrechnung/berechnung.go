@@ -133,7 +133,7 @@ type Zaehlerstand struct {
 	Fehlt bool
 }
 
-// Zaehlerstaende is the Zählerstände table (Anlage 7).
+// Zaehlerstaende is the Zählerstände table (Anlage 8).
 type Zaehlerstaende struct {
 	Spalten []ZaehlerSpalte
 	Zeilen  []ZaehlerstandZeile
@@ -252,8 +252,8 @@ type Jahresabrechnung struct {
 	// period assign to it, whatever its Wohnungsstatus (#567). It is nil if
 	// that is nothing.
 	Wallbox *Wallbox
-	// PVGutschrift is nil unless Wohnung 1 is settled, in Eigennutzung, and
-	// the period has a PV-Gutschrift.
+	// PVGutschrift is nil unless Wohnung 1 is settled and the period has a
+	// PV-Gutschrift.
 	PVGutschrift *PVGutschrift
 	// Vorauszahlungen is the sum of the Nebenkostenabschläge of the period
 	// (a month without a recorded Abschlag counts as 0).
@@ -581,7 +581,7 @@ func berechneUebertrag(d BerechnungsDaten, z Zeitraum, apartment store.Apartment
 	return Uebertrag{Vorhanden: true, Betrag: v.Endsaldo, Von: v.Zeilen[0].Monat, Bis: v.Zeilen[len(v.Zeilen)-1].Monat, HatEinmalzahlung: v.HatEinmalzahlung}
 }
 
-// verlauf builds the Monatsverlauf (Anlage 4), its balance starting at
+// verlauf builds the Monatsverlauf (Anlage 5), its balance starting at
 // uebertrag, from the same monthly values the cost overview sums, so there is
 // no second cost formula. A month with neither a Fixkosteneingabe nor a
 // computable Ablesung (the month of the first Ablesung, which has no
@@ -702,7 +702,7 @@ func ablesungenMitVorperiode(periods []*store.LatestPeriod, imZeitraum map[strin
 }
 
 // zaehlerstaende lists the Zählerstände of every complete Ablesung of the
-// period (Anlage 7), one row per Ablesung with its date and Abrechnungsmonat.
+// period (Anlage 8), one row per Ablesung with its date and Abrechnungsmonat.
 // The first row is the Ausgangsstand: the Ablesung before the period's first
 // one, or in the first Erfassungsjahr that first Ablesung itself, the same
 // start the Verbrauchsübersicht uses. Several Ablesungen of one month are

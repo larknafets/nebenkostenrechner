@@ -168,16 +168,16 @@ func TestAblesungDetail_VorperiodeAusDemDatenstand(t *testing.T) {
 // TestImportWarnings_TeilstandOhnePflichtzaehler verifies the warnings keep
 // reading a missing required stand as 0, as before (#262): a Teilstand as the
 // last CSV row is still warned about, only an optional Einzelzähler without a
-// stand is skipped.
+// stand is skipped. The warning is display, so it rounds to 2 places.
 func TestImportWarnings_TeilstandOhnePflichtzaehler(t *testing.T) {
 	voll := map[string]float64{}
 	for _, key := range store.MeterKeys {
-		voll[key] = 100
+		voll[key] = 100.1234
 	}
 	teilstand := map[string]float64{}
 	for _, key := range store.MeterKeys {
 		if key != "strom_gesamt" {
-			teilstand[key] = 100
+			teilstand[key] = 99.5678
 		}
 	}
 	rows := []importRow{
@@ -198,4 +198,5 @@ func TestImportWarnings_TeilstandOhnePflichtzaehler(t *testing.T) {
 	if !found {
 		t.Errorf("warnings = %q, want eine Warnung \"negativer Verbrauch bei strom_gesamt\"", warnings)
 	}
+	mustContain(t, strings.Join(warnings, "\n"), "(99,57 < Vorstand 100,12)")
 }

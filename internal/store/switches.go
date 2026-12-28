@@ -7,7 +7,7 @@ import (
 )
 
 // Switch is one on/off switch (Schalter) of a Fixkosteneingabe, e.g.
-// "PV-Gutschrift Wohnung 1". Switches is the single place a
+// "Einspeisevergütung an Wohnung 1 gutschreiben". Switches is the single place a
 // switch is written down: the fixkosten_eingaben column, its migration,
 // INSERT, UPDATE and scan, the CSV column and the form field name all derive
 // from it. Since #368 the Ablesung carries no switches any more.
@@ -48,7 +48,7 @@ func (s Switch) FixkostenDetail(f *FixkostenEingabeDetails) *bool { return s.fix
 var Switches = []Switch{
 	{
 		Name: "PVGutschriftW1", Column: "pv_gutschrift_w1", CSVColumn: "pv_gutschrift_wohnung1",
-		FormName: "pv_gutschrift_w1", Label: "PV-Gutschrift Wohnung 1", WohnungID: 1,
+		FormName: "pv_gutschrift_w1", Label: "Einspeisevergütung an Wohnung 1 gutschreiben", WohnungID: 1,
 		fixkostenInput:  func(in *FixkostenInput) *bool { return &in.PVGutschriftW1 },
 		fixkostenDetail: func(f *FixkostenEingabeDetails) *bool { return &f.PVGutschriftW1 },
 	},

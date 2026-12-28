@@ -26,9 +26,9 @@
   <p><strong>Ablesedatum:</strong> {{deDatum .Period.ReadingDate}}</p>
   <p><strong>Zeitraum:</strong> {{if .ZeitraumStart}}{{deDatum .ZeitraumStart}} – {{deDatum .Period.ReadingDate}}{{else}}bis {{deDatum .Period.ReadingDate}} (keine Vorperiode){{end}}</p>
   <p><strong>Abrechnungsmonat:</strong> {{if .MonatErfasst}}{{.MonatLabel}}{{else}}<span class="text-warning">noch offen</span>{{end}}</p>
-  {{if .SiehtWallboxen}}<p><strong>Wallbox-Zuordnung:</strong> {{if .Fix.Vorhanden}}{{.Fix.WallboxZuordnung}}{{else}}<span class="text-warning">Fixkosten fehlen</span>{{end}}</p>{{end}}
+  {{if .SiehtWallboxen}}<p><strong>Zuordnung der Wallbox-Kosten:</strong> {{if .Fix.Vorhanden}}{{.Fix.WallboxZuordnung}}{{else}}<span class="text-warning">Fixkosten fehlen</span>{{end}}</p>{{end}}
   {{if .SiehtW1}}
-  <p><strong>PV-Gutschrift Wohnung 1:</strong> {{if .Fix.Vorhanden}}{{if .Fix.PVGutschriftW1}}Ja{{else}}Nein{{end}}{{else}}<span class="text-warning">Fixkosten fehlen</span>{{end}}</p>
+  <p><strong>Einspeisevergütung an Wohnung 1 gutschreiben:</strong> {{if .Fix.Vorhanden}}{{if .Fix.PVGutschriftW1}}Ja{{else}}Nein{{end}}{{else}}<span class="text-warning">Fixkosten fehlen</span>{{end}}</p>
   {{end}}
   <p><strong>Preise:</strong>
     {{if .Fix.Vorhanden}}{{range $i, $p := .Fix.Preise}}{{if $i}} · {{end}}{{$p.Label}} {{if $p.Erfasst}}{{dePreis $p.Wert}}&nbsp;{{$p.Einheit}}{{else}}<span class="muted">nicht erfasst</span>{{end}}{{end}}
@@ -97,7 +97,7 @@
     </tbody>
   </table>
   {{if .WallboxNichtZugeordnet}}
-  <p class="muted">Die Wallbox-Kosten sind keiner Wohnung zugeordnet (Wallbox-Zuordnung: {{.Fix.WallboxZuordnung}}), sie bleiben informativ.</p>
+  <p class="muted">Die Wallbox-Kosten sind keiner Wohnung zugeordnet (Zuordnung der Wallbox-Kosten: {{.Fix.WallboxZuordnung}}), sie bleiben informativ.</p>
   {{end}}
   </details>
   {{if .WallboxEinzelHinweis}}

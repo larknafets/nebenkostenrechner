@@ -11,27 +11,28 @@ import (
 // and the headings of the Anhang both come from abrechnungAnlagen, so title
 // and number cannot drift apart.
 type abrechnungAnlage struct {
-	// Key names the Anlage in the templates, Nr is its fixed number (1 to 7).
+	// Key names the Anlage in the templates, Nr is its fixed number (1 to 8).
 	Key   string
 	Nr    int
 	Titel string
 }
 
-// abrechnungAnlagen lists the Anlagen in print order: the rules (1 to 3),
-// then the result over time (4, 5), then the Belege (6, 7).
+// abrechnungAnlagen lists the Anlagen in print order: the rules (1 to 4),
+// then the result over time (5, 6), then the Belege (7, 8).
 var abrechnungAnlagen = []abrechnungAnlage{
-	{Key: "schluessel", Nr: 1, Titel: "Verteilerschlüssel"},
-	{Key: "bezug", Nr: 2, Titel: "Bezugsgrößen der Verteilerschlüssel"},
-	{Key: "personen", Nr: 3, Titel: "Personenzahl je Monat"},
-	{Key: "monatsverlauf", Nr: 4, Titel: "Monatsverlauf und Saldo"},
-	{Key: "heizung", Nr: 5, Titel: "Heizung und Warmwasser je Monat"},
-	{Key: "verbrauch", Nr: 6, Titel: "Verbrauchsübersicht"},
-	{Key: "zaehlerstaende", Nr: 7, Titel: "Zählerstände"},
+	{Key: "pv", Nr: 1, Titel: "Verteilung des PV-Stroms"},
+	{Key: "schluessel", Nr: 2, Titel: "Verteilerschlüssel"},
+	{Key: "bezug", Nr: 3, Titel: "Bezugsgrößen der Verteilerschlüssel"},
+	{Key: "personen", Nr: 4, Titel: "Personenzahl je Monat"},
+	{Key: "monatsverlauf", Nr: 5, Titel: "Monatsverlauf und Saldo"},
+	{Key: "heizung", Nr: 6, Titel: "Heizung und Warmwasser je Monat"},
+	{Key: "verbrauch", Nr: 7, Titel: "Verbrauchsübersicht"},
+	{Key: "zaehlerstaende", Nr: 8, Titel: "Zählerstände"},
 }
 
 // sonderkostenAnlage comes last and only with umlegbar Sonderkosten in the
-// period (#407), so the numbers 1 to 7 never move.
-var sonderkostenAnlage = abrechnungAnlage{Key: "sonderkosten", Nr: 8, Titel: "Sonderkosten"}
+// period (#407), so the numbers 1 to 8 never move.
+var sonderkostenAnlage = abrechnungAnlage{Key: "sonderkosten", Nr: 9, Titel: "Sonderkosten"}
 
 // anlageUeberschrift is the heading of an Anlage, "Anlage N: Titel".
 func anlageUeberschrift(key string) (string, error) {

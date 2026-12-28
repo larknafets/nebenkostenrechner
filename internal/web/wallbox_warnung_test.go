@@ -63,7 +63,7 @@ func TestAblesungDetail_WarnungWallbox2Fehlt(t *testing.T) {
 		}
 		// The note on the unassigned costs stays, it names the Zuordnung as the
 		// line above it does.
-		if want := "keiner Wohnung zugeordnet (Wallbox-Zuordnung: je Wohnung eine, dafür ist der Wert für Wallbox 2 nötig), sie bleiben informativ."; !strings.Contains(body, want) {
+		if want := "keiner Wohnung zugeordnet (Zuordnung der Wallbox-Kosten: Je Wohnung eine, dafür ist der Wert für Wallbox 2 nötig), sie bleiben informativ."; !strings.Contains(body, want) {
 			t.Errorf("%s: Detail ohne %q", wer, want)
 		}
 	}

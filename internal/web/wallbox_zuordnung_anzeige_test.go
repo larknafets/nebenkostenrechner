@@ -46,14 +46,14 @@ func TestFixkostenDetail_WallboxZuordnung(t *testing.T) {
 		db, _, id := anzeigeDB(t, z)
 		pfad := strconv.FormatInt(id, 10)
 		body := ablesungGet(t, anzeigeZugang(true), db, "/fixkosten/"+pfad, pfad, handleFixkostenDetail)
-		if want := "<td>Wallbox-Zuordnung</td><td>" + z.Label() + "</td>"; !strings.Contains(body, want) {
+		if want := "<td>Zuordnung der Wallbox-Kosten</td><td>" + z.Label() + "</td>"; !strings.Contains(body, want) {
 			t.Errorf("%s: Detail ohne %q", z, want)
 		}
 		if strings.Contains(body, "vollständig Wohnung 1") {
 			t.Errorf("%s: Detail nennt noch das Häkchen", z)
 		}
 		ohne := ablesungGet(t, anzeigeZugang(false), db, "/fixkosten/"+pfad, pfad, handleFixkostenDetail)
-		if strings.Contains(ohne, "Wallbox-Zuordnung") || strings.Contains(ohne, z.Label()) {
+		if strings.Contains(ohne, "Zuordnung der Wallbox-Kosten") || strings.Contains(ohne, z.Label()) {
 			t.Errorf("%s: Zuordnung ohne Recht Wallboxen sichtbar", z)
 		}
 	}
@@ -62,23 +62,23 @@ func TestFixkostenDetail_WallboxZuordnung(t *testing.T) {
 // zuordnungsHinweise is the note of each choice in the wizard and the Ablesung
 // detail.
 var zuordnungsHinweise = map[store.WallboxZuordnung]string{
-	store.WallboxWohnung1:  "alle zu Wohnung 1",
-	store.WallboxJeWohnung: "je Wohnung eine, dafür ist der Wert für Wallbox 2 nötig",
-	store.WallboxGetrennt:  "getrennt",
+	store.WallboxWohnung1:  "Alle zu Wohnung 1",
+	store.WallboxJeWohnung: "Je Wohnung eine, dafür ist der Wert für Wallbox 2 nötig",
+	store.WallboxGetrennt:  "Keiner Wohnung",
 }
 
 func TestAblesungDetail_WallboxZuordnung(t *testing.T) {
 	for z, hinweis := range zuordnungsHinweise {
 		db, id, _ := anzeigeDB(t, z)
 		body := detailBodyMit(t, anzeigeZugang(true), db, id, "")
-		if got, want := absatz(body, "Wallbox-Zuordnung"), "<strong>Wallbox-Zuordnung:</strong> "+hinweis; got != want {
+		if got, want := absatz(body, "Zuordnung der Wallbox-Kosten"), "<strong>Zuordnung der Wallbox-Kosten:</strong> "+hinweis; got != want {
 			t.Errorf("%s: Zeile = %q, want %q", z, got, want)
 		}
 		if strings.Contains(body, "vollständig Wohnung 1") {
 			t.Errorf("%s: Detail nennt noch das Häkchen", z)
 		}
 		ohne := detailBodyMit(t, anzeigeZugang(false), db, id, "")
-		if strings.Contains(ohne, "Wallbox-Zuordnung") || strings.Contains(ohne, hinweis) {
+		if strings.Contains(ohne, "Zuordnung der Wallbox-Kosten") || strings.Contains(ohne, hinweis) {
 			t.Errorf("%s: Zuordnung ohne Recht Wallboxen sichtbar", z)
 		}
 	}
@@ -88,8 +88,8 @@ func TestAblesungDetail_WallboxZuordnung(t *testing.T) {
 // that go to no apartment names the choice of the month.
 func TestAblesungDetail_WallboxNichtZugeordnetNenntZuordnung(t *testing.T) {
 	for z, want := range map[store.WallboxZuordnung]string{
-		store.WallboxJeWohnung: "(Wallbox-Zuordnung: je Wohnung eine, dafür ist der Wert für Wallbox 2 nötig)",
-		store.WallboxGetrennt:  "(Wallbox-Zuordnung: getrennt)",
+		store.WallboxJeWohnung: "(Zuordnung der Wallbox-Kosten: Je Wohnung eine, dafür ist der Wert für Wallbox 2 nötig)",
+		store.WallboxGetrennt:  "(Zuordnung der Wallbox-Kosten: Keiner Wohnung)",
 	} {
 		db := openTestDB(t)
 		id := wallboxAblesungen(t, db, nil, nil, false)
@@ -124,7 +124,7 @@ func TestAblesungDetail_WallboxZuordnungOhneFixkosten(t *testing.T) {
 		t.Fatalf("CreatePeriod: %v", err)
 	}
 	body := detailBodyMit(t, anzeigeZugang(true), db, id, "")
-	if got := absatz(body, "Wallbox-Zuordnung"); !strings.Contains(got, "Fixkosten fehlen") {
+	if got := absatz(body, "Zuordnung der Wallbox-Kosten"); !strings.Contains(got, "Fixkosten fehlen") {
 		t.Errorf("Zeile = %q, want Fixkosten fehlen", got)
 	}
 	for _, weg := range []string{"Häkchen", "vollständig Wohnung 1", "Wert für Wallbox 2", "Aufteilung der Wallbox"} {
@@ -151,11 +151,11 @@ func TestWizard_WallboxZuordnungNurMitRechtWallboxen(t *testing.T) {
 		db, id, _ := anzeigeDB(t, z)
 		pfad := strconv.FormatInt(id, 10)
 		body := ablesungGet(t, anzeigeZugang(true), db, "/ablesungen/"+pfad+"/bearbeiten", pfad, handleEditWizardForm)
-		if got, want := hinweisText(t, body), "Wallbox-Zuordnung: "+hinweis; got != want {
+		if got, want := hinweisText(t, body), "Zuordnung der Wallbox-Kosten: "+hinweis; got != want {
 			t.Errorf("%s: Hinweis = %q, want %q", z, got, want)
 		}
 		ohne := ablesungGet(t, anzeigeZugang(false), db, "/ablesungen/"+pfad+"/bearbeiten", pfad, handleEditWizardForm)
-		for _, weg := range []string{`id="wallbox-hinweis"`, "data-hinweise", "Wallbox-Zuordnung", hinweis} {
+		for _, weg := range []string{`id="wallbox-hinweis"`, "data-hinweise", "Zuordnung der Wallbox-Kosten", hinweis} {
 			if strings.Contains(ohne, weg) {
 				t.Errorf("%s: %q ohne Recht Wallboxen im Formular", z, weg)
 			}

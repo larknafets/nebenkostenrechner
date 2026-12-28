@@ -27,7 +27,7 @@ func TestWohnungsregelnOhneHaus(t *testing.T) {
 			if got := s.Vermietung(); got != vermietet {
 				t.Errorf("%s W%d: Vermietung=%v, want %v", status, id, got, vermietet)
 			}
-			if got, want := s.AbrechnungPVGutschrift(), !vermietet && id == 1; got != want {
+			if got, want := s.AbrechnungPVGutschrift(), id == 1; got != want {
 				t.Errorf("%s W%d: AbrechnungPVGutschrift=%v, want %v", status, id, got, want)
 			}
 
@@ -52,7 +52,7 @@ func TestWohnungsregeln_Abrechnung(t *testing.T) {
 				vermietet := status == StatusVermietet
 				// Written out from the table, not from the rule.
 				wantStrom := !vermietet || strom
-				wantPV := !vermietet && id == 1
+				wantPV := id == 1
 
 				s := NewWohnungsregeln(
 					Apartment{ID: id, Status: status},

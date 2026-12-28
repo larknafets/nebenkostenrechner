@@ -49,9 +49,8 @@ func parseCSVZahl(s string) (float64, error) {
 }
 
 // formatCSVZahl is the one number writer of all CSV exports and parseCSVZahl's
-// inverse: rounded to at most 2 decimal places, decimal comma, no thousands
-// separator ("2345,43"). The rounding to 2 decimals is lossy, so a value with
-// more decimals reads back as its rounded value, not unchanged.
+// inverse: every decimal of the stored value (see inputNumber), decimal comma,
+// no thousands separator ("2345,4337").
 func formatCSVZahl(x float64) string {
-	return strings.Replace(round2String(x), ".", ",", 1)
+	return strings.Replace(inputNumber(x), ".", ",", 1)
 }
