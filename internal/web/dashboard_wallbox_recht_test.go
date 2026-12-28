@@ -12,10 +12,10 @@ import (
 // "Wallboxen" reads on the Dashboard (#609).
 
 const (
-	nichtsFreigegeben = "noch nichts freigegeben"
-	keineOhneZuordng  = "Keine Wallbox-Kosten ohne Zuordnung."
-	karteWallboxen    = "<strong>Wallboxen</strong>"
-	monateWallboxen   = `data-wohnung="wallbox"`
+	nichtsFreigegeben         = "noch nichts freigegeben"
+	hinweisKeineOhneZuordnung = "Keine Wallbox-Kosten ohne Zuordnung."
+	karteWallboxen            = "<strong>Wallboxen</strong>"
+	monateWallboxen           = `data-wohnung="wallbox"`
 )
 
 // dashboardNurMit returns a function that opens the Dashboard over db as rolle
@@ -60,7 +60,7 @@ func TestDashboard_NurRechtWallboxenOhneKostenOhneZuordnung(t *testing.T) {
 			w2 := 15.0
 			wallboxAblesungen(t, db, nil, &w2, false)
 			body := dashboardNurMit(t, db, r.rolle, store.RechtWallboxen)("")
-			mustContain(t, body, keineOhneZuordng)
+			mustContain(t, body, hinweisKeineOhneZuordnung)
 			mustNotContain(t, body, nichtsFreigegeben, karteWallboxen, monateWallboxen)
 		})
 	}
@@ -85,7 +85,7 @@ func TestDashboard_OhneDashboardRechtBleibtHinweis(t *testing.T) {
 				wallboxAblesungen(t, db, nil, &w2, false)
 				body := dashboardNurMit(t, db, r.rolle, c.rechte...)("")
 				mustContain(t, body, nichtsFreigegeben)
-				mustNotContain(t, body, keineOhneZuordng)
+				mustNotContain(t, body, hinweisKeineOhneZuordnung)
 			})
 		}
 	}
@@ -97,7 +97,7 @@ func TestDashboard_NurRechtWallboxenLeereDatenbank(t *testing.T) {
 		t.Run(r.name, func(t *testing.T) {
 			body := dashboardNurMit(t, openTestDB(t), r.rolle, store.RechtWallboxen)("")
 			mustContain(t, body, "Noch keine Ablesung oder Fixkosteneingabe erfasst.")
-			mustNotContain(t, body, nichtsFreigegeben, keineOhneZuordng)
+			mustNotContain(t, body, nichtsFreigegeben, hinweisKeineOhneZuordnung)
 		})
 	}
 }
@@ -116,11 +116,11 @@ func TestDashboard_NurRechtWallboxenKostenInAnderemJahr(t *testing.T) {
 
 			body := zeige("?jahr=2026")
 			mustContain(t, body, "Jahressummen 2026", monateWallboxen)
-			mustNotContain(t, body, karteWallboxen, nichtsFreigegeben, keineOhneZuordng)
+			mustNotContain(t, body, karteWallboxen, nichtsFreigegeben, hinweisKeineOhneZuordnung)
 
 			body = zeige("?jahr=2027")
 			mustContain(t, body, "Jahressummen 2027", karteWallboxen, monateWallboxen)
-			mustNotContain(t, body, nichtsFreigegeben, keineOhneZuordng)
+			mustNotContain(t, body, nichtsFreigegeben, hinweisKeineOhneZuordnung)
 		})
 	}
 }
@@ -148,7 +148,7 @@ func TestDashboard_NurRechtWallboxenZurueckZugeordnet(t *testing.T) {
 		}
 	}
 	body := zeige("")
-	mustContain(t, body, keineOhneZuordng)
+	mustContain(t, body, hinweisKeineOhneZuordnung)
 	mustNotContain(t, body, karteWallboxen, monateWallboxen, nichtsFreigegeben)
 }
 
@@ -159,7 +159,7 @@ func TestDashboard_NurRechtWallboxenFehlenderWertZeigtKarte(t *testing.T) {
 			wallboxAblesungen(t, db, nil, nil, false)
 			body := dashboardNurMit(t, db, r.rolle, store.RechtWallboxen)("")
 			mustContain(t, body, karteWallboxen, monateWallboxen)
-			mustNotContain(t, body, nichtsFreigegeben, keineOhneZuordng)
+			mustNotContain(t, body, nichtsFreigegeben, hinweisKeineOhneZuordnung)
 		})
 	}
 }
@@ -174,7 +174,7 @@ func TestDashboard_NurRechtAblesungAnlegenKeinHinweis(t *testing.T) {
 			wallboxAblesungen(t, db, nil, &w2, false)
 			body := dashboardNurMit(t, db, r.rolle, store.RechtAblesungAnlegen)("")
 			mustContain(t, body, "Neue Ablesung")
-			mustNotContain(t, body, nichtsFreigegeben, keineOhneZuordng)
+			mustNotContain(t, body, nichtsFreigegeben, hinweisKeineOhneZuordnung)
 		})
 	}
 }

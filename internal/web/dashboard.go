@@ -225,46 +225,46 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 		jahrZurueck, jahrVor := dd.JahrLinks()
 		data := struct {
 			navData
-			Aktuell          string
-			FixkostenHinweis *fixkostenHinweis
-			HasAnyData       bool
-			AnzeigeJahr      int
-			BisZeitleiste    []bisPunkt
-			BisFuell         int
-			JahrZurueck      string
-			JahrVor          string
-			BisLabel         string
-			Cards            []dashboardJahresCard
-			VerlaufSpalten   []dashboardVerlaufSpalte
-			Haus             []sichtbarerSimple
-			VerlaufAuswahl   []verlaufOption
-			OhneWerte        bool
-			Version          string
-			BuildDate        string
-			UpdateAvailable  bool
-			UpToDate         bool
-			LatestVersion    string
+			Aktuell            string
+			FixkostenHinweis   *fixkostenHinweis
+			HasAnyData         bool
+			AnzeigeJahr        int
+			BisZeitleiste      []bisPunkt
+			BisFuell           int
+			JahrZurueck        string
+			JahrVor            string
+			BisLabel           string
+			Cards              []dashboardJahresCard
+			VerlaufSpalten     []dashboardVerlaufSpalte
+			Haus               []sichtbarerSimple
+			VerlaufAuswahl     []verlaufOption
+			WallboxAusgelassen bool
+			Version            string
+			BuildDate          string
+			UpdateAvailable    bool
+			UpToDate           bool
+			LatestVersion      string
 		}{
-			navData:          nav,
-			Aktuell:          "dashboard",
-			FixkostenHinweis: fixkostenFehlenHinweis(kontextDashboard, offen, nil),
-			HasAnyData:       true,
-			AnzeigeJahr:      jahr,
-			BisLabel:         bisLabel(dd.Bis),
-			BisZeitleiste:    bisPunkte,
-			BisFuell:         bisFuell,
-			JahrZurueck:      jahrZurueck,
-			JahrVor:          jahrVor,
-			Cards:            view.Cards,
-			VerlaufSpalten:   view.VerlaufSpalten,
-			Haus:             view.Haus,
-			VerlaufAuswahl:   verlaufAuswahl(view),
-			OhneWerte:        view.OhneWerte,
-			Version:          version,
-			BuildDate:        buildDate,
-			UpdateAvailable:  updateAvailable,
-			UpToDate:         upToDate,
-			LatestVersion:    latestVersion,
+			navData:            nav,
+			Aktuell:            "dashboard",
+			FixkostenHinweis:   fixkostenFehlenHinweis(kontextDashboard, offen, nil),
+			HasAnyData:         true,
+			AnzeigeJahr:        jahr,
+			BisLabel:           bisLabel(dd.Bis),
+			BisZeitleiste:      bisPunkte,
+			BisFuell:           bisFuell,
+			JahrZurueck:        jahrZurueck,
+			JahrVor:            jahrVor,
+			Cards:              view.Cards,
+			VerlaufSpalten:     view.VerlaufSpalten,
+			Haus:               view.Haus,
+			VerlaufAuswahl:     verlaufAuswahl(view),
+			WallboxAusgelassen: view.WallboxAusgelassen,
+			Version:            version,
+			BuildDate:          buildDate,
+			UpdateAvailable:    updateAvailable,
+			UpToDate:           upToDate,
+			LatestVersion:      latestVersion,
 		}
 
 		if err := dashboardTemplate.ExecuteTemplate(w, "layout", data); err != nil {
