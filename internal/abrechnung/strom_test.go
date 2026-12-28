@@ -1,6 +1,7 @@
 package abrechnung
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/larknafets/nebenkostenrechner/internal/store"
@@ -43,6 +44,9 @@ func TestBerechne_StromTabelle(t *testing.T) {
 			}
 			want := ab.Vorauszahlungen - ab.Betriebskosten
 			if ab.Strom != nil {
+				if want := fmt.Sprintf("Strom Wohnung %d", tc.wohnung); ab.Strom.Position != want {
+					t.Fatalf("Strom.Position = %q, want %q", ab.Strom.Position, want)
+				}
 				// Only Wohnung 1 has Strom costs in this fixture (no
 				// Zwischenzähler for Wohnung 2): the rest, 13,20 EUR a month.
 				if tc.wohnung == 1 && !gleich(ab.Strom.Kosten, 12*13.20) {
@@ -51,6 +55,9 @@ func TestBerechne_StromTabelle(t *testing.T) {
 				want -= ab.Strom.Kosten
 			}
 			if ab.Wallbox != nil {
+				if want := fmt.Sprintf("Wallbox Wohnung %d", tc.wohnung); ab.Wallbox.Position != want {
+					t.Fatalf("Wallbox.Position = %q, want %q", ab.Wallbox.Position, want)
+				}
 				want -= ab.Wallbox.Kosten
 			}
 			if ab.PVGutschrift != nil {
