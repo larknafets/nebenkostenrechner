@@ -62,16 +62,13 @@ func TestFixkostenFormular_BelegtAusLetzterEingabeVor(t *testing.T) {
 	if !strings.Contains(inputTag(t, body, "pv_gutschrift_w1"), "checked") {
 		t.Error("PV-Gutschrift nicht vorbelegt")
 	}
-	if strings.Contains(inputTag(t, body, "wallbox_komplett_w1"), "checked") {
-		t.Error("Wallbox-Häkchen fälschlich gesetzt")
-	}
 }
 
 func TestFixkostenFormular_SpeichertPreiseUndHaekchen(t *testing.T) {
 	db := openTestDB(t)
 	f := fixkostenForm("2026-09")
 	f.Set("einspeisung_preis", "0")
-	f.Set("wallbox_komplett_w1", "1")
+	f.Set("wallbox_zuordnung", "wohnung1")
 	if w := postFixkosten(t, db, f); w.Code != http.StatusFound {
 		t.Fatalf("status %d (%s)", w.Code, w.Body.String())
 	}
@@ -80,8 +77,8 @@ func TestFixkostenFormular_SpeichertPreiseUndHaekchen(t *testing.T) {
 	if d.Strompreis == nil || *d.Strompreis != 0.3 || d.EinspeisungPreis == nil || *d.EinspeisungPreis != 0 {
 		t.Errorf("Preise = %v %v, want 0.3 und 0 (erlaubt)", d.Strompreis, d.EinspeisungPreis)
 	}
-	if !d.WallboxKomplettW1 || d.PVGutschriftW1 {
-		t.Errorf("Häkchen = %v %v, want an und aus", d.WallboxKomplettW1, d.PVGutschriftW1)
+	if d.WallboxZuordnung != store.WallboxWohnung1 || d.PVGutschriftW1 {
+		t.Errorf("Zuordnung, Häkchen = %v %v, want wohnung1 und aus", d.WallboxZuordnung, d.PVGutschriftW1)
 	}
 }
 
@@ -206,18 +203,18 @@ func TestFixkostenCSV_PreiseImportMitUndOhneSpalten(t *testing.T) {
 	if *d.Strompreis != 0.3 || *d.FrischwasserPreis != 1.5 || *d.AbwasserPreis != 2 || *d.EinspeisungPreis != 0.08 {
 		t.Errorf("Preise falsch: %v %v %v %v", d.Strompreis, d.FrischwasserPreis, d.AbwasserPreis, d.EinspeisungPreis)
 	}
-	if d.WallboxKomplettW1 || !d.PVGutschriftW1 {
-		t.Errorf("Häkchen = %v %v, want aus und an", d.WallboxKomplettW1, d.PVGutschriftW1)
+	if d.WallboxZuordnung != store.WallboxJeWohnung || !d.PVGutschriftW1 {
+		t.Errorf("Zuordnung, Häkchen = %v %v, want je_wohnung und an", d.WallboxZuordnung, d.PVGutschriftW1)
 	}
 
 	// Export writes all six.
 	ex := httptest.NewRecorder()
 	handleExportFixkostenCSV()(ex, requestWithDB(httptest.NewRequest(http.MethodGet, "/fixkosten/export.csv", nil), db))
 	lines := strings.Split(strings.TrimSpace(strings.TrimPrefix(ex.Body.String(), "\xEF\xBB\xBF")), "\n")
-	if !strings.HasSuffix(lines[0], ";strompreis;einspeisung_preis;frischwasser_preis;abwasser_preis;wallbox_komplett_wohnung1;pv_gutschrift_wohnung1;einmalzahlung_1;einmalzahlung_2") {
+	if !strings.HasSuffix(lines[0], ";strompreis;einspeisung_preis;frischwasser_preis;abwasser_preis;wallbox_zuordnung;pv_gutschrift_wohnung1;einmalzahlung_1;einmalzahlung_2") {
 		t.Errorf("Kopfzeile: %s", lines[0])
 	}
-	if !strings.HasSuffix(strings.TrimSpace(lines[1]), ";0,3;0,08;1,5;2;0;1;;") {
+	if !strings.HasSuffix(strings.TrimSpace(lines[1]), ";0,3;0,08;1,5;2;je_wohnung;1;;") {
 		t.Errorf("Datenzeile: %s", lines[1])
 	}
 
@@ -232,7 +229,7 @@ func TestFixkostenCSV_PreiseImportMitUndOhneSpalten(t *testing.T) {
 	}
 	all, _ = store.AllFixkostenEingabenDetails(db)
 	d = all[0]
-	if d.Strompreis != nil || d.FrischwasserPreis != nil || d.AbwasserPreis != nil || d.EinspeisungPreis != nil || d.WallboxKomplettW1 || d.PVGutschriftW1 {
+	if d.Strompreis != nil || d.FrischwasserPreis != nil || d.AbwasserPreis != nil || d.EinspeisungPreis != nil || d.WallboxZuordnung != store.WallboxJeWohnung || d.PVGutschriftW1 {
 		t.Errorf("ohne Spalten: %+v, want nicht erfasst und aus", d)
 	}
 
@@ -245,16 +242,16 @@ func TestFixkostenCSV_PreiseImportMitUndOhneSpalten(t *testing.T) {
 		t.Fatalf("leere Zellen: status %d (%s)", w.Code, w.Body.String())
 	}
 	all, _ = store.AllFixkostenEingabenDetails(db)
-	if all[0].Strompreis != nil || all[0].WallboxKomplettW1 {
+	if all[0].Strompreis != nil || all[0].WallboxZuordnung != store.WallboxJeWohnung {
 		t.Errorf("leere Zellen: %+v", all[0])
 	}
 }
 
 func TestFixkostenCSV_UngueltigePreiseWerdenAbgelehnt(t *testing.T) {
 	for _, c := range []struct{ name, tail, want string }{
-		{"keine Zahl", "x;0,08;1,5;2;0;1", `Zeile 2: ungültiger Preis für Strom: "x"`},
-		{"negativ", "0,3;0,08;1,5;-2;0;1", `Zeile 2: ungültiger Preis für Abwasser: "-2" (Preis darf nicht negativ sein)`},
-		{"Häkchen", "0,3;0,08;1,5;2;2;1", `Zeile 2: ungültiger Wert für wallbox_komplett_wohnung1: "2" (erlaubt: 0 oder 1)`},
+		{"keine Zahl", "x;0,08;1,5;2;je_wohnung;1", `Zeile 2: ungültiger Preis für Strom: "x"`},
+		{"negativ", "0,3;0,08;1,5;-2;je_wohnung;1", `Zeile 2: ungültiger Preis für Abwasser: "-2" (Preis darf nicht negativ sein)`},
+		{"Häkchen", "0,3;0,08;1,5;2;je_wohnung;2", `Zeile 2: ungültiger Wert für pv_gutschrift_wohnung1: "2" (erlaubt: 0 oder 1)`},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			db := openTestDB(t)
@@ -333,7 +330,7 @@ func TestFixkostenCSV_ImportAlteSpaltenreihenfolge(t *testing.T) {
 	if !strings.HasSuffix(neu, fixkostenCSVPreiseTail+";;") {
 		t.Fatalf("Zeile endet nicht auf %q: %q", fixkostenCSVPreiseTail, neu)
 	}
-	row := strings.TrimSuffix(neu, fixkostenCSVPreiseTail+";;") + "0,3;1,5;2;0,08;0;1;;"
+	row := strings.TrimSuffix(neu, fixkostenCSVPreiseTail+";;") + "0,3;1,5;2;0,08;je_wohnung;1;;"
 	w := httptest.NewRecorder()
 	handleImportFixkostenCSV()(w, requestWithDB(fixkostenCSVUploadRequest(t, strings.Join(header, ";")+"\n"+row+"\n"), db))
 	if w.Code != http.StatusFound {
@@ -350,7 +347,7 @@ func TestFixkostenCSV_ImportAlteSpaltenreihenfolge(t *testing.T) {
 	if *d.Strompreis != 0.3 || *d.FrischwasserPreis != 1.5 || *d.AbwasserPreis != 2 || *d.EinspeisungPreis != 0.08 {
 		t.Errorf("Preise falsch: %v %v %v %v", d.Strompreis, d.FrischwasserPreis, d.AbwasserPreis, d.EinspeisungPreis)
 	}
-	if d.WallboxKomplettW1 || !d.PVGutschriftW1 {
-		t.Errorf("Häkchen = %v %v, want aus und an", d.WallboxKomplettW1, d.PVGutschriftW1)
+	if d.WallboxZuordnung != store.WallboxJeWohnung || !d.PVGutschriftW1 {
+		t.Errorf("Zuordnung, Häkchen = %v %v, want je_wohnung und an", d.WallboxZuordnung, d.PVGutschriftW1)
 	}
 }

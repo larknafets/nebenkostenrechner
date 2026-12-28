@@ -19,7 +19,7 @@ import (
 func spaltenEingabe(t *testing.T, db *sql.DB) int64 {
 	t.Helper()
 	in := seedFixkostenInput("2026-01-01")
-	in.WallboxKomplettW1 = true
+	in.WallboxZuordnung = store.WallboxWohnung1
 	in.PVGutschriftW1 = true
 	id, err := store.CreateFixkostenEingabe(db, in)
 	if err != nil {

@@ -225,7 +225,9 @@ func TestHandleImportFixkostenCSV_ZahlenfelderGrenzen(t *testing.T) {
 			return row(func(r string) string { return strings.Replace(r, "2;1;150;90;;800", "2;1;150;90;;"+b, 1) })
 		}, "ungültige Miete für Wohnung 2"},
 		{"Preis", func(b string) string {
-			return row(func(r string) string { return strings.Replace(r, fixkostenCSVPreiseTail, b+";0,08;1,5;2;0;1", 1) })
+			return row(func(r string) string {
+				return strings.Replace(r, fixkostenCSVPreiseTail, b+";0,08;1,5;2;je_wohnung;1", 1)
+			})
 		}, "ungültiger Preis für "},
 	}
 	post := func(db *sql.DB, csvRow string) *httptest.ResponseRecorder {

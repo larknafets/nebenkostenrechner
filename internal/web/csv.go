@@ -37,7 +37,7 @@ var csvVerworfeneSpalten = func() []string {
 	for _, p := range store.Preise {
 		cols = append(cols, p.Spalte)
 	}
-	cols = append(cols, "personen_1", "personen_2")
+	cols = append(cols, "personen_1", "personen_2", wallboxAltSpalte)
 	for _, s := range store.Switches {
 		cols = append(cols, s.CSVColumn)
 	}

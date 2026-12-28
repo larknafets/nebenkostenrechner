@@ -7,7 +7,7 @@ import (
 )
 
 // Switch is one on/off switch (Schalter) of a Fixkosteneingabe, e.g.
-// "Wallboxen vollständig Wohnung 1" (#225). Switches is the single place a
+// "PV-Gutschrift Wohnung 1". Switches is the single place a
 // switch is written down: the fixkosten_eingaben column, its migration,
 // INSERT, UPDATE and scan, the CSV column and the form field name all derive
 // from it. Since #368 the Ablesung carries no switches any more.
@@ -46,12 +46,6 @@ func (s Switch) FixkostenDetail(f *FixkostenEingabeDetails) *bool { return s.fix
 
 // Switches is the ordered list of all switches of the Fixkosteneingabe.
 var Switches = []Switch{
-	{
-		Name: "WallboxKomplettW1", Column: "wallbox_komplett_w1", CSVColumn: "wallbox_komplett_wohnung1",
-		FormName: "wallbox_komplett_w1", Label: "Wallboxen vollständig Wohnung 1", WohnungID: 1,
-		fixkostenInput:  func(in *FixkostenInput) *bool { return &in.WallboxKomplettW1 },
-		fixkostenDetail: func(f *FixkostenEingabeDetails) *bool { return &f.WallboxKomplettW1 },
-	},
 	{
 		Name: "PVGutschriftW1", Column: "pv_gutschrift_w1", CSVColumn: "pv_gutschrift_wohnung1",
 		FormName: "pv_gutschrift_w1", Label: "PV-Gutschrift Wohnung 1", WohnungID: 1,
@@ -123,12 +117,14 @@ func scanPeriodRow(rows *sql.Rows) (*LatestPeriod, error) {
 }
 
 // fixkostenEingabeSpalten are the columns of fixkosten_eingaben besides id:
-// the Monat, the four prices and the switches (Switches order).
+// the Monat, the four prices, the Wallbox-Zuordnung and the switches
+// (Switches order).
 func fixkostenEingabeSpalten() []string {
 	cols := []string{"monat"}
 	for _, p := range Preise {
 		cols = append(cols, p.Spalte)
 	}
+	cols = append(cols, "wallbox_zuordnung")
 	return append(cols, switchColumns()...)
 }
 
@@ -139,6 +135,7 @@ func fixkostenEingabeArgs(in FixkostenInput) []any {
 	for _, p := range Preise {
 		args = append(args, *p.FixkostenInput(&in))
 	}
+	args = append(args, string(in.WallboxZuordnung.oderVorgabe()))
 	for _, s := range Switches {
 		args = append(args, boolToInt(*s.FixkostenInput(&in)))
 	}
@@ -174,6 +171,7 @@ func scanFixkostenEingabeRow(rows *sql.Rows, f *FixkostenEingabeDetails) error {
 	for _, p := range Preise {
 		dest = append(dest, p.FixkostenDetail(f))
 	}
+	dest = append(dest, &f.WallboxZuordnung)
 	for i := range flags {
 		dest = append(dest, &flags[i])
 	}
@@ -188,7 +186,9 @@ func scanFixkostenEingabeRow(rows *sql.Rows, f *FixkostenEingabeDetails) error {
 
 // ensureFixkostenEingabenPreisColumns adds the four price columns (nullable,
 // empty = nicht erfasst) and the switch columns (Default) to a
-// fixkosten_eingaben table that predates them (#359). Idempotent.
+// fixkosten_eingaben table that predates them (#359). A table without
+// wallbox_zuordnung also gets the old column wallbox_komplett_w1, which the
+// later steps use until wandleWallboxZuordnungUm converts it. Idempotent.
 func ensureFixkostenEingabenPreisColumns(db *sql.DB) error {
 	type spalte struct{ name, def string }
 	add := []spalte{
@@ -196,6 +196,13 @@ func ensureFixkostenEingabenPreisColumns(db *sql.DB) error {
 	}
 	for _, s := range Switches {
 		add = append(add, spalte{s.Column, fmt.Sprintf("INTEGER NOT NULL DEFAULT %d", boolToInt(s.Default))})
+	}
+	umgestellt, err := hasColumn(db, "fixkosten_eingaben", "wallbox_zuordnung")
+	if err != nil {
+		return fmt.Errorf("migrate fixkosten_eingaben: %w", err)
+	}
+	if !umgestellt {
+		add = append(add, spalte{"wallbox_komplett_w1", "INTEGER NOT NULL DEFAULT 0"})
 	}
 	for _, c := range add {
 		has, err := hasColumn(db, "fixkosten_eingaben", c.name)

@@ -261,7 +261,7 @@ func fixkostenAnsicht(ds *store.Datenstand, period *store.LatestPeriod) ablesung
 	preise, _ := buildFixkostenDetailPreise(eingabe, func(int64) bool { return true })
 	return ablesungFixkosten{
 		Vorhanden: true, EingabeID: eingabe.ID, Preise: preise,
-		WallboxKomplettW1: eingabe.WallboxKomplettW1, PVGutschriftW1: eingabe.PVGutschriftW1,
+		WallboxKomplettW1: eingabe.WallboxZuordnung == store.WallboxWohnung1, PVGutschriftW1: eingabe.PVGutschriftW1,
 	}
 }
 

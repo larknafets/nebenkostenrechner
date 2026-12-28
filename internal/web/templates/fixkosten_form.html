@@ -25,6 +25,15 @@
     <div class="field"><label for="f-{{.Name}}">{{.Label}}</label><input id="f-{{.Name}}" type="number" step="any" min="0" name="{{.Name}}" {{if .Wert}}value="{{.Wert}}"{{end}} required></div>
     {{end}}
   </div>
+  <div class="field">
+    <label for="f-wallbox_zuordnung">Wallbox-Zuordnung</label>
+    <select id="f-wallbox_zuordnung" name="wallbox_zuordnung" style="max-width:220px" required>
+      {{range .Wallbox}}
+      <option value="{{.Wert}}" {{if .Gewaehlt}}selected{{end}}>{{.Label}}</option>
+      {{end}}
+    </select>
+    <div class="muted">alle zu Wohnung 1: Wohnung 1 zahlt beide Wallboxen, die Einzelzähler werden nicht verwendet. je Wohnung eine: Wohnung 2 zahlt Wallbox 2, Wohnung 1 den Rest, dafür ist der Wert für Wallbox 2 nötig. getrennt: Die Kosten gehören zu keiner Wohnung.</div>
+  </div>
   {{range .Haekchen}}
   <div class="field"><label><input type="checkbox" name="{{.Name}}" value="1" {{if .An}}checked{{end}}> {{.Label}}</label><div class="muted">{{.Hinweis}}</div></div>
   {{end}}

@@ -68,6 +68,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Sonderkosten: „Beschreibung / Aktionen“ klappt je Eintrag die Beschreibung und darunter „Korrigieren“ und „Löschen“ auf. Am Handy stehen die Filter Jahr, Art und Objekt in einer Zeile (#604).
 - Stammdaten: Alle Abschnitte sind zugeklappt, und „Speichern“ bleibt beim Scrollen sichtbar. Vor dem Verschieben einer Kostenposition warnt die App, wenn im Formular etwas ungespeichert ist (#604).
 - Handy: Die Karten haben links und rechts weniger Innenabstand, Menü und Umschalter für hell und dunkel sind größer zum Antippen (#604).
+- Fixkosteneingabe: Statt des Häkchens „Wallboxen vollständig Wohnung 1“ wählst du je Monat die „Wallbox-Zuordnung“: „alle zu Wohnung 1“, „je Wohnung eine“ oder „getrennt“ (dann zahlt keine Wohnung). Das CSV der Fixkosten hat dafür die Spalte `wallbox_zuordnung`, ältere Dateien lassen sich weiter importieren (#611).
 
 ## Fehlerkorrekturen
 
@@ -81,3 +82,4 @@ Keep every section, an empty one included. Do not change the headings.
 
 - Beim ersten Start entfernt die App die Datenbankspalte für „Wallbox weiterberechnen“. War das Häkchen aus und nur Wohnung 2 vermietet, setzt sie vorher „Wallboxen vollständig Wohnung 1“ in allen Fixkosteneingaben (#567).
 - Beim ersten Start ergänzt die App die Datenbank (Schema 12) um die Steuerauswahl der Kostenpositionen, das Zahlungsdatum und die Steuerauswahl der Sonderkosten. Bestehende Daten erhalten die Vorgaben, vor der Änderung entsteht eine Sicherung. „Für die Steuer“ je Kostenposition in den Stammdaten ist mit einem Vorschlag vorbelegt und muss geprüft werden: die vier Abfallpositionen „Wie in der Abrechnung“, „Wartungskosten PV-Anlage“ und „Streaming-Dienste“ „Nicht abziehbar“, alle anderen „Nach Wohnfläche“. Alle vorhandenen Sonderkosten stehen danach bei „Für die Steuer“ auf „Nicht abziehbar“: In der Steuerübersicht zählen sie erst, wenn beim Eintrag „Ganzes Haus“ oder die Wohnung gewählt ist, bis dahin stehen sie unter „Nicht berücksichtigt“ (#593).
+- Beim ersten Start ersetzt die App das Häkchen „Wallboxen vollständig Wohnung 1“ durch die Wallbox-Zuordnung (Schema 13), vorher entsteht eine Sicherung: gesetzt wird „alle zu Wohnung 1“, nicht gesetzt „je Wohnung eine“, die Beträge bleiben gleich. Bitte nach dem Update die Zuordnung der Monate prüfen (#611).

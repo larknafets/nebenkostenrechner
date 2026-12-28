@@ -75,11 +75,8 @@ type StromErgebnis struct {
 	WallboxW1KWh float64
 	WallboxW2KWh float64
 
-	// WallboxKomplettW1 is the period's switch "Wallboxen vollständig
-	// Wohnung 1". Wallbox2KWh and Wallbox2Kosten are charger 2 by its own
-	// meter, capped at the grid-draw share, whoever pays for it; only with
-	// WallboxW2Gemessen. The Dashboard splits Wohnung 1's amount with them.
-	WallboxKomplettW1 bool
+	// WallboxZuordnung is the choice of the month (#611).
+	WallboxZuordnung  store.WallboxZuordnung
 	WallboxW2Gemessen bool
 	Wallbox2KWh       float64
 	Wallbox2Kosten    float64
@@ -108,9 +105,8 @@ type stromEingabe struct {
 	// that is calculable (reading in the Ablesung and the Vorperiode); a
 	// missing key means "nicht berechenbar".
 	EinzelVerbrauch map[string]float64
-	// WallboxKomplettW1 is the period's switch "Wallboxen vollständig
-	// Wohnung 1".
-	WallboxKomplettW1 bool
+	// WallboxZuordnung is the choice of the month (#611).
+	WallboxZuordnung store.WallboxZuordnung
 }
 
 // Plausibility thresholds for the Wallbox Einzelzähler (#225).
@@ -186,10 +182,11 @@ func berechneStrom(in stromEingabe) *StromErgebnis {
 }
 
 // verteileWallbox splits the Wallbox costs between the apartments (#225,
-// decision in #219): the switch puts everything on apartment 1; otherwise
-// apartment 2 pays its own consumption capped at the grid-draw share, and
-// apartment 1 carries the rest (so the sum stays cent-exact). Without the
-// switch and without Wohnung 2's consumption nothing is assigned.
+// decision in #219) by the Wallbox-Zuordnung of the month (#611): "alle zu
+// Wohnung 1" puts everything on apartment 1; with "je Wohnung eine" apartment 2
+// pays its own consumption capped at the grid-draw share, and apartment 1
+// carries the rest (so the sum stays cent-exact). With "getrennt", or without
+// Wohnung 2's consumption, nothing is assigned.
 func verteileWallbox(e *StromErgebnis, in stromEingabe) {
 	w1, ok1 := in.EinzelVerbrauch[store.MeterKeyWallboxWohnung1]
 	w2, ok2 := in.EinzelVerbrauch[store.MeterKeyWallboxWohnung2]
@@ -202,7 +199,7 @@ func verteileWallbox(e *StromErgebnis, in stromEingabe) {
 		e.WallboxEinzelAuffaellig = math.Abs(e.WallboxEinzelSumme-zwischen) > schwelle
 	}
 
-	e.WallboxKomplettW1 = in.WallboxKomplettW1
+	e.WallboxZuordnung = in.WallboxZuordnung
 	if ok2 {
 		e.WallboxW2Gemessen = true
 		e.Wallbox2KWh = min(max(w2, 0), e.WallboxAnteilKWh)
@@ -211,9 +208,10 @@ func verteileWallbox(e *StromErgebnis, in stromEingabe) {
 	}
 
 	switch {
-	case in.WallboxKomplettW1:
+	case in.WallboxZuordnung == store.WallboxWohnung1:
 		e.WallboxVerteilt = true
 		e.KostenWallboxW1, e.WallboxW1KWh = e.KostenWallbox, e.WallboxAnteilKWh
+	case in.WallboxZuordnung == store.WallboxGetrennt:
 	case ok2:
 		e.WallboxVerteilt = true
 		e.WallboxW2KWh, e.KostenWallboxW2 = e.Wallbox2KWh, e.Wallbox2Kosten

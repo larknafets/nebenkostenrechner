@@ -25,10 +25,10 @@ import (
 // silently if a source column on periods is gone.
 func backfillFixkostenEingabenAusAblesungen(db *sql.DB) error {
 	preise := []string{"strompreis", "frischwasser_preis", "abwasser_preis", "einspeisung_preis"}
-	quellen := slices.Clone(preise)
-	for _, s := range Switches {
-		quellen = append(quellen, s.Column)
-	}
+	// The switch columns the Ablesung had. wallbox_komplett_w1 is converted
+	// later, see wandleWallboxZuordnungUm.
+	schalter := []string{"wallbox_komplett_w1", "pv_gutschrift_w1"}
+	quellen := append(slices.Clone(preise), schalter...)
 	for _, c := range quellen {
 		has, err := hasColumn(db, "periods", c)
 		if err != nil {
@@ -37,6 +37,12 @@ func backfillFixkostenEingabenAusAblesungen(db *sql.DB) error {
 		if !has {
 			return nil
 		}
+	}
+
+	// A table that schema.sql just created has no wallbox_komplett_w1, and no
+	// rows to fill.
+	if has, err := hasColumn(db, "fixkosten_eingaben", "wallbox_komplett_w1"); err != nil || !has {
+		return err
 	}
 
 	tx, err := db.Begin()
@@ -69,7 +75,7 @@ func backfillFixkostenEingabenAusAblesungen(db *sql.DB) error {
 	}
 
 	for _, e := range eingaben {
-		if err := backfillEineEingabe(tx, e.id, e.monat, preise); err != nil {
+		if err := backfillEineEingabe(tx, e.id, e.monat, preise, schalter); err != nil {
 			return fmt.Errorf("backfill fixkosten_eingaben %s: %w", e.monat, err)
 		}
 	}
@@ -78,23 +84,20 @@ func backfillFixkostenEingabenAusAblesungen(db *sql.DB) error {
 
 // backfillEineEingabe is backfillFixkostenEingabenAusAblesungen for one
 // Fixkosteneingabe.
-func backfillEineEingabe(tx *sql.Tx, id int64, monat string, preise []string) error {
-	cols := slices.Clone(preise)
-	for _, s := range Switches {
-		cols = append(cols, s.Column)
-	}
+func backfillEineEingabe(tx *sql.Tx, id int64, monat string, preise, schalter []string) error {
+	cols := append(slices.Clone(preise), schalter...)
 	rows, err := tx.Query(`SELECT `+strings.Join(cols, ", ")+` FROM periods WHERE monat = ? ORDER BY reading_date DESC, id DESC`, monat)
 	if err != nil {
 		return err
 	}
 
 	preis := make([]sql.NullFloat64, len(preise))
-	haekchen := make([]bool, len(Switches))
+	haekchen := make([]bool, len(schalter))
 	konflikt := false
 	n := 0
 	for rows.Next() {
 		zeile := make([]sql.NullFloat64, len(preise))
-		flags := make([]int, len(Switches))
+		flags := make([]int, len(schalter))
 		dest := make([]any, 0, len(cols))
 		for i := range zeile {
 			dest = append(dest, &zeile[i])
@@ -145,11 +148,11 @@ func backfillEineEingabe(tx *sql.Tx, id int64, monat string, preise []string) er
 			return err
 		}
 	}
-	for i, s := range Switches {
+	for i, column := range schalter {
 		if !haekchen[i] {
 			continue
 		}
-		if _, err := tx.Exec(`UPDATE fixkosten_eingaben SET `+s.Column+` = 1 WHERE id = ? AND `+s.Column+` = 0`, id); err != nil {
+		if _, err := tx.Exec(`UPDATE fixkosten_eingaben SET `+column+` = 1 WHERE id = ? AND `+column+` = 0`, id); err != nil {
 			return err
 		}
 	}

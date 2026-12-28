@@ -187,7 +187,7 @@ func New(d Daten) *Verbrauchskosten {
 				einzel[key] = v
 			}
 		}
-		strom := berechneStrom(stromEingabe{Strompreis: *e.Strompreis, Verbrauch: verbrauch, EinzelVerbrauch: einzel, WallboxKomplettW1: e.WallboxKomplettW1})
+		strom := berechneStrom(stromEingabe{Strompreis: *e.Strompreis, Verbrauch: verbrauch, EinzelVerbrauch: einzel, WallboxZuordnung: e.WallboxZuordnung})
 		v.alle[i].Kosten = Kosten{
 			Strom: strom,
 			Wasser: berechneWasser(wasserEingabe{

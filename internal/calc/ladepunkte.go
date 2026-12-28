@@ -2,6 +2,8 @@ package calc
 
 import (
 	"time"
+
+	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
 // The Wallbox amounts per Ladepunkt (Wallbox 1, Wallbox 2) and the rest that
@@ -43,7 +45,7 @@ type Ladepunkte struct {
 }
 
 // Add counts one period's charge. Wohnung 2 is charger 2. Wohnung 1 is charger
-// 1, and with the switch "Wallboxen vollständig Wohnung 1" it pays both, then
+// 1, and with "alle zu Wohnung 1" it pays both, then
 // charger 2 is shown as its meter says and charger 1 is the rest.
 func (l *Ladepunkte) Add(apartmentID int64, monat string, s *StromErgebnis) {
 	if s == nil || !s.WallboxVerteilt {
@@ -53,10 +55,10 @@ func (l *Ladepunkte) Add(apartmentID int64, monat string, s *StromErgebnis) {
 	pv2 := s.PVAnteilWallboxKWh - s.Wallbox1PVKWh
 	switch {
 	case apartmentID == 2:
-		if !s.WallboxKomplettW1 {
+		if s.WallboxZuordnung != store.WallboxWohnung1 {
 			l.Zwei.add(s.KostenWallboxW2, s.WallboxW2KWh, pv2)
 		}
-	case !s.WallboxKomplettW1:
+	case s.WallboxZuordnung != store.WallboxWohnung1:
 		l.Eins.add(s.KostenWallboxW1, s.WallboxW1KWh, s.Wallbox1PVKWh)
 	case s.WallboxW2Gemessen:
 		l.Zwei.add(s.Wallbox2Kosten, s.Wallbox2KWh, pv2)
@@ -66,8 +68,8 @@ func (l *Ladepunkte) Add(apartmentID int64, monat string, s *StromErgebnis) {
 	}
 }
 
-// AddOhneZuordnung counts a period whose Wallbox costs went to nobody (switch
-// off and no value of charger 2). The owners bear them.
+// AddOhneZuordnung counts a period whose Wallbox costs went to nobody
+// ("getrennt", or no value of charger 2). The owners bear them.
 func (l *Ladepunkte) AddOhneZuordnung(monat string, s *StromErgebnis) {
 	if s != nil && !s.WallboxVerteilt && s.WallboxAnteilKWh+s.PVAnteilWallboxKWh > 0 {
 		l.addOffen(monat, s)

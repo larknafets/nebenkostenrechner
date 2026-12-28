@@ -202,11 +202,12 @@ type FixkostenInput struct {
 	FrischwasserPreis *float64
 	AbwasserPreis     *float64
 	EinspeisungPreis  *float64
-	// WallboxKomplettW1 ("Wallboxen vollständig Wohnung 1") and PVGutschriftW1
-	// ("PV-Gutschrift Wohnung 1") are the switches of the month, see Switches.
-	// A write always overwrites them, false is a real answer.
-	WallboxKomplettW1 bool
-	PVGutschriftW1    bool
+	// WallboxZuordnung says who pays the Wallboxen in the month (#611). A
+	// write always overwrites it, empty means WallboxJeWohnung.
+	WallboxZuordnung WallboxZuordnung
+	// PVGutschriftW1 ("PV-Gutschrift Wohnung 1") is the switch of the month,
+	// see Switches. A write always overwrites it, false is a real answer.
+	PVGutschriftW1 bool
 }
 
 // Validate checks the field rules every Fixkosteneingabe must meet, without a
@@ -241,6 +242,9 @@ func (in FixkostenInput) Validate() error {
 				return err
 			}
 		}
+	}
+	if z := in.WallboxZuordnung.oderVorgabe(); !z.Gueltig() {
+		return &EingabeFehler{Feld: FeldWallboxZuordnung, Wert: string(z)}
 	}
 	for _, p := range Preise {
 		wert := *p.FixkostenInput(&in)
@@ -508,13 +512,13 @@ type FixkostenEingabeDetails struct {
 	Einmalzahlung map[int64]float64
 	// Weitere: like FixkostenInput.Weitere, filled for the fields that need it.
 	Weitere map[string]map[int64]float64
-	// Prices and switches of the month, see FixkostenInput. A nil price is
-	// "nicht erfasst".
+	// Prices, Wallbox-Zuordnung and switches of the month, see FixkostenInput.
+	// A nil price is "nicht erfasst".
 	Strompreis        *float64
 	FrischwasserPreis *float64
 	AbwasserPreis     *float64
 	EinspeisungPreis  *float64
-	WallboxKomplettW1 bool
+	WallboxZuordnung  WallboxZuordnung
 	PVGutschriftW1    bool
 }
 

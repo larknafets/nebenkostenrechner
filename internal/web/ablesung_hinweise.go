@@ -39,7 +39,7 @@ func neueWallboxHinweisDaten(eingaben []*store.FixkostenEingabeDetails) wallboxH
 	}
 	for _, e := range eingaben {
 		if m := monatInputFromStored(e.Monat); m != "" {
-			d.Haekchen[string(m)] = e.WallboxKomplettW1
+			d.Haekchen[string(m)] = e.WallboxZuordnung == store.WallboxWohnung1
 		}
 	}
 	return d
