@@ -32,7 +32,9 @@ Wallbox Wohnung 2 bestimmt (samt Vorperiode) die Kosten von Wohnung 2, Wallbox W
 _Avoid_: Wallbox-Zähler (unklar gegenüber dem Zwischenzähler "Wallboxen")
 
 **Wallbox-Zuordnung**:
-Die Wahl je Fixkosteneingabe (nicht je Ablesung), wer die Wallboxen in ihrem Monat zahlt: **alle zu Wohnung 1** (alle Wallbox-Kosten, kWh und EUR inkl. Solarzuteilung, auf Wohnung 1, die Einzelzähler bestimmen die Kosten nicht), **je Wohnung eine** (jede Wohnung zahlt ihre Wallbox) oder **getrennt** (keiner Wohnung zugeordnet). Neue Eingaben belegen sie aus der letzten vor, ohne Vorgänger gilt "je Wohnung eine". Alle Ablesungen eines Abrechnungsmonats nutzen die Wahl dieser Eingabe.
+Die Wahl je Fixkosteneingabe (nicht je Ablesung), wer die Wallboxen in ihrem Monat zahlt: **alle zu Wohnung 1** (alle Wallbox-Kosten, kWh und EUR inkl. Solarzuteilung, auf Wohnung 1, die Einzelzähler bestimmen die Kosten nicht), **je Wohnung eine** (jede Wohnung zahlt ihre Wallbox) oder **getrennt** (keiner Wohnung zugeordnet).
+Neue Eingaben belegen sie aus der letzten vor, ohne Vorgänger gilt "je Wohnung eine".
+Alle Ablesungen eines Abrechnungsmonats nutzen die Wahl dieser Eingabe.
 _Avoid_: Wallbox-Schalter, Wallbox-Häkchen
 
 **Wallbox-Block**:
