@@ -31,6 +31,11 @@ type wallboxHinweisDaten struct {
 	Fehlt  string            `json:"fehlt"`
 	Monate []string          `json:"monate"`
 	Texte  map[string]string `json:"texte"`
+	// Warnungen is the warning of a missing value of Wallbox 2 for every month
+	// "je Wohnung eine", only filled for the Vermieter (#614). Vorwert says that
+	// the Ablesung before has the value, so the field of this one decides.
+	Warnungen map[string]string `json:"warnungen,omitempty"`
+	Vorwert   bool              `json:"vorwert,omitempty"`
 }
 
 func neueWallboxHinweisDaten(eingaben []*store.FixkostenEingabeDetails) wallboxHinweisDaten {
@@ -67,4 +72,14 @@ func (d wallboxHinweisDaten) json() string {
 		return "{}"
 	}
 	return string(b)
+}
+
+// mitWarnungen adds the warnings of the months "je Wohnung eine".
+func (d *wallboxHinweisDaten) mitWarnungen(eingaben []*store.FixkostenEingabeDetails, vorwert bool) {
+	d.Vorwert, d.Warnungen = vorwert, map[string]string{}
+	for _, e := range eingaben {
+		if m := monatInputFromStored(e.Monat); m != "" && e.WallboxZuordnung == store.WallboxJeWohnung {
+			d.Warnungen[string(m)] = wallboxWarnung(store.MonatLabel(e.Monat))
+		}
+	}
 }

@@ -74,6 +74,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Dashboard: Die Monatsübersicht einer Wohnung nennt unter „Verbrauchswerte“ den PV-Anteil ihrer Wallbox in kWh (#613).
 - Steuerübersicht: Wallbox-Kosten, die keiner Wohnung zugeordnet sind, stehen mit ihrem Betrag unter „Nicht berücksichtigt“ (#615).
 - Wallbox-Zuordnung „je Wohnung eine“: Fehlt der Zählerwert von Wallbox 2, warnt die App die Vermieter:innen im Ablesungs-Detail und auf dem Bildschirm über der Jahresabrechnung mit den Monaten, nicht im Ausdruck. Mieter:innen und Gäste sehen keinen Hinweis auf den fehlenden Wert (#614).
+- Ablesung erfassen und korrigieren: Die Warnung zum fehlenden Zählerwert von Wallbox 2 steht für Vermieter:innen schon unter dem Feld, sobald die Fixkosten des Monats erfasst sind, ohne das Speichern zu verhindern (#614).
 
 ## Fehlerkorrekturen
 

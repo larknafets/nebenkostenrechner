@@ -2,6 +2,7 @@ package web
 
 import (
 	"database/sql"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -143,5 +144,80 @@ func TestAbrechnung_KeineWarnungWallbox2(t *testing.T) {
 	}
 	if body := abrechnungsSeite(t, db, "?jahr=2026&wohnung=2"); strings.Contains(body, "Wallbox 2 fehlt") {
 		t.Error("getrennt warnt")
+	}
+}
+
+// warnungImFormular is the text of the warning of a form, "" when it is empty.
+func warnungImFormular(t *testing.T, body string) string {
+	t.Helper()
+	const start = `id="wallbox-warnung">`
+	i := strings.Index(body, start)
+	if i < 0 {
+		t.Fatal("keine Wallbox-Warnung im Formular")
+	}
+	rest := body[i+len(start):]
+	return rest[:strings.Index(rest, "</div>")]
+}
+
+// novemberDaten is what the script gets to show the warning for November.
+const novemberDaten = `&#34;2026-11&#34;:&#34;` + warnungNovember + `&#34;`
+
+func TestWizard_WarnungWallbox2Korrigieren(t *testing.T) {
+	db, id := warnungDB(t, store.WallboxJeWohnung, nil)
+	body := editWizardBody(t, db, id)
+	if got := warnungImFormular(t, body); got != warnungNovember {
+		t.Errorf("Warnung = %q, want %q", got, warnungNovember)
+	}
+	// The script decides while the reader types: the months and whether the
+	// Ablesung before has the value.
+	for _, want := range []string{novemberDaten, `&#34;vorwert&#34;:true`} {
+		if !strings.Contains(body, want) {
+			t.Errorf("Formular ohne %q", want)
+		}
+	}
+	w2 := 15.0
+	db, id = warnungDB(t, store.WallboxJeWohnung, &w2)
+	if got := warnungImFormular(t, editWizardBody(t, db, id)); got != "" {
+		t.Errorf("mit Wert: Warnung = %q", got)
+	}
+}
+
+// A new Ablesung has no value of Wallbox 2 yet.
+func TestWizard_WarnungWallbox2Erfassen(t *testing.T) {
+	mitUhr(t, "2026-11-28")
+	db, _ := warnungDB(t, store.WallboxJeWohnung, nil)
+	if got := warnungImFormular(t, wizardBody(t, db)); got != warnungNovember {
+		t.Errorf("Warnung = %q, want %q", got, warnungNovember)
+	}
+}
+
+func TestWizard_KeineWarnungWallbox2(t *testing.T) {
+	db, id := warnungDB(t, store.WallboxJeWohnung, nil)
+	pfad := strconv.FormatInt(id, 10)
+	for wer, z := range andereZugaenge() {
+		// Completing is open to them for a Teilstand, the form is the same.
+		body := ablesungGet(t, z, db, "/ablesungen/"+pfad+"/bearbeiten", pfad, handleEditWizardForm)
+		for _, weg := range []string{`id="wallbox-warnung"`, "Wallbox 2 fehlt", "warnungen&#34;"} {
+			if strings.Contains(body, weg) {
+				t.Errorf("%s: %q im Formular", wer, weg)
+			}
+		}
+	}
+	db, id = warnungDB(t, store.WallboxGetrennt, nil)
+	body := editWizardBody(t, db, id)
+	if got := warnungImFormular(t, body); got != "" || strings.Contains(body, warnungNovember) {
+		t.Errorf("getrennt warnt: %q", got)
+	}
+}
+
+// The first Ablesung has no consumption to calculate yet.
+func TestWizard_KeineWarnungWallbox2OhneVorperiode(t *testing.T) {
+	db := openTestDB(t)
+	id, err := createPeriod(db, seedPeriodInputAt("2026-11-01"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if body := editWizardBody(t, db, id); strings.Contains(body, "Wallbox 2 fehlt") {
+		t.Error("Warnung ohne Vorperiode")
 	}
 }
