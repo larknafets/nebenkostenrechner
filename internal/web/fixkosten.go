@@ -1,6 +1,7 @@
 package web
 
 import (
+	"cmp"
 	"database/sql"
 	"errors"
 	"fmt"
@@ -69,20 +70,19 @@ type fixkostenFormData struct {
 	// Stand is the marker of the entry being corrected (#625).
 	Stand string
 	navData
-	Aktuell          string
-	FormAction       string
-	IsEdit           bool
-	NoEingaben       bool   // gates the CSV import button (Issue #133), only offered while the DB is empty
-	Monat            string // "YYYY-MM", <input type="month"> value
-	Apartments       []store.Apartment
-	PreviousPersonen map[int64]float64
-	Vermietet        []fixkostenMieteRow // Abschlag and Miete fields, one per apartment with Status Vermietung only
-	Positionen       []fixkostenPositionRow
-	Preise           []fixkostenPreisFeld // the four prices of the month
-	Wallbox          []wallboxZuordnungOption
-	PVPlaetze        []pvPlatz               // the PV order of the month (#619)
-	PVWallboxen      []pvOption              // the box that gets the PV first (#620)
-	Haekchen         []fixkostenHaekchenFeld // the switches of the month
+	Aktuell       string
+	FormAction    string
+	IsEdit        bool
+	NoEingaben    bool                   // gates the CSV import button (Issue #133), only offered while the DB is empty
+	Monat         string                 // "YYYY-MM", <input type="month"> value
+	Pflichtfelder []fixkostenPflichtfeld // the required Wohnungsfelder (Personen), one input per apartment
+	Vermietet     []fixkostenMieteRow    // Abschlag and Miete fields, one per apartment with Status Vermietung only
+	Positionen    []fixkostenPositionRow
+	Preise        []fixkostenPreisFeld // the four prices of the month
+	Wallbox       []wallboxZuordnungOption
+	PVPlaetze     []pvPlatz               // the PV order of the month (#619)
+	PVWallboxen   []pvOption              // the box that gets the PV first (#620)
+	Haekchen      []fixkostenHaekchenFeld // the switches of the month
 }
 
 // fixkostenMieteRow is the Abschlag, Miete and Einmalzahlung input of one
@@ -124,10 +124,7 @@ func buildFixkostenMieteRows(apartments []store.Apartment, vorlage map[string]ma
 			if f.Leer == store.LeerPflicht {
 				continue
 			}
-			label := f.Label
-			if label == "" {
-				label = f.Spalte
-			}
+			label := cmp.Or(f.Label, f.Spalte)
 			row.Felder = append(row.Felder, fixkostenFeldInput{
 				Spalte: f.Spalte, Label: label, Badge: f.Badge, Hinweis: f.Hinweis,
 				Pflicht: f.Leer == store.LeerNichtErfasst, Wert: row.Werte[f.Spalte],
@@ -136,6 +133,39 @@ func buildFixkostenMieteRows(apartments []store.Apartment, vorlage map[string]ma
 		rows = append(rows, row)
 	}
 	return rows
+}
+
+// fixkostenPflichtfeld is a required Wohnungsfeld of the form: its own heading
+// and an input for every apartment.
+type fixkostenPflichtfeld struct {
+	Spalte, Label string
+	Wohnungen     []fixkostenPflichtWert
+}
+
+// fixkostenPflichtWert is one apartment of a fixkostenPflichtfeld; Wert is ""
+// without a stored value.
+type fixkostenPflichtWert struct {
+	ID         int64
+	Name, Wert string
+}
+
+func buildFixkostenPflichtfelder(apartments []store.Apartment, vorlage map[string]map[int64]float64) []fixkostenPflichtfeld {
+	var felder []fixkostenPflichtfeld
+	for _, f := range store.Wohnungsfelder {
+		if f.Leer != store.LeerPflicht {
+			continue
+		}
+		feld := fixkostenPflichtfeld{Spalte: f.Spalte, Label: cmp.Or(f.Label, f.Spalte)}
+		for _, a := range apartments {
+			w := fixkostenPflichtWert{ID: a.ID, Name: a.Name}
+			if v, ok := vorlage[f.Spalte][a.ID]; ok {
+				w.Wert = inputNumber(v)
+			}
+			feld.Wohnungen = append(feld.Wohnungen, w)
+		}
+		felder = append(felder, feld)
+	}
+	return felder
 }
 
 // fixkostenFeldInput is one per-Wohnung input of the form.
@@ -214,14 +244,15 @@ func handleFixkostenForm(z *Zugang) http.HandlerFunc {
 			FormAction: requestBase(r) + "/fixkosten",
 			NoEingaben: latest == nil,
 			Monat:      monat,
-			Apartments: apartments,
 		}
 		var werte map[int64]store.FixkostenPositionWert
 		if latest != nil {
-			data.PreviousPersonen = latest.Personen
-			data.Vermietet = buildFixkostenMieteRows(apartments, wohnungsfeldVorlage(func(f store.Wohnungsfeld) map[int64]float64 { return f.FixkostenDetail(latest) }, "einmalzahlung"), true)
+			vorlage := wohnungsfeldVorlage(func(f store.Wohnungsfeld) map[int64]float64 { return f.FixkostenDetail(latest) }, "einmalzahlung")
+			data.Pflichtfelder = buildFixkostenPflichtfelder(apartments, vorlage)
+			data.Vermietet = buildFixkostenMieteRows(apartments, vorlage, true)
 			werte = latest.Werte
 		} else {
+			data.Pflichtfelder = buildFixkostenPflichtfelder(apartments, nil)
 			data.Vermietet = buildFixkostenMieteRows(apartments, nil, false)
 		}
 		data.Positionen = buildFixkostenPositionRows(kostenpositionen, werte)
@@ -276,18 +307,18 @@ func handleFixkostenEditForm(z *Zugang) http.HandlerFunc {
 		}
 
 		positionen := buildFixkostenPositionRows(kostenpositionen, target.Werte)
+		vorlage := wohnungsfeldVorlage(func(f store.Wohnungsfeld) map[int64]float64 { return f.FixkostenDetail(target) })
 
 		data := fixkostenFormData{
-			navData:          z.NavData(r),
-			Aktuell:          "fixkosten",
-			FormAction:       fmt.Sprintf("%s/fixkosten/%d", requestBase(r), target.ID),
-			IsEdit:           true,
-			Stand:            marke,
-			Monat:            monatForInput(target.Monat),
-			Apartments:       apartments,
-			PreviousPersonen: target.Personen,
-			Vermietet:        buildFixkostenMieteRows(apartments, wohnungsfeldVorlage(func(f store.Wohnungsfeld) map[int64]float64 { return f.FixkostenDetail(target) }), true),
-			Positionen:       positionen,
+			navData:       z.NavData(r),
+			Aktuell:       "fixkosten",
+			FormAction:    fmt.Sprintf("%s/fixkosten/%d", requestBase(r), target.ID),
+			IsEdit:        true,
+			Stand:         marke,
+			Monat:         monatForInput(target.Monat),
+			Pflichtfelder: buildFixkostenPflichtfelder(apartments, vorlage),
+			Vermietet:     buildFixkostenMieteRows(apartments, vorlage, true),
+			Positionen:    positionen,
 		}
 		data.Preise, data.Haekchen = buildFixkostenPreisFelder(target)
 		data.Wallbox = buildWallboxZuordnungOptionen(target)
@@ -368,7 +399,7 @@ func parseFixkostenInput(r *http.Request, apartments []store.Apartment) (store.F
 			default:
 				var err error
 				if v, err = strconv.ParseFloat(r.FormValue(name), 64); err != nil {
-					if f.Leer == store.LeerPflicht {
+					if f.Feld == store.FeldPersonen {
 						return store.FixkostenInput{}, personenKeineZahl(a.Name)
 					}
 					return store.FixkostenInput{}, fmt.Errorf("%s für %s", f.Ungueltig, a.Name)
