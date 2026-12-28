@@ -277,7 +277,9 @@ var demoMiete = map[int64]float64{2: 720}
 // range as seedDemoPeriods, so Dashboard/history show a complete record
 // instead of meter readings without a matching fixed-cost entry. The current
 // month has the Wallbox-Zuordnung "getrennt", all others "je Wohnung eine", so
-// the current year shows both and the card "Wallboxen" (#616).
+// the current year shows both and the card "Wallboxen" (#616). From July of
+// the previous year on the PV order is another one, so that year shows a change
+// within it (#623).
 func seedDemoFixkosten(db *sql.DB, now time.Time) error {
 	werte := make(map[int64]FixkostenPositionWert, len(KostenpositionDefaults))
 	for _, kd := range KostenpositionDefaults {
@@ -289,6 +291,7 @@ func seedDemoFixkosten(db *sql.DB, now time.Time) error {
 	}
 
 	const monthCount = 39
+	pvWechsel := time.Date(now.Year()-1, time.July, 1, 0, 0, 0, 0, time.UTC)
 	for i := 0; i < monthCount; i++ {
 		date := demoMonth(now, i)
 		strompreis, frischwasserPreis, abwasserPreis := demoPreise(i, monthCount)
@@ -305,6 +308,9 @@ func seedDemoFixkosten(db *sql.DB, now time.Time) error {
 		}
 		if i == monthCount-1 {
 			in.WallboxZuordnung = WallboxGetrennt
+		}
+		if !date.Before(pvWechsel) {
+			in.PVReihenfolge = NeuePVReihenfolge(PVWaermepumpe, PVWohnung2, PVWallboxen)
 		}
 		if _, err := CreateFixkostenEingabe(db, in); err != nil {
 			return fmt.Errorf("fixkosten monat %s: %w", in.Monat, err)

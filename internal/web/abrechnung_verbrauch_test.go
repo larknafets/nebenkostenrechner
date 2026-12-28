@@ -48,7 +48,7 @@ func TestAbrechnungSeite_VerbrauchsabhaengigVermietet(t *testing.T) {
 	_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
 	want := []string{
 		"Position | Haus | Anteil / Verbrauch | Betrag |",
-		"Heizung und Warmwasser 70 % Wärmeverbrauch, 30 % Wohnfläche | 1.578,64 € | 43 % | 672,03 € |",
+		"Heizung und Warmwasser 70 % Wärmeverbrauch, 30 % Wohnfläche | 1.539,65 € | 42 % | 653,41 € |",
 		"Wasser und Abwasser Gemessener Verbrauch | | 65,400 m³ | 403,85 € |",
 		"Strom Wohnung 2 Gemessener Verbrauch | | 2.110 kWh | 438,33 € |",
 		"Wallbox Wohnung 2 Gemessener Verbrauch | | 54 kWh | 11,45 € |",
@@ -66,7 +66,7 @@ func TestAbrechnungSeite_VerbrauchsabhaengigEigennutzung(t *testing.T) {
 	_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=1", nil)
 	want := []string{
 		"Position | Haus | Anteil / Verbrauch | Betrag |",
-		"Heizung und Warmwasser 70 % Wärmeverbrauch, 30 % Wohnfläche | 1.578,64 € | 57 % | 906,61 € |",
+		"Heizung und Warmwasser 70 % Wärmeverbrauch, 30 % Wohnfläche | 1.539,65 € | 58 % | 886,24 € |",
 		"Wasser und Abwasser Gemessener Verbrauch | | 119,160 m³ | 735,82 € |",
 		"Strom Wohnung 1 Gemessener Verbrauch | | 2.317 kWh | 481,17 € |",
 		"Wallbox Wohnung 1 Gemessener Verbrauch | | 81 kWh | 17,18 € |",

@@ -203,3 +203,30 @@ func TestSeedDemoData_WallboxZuordnung(t *testing.T) {
 		}
 	}
 }
+
+// The demo shows a change of the PV order within a year (#623): from July of
+// the previous year on the heat pump comes first, whatever month now is.
+func TestSeedDemoData_PVReihenfolgeWechsel(t *testing.T) {
+	for _, now := range []time.Time{
+		time.Date(2026, time.January, 15, 0, 0, 0, 0, time.UTC),
+		time.Date(2026, time.December, 15, 0, 0, 0, 0, time.UTC),
+	} {
+		db := openTestDB(t)
+		if err := SeedDemoData(db, now); err != nil {
+			t.Fatalf("SeedDemoData: %v", err)
+		}
+		eingaben, err := AllFixkostenEingabenDetails(db)
+		if err != nil {
+			t.Fatalf("AllFixkostenEingabenDetails: %v", err)
+		}
+		for _, e := range eingaben {
+			want := PVReihenfolgeStandard
+			if e.Monat >= "2025-07-01" {
+				want = "waermepumpe|wohnung2|wallboxen"
+			}
+			if e.PVReihenfolge != want {
+				t.Errorf("now %s, Monat %s: PVReihenfolge = %q, want %q", now.Format("2006-01"), e.Monat, e.PVReihenfolge, want)
+			}
+		}
+	}
+}
