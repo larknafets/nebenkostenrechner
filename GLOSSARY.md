@@ -62,7 +62,10 @@ Auf der Ablesung zeigen die Kostenzeile "Wallboxen", die Aufteilungskaskade, der
 Ohne das Recht bleibt der eigene Anteil einer sichtbaren Wohnung als "Wallbox Wohnung N" (statt "davon Wohnung N").
 
 **PV-Gutschrift**:
-Die Einspeisevergütung einer Ablesung (`Einspeisung.Ertrag`), per Schalter "Einspeisevergütung an Wohnung 1 gutschreiben" der Fixkosteneingabe des Monats Wohnung 1 zugeordnet. Sie erhöht deren Guthaben im Saldo ohne Deckel, ist aber keine Kostenposition (kein Umlagefähig-Flag, keine Berechnungslogik) und mindert nicht die Verbrauchskosten. Ohne Schalter gibt es sie nicht, die Einspeisung bleibt haus-weit und informativ. Wohnung 2 hat nie eine.
+Die Einspeisevergütung einer Ablesung (`Einspeisung.Ertrag`), per Schalter "Einspeisevergütung an Wohnung 1 gutschreiben" der Fixkosteneingabe des Monats Wohnung 1 zugeordnet.
+Sie erhöht deren Guthaben im Saldo ohne Deckel, ist aber keine Kostenposition (kein Umlagefähig-Flag, keine Berechnungslogik) und mindert nicht die Verbrauchskosten.
+Ohne Schalter gibt es sie nicht, die Einspeisung bleibt haus-weit und informativ.
+Wohnung 2 hat nie eine.
 _Avoid_: Einspeisevergütung als Name des Betrags von Wohnung 1 (das ist der haus-weite Ertrag)
 
 **Verbrauch**:
@@ -206,7 +209,9 @@ Welche Posten in der Abrechnung einer Wohnung stehen:
 | Eigennutzung | immer (das Flag "Stromverbrauch weiterberechnen" gilt nicht) | wenn ihr ein Anteil zugeordnet ist | immer |
 | Vermietung | nur mit gesetztem Flag "Stromverbrauch weiterberechnen" | wenn ihr ein Anteil zugeordnet ist | immer |
 
-Sind beide Wohnungen vermietet und das Flag ist aus, steht der Strom in keiner Abrechnung. Die PV-Gutschrift folgt ihrer Zuordnung zu Wohnung 1, unabhängig vom Status beider Wohnungen. Kein Personenbezug, deshalb auch ohne Anmeldung sichtbar (nicht änderbar).
+Sind beide Wohnungen vermietet und das Flag ist aus, steht der Strom in keiner Abrechnung.
+Die PV-Gutschrift folgt ihrer Zuordnung zu Wohnung 1, unabhängig vom Status beider Wohnungen.
+Kein Personenbezug, deshalb auch ohne Anmeldung sichtbar (nicht änderbar).
 _Avoid_: Vermietungsstatus, Nutzungsart
 
 **Mieter:innen seit**:
@@ -296,13 +301,15 @@ X ist der umgelegte Anteil der Wohnung wie in den Fixkosten.
 Y sind die nicht umlegbaren Einträge: Objekt Wohnung 1 oder 2 ganz bei dieser Wohnung, Objekt Ganzes Haus je zur Hälfte (Wohnung 1 auf den Cent gerundet, Wohnung 2 der Rest, zusammen genau der Rechnungsbetrag).
 Ein nicht umlegbarer Eintrag legt keinen Abrechnungsmonat und kein Jahr an und zählt, sobald sein Monat im Dashboard wählbar ist.
 Ein umlegbarer Eintrag mit Objekt Ganzes Haus und Logik Je Anzahl Personen braucht die Fixkosteneingabe seines Abrechnungsmonats, ohne sie ist er nicht berechenbar und zählt nirgends.
-In der Jahresabrechnung steht eine Zeile "Sonderkosten" in der Kostenübersicht und die **Anlage** 9 mit allen Einträgen der abgerechneten Wohnung. "Gesamt" der Zeile ist die Summe der Rechnungsbeträge genau dieser Einträge, nicht aller Sonderkosten des Hauses.
+In der Jahresabrechnung steht eine Zeile "Sonderkosten" in der Kostenübersicht und die **Anlage** 9 mit allen Einträgen der abgerechneten Wohnung.
+"Gesamt" der Zeile ist die Summe der Rechnungsbeträge genau dieser Einträge, nicht aller Sonderkosten des Hauses.
 Zugriff über die zwei **Rechte** "Sonderkosten ansehen" und "Sonderkosten erfassen" (neu anlegen), beide standardmäßig aus. Korrigieren, Löschen und der CSV-Export und -Import (Import nur, solange noch keine Sonderkosten existieren) sind den Vermieter:innen fest vorbehalten.
 _Avoid_: Umsetzung (heißt jetzt **Objekt**), Sonderposten, Einmalkosten, Sonder-Kostenposition (Sonderkosten sind keine **Kostenposition**: keine feste Struktur, kein Typ, kein Jahreswert, kein Umlagefähig-Flag in den Stammdaten)
 
 **Zuordnung (Sonderkosten)**:
 Wer einen Sonderkosten-Eintrag trägt: die Vermieter:in (nicht umlegbar), Wohnung 1, Wohnung 2 oder beide Wohnungen nach der **Berechnungslogik** des Eintrags (Objekt Ganzes Haus, umlegbar). Zur Zuordnung gehört, ob der Eintrag **berechenbar** ist, ein nicht berechenbarer Eintrag zählt nirgends. Die Zuordnung sagt, wer zahlt, das **Objekt** sagt, worauf sich die Rechnung bezieht.
-Im Code bestimmt `calc.SonderkostenMonate` je Wohnung, welche Einträge zählen und unter welchem Schlüssel. Seine Liste aus `MonatsSonderkosten` (samt dem Eintrag) lesen Dashboard und Anlage 9, es gibt keine zweite Herleitung.
+Im Code bestimmt `calc.SonderkostenMonate` je Wohnung, welche Einträge zählen und unter welchem Schlüssel.
+Seine Liste aus `MonatsSonderkosten` (samt dem Eintrag) lesen Dashboard und Anlage 9, es gibt keine zweite Herleitung.
 _Avoid_: Umsetzung, Träger, Verteilung
 
 **Typ (jährlich/monatlich)**:
@@ -384,7 +391,8 @@ Im Code `abrechnung.Berechne` (`internal/abrechnung/berechnung.go`): Übertrag u
 _Avoid_: Vortrag, Saldovortrag
 
 **Anlage**:
-Ein nummerierter Teil des Anhangs der Jahresabrechnung (1 Verteilung des PV-Stroms mit der PV-Reihenfolge des Zeitraums, 2 Verteilerschlüssel bis 8 Zählerstände, 9 Sonderkosten nur mit umlegbaren Sonderkosten), aufgelistet auf Seite 1 und im Druck nicht umbrechend. Anlage 8 steht allein im Querformat, Anlage 9 folgt dahinter.
+Ein nummerierter Teil des Anhangs der Jahresabrechnung (1 Verteilung des PV-Stroms mit der PV-Reihenfolge des Zeitraums, 2 Verteilerschlüssel bis 8 Zählerstände, 9 Sonderkosten nur mit umlegbaren Sonderkosten), aufgelistet auf Seite 1 und im Druck nicht umbrechend.
+Anlage 8 steht allein im Querformat, Anlage 9 folgt dahinter.
 
 **Jahressaldo**:
 Der Saldo des Abrechnungszeitraums allein, ohne Übertrag: Vorauszahlungen (Nebenkostenabschläge des Zeitraums, ein fehlender zählt als 0) plus die **Einmalzahlung** des Zeitraums minus die Betriebskosten der Jahresabrechnung minus den Strom der Wohnung minus die Wallbox plus die PV-Gutschrift, jeweils nur, wenn der Posten laut Tabelle unter **Wohnungsstatus** in der Abrechnung steht.
