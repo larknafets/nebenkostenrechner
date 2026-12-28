@@ -32,7 +32,7 @@
       <option value="{{.Wert}}" {{if .Gewaehlt}}selected{{end}}>{{.Label}}</option>
       {{end}}
     </select>
-    <div class="muted">alle zu Wohnung 1: Wohnung 1 zahlt beide Wallboxen, die Einzelzähler werden nicht verwendet. je Wohnung eine: Wohnung 2 zahlt Wallbox 2, Wohnung 1 den Rest, dafür ist der Wert für Wallbox 2 nötig. getrennt: Die Kosten gehören zu keiner Wohnung.</div>
+    <div class="muted">alle zu Wohnung 1: Wohnung 1 zahlt beide Wallboxen, die Einzelzähler bestimmen die Kosten nicht. je Wohnung eine: Wohnung 2 zahlt Wallbox 2, Wohnung 1 den Rest, dafür ist der Wert für Wallbox 2 nötig. getrennt: Die Kosten gehören zu keiner Wohnung.</div>
   </div>
   {{range .Haekchen}}
   <div class="field"><label><input type="checkbox" name="{{.Name}}" value="1" {{if .An}}checked{{end}}> {{.Label}}</label><div class="muted">{{.Hinweis}}</div></div>

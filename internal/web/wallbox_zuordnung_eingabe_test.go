@@ -161,3 +161,19 @@ func TestFixkostenCSV_WallboxZuordnung(t *testing.T) {
 		}
 	})
 }
+
+// With "alle zu Wohnung 1" the meter of Wallbox 2 does not decide the costs,
+// but the card of Wohnung 1 splits by it: the form must not call it unused.
+func TestFixkostenFormular_HinweisAlleZuWohnung1(t *testing.T) {
+	db := openTestDB(t)
+	mustContain(t, getFixkostenForm(t, db, ""),
+		"alle zu Wohnung 1: Wohnung 1 zahlt beide Wallboxen, die Einzelzähler bestimmen die Kosten nicht.")
+
+	w2 := 15.0
+	wallboxAblesungen(t, db, nil, &w2, true)
+	wallboxMonat(t, db, 2, nil, store.WallboxWohnung1)
+	w, _ := ansichtFuer(t, db, vermieterZugriff).Wohnung(1)
+	if want := "Zählerwert Wallbox 2 fehlt: Dezember"; w.Card.WallboxHinweis != want {
+		t.Errorf("Hinweis der Karte = %q, want %q", w.Card.WallboxHinweis, want)
+	}
+}
