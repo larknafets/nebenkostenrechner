@@ -44,7 +44,9 @@ func TestAbrechnungSeite_PVReihenfolgeWechselImJahr(t *testing.T) {
 	// Months of one order share a sentence, also with another one in between.
 	setzePVReihenfolge(t, db, "2026-12-01", store.PVReihenfolgeStandard, store.PVWallbox1)
 	body = abrechnungsSeite(t, db, "?jahr=2026&wohnung=2")
-	mustContain(t, body, "Oktober und Dezember: PV ging zuerst", "November: PV ging zuerst")
+	mustContain(t, body,
+		"Oktober und Dezember: PV ging zuerst an Wohnung 1, danach an die Wallboxen (Wallbox 1 vor Wallbox 2), die Wärmepumpe und Wohnung 2.",
+		"November: PV ging zuerst an Wohnung 1, danach an die Wallboxen (Wallbox 2 vor Wallbox 1), die Wärmepumpe und Wohnung 2.")
 
 	// A partial Zeitraum names only its own months, so without their names.
 	body = abrechnungsSeite(t, db, "?jahr=2026&wohnung=2&teil=1&von=11&bis=11")
