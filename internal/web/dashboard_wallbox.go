@@ -11,7 +11,7 @@ import (
 // in the chosen year. A viewer of Wohnung 1 alone gets no split by charger for
 // the months "alle zu Wohnung 1".
 func wohnungsLadepunkte(dd dashboardData, apartmentID int64) calc.Ladepunkte {
-	l := calc.Ladepunkte{OhneWallbox2: apartmentID == 1 && !dd.zugriff.Sichtbar(wohnungEntitaet(2))}
+	l := calc.Ladepunkte{OhneRechtWohnung2: apartmentID == 1 && !dd.zugriff.Sichtbar(wohnungEntitaet(2))}
 	for _, pk := range periodenImJahr(dd) {
 		l.Add(apartmentID, pk.Monat, pk.K.Strom)
 	}

@@ -44,11 +44,11 @@ type Ladepunkte struct {
 	Eins, Zwei, Offen Ladepunktsumme
 	OffenMonate       [12]bool
 
-	// OhneWallbox2 is set for a viewer of Wohnung 1 who may not see Wohnung
+	// OhneRechtWohnung2 is set for a viewer of Wohnung 1 who may not see Wohnung
 	// 2: the months "alle zu Wohnung 1" are not split then, but summed in
 	// Gemeinsam.
-	OhneWallbox2 bool
-	Gemeinsam    Ladepunktsumme
+	OhneRechtWohnung2 bool
+	Gemeinsam         Ladepunktsumme
 }
 
 // Add counts one period's charge. Wohnung 2 is charger 2. Wohnung 1 is charger
@@ -64,7 +64,7 @@ func (l *Ladepunkte) Add(apartmentID int64, monat string, s *StromErgebnis) {
 		if s.WallboxZuordnung != store.WallboxWohnung1 {
 			l.Zwei.add(s.KostenWallboxW2, s.WallboxW2KWh, pv)
 		}
-	case l.OhneWallbox2 && s.WallboxZuordnung == store.WallboxWohnung1:
+	case l.OhneRechtWohnung2 && s.WallboxZuordnung == store.WallboxWohnung1:
 		l.Gemeinsam.add(s.KostenWallboxW1, s.WallboxW1KWh, pv)
 	case s.WallboxZuordnung != store.WallboxWohnung1:
 		l.Eins.add(s.KostenWallboxW1, s.WallboxW1KWh, pv)
