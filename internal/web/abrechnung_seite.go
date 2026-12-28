@@ -311,30 +311,32 @@ func abrechnungWallboxWarnung(v *calc.Verbrauchskosten, jahr int, bereich abr.Mo
 // distributed. A Zeitraum without any such month still gets its sentence, from
 // the Fixkosteneingaben of its months, the default for a month without one.
 func abrechnungPVSaetze(v *calc.Verbrauchskosten, z abr.Zeitraum) []string {
-	var verteilt [12]bool
+	// genannt are the months the sentences name.
+	var genannt [12]bool
 	for _, a := range v.Berechenbare() {
 		m, err := time.Parse("2006-01-02", a.Period.Monat)
 		if err == nil && !m.Before(z.ErsterMonat) && !m.After(z.LetzterMonat) {
-			verteilt[m.Month()-1] = true
+			genannt[m.Month()-1] = true
 		}
 	}
-	if verteilt == [12]bool{} {
+	if genannt == [12]bool{} {
 		for m := z.ErsterMonat; !m.After(z.LetzterMonat); m = m.AddDate(0, 1, 0) {
-			verteilt[m.Month()-1] = true
+			genannt[m.Month()-1] = true
 		}
 	}
 	// saetze are in the order of their first month.
 	var saetze []string
 	monate := map[string][]string{}
 	for i, name := range store.Monatsnamen {
-		if !verteilt[i] {
+		if !genannt[i] {
 			continue
 		}
-		reihenfolge, zuerst := store.PVReihenfolgeStandard, store.PVWallbox1
+		var reihenfolge store.PVReihenfolge
+		var zuerst store.PVWallbox
 		if e := v.Eingabe(time.Date(z.Jahr, time.Month(i+1), 1, 0, 0, 0, 0, time.UTC).Format("2006-01-02")); e != nil {
 			reihenfolge, zuerst = e.PVReihenfolge, e.PVWallboxZuerst
 		}
-		satz := pvSatz(reihenfolge, zuerst)
+		satz := pvSatz(reihenfolge.OderVorgabe(), zuerst.OderVorgabe())
 		if monate[satz] == nil {
 			saetze = append(saetze, satz)
 		}

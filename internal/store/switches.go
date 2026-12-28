@@ -136,7 +136,7 @@ func fixkostenEingabeArgs(in FixkostenInput) []any {
 		args = append(args, *p.FixkostenInput(&in))
 	}
 	args = append(args, string(in.WallboxZuordnung.oderVorgabe()),
-		string(in.PVReihenfolge.OderVorgabe()), string(in.PVWallboxZuerst.oderVorgabe()))
+		string(in.PVReihenfolge.OderVorgabe()), string(in.PVWallboxZuerst.OderVorgabe()))
 	for _, s := range Switches {
 		args = append(args, boolToInt(*s.FixkostenInput(&in)))
 	}

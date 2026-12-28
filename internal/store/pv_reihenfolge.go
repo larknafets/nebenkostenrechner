@@ -109,8 +109,8 @@ func (w PVWallbox) Label() string {
 	return ""
 }
 
-// oderVorgabe is w, or PVWallbox1 for an empty one.
-func (w PVWallbox) oderVorgabe() PVWallbox {
+// OderVorgabe is w, or PVWallbox1 for an empty one.
+func (w PVWallbox) OderVorgabe() PVWallbox {
 	if w == "" {
 		return PVWallbox1
 	}
