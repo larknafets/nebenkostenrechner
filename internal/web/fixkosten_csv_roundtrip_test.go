@@ -9,8 +9,8 @@ import (
 )
 
 // A CSV export of Eingaben with every field imports into an empty database to
-// the same state: Personen, Abschlag, Miete, Einmalzahlung, prices, switches
-// and the Kostenpositionen (#587). Both Wohnungen are rented, so the
+// the same state: Personen, Abschlag, Miete, Einmalzahlung, prices, PV order,
+// switches and the Kostenpositionen (#587). Both Wohnungen are rented, so the
 // Einmalzahlung of both counts.
 func TestFixkostenCSV_RoundtripAlleFelder(t *testing.T) {
 	db := openTestDB(t)
@@ -23,6 +23,7 @@ func TestFixkostenCSV_RoundtripAlleFelder(t *testing.T) {
 	in.Einmalzahlung = map[int64]float64{1: -240.5, 2: 80}
 	in.Strompreis, in.FrischwasserPreis, in.AbwasserPreis, in.EinspeisungPreis = &strom, &frisch, &abwasser, &einsp
 	in.WallboxZuordnung, in.PVGutschriftW1 = store.WallboxGetrennt, true
+	in.PVReihenfolge, in.PVWallboxZuerst = "wohnung2|waermepumpe|wallboxen", store.PVWallbox2
 	// Second month: only the required fields, the optional ones stay empty.
 	in2 := seedFixkostenInput("2026-07-01")
 	for _, i := range []store.FixkostenInput{in, in2} {

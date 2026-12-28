@@ -62,10 +62,10 @@ func fixkostenCSVRow(monat string, wert string) string {
 	return strings.Join(cells, ";") + ";" + fixkostenCSVPreiseTail + ";;"
 }
 
-// fixkostenCSVPreiseTail are the six cells (four prices, Wallbox-Zuordnung,
-// PV-Gutschrift) before
+// fixkostenCSVPreiseTail are the eight cells (four prices, Wallbox-Zuordnung,
+// PV order, box that goes first, PV-Gutschrift) before
 // the two empty Einmalzahlung cells at the end of a fixkostenCSVRow.
-const fixkostenCSVPreiseTail = "0,3;0,08;1,5;2;je_wohnung;1"
+const fixkostenCSVPreiseTail = "0,3;0,08;1,5;2;je_wohnung;;;1"
 
 func fixkostenCSVUploadRequest(t *testing.T, csvText string) *http.Request {
 	t.Helper()

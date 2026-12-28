@@ -103,6 +103,10 @@ func buildPVWallboxOptionen(vorlage *store.FixkostenEingabeDetails) []pvOption {
 	return out
 }
 
+// pvReihenfolgeSpalte is the CSV column of the PV order (#621). The column of
+// the box has the name of the form field, pvWallboxFeld.
+const pvReihenfolgeSpalte = "pv_reihenfolge"
+
 // pvReihenfolgeText lists the order of a month, apartment 1 always first.
 func pvReihenfolgeText(r store.PVReihenfolge) string {
 	namen := []string{"Wohnung 1"}
@@ -220,8 +224,9 @@ func buildFixkostenDetailPreise(f *store.FixkostenEingabeDetails, sichtbar func(
 	return preise, haekchen
 }
 
-// fixkostenCsvPreisSpalten are the six columns after the Miete: the four prices,
-// the Wallbox-Zuordnung and the switches. An import may
+// fixkostenCsvPreisSpalten are the eight columns after the Miete: the four
+// prices, the Wallbox-Zuordnung, the PV order with the box that goes first and
+// the switches. An import may
 // lack them, the export always writes them.
 var fixkostenCsvPreisSpalten = buildFixkostenCsvPreisSpalten()
 
@@ -230,7 +235,7 @@ func buildFixkostenCsvPreisSpalten() []string {
 	for _, p := range store.Preise {
 		cols = append(cols, p.Spalte)
 	}
-	cols = append(cols, wallboxZuordnungFeld)
+	cols = append(cols, wallboxZuordnungFeld, pvReihenfolgeSpalte, pvWallboxFeld)
 	for _, s := range store.Switches {
 		cols = append(cols, s.CSVColumn)
 	}
@@ -246,21 +251,21 @@ func formatPreisCSV(v *float64) string {
 	return strings.ReplaceAll(strconv.FormatFloat(math.Round(*v*1e4)/1e4, 'f', -1, 64), ".", ",")
 }
 
-// formatFixkostenPreisCSVZellen returns the six cells of formatFixkostenCSVRow.
+// formatFixkostenPreisCSVZellen returns the eight cells of formatFixkostenCSVRow.
 func formatFixkostenPreisCSVZellen(f *store.FixkostenEingabeDetails) []string {
 	var cells []string
 	for _, p := range store.Preise {
 		cells = append(cells, formatPreisCSV(*p.FixkostenDetail(f)))
 	}
-	cells = append(cells, string(f.WallboxZuordnung))
+	cells = append(cells, string(f.WallboxZuordnung), string(f.PVReihenfolge), string(f.PVWallboxZuerst))
 	for _, s := range store.Switches {
 		cells = append(cells, formatSwitchCSV(*s.FixkostenDetail(f)))
 	}
 	return cells
 }
 
-// parseFixkostenPreisCSV reads the prices, the Wallbox-Zuordnung and the
-// switches of one CSV row into in.
+// parseFixkostenPreisCSV reads the prices, the Wallbox-Zuordnung, the PV order
+// with the box that goes first and the switches of one CSV row into in.
 // cell gives "" for a column the file lacks.
 func parseFixkostenPreisCSV(record []string, colIdx map[string]int, cell func(string) string, line int, in *store.FixkostenInput) error {
 	for _, p := range store.Preise {
@@ -277,6 +282,9 @@ func parseFixkostenPreisCSV(record []string, colIdx map[string]int, cell func(st
 		return err
 	}
 	in.WallboxZuordnung = z
+	// Empty means the default, FixkostenInput.Validate rejects anything invalid.
+	in.PVReihenfolge = store.PVReihenfolge(strings.TrimSpace(cell(pvReihenfolgeSpalte)))
+	in.PVWallboxZuerst = store.PVWallbox(strings.TrimSpace(cell(pvWallboxFeld)))
 	for _, s := range store.Switches {
 		on, err := parseSwitchCSV(record, colIdx, s, line)
 		if err != nil {

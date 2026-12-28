@@ -184,7 +184,7 @@ func TestFixkostenDetail_ZeigtPreiseUndHaekchen(t *testing.T) {
 }
 
 func TestFixkostenCSV_PreiseImportMitUndOhneSpalten(t *testing.T) {
-	// With the six columns.
+	// With the eight columns.
 	db := openTestDB(t)
 	csvText := strings.Join(fixkostenCsvHeader, ";") + "\n" + fixkostenCSVRow("2026-06-01", "100") + "\n"
 	w := httptest.NewRecorder()
@@ -207,20 +207,20 @@ func TestFixkostenCSV_PreiseImportMitUndOhneSpalten(t *testing.T) {
 		t.Errorf("Zuordnung, Häkchen = %v %v, want je_wohnung und an", d.WallboxZuordnung, d.PVGutschriftW1)
 	}
 
-	// Export writes all six.
+	// Export writes all eight.
 	ex := httptest.NewRecorder()
 	handleExportFixkostenCSV()(ex, requestWithDB(httptest.NewRequest(http.MethodGet, "/fixkosten/export.csv", nil), db))
 	lines := strings.Split(strings.TrimSpace(strings.TrimPrefix(ex.Body.String(), "\xEF\xBB\xBF")), "\n")
-	if !strings.HasSuffix(lines[0], ";strompreis;einspeisung_preis;frischwasser_preis;abwasser_preis;wallbox_zuordnung;pv_gutschrift_wohnung1;einmalzahlung_1;einmalzahlung_2") {
+	if !strings.HasSuffix(lines[0], ";strompreis;einspeisung_preis;frischwasser_preis;abwasser_preis;wallbox_zuordnung;pv_reihenfolge;pv_wallbox_zuerst;pv_gutschrift_wohnung1;einmalzahlung_1;einmalzahlung_2") {
 		t.Errorf("Kopfzeile: %s", lines[0])
 	}
-	if !strings.HasSuffix(strings.TrimSpace(lines[1]), ";0,3;0,08;1,5;2;je_wohnung;1;;") {
+	if !strings.HasSuffix(strings.TrimSpace(lines[1]), ";0,3;0,08;1,5;2;je_wohnung;wallboxen|waermepumpe|wohnung2;wallbox1;1;;") {
 		t.Errorf("Datenzeile: %s", lines[1])
 	}
 
-	// Without the six columns: price = nicht erfasst, switch = aus.
+	// Without the eight columns: price = nicht erfasst, switch = aus.
 	db = openTestDB(t)
-	alt := fixkostenCsvHeader[:len(fixkostenCsvHeader)-6-2]
+	alt := fixkostenCsvHeader[:len(fixkostenCsvHeader)-8-2]
 	altRow := strings.TrimSuffix(fixkostenCSVRow("2026-06-01", "100"), ";"+fixkostenCSVPreiseTail+";;")
 	w = httptest.NewRecorder()
 	handleImportFixkostenCSV()(w, requestWithDB(fixkostenCSVUploadRequest(t, strings.Join(alt, ";")+"\n"+altRow+"\n"), db))
@@ -235,7 +235,7 @@ func TestFixkostenCSV_PreiseImportMitUndOhneSpalten(t *testing.T) {
 
 	// Empty cells inside the columns read the same.
 	db = openTestDB(t)
-	leer := strings.TrimSuffix(fixkostenCSVRow("2026-06-01", "100"), fixkostenCSVPreiseTail+";;") + ";;;;;;;"
+	leer := strings.TrimSuffix(fixkostenCSVRow("2026-06-01", "100"), fixkostenCSVPreiseTail+";;") + ";;;;;;;;;"
 	w = httptest.NewRecorder()
 	handleImportFixkostenCSV()(w, requestWithDB(fixkostenCSVUploadRequest(t, strings.Join(fixkostenCsvHeader, ";")+"\n"+leer+"\n"), db))
 	if w.Code != http.StatusFound {
@@ -249,9 +249,9 @@ func TestFixkostenCSV_PreiseImportMitUndOhneSpalten(t *testing.T) {
 
 func TestFixkostenCSV_UngueltigePreiseWerdenAbgelehnt(t *testing.T) {
 	for _, c := range []struct{ name, tail, want string }{
-		{"keine Zahl", "x;0,08;1,5;2;je_wohnung;1", `Zeile 2: ungültiger Preis für Strom: "x"`},
-		{"negativ", "0,3;0,08;1,5;-2;je_wohnung;1", `Zeile 2: ungültiger Preis für Abwasser: "-2" (Preis darf nicht negativ sein)`},
-		{"Häkchen", "0,3;0,08;1,5;2;je_wohnung;2", `Zeile 2: ungültiger Wert für pv_gutschrift_wohnung1: "2" (erlaubt: 0 oder 1)`},
+		{"keine Zahl", "x;0,08;1,5;2;je_wohnung;;;1", `Zeile 2: ungültiger Preis für Strom: "x"`},
+		{"negativ", "0,3;0,08;1,5;-2;je_wohnung;;;1", `Zeile 2: ungültiger Preis für Abwasser: "-2" (Preis darf nicht negativ sein)`},
+		{"Häkchen", "0,3;0,08;1,5;2;je_wohnung;;;2", `Zeile 2: ungültiger Wert für pv_gutschrift_wohnung1: "2" (erlaubt: 0 oder 1)`},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			db := openTestDB(t)
@@ -330,7 +330,7 @@ func TestFixkostenCSV_ImportAlteSpaltenreihenfolge(t *testing.T) {
 	if !strings.HasSuffix(neu, fixkostenCSVPreiseTail+";;") {
 		t.Fatalf("Zeile endet nicht auf %q: %q", fixkostenCSVPreiseTail, neu)
 	}
-	row := strings.TrimSuffix(neu, fixkostenCSVPreiseTail+";;") + "0,3;1,5;2;0,08;je_wohnung;1;;"
+	row := strings.TrimSuffix(neu, fixkostenCSVPreiseTail+";;") + "0,3;1,5;2;0,08;je_wohnung;;;1;;"
 	w := httptest.NewRecorder()
 	handleImportFixkostenCSV()(w, requestWithDB(fixkostenCSVUploadRequest(t, strings.Join(header, ";")+"\n"+row+"\n"), db))
 	if w.Code != http.StatusFound {

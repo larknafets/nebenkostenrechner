@@ -226,7 +226,7 @@ func TestHandleImportFixkostenCSV_ZahlenfelderGrenzen(t *testing.T) {
 		}, "ungültige Miete für Wohnung 2"},
 		{"Preis", func(b string) string {
 			return row(func(r string) string {
-				return strings.Replace(r, fixkostenCSVPreiseTail, b+";0,08;1,5;2;je_wohnung;1", 1)
+				return strings.Replace(r, fixkostenCSVPreiseTail, b+";0,08;1,5;2;je_wohnung;;;1", 1)
 			})
 		}, "ungültiger Preis für "},
 	}
