@@ -134,10 +134,10 @@ awk -v head="## $tag - $(date +%F)" -v sectionfile="$section" '
 ' "$CHANGELOG" > "$new_changelog"
 cp "$new_changelog" "$CHANGELOG"
 
-# unreleased.md keeps the comment and the five headings, nothing else
+# unreleased.md keeps the comment and the six headings, nothing else
 new_unreleased=$(mktemp)
 awk '{ print } /-->/ { exit }' "$UNRELEASED" > "$new_unreleased"
-printf '\n## Vor dem Update\n\n## Neue Funktionen\n\n## Verbesserungen\n\n## Fehlerkorrekturen\n\n## Wartung\n' >> "$new_unreleased"
+printf '\n## Die größten Neuerungen\n\n## Vor dem Update\n\n## Neue Funktionen\n\n## Verbesserungen\n\n## Fehlerkorrekturen\n\n## Wartung\n' >> "$new_unreleased"
 cp "$new_unreleased" "$UNRELEASED"
 
 git add "$CHANGELOG" "$UNRELEASED"

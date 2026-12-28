@@ -34,8 +34,19 @@ recorded change (balance, settlement, calculation). Say what happens and what
 changes, not what the user must do. Leave it empty otherwise, the Wartung line
 stays as the detail.
 
+Optional top section "Die größten Neuerungen": filled only at the release, only
+for really big news, at most five short lines without issue numbers
+(docs/agents/changelog.md). Leave it empty otherwise.
+
 Keep every section, an empty one included. Do not change the headings.
 -->
+
+## Die größten Neuerungen
+
+- **Steuerübersicht** für Vermieter:innen: Arbeitshilfe zum Abtippen der Anlage V, als PDF druckbar
+- **Wallbox-Kosten** je Monat zuordnen
+- **PV-Verteilung** je Monat selbst festlegen
+- **Am Handy** aufgeräumter, Zählerstände mit Zifferntastatur
 
 ## Vor dem Update
 
