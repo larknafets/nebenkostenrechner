@@ -89,6 +89,8 @@ Keep every section, an empty one included. Do not change the headings.
 - Handy, Ablesung: Die Auswahl „Andere Ablesung anzeigen“ zeigt Monat und Datum vollständig. Vorher war das Datum abgeschnitten (#602).
 - Handy, Anmeldung: „Abbrechen“ und „Anmelden“ stehen in einer Zeile, und das Menü schließt sich, wenn sich der Dialog öffnet. Vorher brachen die Knöpfe um und das Menü blieb offen (#602).
 - Handy, Monatsübersicht: „Jahr 2025“ bleibt in einer Zeile. Vorher stand die Jahreszahl in der nächsten (#602).
+- Speichern: Ein Formular, dessen gespeicherte Werte inzwischen geändert wurden, speichert nichts mehr und sagt „Inzwischen geändert“, bei Fixkosteneingabe, Ablesung, Sonderkosten und Stammdaten. Vorher überschrieb es die neueren Werte, in den Stammdaten auch entzogene Berechtigungen (#625).
+- Ablesung: „Inf“ und „NaN“ werden als Zählerstand abgelehnt. Vorher nahm die App sie an (#625).
 - Dashboard: Wer nur Ablesungen erfassen darf, sieht den Knopf „Neue Ablesung“ ohne den Hinweis, es sei noch nichts freigegeben. Vorher stand beides da (#609).
 
 ## Wartung

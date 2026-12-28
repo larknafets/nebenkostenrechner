@@ -323,6 +323,7 @@ func (z *Zugang) Gate(a Anspruch, next http.HandlerFunc) http.HandlerFunc {
 	}
 	return func(w http.ResponseWriter, r *http.Request) {
 		a := a // resolved per request, never written back to the shared value
+		komplett := false
 		if a.art == anspruchAnlegenOderVermieter {
 			// The id is looked up first: a missing reading answers 404 and an
 			// invalid id 400 before any right is checked.
@@ -331,10 +332,20 @@ func (z *Zugang) Gate(a Anspruch, next http.HandlerFunc) http.HandlerFunc {
 				return
 			}
 			a = resolved
+			komplett = a.art == anspruchNurVermieter
 		}
 		zg := z.Zugriff(r)
 		if zg.Erfuellt(a) {
 			next(w, r)
+			return
+		}
+		// The Teilstand of this form has been completed meanwhile: whoever
+		// could complete it hears that, and keeps the values typed (#625).
+		// Right first, and ParseForm reads no multipart upload, unlike
+		// PostFormValue, which would spool one to disk before the refusal.
+		if komplett && r.Method == http.MethodPost && zg.Erfuellt(Braucht(store.RechtAblesungAnlegen)) &&
+			r.ParseForm() == nil && r.PostForm.Get("stand") != "" {
+			http.Error(w, veraltetText, http.StatusBadRequest)
 			return
 		}
 		if a.art == anspruchBraucht {

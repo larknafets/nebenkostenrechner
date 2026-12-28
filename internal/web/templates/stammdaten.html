@@ -7,7 +7,8 @@
   .stammdaten-form { display: flex; flex-direction: column; gap: 1rem; }
   /* An opened section does not stretch its closed neighbour. */
   .stammdaten-form .grid { align-items: start; }</style>
-<form method="post" action="{{.Base}}/stammdaten" class="dirty-form stammdaten-form" data-fehler-overlay>
+<form method="post" action="{{.Base}}/stammdaten" class="dirty-form stammdaten-form" data-fehler-overlay autocomplete="off">
+  <input type="hidden" name="stand" value="{{.Stand}}">
   <div class="grid grid-2">
     {{range .Apartments}}
     <details class="klapp panel">

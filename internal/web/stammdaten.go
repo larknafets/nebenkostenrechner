@@ -285,6 +285,11 @@ func stammdatenSicht(z Zugriff, wohnungen []store.Apartment, haus store.Haus) ([
 func handleStammdatenForm(z *Zugang) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		db := dbFromContext(r.Context())
+		marke, err := stand(db, store.EintragStammdaten, 0)
+		if err != nil {
+			http.Error(w, "stand: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
 		apartments, err := store.Apartments(db)
 		if err != nil {
 			http.Error(w, "apartments: "+err.Error(), http.StatusInternalServerError)
@@ -324,8 +329,10 @@ func handleStammdatenForm(z *Zugang) http.HandlerFunc {
 			Haus             store.Haus
 			GewichtungOpts   []heizungGewichtungOption
 			SteuerOptionen   []store.Auswahl
+			Stand            string // marker of the shown Stammdaten (#625)
 		}{
 			navData:          nav,
+			Stand:            marke,
 			Aktuell:          "stammdaten",
 			Berechtigungen:   berechtigungZeilen(berechtigungen),
 			Apartments:       apartments,
@@ -349,6 +356,12 @@ func handleUpdateStammdaten() http.HandlerFunc {
 		db := dbFromContext(r.Context())
 		if err := r.ParseForm(); err != nil {
 			http.Error(w, "invalid form: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		speicherSperre.Lock()
+		defer speicherSperre.Unlock()
+		aktuell, err := stand(db, store.EintragStammdaten, 0)
+		if !passtStand(w, r, aktuell, err) {
 			return
 		}
 

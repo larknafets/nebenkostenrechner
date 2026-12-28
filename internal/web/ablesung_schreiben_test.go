@@ -87,7 +87,7 @@ func TestTeilstand_FremdeWohnungAbgelehntUndErhalten(t *testing.T) {
 		t.Fatalf("CreatePeriod: %v", err)
 	}
 	post := func(form url.Values) *httptest.ResponseRecorder {
-		req := httptest.NewRequest(http.MethodPost, "/ablesungen/"+strconv.FormatInt(id, 10), strings.NewReader(form.Encode()))
+		req := httptest.NewRequest(http.MethodPost, "/ablesungen/"+strconv.FormatInt(id, 10), strings.NewReader(mitStand(t, db, store.EintragAblesung, id, form).Encode()))
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		req.SetPathValue("id", strconv.FormatInt(id, 10))
 		w := httptest.NewRecorder()

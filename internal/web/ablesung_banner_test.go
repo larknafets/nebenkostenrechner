@@ -65,7 +65,7 @@ func TestAblesung_BannerNachDemSpeichernOhneFixkosten(t *testing.T) {
 		t.Error("Banner trotz Fixkosteneingabe des Monats")
 	}
 	w = httptest.NewRecorder()
-	req := httptest.NewRequest(http.MethodPost, "/ablesungen/"+strconv.FormatInt(neueste.ID, 10), strings.NewReader(form.Encode()))
+	req := httptest.NewRequest(http.MethodPost, "/ablesungen/"+strconv.FormatInt(neueste.ID, 10), strings.NewReader(mitStand(t, db, store.EintragAblesung, neueste.ID, form).Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.SetPathValue("id", strconv.FormatInt(neueste.ID, 10))
 	handleUpdateAblesung(newZugang("", nil))(w, requestWithDB(req, db))
@@ -84,7 +84,7 @@ func TestAblesung_AendernOhneFixkostenZeigtBanner(t *testing.T) {
 	if err != nil || neueste == nil {
 		t.Fatalf("latest period = %v, %v", neueste, err)
 	}
-	req := httptest.NewRequest(http.MethodPost, "/ablesungen/"+strconv.FormatInt(neueste.ID, 10), strings.NewReader(vollesFormular().Encode()))
+	req := httptest.NewRequest(http.MethodPost, "/ablesungen/"+strconv.FormatInt(neueste.ID, 10), strings.NewReader(mitStand(t, db, store.EintragAblesung, neueste.ID, vollesFormular()).Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.SetPathValue("id", strconv.FormatInt(neueste.ID, 10))
 	w = httptest.NewRecorder()
