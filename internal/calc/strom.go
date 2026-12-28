@@ -62,9 +62,10 @@ type StromErgebnis struct {
 	KostenWallbox float64
 
 	// WallboxVerteilt reports whether the Wallbox costs are assigned to the
-	// apartments (#225): the switch "Wallboxen vollständig Wohnung 1" is on,
-	// or Wohnung 2's Einzelzähler has a consumption. Otherwise the fields
-	// below are all 0 and KostenWallbox stays informational.
+	// apartments (#225), by the Wallbox-Zuordnung of the month (#611): with
+	// "alle zu Wohnung 1", or with "je Wohnung eine" and a calculable
+	// consumption of Wallbox 2. Otherwise KostenWallboxW1/W2 and
+	// WallboxW1KWh/W2KWh are 0 and KostenWallbox stays informational.
 	WallboxVerteilt bool
 	// KostenWallboxW1/W2 always add up to KostenWallbox (to the cent) when
 	// WallboxVerteilt. Wohnung 1 is the remainder, including the share not
@@ -147,6 +148,30 @@ func (e *StromErgebnis) WPVerbrauchKWh() float64 { return e.WPAnteilKWh + e.PVAn
 
 func (e *StromErgebnis) WallboxVerbrauchKWh() float64 {
 	return e.WallboxAnteilKWh + e.PVAnteilWallboxKWh
+}
+
+// Wallbox2PVKWh is charger 2's share of PVAnteilWallboxKWh, what charger 1
+// does not get. Only meaningful with WallboxW2Gemessen.
+func (e *StromErgebnis) Wallbox2PVKWh() float64 {
+	return e.PVAnteilWallboxKWh - e.Wallbox1PVKWh
+}
+
+// WohnungsWallboxPVKWh is the PV share of the Wallbox amount assigned to the
+// apartment, 0 while nothing is assigned (WallboxVerteilt).
+func (e *StromErgebnis) WohnungsWallboxPVKWh(apartmentID int64) float64 {
+	switch {
+	case !e.WallboxVerteilt:
+		return 0
+	case e.WallboxZuordnung == store.WallboxWohnung1:
+		if apartmentID == 2 {
+			return 0
+		}
+		return e.PVAnteilWallboxKWh
+	case apartmentID == 2:
+		return e.Wallbox2PVKWh()
+	default:
+		return e.Wallbox1PVKWh
+	}
 }
 
 // PVGedecktKWh is the consumption of the three submeters that PV covered.

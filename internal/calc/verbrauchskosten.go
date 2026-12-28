@@ -79,20 +79,12 @@ func (k Kosten) Anteil(apartmentID int64) Wohnungsanteil {
 		a.WasserKosten, a.WasserM3 = Round2(k.Wasser.KostenFrischwasserW2+k.Wasser.KostenAbwasserW2), k.Wasser.FrischwasserW2
 		a.WallboxKosten, a.WallboxKWh = k.Strom.KostenWallboxW2, k.Strom.WallboxW2KWh
 		a.PVAnteilKWh, a.HatPVAnteil = k.Strom.PVAnteilW2KWh, true
-		if k.Strom.WallboxVerteilt && k.Strom.WallboxZuordnung != store.WallboxWohnung1 {
-			a.WallboxPVKWh = k.Strom.PVAnteilWallboxKWh - k.Strom.Wallbox1PVKWh
-		}
+		a.WallboxPVKWh = k.Strom.WohnungsWallboxPVKWh(apartmentID)
 		return a
 	}
 	a.HatStrom, a.StromKosten, a.StromKWh = true, k.Strom.KostenW1, k.Strom.W1RestKWh
 	a.WallboxKosten, a.WallboxKWh = k.Strom.KostenWallboxW1, k.Strom.WallboxW1KWh
-	switch {
-	case !k.Strom.WallboxVerteilt:
-	case k.Strom.WallboxZuordnung == store.WallboxWohnung1:
-		a.WallboxPVKWh = k.Strom.PVAnteilWallboxKWh
-	default:
-		a.WallboxPVKWh = k.Strom.Wallbox1PVKWh
-	}
+	a.WallboxPVKWh = k.Strom.WohnungsWallboxPVKWh(apartmentID)
 	a.PVGutschrift, a.HatPVGutschrift = k.PVGutschriftW1, true
 	a.HeizungKosten, a.HeizungWPKWh, a.HeizungMWh = k.Heizung.KostenHeizungW1, k.Heizung.WPVerbrauchW1KWh, k.Heizung.WaermeW1MWh
 	a.WasserKosten, a.WasserM3 = Round2(k.Wasser.KostenFrischwasserW1+k.Wasser.KostenAbwasserW1), k.Wasser.FrischwasserW1

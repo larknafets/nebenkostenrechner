@@ -58,19 +58,18 @@ func (l *Ladepunkte) Add(apartmentID int64, monat string, s *StromErgebnis) {
 	if s == nil || !s.WallboxVerteilt {
 		return
 	}
-	// What charger 1 does not get of the PV share went into charger 2.
-	pv2 := s.PVAnteilWallboxKWh - s.Wallbox1PVKWh
+	pv := s.WohnungsWallboxPVKWh(apartmentID)
 	switch {
 	case apartmentID == 2:
 		if s.WallboxZuordnung != store.WallboxWohnung1 {
-			l.Zwei.add(s.KostenWallboxW2, s.WallboxW2KWh, pv2)
+			l.Zwei.add(s.KostenWallboxW2, s.WallboxW2KWh, pv)
 		}
 	case l.OhneWallbox2 && s.WallboxZuordnung == store.WallboxWohnung1:
-		l.Gemeinsam.add(s.KostenWallboxW1, s.WallboxW1KWh, s.PVAnteilWallboxKWh)
+		l.Gemeinsam.add(s.KostenWallboxW1, s.WallboxW1KWh, pv)
 	case s.WallboxZuordnung != store.WallboxWohnung1:
-		l.Eins.add(s.KostenWallboxW1, s.WallboxW1KWh, s.Wallbox1PVKWh)
+		l.Eins.add(s.KostenWallboxW1, s.WallboxW1KWh, pv)
 	case s.WallboxW2Gemessen:
-		l.Zwei.add(s.Wallbox2Kosten, s.Wallbox2KWh, pv2)
+		l.Zwei.add(s.Wallbox2Kosten, s.Wallbox2KWh, s.Wallbox2PVKWh())
 		l.Eins.add(s.KostenWallboxW1-s.Wallbox2Kosten, s.WallboxW1KWh-s.Wallbox2KWh, s.Wallbox1PVKWh)
 	default:
 		l.addOffen(monat, s)
@@ -84,7 +83,7 @@ func (l *Ladepunkte) AddOhneZuordnung(monat string, s *StromErgebnis) {
 	case !WallboxOhneZuordnung(s).Gezaehlt:
 	case s.WallboxW2Gemessen:
 		l.Eins.add(s.KostenWallbox-s.Wallbox2Kosten, s.WallboxAnteilKWh-s.Wallbox2KWh, s.Wallbox1PVKWh)
-		l.Zwei.add(s.Wallbox2Kosten, s.Wallbox2KWh, s.PVAnteilWallboxKWh-s.Wallbox1PVKWh)
+		l.Zwei.add(s.Wallbox2Kosten, s.Wallbox2KWh, s.Wallbox2PVKWh())
 	default:
 		l.addOffen(monat, s)
 	}
