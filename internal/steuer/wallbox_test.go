@@ -43,7 +43,7 @@ func TestBerechne_WallboxOhneZuordnung(t *testing.T) {
 		"getrennt":                  wallboxDaten(store.WallboxGetrennt, true),
 		"je Wohnung eine ohne Wert": wallboxDaten(store.WallboxJeWohnung, false),
 	} {
-		u := Berechne(d, 2025)
+		u := Berechne(d, 2025, stichtag)
 		got := wallboxEintraege(u)
 		if len(got) != 1 || got[0].Bezeichnung != "Wallboxen" || got[0].Betrag != 44 {
 			t.Errorf("%s: Eintraege = %+v, want Wallboxen 44", name, got)
@@ -60,7 +60,7 @@ func TestBerechne_WallboxOhneZuordnung(t *testing.T) {
 		"alle zu Wohnung 1":        wallboxDaten(store.WallboxWohnung1, false),
 		"je Wohnung eine mit Wert": wallboxDaten(store.WallboxJeWohnung, true),
 	} {
-		if got := wallboxEintraege(Berechne(d, 2025)); len(got) != 0 {
+		if got := wallboxEintraege(Berechne(d, 2025, stichtag)); len(got) != 0 {
 			t.Errorf("%s: Eintraege = %+v, want none", name, got)
 		}
 	}
@@ -73,8 +73,8 @@ func TestBerechne_WallboxOhneZuordnung_SummeUnveraendert(t *testing.T) {
 		p.Readings["strom_wallbox"] = 0
 	}
 	ohne.Kosten = calc.New(calc.Daten{Periods: ohne.Pruef.Periods, Eingaben: ohne.Pruef.Eingaben, Apartments: ohne.Pruef.Apartments, Haus: ohne.Pruef.Haus})
-	want := Berechne(ohne, 2025)
-	got := Berechne(wallboxDaten(store.WallboxGetrennt, false), 2025)
+	want := Berechne(ohne, 2025, stichtag)
+	got := Berechne(wallboxDaten(store.WallboxGetrennt, false), 2025, stichtag)
 	if len(wallboxEintraege(want)) != 0 || len(wallboxEintraege(got)) != 1 {
 		t.Fatalf("Testdaten: %+v / %+v", want.NichtBeruecksichtigt, got.NichtBeruecksichtigt)
 	}

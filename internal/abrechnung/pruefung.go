@@ -303,13 +303,13 @@ func bestimmeZeitraum(periods []*store.LatestPeriod, jahr int, bereich Monatsber
 		Jahr: jahr, Teilzeitraum: bereich != GanzesJahr, ErsterMonat: ablesungVon, LetzterMonat: letzter,
 		Von: ablesungVon, Bis: letzter.AddDate(0, 1, -1),
 	}
-	fixkostenVon = fixkostenBeginn(firstMonat, ablesungVon)
+	fixkostenVon = FixkostenBeginn(firstMonat, ablesungVon)
 
 	if jahr == firstMonat.Year() && !firstMonat.Before(ablesungVon) {
 		z.TeilJahr = true
 		z.ErsterMonat = firstMonat
 		ablesungVon = firstMonat
-		fixkostenVon = fixkostenBeginn(firstMonat, ablesungVon)
+		fixkostenVon = FixkostenBeginn(firstMonat, ablesungVon)
 		if firstDate.Year() == jahr {
 			z.Von = firstDate
 		}
@@ -323,12 +323,12 @@ func bestimmeZeitraum(periods []*store.LatestPeriod, jahr int, bereich Monatsber
 	return z, ablesungVon, fixkostenVon, true
 }
 
-// fixkostenBeginn is the first month needing a Fixkosteneingabe in a range of
+// FixkostenBeginn is the first month needing a Fixkosteneingabe in a range of
 // months starting at ablesungVon: the month after ablesungVon if that is the
 // month of the first Ablesung ever (erfassungsmonat, the Ausgangsstand month
 // needs none), else ablesungVon itself. The Zeitraum and the Übertrag
 // Vorjahre both apply this rule.
-func fixkostenBeginn(erfassungsmonat, ablesungVon time.Time) time.Time {
+func FixkostenBeginn(erfassungsmonat, ablesungVon time.Time) time.Time {
 	if ablesungVon.Equal(erfassungsmonat) {
 		return ablesungVon.AddDate(0, 1, 0)
 	}

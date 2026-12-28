@@ -249,14 +249,14 @@
           </tr>{{end}}{{end}}
           {{with $ab.Strom}}
           <tr>
-            <td data-l="Position">Strom Wohnung {{$.ApartmentID}}<br><span class="muted klein">{{gemessenerVerbrauch}}</span></td>
+            <td data-l="Position">{{.Position}}<br><span class="muted klein">{{gemessenerVerbrauch}}</span></td>
             <td class="r"></td>
             <td class="r" data-l="Anteil / Verbrauch">{{de0 .VerbrauchKWh}}&nbsp;kWh</td>
             <td class="r b" data-l="Betrag">{{deEUR .Kosten}}&nbsp;€</td>
           </tr>{{end}}
           {{with $ab.Wallbox}}
           <tr>
-            <td data-l="Position">Wallbox Wohnung {{$.ApartmentID}}<br><span class="muted klein">{{gemessenerVerbrauch}}</span></td>
+            <td data-l="Position">{{.Position}}<br><span class="muted klein">{{gemessenerVerbrauch}}</span></td>
             <td class="r"></td>
             <td class="r" data-l="Anteil / Verbrauch">{{de0 .VerbrauchKWh}}&nbsp;kWh</td>
             <td class="r b" data-l="Betrag">{{deEUR .Kosten}}&nbsp;€</td>
@@ -280,8 +280,8 @@
       <table>
         <tbody>
           <tr><td data-l="Betriebskosten">Betriebskosten</td><td class="r">{{deEUR $ab.Betriebskosten}}&nbsp;€</td></tr>
-          {{if $ab.Strom}}<tr><td data-l="Strom Wohnung {{$.ApartmentID}}">Strom Wohnung {{$.ApartmentID}}</td><td class="r">{{deEUR $ab.Strom.Kosten}}&nbsp;€</td></tr>{{end}}
-          {{if $ab.Wallbox}}<tr><td data-l="Wallbox Wohnung {{$.ApartmentID}}">Wallbox Wohnung {{$.ApartmentID}}</td><td class="r">{{deEUR $ab.Wallbox.Kosten}}&nbsp;€</td></tr>{{end}}
+          {{if $ab.Strom}}<tr><td data-l="{{$ab.Strom.Position}}">{{$ab.Strom.Position}}</td><td class="r">{{deEUR $ab.Strom.Kosten}}&nbsp;€</td></tr>{{end}}
+          {{if $ab.Wallbox}}<tr><td data-l="{{$ab.Wallbox.Position}}">{{$ab.Wallbox.Position}}</td><td class="r">{{deEUR $ab.Wallbox.Kosten}}&nbsp;€</td></tr>{{end}}
           {{if $ab.PVGutschrift}}<tr><td data-l="PV-Gutschrift">PV-Gutschrift</td><td class="r">- {{deEUR $ab.PVGutschrift.Betrag}}&nbsp;€</td></tr>{{end}}
           <tr><td data-l="Vorauszahlungen">Vorauszahlungen</td><td class="r">- {{deEUR $ab.Vorauszahlungen}}&nbsp;€</td></tr>
           {{if $ab.HatEinmalzahlungen}}<tr><td data-l="Einmalzahlungen">Einmalzahlungen</td><td class="r">{{deAbzug $ab.Einmalzahlungen}}&nbsp;€</td></tr>{{end}}
@@ -399,7 +399,7 @@
         </tr>
       </tbody>
     </table>
-    <p class="muted klein"><sup>1</sup> Heizung, Wasser und Abwasser{{if $ab.Strom}} sowie der Strom Wohnung {{$.ApartmentID}}{{end}}{{if $ab.Wallbox}}{{if $ab.Strom}} und{{else}} sowie{{end}} die Wallbox{{end}}. {{if $ab.PVGutschrift}}Die PV-Gutschrift erhöht den Saldo. {{end}}Fixkosten: nur umlagefähige Kostenpositionen, jeweils der Anteil der abgerechneten Wohnung.{{with $ab.Monatsverlauf.Uebertrag}}{{if .Vorhanden}} Übertrag Vorjahre: Saldo aus Nebenkostenabschlag{{if .HatEinmalzahlung}} und Einmalzahlung{{end}} minus Kosten der Monate {{monat .Von}} bis {{monat .Bis}}.{{end}}{{end}}</p>
+    <p class="muted klein"><sup>1</sup> Heizung, Wasser und Abwasser{{if $ab.Strom}} sowie der {{$ab.Strom.Position}}{{end}}{{if $ab.Wallbox}}{{if $ab.Strom}} und{{else}} sowie{{end}} die Wallbox{{end}}. {{if $ab.PVGutschrift}}Die PV-Gutschrift erhöht den Saldo. {{end}}Fixkosten: nur umlagefähige Kostenpositionen, jeweils der Anteil der abgerechneten Wohnung.{{with $ab.Monatsverlauf.Uebertrag}}{{if .Vorhanden}} Übertrag Vorjahre: Saldo aus Nebenkostenabschlag{{if .HatEinmalzahlung}} und Einmalzahlung{{end}} minus Kosten der Monate {{monat .Von}} bis {{monat .Bis}}.{{end}}{{end}}</p>
     {{with $ab.Monatsverlauf.Uebertrag.Hinweis}}<p class="klein"><strong>{{.}}</strong></p>{{end}}
     </section>
     <section class="anlage" id="anlage-heizung">
@@ -573,8 +573,9 @@
 
   <h3>Hinweise</h3>
   <ul>
-    {{range $s.OhneMiete}}{{$w := .Wohnung}}{{range .Monate}}<li>{{$w}}: {{.}} sollte vermietet sein, hat aber weder Miete noch Abschlag.</li>{{end}}{{end}}
+    {{range $s.OhneMiete}}{{$w := .Wohnung}}{{$ungewiss := .Ungewiss}}{{range .Monate}}<li>{{$w}}: {{.}} {{if $ungewiss}}hat weder Miete noch Abschlag und zählt nicht als vermietet.{{else}}sollte vermietet sein, hat aber weder Miete noch Abschlag.{{end}}</li>{{end}}{{end}}
     {{range $s.VorMieterSeit}}{{$w := .Wohnung}}{{$seit := .Seit}}{{range .Monate}}<li>{{$w}}: {{.}} hat Miete oder Abschlag vor „Mieter:innen seit“ ({{$seit}}), das kann beim Nachtragen aus der Vorbelegung stammen.</li>{{end}}{{end}}
+    {{range $s.OhneEingabe}}<li>{{.}}: Fixkosteneingabe fehlt, der Monat ist nicht in den Summen.</li>{{end}}
     {{range $s.FesteHinweise}}<li>{{.}}</li>{{end}}
   </ul>
 </div>

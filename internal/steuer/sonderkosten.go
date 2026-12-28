@@ -93,10 +93,8 @@ func (u *Uebersicht) sonderkosten(d abr.BerechnungsDaten) {
 		anteil := sonderkostenAnteil(s, u)
 		abziehbar := calc.Round2(s.Betrag * anteil)
 		if s.Umlegbar {
-			if abziehbar != 0 {
-				u.Umgelegt.Anteilig = append(u.Umgelegt.Anteilig, AnteiligeZeile{
-					Bezeichnung: artLabel(s.Art) + ": " + s.Betreff, Gesamt: calc.Round2(s.Betrag), Betrag: abziehbar, Anteil: anteil})
-			}
+			u.Umgelegt.Anteilig = append(u.Umgelegt.Anteilig, AnteiligeZeile{
+				Bezeichnung: artLabel(s.Art) + ": " + s.Betreff, Gesamt: calc.Round2(s.Betrag), Betrag: abziehbar, Anteil: anteil})
 			continue
 		}
 		z := ReparaturZeile{Zahlungsdatum: zahlungsdatum(s), Art: artLabel(s.Art), Betreff: s.Betreff,

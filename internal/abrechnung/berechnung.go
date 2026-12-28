@@ -78,12 +78,15 @@ func sonderkostenAnlage(sonderkosten []calc.MonatsSonderkosten) (*Zeile, []Sonde
 // Strom is the household electricity of the settled apartment (#280), passed
 // on by agreement when rented (not a Betriebskostenart).
 type Strom struct {
+	// Position is the text of the block on the page.
+	Position             string
 	VerbrauchKWh, Kosten float64
 }
 
 // Wallbox is the Wallbox cost of the settled apartment (#228): its share of
 // the Zwischenzähler "Wallboxen", a block of its own next to the Strom block.
 type Wallbox struct {
+	Position             string
 	VerbrauchKWh, Kosten float64
 }
 
@@ -406,10 +409,10 @@ func Berechne(d BerechnungsDaten, jahr int, bereich Monatsbereich, apartmentID i
 	ab.Heizung.Prozent = prozent(ab.Heizung.Betrag, ab.Heizung.Gesamt)
 
 	if p.AbrechnungStrom() {
-		ab.Strom = &Strom{VerbrauchKWh: stromKWh, Kosten: summe.Strom}
+		ab.Strom = &Strom{Position: fmt.Sprintf("Strom Wohnung %d", apartmentID), VerbrauchKWh: stromKWh, Kosten: summe.Strom}
 	}
 	if wallboxKWh != 0 || summe.Wallbox != 0 {
-		ab.Wallbox = &Wallbox{VerbrauchKWh: wallboxKWh, Kosten: summe.Wallbox}
+		ab.Wallbox = &Wallbox{Position: fmt.Sprintf("Wallbox Wohnung %d", apartmentID), VerbrauchKWh: wallboxKWh, Kosten: summe.Wallbox}
 	}
 	if p.AbrechnungPVGutschrift() && summe.HatPVGutschrift {
 		ab.PVGutschrift = &PVGutschrift{Betrag: summe.PVGutschrift}
@@ -536,7 +539,7 @@ func fixkostenJeMonat(reihe *calc.Fixkostenreihe, monate []string) map[string]ca
 // Abrechnungsprüfung the carry-over cannot be calculated and the result says
 // why instead of a wrong number. The month range and the first month needing
 // a Fixkosteneingabe follow the same rules as the Zeitraum of the Prüfung
-// (Zeitraum.Vormonat, fixkostenBeginn).
+// (Zeitraum.Vormonat, FixkostenBeginn).
 func berechneUebertrag(d BerechnungsDaten, z Zeitraum, apartment store.Apartment, p store.Wohnungsregeln) Uebertrag {
 	periods := d.Pruef.Periods
 	if len(periods) == 0 {
@@ -563,7 +566,7 @@ func berechneUebertrag(d BerechnungsDaten, z Zeitraum, apartment store.Apartment
 		return Uebertrag{} // nothing before the period
 	}
 
-	maengel := PruefeMonate(d.Pruef, start, letzter, fixkostenBeginn(beginn, start))
+	maengel := PruefeMonate(d.Pruef, start, letzter, FixkostenBeginn(beginn, start))
 	if len(maengel) > 0 {
 		erster := maengel[0]
 		for _, m := range maengel[1:] {

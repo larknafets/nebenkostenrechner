@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
@@ -335,4 +336,40 @@ func TestSteuerUebersicht_WallboxOhneZuordnung(t *testing.T) {
 	// Zwischenzähler "Wallboxen": 40 kWh x 0,25 = 10,00 EUR.
 	seite := text(between(steuerSeite(t, db, "2025"), `<div class="panel abrechnung"`, "</html>"))
 	mustContain(t, seite, "Nicht berücksichtigt", "Wallboxen (10,00 €) keiner Wohnung zugeordnet")
+}
+
+// A past month without a Fixkosteneingabe is named under Hinweise, the current
+// one is not. The first Ablesung (December 2024) starts the records.
+func TestSteuerUebersicht_FehlendeMonate(t *testing.T) {
+	db := steuerDB(t)
+	if _, err := store.CreatePeriod(db, seedPeriodInputAt("2024-12-28")); err != nil {
+		t.Fatalf("CreatePeriod: %v", err)
+	}
+	steuerMonat(t, db, "2025-01-01", 500, 0, 0)
+
+	orig := uhr
+	uhr = func() time.Time { return time.Date(2025, time.March, 15, 0, 0, 0, 0, time.UTC) }
+	t.Cleanup(func() { uhr = orig })
+
+	body := text(steuerSeite(t, db, "2025"))
+	if !strings.Contains(body, "Februar 2025: Fixkosteneingabe fehlt, der Monat ist nicht in den Summen.") {
+		t.Errorf("Februar fehlt unter den Hinweisen:\n%s", body)
+	}
+	if strings.Contains(body, "März 2025: Fixkosteneingabe fehlt") {
+		t.Errorf("der laufende Monat steht da:\n%s", body)
+	}
+}
+
+// Wohnung 2 was let in 2025 and is not today: the month without rent is still
+// named, without the claim that it should be let.
+func TestSteuerUebersicht_HinweiseNachAuszug(t *testing.T) {
+	db := steuerDB(t)
+	steuerMonat(t, db, "2025-01-01", 500, 0, 0)
+	steuerMonat(t, db, "2025-02-01", 0, 0, 0)
+	setStatus(t, db, 1, store.StatusEigennutzung)
+	setStatus(t, db, 2, store.StatusEigennutzung)
+
+	seite := text(steuerSeite(t, db, "2025"))
+	mustContain(t, seite, "Wohnung 2: Februar 2025 hat weder Miete noch Abschlag und zählt nicht als vermietet.")
+	mustNotContain(t, seite, "sollte vermietet sein")
 }

@@ -207,6 +207,7 @@ Abrechnung 2023 Wohnung 1:
     SonderkostenAnlage: [0]
     Betriebskosten: 1068.50
     Strom:
+      Position: "Strom Wohnung 1"
       VerbrauchKWh: 1132.80
       Kosten: 217.88
     Wallbox: nil
@@ -901,6 +902,7 @@ Abrechnung 2023 Wohnung 2:
     SonderkostenAnlage: [0]
     Betriebskosten: 810.97
     Strom:
+      Position: "Strom Wohnung 2"
       VerbrauchKWh: 712.50
       Kosten: 136.82
     Wallbox: nil
@@ -1595,6 +1597,7 @@ Abrechnung 2024 Wohnung 1:
     SonderkostenAnlage: [0]
     Betriebskosten: 2848.77
     Strom:
+      Position: "Strom Wohnung 1"
       VerbrauchKWh: 2316.60
       Kosten: 459.20
     Wallbox: nil
@@ -2788,6 +2791,7 @@ Abrechnung 2024 Wohnung 2:
     SonderkostenAnlage: [0]
     Betriebskosten: 2110.04
     Strom:
+      Position: "Strom Wohnung 2"
       VerbrauchKWh: 2110.00
       Kosten: 418.30
     Wallbox: nil
@@ -3981,9 +3985,11 @@ Abrechnung 2025 Wohnung 1:
     SonderkostenAnlage: [0]
     Betriebskosten: 2884.10
     Strom:
+      Position: "Strom Wohnung 1"
       VerbrauchKWh: 2316.60
       Kosten: 481.17
     Wallbox:
+      Position: "Wallbox Wohnung 1"
       VerbrauchKWh: 81.00
       Kosten: 17.18
     PVGutschrift: nil
@@ -5306,9 +5312,11 @@ Abrechnung 2025 Wohnung 2:
     SonderkostenAnlage: [0]
     Betriebskosten: 2129.94
     Strom:
+      Position: "Strom Wohnung 2"
       VerbrauchKWh: 2110.00
       Kosten: 438.33
     Wallbox:
+      Position: "Wallbox Wohnung 2"
       VerbrauchKWh: 54.00
       Kosten: 11.45
     PVGutschrift: nil

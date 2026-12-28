@@ -161,7 +161,7 @@ func handleAbrechnung(z *Zugang, jahrJetzt func() int) http.HandlerFunc {
 				data.KeineDaten = true
 			} else {
 				data.Jahr = steuerJahr(data.Jahre, r.URL.Query().Get("jahr"), jahrJetzt())
-				data.Steuer = &steuerSeitenModell{Uebersicht: steuer.Berechne(daten, data.Jahr)}
+				data.Steuer = &steuerSeitenModell{Uebersicht: steuer.Berechne(daten, data.Jahr, uhr())}
 			}
 			renderAbrechnung(w, data)
 			return

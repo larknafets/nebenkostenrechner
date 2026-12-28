@@ -81,11 +81,7 @@ func kategorienVon(m calc.Verbrauchsmonat) []kategorie {
 		kategorie{Kind: kategorieKindWasser, Label: "Wasser", Kosten: m.Wasser, Verbrauch: m.WasserM3, Einheit: "m³", Farbe: "wasser"},
 	)
 
-	var total float64
-	for _, kat := range list {
-		total += kat.Kosten
-	}
-	if total > 0 {
+	if total := m.Verbrauch(); total > 0 {
 		for i := range list {
 			list[i].ProzentGesamt = list[i].Kosten / total * 100
 		}

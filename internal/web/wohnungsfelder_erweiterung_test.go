@@ -82,3 +82,24 @@ func TestNeuesWohnungsfeld_ErreichtFormularSpeicherUndCSV(t *testing.T) {
 		t.Fatalf("nach Import: %v", got)
 	}
 }
+
+// A required field (like Personen) needs no template of its own: the form has
+// an input for every apartment, and an empty one is refused with its text.
+func TestNeuesPflichtfeld_ErscheintImFormular(t *testing.T) {
+	db := openTestDB(t)
+	neuesBeispielFeld(t, db)
+	store.Wohnungsfelder[len(store.Wohnungsfelder)-1].Leer = store.LeerPflicht
+
+	body := getFixkostenForm(t, db, "")
+	for _, want := range []string{"<h3>Beispiel</h3>", `name="beispiel_1"`, `name="beispiel_2"`, `<label for="f-beispiel_2">Beispiel Wohnung 2</label>`, "<h3>Personen</h3>", `<label for="f-personen_1">Personen Wohnung 1</label>`} {
+		if !strings.Contains(body, want) {
+			t.Errorf("Formular ohne %q:\n%s", want, body)
+		}
+	}
+
+	form := fixkostenForm("2026-06")
+	form.Set("beispiel_1", "1")
+	if r := postFixkostenForm(t, db, "/fixkosten", form, ""); r.Code != http.StatusBadRequest || !strings.Contains(r.Body.String(), "ungültiges Beispiel für Wohnung 2") {
+		t.Fatalf("leeres Pflichtfeld: status %d (%s)", r.Code, r.Body.String())
+	}
+}
