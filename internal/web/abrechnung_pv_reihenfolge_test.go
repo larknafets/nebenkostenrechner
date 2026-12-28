@@ -51,3 +51,42 @@ func TestAbrechnungSeite_PVReihenfolgeWechselImJahr(t *testing.T) {
 	mustContain(t, body, `<p class="klein">PV ging zuerst an Wohnung 1, danach an die Wallboxen (Wallbox 2 vor Wallbox 1)`)
 	mustNotContain(t, body, "Wallbox 1 vor Wallbox 2")
 }
+
+// pvHinweise is the printed block "Hinweise" of the rendered Abrechnung.
+func pvHinweise(t *testing.T, db *sql.DB, query string) string {
+	t.Helper()
+	return between(abrechnungsSeite(t, db, query), "<h3>Hinweise</h3>", "<h3>Anlagen</h3>")
+}
+
+// A Zeitraum of the Ausgangsstand month alone has no consumption, the
+// Jahresabrechnung still names an order (#610: "immer ein Satz").
+func TestAbrechnungSeite_PVReihenfolgeNurAusgangsstand(t *testing.T) {
+	const standard = `<p class="klein">PV ging zuerst an Wohnung 1, danach an die Wallboxen (Wallbox 1 vor Wallbox 2), die Wärmepumpe und Wohnung 2.</p>`
+
+	// September to September of the first year, without a Fixkosteneingabe.
+	db := teiljahrDB(t, false)
+	for _, wohnung := range []string{"1", "2"} {
+		mustContain(t, pvHinweise(t, db, "?jahr=2026&wohnung="+wohnung+"&teil=1&von=9&bis=9"), standard)
+	}
+	// A range reaching before the Ausgangsstand is the same Zeitraum.
+	mustContain(t, pvHinweise(t, db, "?jahr=2026&wohnung=2&teil=1&von=1&bis=9"), standard)
+
+	// With a Fixkosteneingabe of the month its order counts.
+	if _, err := store.CreateFixkostenEingabe(db, store.FixkostenInput{
+		Monat: "2026-09-01", Personen: map[int64]float64{1: 2, 2: 1},
+		PVReihenfolge: pvUmgekehrt, PVWallboxZuerst: store.PVWallbox2,
+	}); err != nil {
+		t.Fatalf("CreateFixkostenEingabe: %v", err)
+	}
+	mustContain(t, pvHinweise(t, db, "?jahr=2026&wohnung=2&teil=1&von=9&bis=9"),
+		`<p class="klein">PV ging zuerst an Wohnung 1, danach an Wohnung 2, die Wärmepumpe und die Wallboxen (Wallbox 2 vor Wallbox 1).</p>`)
+	// Next to months with consumption September distributed nothing and
+	// stays unnamed.
+	mustNotContain(t, pvHinweise(t, db, "?jahr=2026&wohnung=2"), "Wallbox 2 vor Wallbox 1", "September")
+
+	// The first Ablesung in December: the whole first year is that month.
+	db = openTestDB(t)
+	abrechnungStammdaten(t, db, false)
+	legeAblesungAn(t, db, 0, "2026-12-15", "2026-12-01")
+	mustContain(t, pvHinweise(t, db, "?jahr=2026&wohnung=2"), standard)
+}
