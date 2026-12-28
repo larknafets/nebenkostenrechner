@@ -12,7 +12,7 @@ Zähler
 │  ├─ Wärmepumpe (strom_waermepumpe)        ← Unterzähler, ROHER Verbrauch (vor PV-Abzug)
 │  ├─ Wallboxen (strom_wallbox)             ← Unterzähler, ROHER Verbrauch (vor PV-Abzug)
 │  │  ├─ Wallbox Wohnung 1                  ← optional, nur zur Kontrolle
-│  │  └─ Wallbox Wohnung 2                  ← optional, bestimmt den Anteil von Wohnung 2
+│  │  └─ Wallbox Wohnung 2                  ← optional, bestimmt bei "je Wohnung eine" den Anteil von Wohnung 2
 │  └─ Einspeisung (strom_einspeisung)       ← PV-Überschuss ins Netz
 ├─ Wärme
 │  ├─ Wohnung 1 (waerme_wohnung1)           ← Wärmemengenzähler
@@ -64,6 +64,12 @@ Netzbezug Gesamt (netto)
 
 Wallbox 2 bekommt zuerst den Netzstrom der Wallboxen, höchstens so viel, wie ihr Zähler zeigt, Wallbox 1 ist der Rest. Die PV geht deshalb zuerst an Wallbox 1.
 
-Wohnung 2 zahlt Wallbox 2, Wohnung 1 den Rest. Mit dem Häkchen "Wallboxen vollständig Wohnung 1" der Fixkosteneingabe zahlt Wohnung 1 alles. Fehlt der Zählerstand von Wallbox 2 und ist das Häkchen nicht gesetzt, wird der Betrag keiner Wohnung berechnet. Die Formeln stehen in der App auf der Seite "Wie wird gerechnet?".
+Wer zahlt, legt die Wallbox-Zuordnung der Fixkosteneingabe je Monat fest:
+
+- **alle zu Wohnung 1:** Wohnung 1 zahlt alles, die Einzelzähler bestimmen die Kosten nicht.
+- **je Wohnung eine:** Wohnung 2 zahlt Wallbox 2, Wohnung 1 den Rest. Fehlt der Zählerstand von Wallbox 2, wird der Betrag keiner Wohnung berechnet.
+- **getrennt:** Der Betrag wird keiner Wohnung berechnet.
+
+Die Formeln stehen in der App auf der Seite "Wie wird gerechnet?".
 
 Siehe `internal/calc/strom.go` für die Implementierung.

@@ -180,3 +180,26 @@ func TestResetDemoData(t *testing.T) {
 		}
 	}
 }
+
+// The demo shows two Wallbox-Zuordnungen (#616): the month of now is
+// "getrennt", so the current year has a cost without assignment, every month
+// before it "je Wohnung eine".
+func TestSeedDemoData_WallboxZuordnung(t *testing.T) {
+	db := openTestDB(t)
+	if err := SeedDemoData(db, time.Date(2026, time.January, 15, 0, 0, 0, 0, time.UTC)); err != nil {
+		t.Fatalf("SeedDemoData: %v", err)
+	}
+	eingaben, err := AllFixkostenEingabenDetails(db)
+	if err != nil {
+		t.Fatalf("AllFixkostenEingabenDetails: %v", err)
+	}
+	for _, e := range eingaben {
+		want := WallboxJeWohnung
+		if e.Monat == "2026-01-01" {
+			want = WallboxGetrennt
+		}
+		if e.WallboxZuordnung != want {
+			t.Errorf("Monat %s: Zuordnung = %q, want %q", e.Monat, e.WallboxZuordnung, want)
+		}
+	}
+}

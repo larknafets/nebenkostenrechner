@@ -204,7 +204,6 @@ func rechteMux(t *testing.T) (*http.ServeMux, *sql.DB) {
 	if err := store.SeedDemoData(db, time.Date(2026, time.October, 15, 0, 0, 0, 0, time.UTC)); err != nil {
 		t.Fatalf("SeedDemoData: %v", err)
 	}
-	wallboxGetrennt(t, db)
 	return NewMux(db, openTestDB(t), "", ""), db
 }
 
