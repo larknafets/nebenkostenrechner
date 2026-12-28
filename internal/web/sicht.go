@@ -192,6 +192,9 @@ type fixkostenDetailSicht struct {
 	Haekchen   []fixkostenDetailHaekchen
 	// PVReihenfolge is the PV order of the month, apartment 1 first (#619).
 	PVReihenfolge string
+	// PVWallboxZuerst is the box that gets the PV first (#620), a setting like
+	// PVReihenfolge, so without the right "Wallboxen" too.
+	PVWallboxZuerst string
 	// WallboxZuordnung is the choice of the month, "" without the right
 	// "Wallboxen" (#612).
 	WallboxZuordnung string
@@ -233,6 +236,7 @@ func (s sicht) FixkostenDetail(m calc.FixkostenMonat) fixkostenDetailSicht {
 		}
 	}
 	d.PVReihenfolge = pvReihenfolgeText(eingabe.PVReihenfolge)
+	d.PVWallboxZuerst = eingabe.PVWallboxZuerst.Label()
 	d.Preise, d.Haekchen = buildFixkostenDetailPreise(eingabe, func(id int64) bool {
 		_, ok := sichtbareWohnungPerID(s.z, s.Wohnungen, id)
 		return ok

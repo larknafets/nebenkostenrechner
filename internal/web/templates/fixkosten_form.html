@@ -48,6 +48,14 @@
       </div>
       {{end}}
     </div>
+    <div class="field">
+      <label for="f-pv_wallbox_zuerst">In den Wallboxen zuerst</label>
+      <select id="f-pv_wallbox_zuerst" name="pv_wallbox_zuerst" style="max-width:220px" required>
+        {{range .PVWallboxen}}
+        <option value="{{.Wert}}" {{if .Gewaehlt}}selected{{end}}>{{.Label}}</option>
+        {{end}}
+      </select>
+    </div>
   </fieldset>
   {{range .Haekchen}}
   <div class="field"><label><input type="checkbox" name="{{.Name}}" value="1" {{if .An}}checked{{end}}> {{.Label}}</label><div class="muted">{{.Hinweis}}</div></div>

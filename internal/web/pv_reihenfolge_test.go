@@ -172,3 +172,78 @@ func TestWohnung1RestZeile_PVReihenfolge(t *testing.T) {
 		t.Error("umgekehrt: keine Rest-Zeile")
 	}
 }
+
+// pvWallboxZuerst returns the preselected box of the choice inside the
+// Wallboxen (#620).
+func pvWallboxZuerst(t *testing.T, body string) string {
+	t.Helper()
+	i := strings.Index(body, `name="pv_wallbox_zuerst"`)
+	if i < 0 || !strings.Contains(body, "In den Wallboxen zuerst") {
+		t.Fatal("keine Auswahl für die Wallboxen")
+	}
+	sel := body[i : i+strings.Index(body[i:], "</select>")]
+	for _, want := range []string{`value="wallbox1"`, ">Wallbox 1</option>", `value="wallbox2"`, ">Wallbox 2</option>"} {
+		if !strings.Contains(sel, want) {
+			t.Errorf("Auswahl ohne %q: %s", want, sel)
+		}
+	}
+	m := regexp.MustCompile(`value="(\w+)"\s+selected`).FindStringSubmatch(sel)
+	if m == nil {
+		return ""
+	}
+	return m[1]
+}
+
+func TestFixkostenFormular_WallboxZuerstVorbelegt(t *testing.T) {
+	db := openTestDB(t)
+	if got := pvWallboxZuerst(t, getFixkostenForm(t, db, "")); got != "wallbox1" {
+		t.Errorf("ohne Vorgänger = %q, want wallbox1", got)
+	}
+	f := fixkostenForm("2026-05")
+	f.Set("pv_wallbox_zuerst", "wallbox2")
+	if w := postFixkosten(t, db, f); w.Code != http.StatusFound {
+		t.Fatalf("status %d (%s)", w.Code, w.Body.String())
+	}
+	all, err := store.AllFixkostenEingabenDetails(db)
+	if err != nil || len(all) != 1 || all[0].PVWallboxZuerst != store.PVWallbox2 {
+		t.Fatalf("gespeichert %+v, %v", all, err)
+	}
+	for name, id := range map[string]string{"neu": "", "korrigieren": strconv.FormatInt(all[0].ID, 10)} {
+		if got := pvWallboxZuerst(t, getFixkostenForm(t, db, id)); got != "wallbox2" {
+			t.Errorf("%s = %q, want wallbox2", name, got)
+		}
+	}
+}
+
+func TestFixkostenFormular_WallboxZuerstAbgelehnt(t *testing.T) {
+	for name, wert := range map[string]string{"fehlt": "", "unbekannt": "wallbox3"} {
+		db := openTestDB(t)
+		f := fixkostenForm("2026-06")
+		f.Set("pv_wallbox_zuerst", wert)
+		w := postFixkosten(t, db, f)
+		if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "In den Wallboxen zuerst") {
+			t.Errorf("%s: status %d (%s), want 400", name, w.Code, w.Body.String())
+		}
+		if all, _ := store.AllFixkostenEingaben(db); len(all) != 0 {
+			t.Errorf("%s: trotzdem gespeichert", name)
+		}
+	}
+}
+
+// The choice is shown to the same viewers as the other settings.
+func TestFixkostenDetail_WallboxZuerst(t *testing.T) {
+	db := openTestDB(t)
+	in := fixkostenMitPreisen("2026-11-01")
+	in.PVWallboxZuerst = store.PVWallbox2
+	id, err := store.CreateFixkostenEingabe(db, in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pfad := strconv.FormatInt(id, 10)
+	for _, wallboxen := range []bool{true, false} {
+		body := ablesungGet(t, anzeigeZugang(wallboxen), db, "/fixkosten/"+pfad, pfad, handleFixkostenDetail)
+		if want := "<td>In den Wallboxen zuerst</td><td>Wallbox 2</td>"; !strings.Contains(body, want) {
+			t.Errorf("Recht Wallboxen %v: Detail ohne %q", wallboxen, want)
+		}
+	}
+}

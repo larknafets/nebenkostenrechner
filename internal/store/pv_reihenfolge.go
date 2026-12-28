@@ -89,6 +89,17 @@ const (
 // Gueltig reports whether w names one of the two boxes.
 func (w PVWallbox) Gueltig() bool { return w == PVWallbox1 || w == PVWallbox2 }
 
+// Label is the German name of the box.
+func (w PVWallbox) Label() string {
+	switch w {
+	case PVWallbox1:
+		return "Wallbox 1"
+	case PVWallbox2:
+		return "Wallbox 2"
+	}
+	return ""
+}
+
 // oderVorgabe is w, or PVWallbox1 for an empty one.
 func (w PVWallbox) oderVorgabe() PVWallbox {
 	if w == "" {
