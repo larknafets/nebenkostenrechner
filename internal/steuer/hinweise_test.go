@@ -61,10 +61,25 @@ func TestBerechne_Monatshinweise(t *testing.T) {
 		t.Errorf("ohne Einzugsmonat: OhneMiete = %+v, VorMieterSeit = %+v", u.OhneMiete, u.VorMieterSeit)
 	}
 
-	// An apartment in Eigennutzung gets no month hints.
+	// Let in 2025, no longer today: the year's hints stay, without the claim
+	// that the apartment should be let.
 	u = Berechne(hinweisDaten(store.StatusEigennutzung, "2025-03-01"), 2025, stichtag)
+	wantOhne = []MonatsHinweis{{Wohnung: "Wohnung 2", Monate: []string{"April 2025", "Juni 2025"}, Ungewiss: true}}
+	if !reflect.DeepEqual(u.OhneMiete, wantOhne) || !reflect.DeepEqual(u.VorMieterSeit, wantVor) {
+		t.Errorf("Auszug: OhneMiete = %+v, VorMieterSeit = %+v", u.OhneMiete, u.VorMieterSeit)
+	}
+
+	// A later tenancy ("seit" after the year) says nothing about this one.
+	u = Berechne(hinweisDaten(store.StatusVermietet, "2026-03-01"), 2025, stichtag)
+	wantOhne = []MonatsHinweis{{Wohnung: "Wohnung 2", Monate: []string{"Februar 2025", "April 2025", "Juni 2025"}, Ungewiss: true}}
+	if !reflect.DeepEqual(u.OhneMiete, wantOhne) || len(u.VorMieterSeit) != 0 {
+		t.Errorf("Mieterwechsel: OhneMiete = %+v, VorMieterSeit = %+v", u.OhneMiete, u.VorMieterSeit)
+	}
+
+	// Never let in the year and not today: no hints.
+	u = Berechne(hinweisDaten(store.StatusEigennutzung, ""), 2024, stichtag)
 	if len(u.OhneMiete) != 0 || len(u.VorMieterSeit) != 0 {
-		t.Errorf("Eigennutzung: %+v %+v", u.OhneMiete, u.VorMieterSeit)
+		t.Errorf("nie vermietet: %+v %+v", u.OhneMiete, u.VorMieterSeit)
 	}
 }
 

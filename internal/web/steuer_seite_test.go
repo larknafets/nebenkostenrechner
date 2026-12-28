@@ -359,3 +359,17 @@ func TestSteuerUebersicht_FehlendeMonate(t *testing.T) {
 		t.Errorf("der laufende Monat steht da:\n%s", body)
 	}
 }
+
+// Wohnung 2 was let in 2025 and is not today: the month without rent is still
+// named, without the claim that it should be let.
+func TestSteuerUebersicht_HinweiseNachAuszug(t *testing.T) {
+	db := steuerDB(t)
+	steuerMonat(t, db, "2025-01-01", 500, 0, 0)
+	steuerMonat(t, db, "2025-02-01", 0, 0, 0)
+	setStatus(t, db, 1, store.StatusEigennutzung)
+	setStatus(t, db, 2, store.StatusEigennutzung)
+
+	seite := text(steuerSeite(t, db, "2025"))
+	mustContain(t, seite, "Wohnung 2: Februar 2025 hat weder Miete noch Abschlag und zählt nicht als vermietet.")
+	mustNotContain(t, seite, "sollte vermietet sein")
+}

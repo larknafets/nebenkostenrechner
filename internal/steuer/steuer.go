@@ -6,6 +6,7 @@
 package steuer
 
 import (
+	"fmt"
 	"sort"
 	"time"
 
@@ -164,6 +165,10 @@ type MonatsHinweis struct {
 	Monate  []string
 	// Seit is the label of "Mieter:innen seit" (VorMieterSeit only).
 	Seit string
+	// Ungewiss says that the app cannot know whether the apartment should have
+	// been let: it is not today, or today's tenancy starts after the year
+	// (OhneMiete only).
+	Ungewiss bool
 }
 
 // FesteHinweise are shown below every Steuerübersicht.
@@ -176,16 +181,25 @@ var FesteHinweise = []string{
 }
 
 // monatshinweise fills OhneMiete and VorMieterSeit from the Eingaben of the
-// year (sorted by month). Only apartments with the status Vermietung count.
-func (u *Uebersicht) monatshinweise(apartments []store.Apartment, eingaben []*store.FixkostenEingabeDetails) {
+// year (sorted by month): for every apartment with the status Vermietung today or
+// rented in the year.
+func (u *Uebersicht) monatshinweise(apartments []store.Apartment, eingaben []*store.FixkostenEingabeDetails, vermieteteMonate map[int64]map[string]bool) {
 	for _, a := range apartments {
-		if !a.Vermietet() {
+		warVermietet := len(vermieteteMonate[a.ID]) > 0
+		if !a.Vermietet() && !warVermietet {
 			continue
+		}
+		// "Mieter:innen seit" after the year belongs to later tenants and says
+		// nothing about the rent of this year.
+		seit := a.MieterSeit
+		spaeter := warVermietet && seit > fmt.Sprintf("%d-12-01", u.Jahr)
+		if spaeter {
+			seit = ""
 		}
 		var ohne, vor []string
 		for _, e := range eingaben {
 			vermietet := Vermietet(e, a.ID)
-			vorher := a.MieterSeit != "" && e.Monat < a.MieterSeit
+			vorher := seit != "" && e.Monat < seit
 			switch {
 			case vorher && vermietet:
 				vor = append(vor, store.MonatLabel(e.Monat))
@@ -194,10 +208,10 @@ func (u *Uebersicht) monatshinweise(apartments []store.Apartment, eingaben []*st
 			}
 		}
 		if len(ohne) > 0 {
-			u.OhneMiete = append(u.OhneMiete, MonatsHinweis{Wohnung: a.Name, Monate: ohne})
+			u.OhneMiete = append(u.OhneMiete, MonatsHinweis{Wohnung: a.Name, Monate: ohne, Ungewiss: spaeter || !a.Vermietet()})
 		}
 		if len(vor) > 0 {
-			u.VorMieterSeit = append(u.VorMieterSeit, MonatsHinweis{Wohnung: a.Name, Monate: vor, Seit: store.MonatLabel(a.MieterSeit)})
+			u.VorMieterSeit = append(u.VorMieterSeit, MonatsHinweis{Wohnung: a.Name, Monate: vor, Seit: store.MonatLabel(seit)})
 		}
 	}
 }
@@ -309,7 +323,7 @@ func Berechne(d abr.BerechnungsDaten, jahr int, heute time.Time) Uebersicht {
 	}
 
 	u.Einnahmen = einnahmen(eingaben, apartments)
-	u.monatshinweise(apartments, eingaben)
+	u.monatshinweise(apartments, eingaben, vermieteteMonate)
 	u.fehlendeMonate(d.Pruef, vermieteteMonate, heute)
 
 	if !hatWohnflaeche0(apartments) {
