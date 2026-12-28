@@ -54,11 +54,10 @@ type wizardData struct {
 	// (#224), shown below the Wallboxen field.
 	EinzelzaehlerFelder []store.Meter
 
-	// WallboxHinweis is the note below the Wallbox-Einzelzähler: the state of
-	// "Wallboxen vollständig Wohnung 1" in the Fixkosteneingabe of the
-	// Abrechnungsmonat (#359), or that the Fixkosten are missing. The switch
-	// is no field of the Ablesung. WallboxHinweisJSON lets the script update
-	// the note when the month changes.
+	// WallboxHinweis is the note below the Wallbox-Einzelzähler: the
+	// Wallbox-Zuordnung in the Fixkosteneingabe of the Abrechnungsmonat (#359),
+	// or that the Fixkosten are missing. It is no field of the Ablesung.
+	// WallboxHinweisJSON lets the script update the note when the month changes.
 	WallboxHinweis     string
 	WallboxHinweisJSON string
 
@@ -71,8 +70,7 @@ type wizardData struct {
 	// Schreibbar holds the meter keys the viewer may write (own apartment and
 	// house, #552). The form offers no other meter.
 	Schreibbar map[string]bool
-	// WallboxHinweisSichtbar is false when Wohnung 1, whose switch the note
-	// is about, is not visible to the viewer.
+	// WallboxHinweisSichtbar is false without the right "Wallboxen" (#612).
 	WallboxHinweisSichtbar bool
 }
 

@@ -143,3 +143,22 @@ func TestAblesungDetail_HaushaltJeWohnung(t *testing.T) {
 		}
 	}
 }
+
+// TestWizard_WallboxZuordnungNurMitRechtWallboxen: note and script data only
+// with the right "Wallboxen", whatever apartments the viewer sees.
+func TestWizard_WallboxZuordnungNurMitRechtWallboxen(t *testing.T) {
+	for z, hinweis := range zuordnungsHinweise {
+		db, id, _ := anzeigeDB(t, z)
+		pfad := strconv.FormatInt(id, 10)
+		body := ablesungGet(t, anzeigeZugang(true), db, "/ablesungen/"+pfad+"/bearbeiten", pfad, handleEditWizardForm)
+		if got, want := hinweisText(t, body), "Wallbox-Zuordnung: "+hinweis; got != want {
+			t.Errorf("%s: Hinweis = %q, want %q", z, got, want)
+		}
+		ohne := ablesungGet(t, anzeigeZugang(false), db, "/ablesungen/"+pfad+"/bearbeiten", pfad, handleEditWizardForm)
+		for _, weg := range []string{`id="wallbox-hinweis"`, "data-hinweise", "Wallbox-Zuordnung", hinweis} {
+			if strings.Contains(ohne, weg) {
+				t.Errorf("%s: %q ohne Recht Wallboxen im Formular", z, weg)
+			}
+		}
+	}
+}

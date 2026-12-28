@@ -14,8 +14,8 @@ import (
 )
 
 // wallbox_zuordnung_test.go covers the assignment of the Wallbox costs to
-// Wohnung 1/2 (#225) through the HTTP seam: the switch "Wallboxen
-// vollständig Wohnung 1" in the form (the note), Ablesungsseite and CSV
+// Wohnung 1/2 (#225) through the HTTP seam: the Wallbox-Zuordnung
+// of the month in the form (the note), Ablesungsseite and CSV
 // (switches_test.go).
 
 // wallboxAblesungen stores a first Ablesung (everything 0, Wallbox Wohnung 2
@@ -73,22 +73,22 @@ func hinweisText(t *testing.T, body string) string {
 }
 
 // TestWizard_WallboxHinweisMitStand: the switch is no field of the form any
-// more (#359), the note below the Wallbox-Einzelzähler shows its state in the
+// more (#359), the note below the Wallbox-Einzelzähler names the Zuordnung in the
 // Fixkosteneingabe of the Abrechnungsmonat, or that the Fixkosten are missing.
 func TestWizard_WallboxHinweisMitStand(t *testing.T) {
-	t.Run("Haekchen gesetzt", func(t *testing.T) {
+	t.Run("alle zu Wohnung 1", func(t *testing.T) {
 		db := openTestDB(t)
 		id := wallboxAblesungen(t, db, nil, nil, true)
 		body := editWizardBody(t, db, id)
-		if got, want := hinweisText(t, body), "Häkchen gesetzt: die Einzelzähler bestimmen die Kosten nicht"; got != want {
+		if got, want := hinweisText(t, body), "Wallbox-Zuordnung: alle zu Wohnung 1"; got != want {
 			t.Errorf("Hinweis = %q, want %q", got, want)
 		}
 	})
-	t.Run("Haekchen nicht gesetzt", func(t *testing.T) {
+	t.Run("je Wohnung eine", func(t *testing.T) {
 		db := openTestDB(t)
 		id := wallboxAblesungen(t, db, nil, nil, false)
 		body := editWizardBody(t, db, id)
-		if got, want := hinweisText(t, body), "nicht gesetzt: Wohnung 2 bestimmt ihren Anteil"; got != want {
+		if got, want := hinweisText(t, body), "Wallbox-Zuordnung: je Wohnung eine, dafür ist der Wert für Wallbox 2 nötig"; got != want {
 			t.Errorf("Hinweis = %q, want %q", got, want)
 		}
 	})
@@ -111,7 +111,7 @@ func TestWizard_WallboxHinweisMitStand(t *testing.T) {
 		if _, err := store.CreateFixkostenEingabe(db, fk); err != nil {
 			t.Fatalf("CreateFixkostenEingabe: %v", err)
 		}
-		if got, want := hinweisText(t, wizardBody(t, db)), "Häkchen gesetzt: die Einzelzähler bestimmen die Kosten nicht"; got != want {
+		if got, want := hinweisText(t, wizardBody(t, db)), "Wallbox-Zuordnung: alle zu Wohnung 1"; got != want {
 			t.Errorf("Hinweis = %q, want %q", got, want)
 		}
 	})
@@ -119,7 +119,7 @@ func TestWizard_WallboxHinweisMitStand(t *testing.T) {
 		db := openTestDB(t)
 		wallboxAblesungen(t, db, nil, nil, true)
 		body := wizardBody(t, db)
-		if !strings.Contains(body, `&#34;2026-11&#34;:true`) {
+		if !strings.Contains(body, `&#34;2026-11&#34;:&#34;Wallbox-Zuordnung: alle zu Wohnung 1&#34;`) {
 			t.Errorf("Formular ohne den Stand von 2026-11 für das Skript")
 		}
 	})
