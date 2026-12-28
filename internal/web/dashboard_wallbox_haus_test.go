@@ -77,6 +77,15 @@ func wallboxMonate(s dashboardSimpleSpalte) []float64 {
 	return out
 }
 
+// The demo data has a month "getrennt" in the current year (#616).
+func TestWallboxenKarte_Demodaten(t *testing.T) {
+	db := openTestDB(t)
+	if err := store.SeedDemoData(db, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	mustContain(t, dashboardHTML(t, db), "<strong>Wallboxen</strong>", `<option value="wallbox">`)
+}
+
 // Assigned months are no part of the card or the Monatsübersicht "Wallboxen";
 // without any other cost there is neither.
 func TestWallboxenKarte_OhneKostenOhneZuordnungKeine(t *testing.T) {
@@ -109,6 +118,7 @@ func TestWallboxenKarte_NurOhneZuordnung(t *testing.T) {
 	if got := blockWerte(s.Card.Bloecke); !slices.Equal(got, want) {
 		t.Errorf("Blöcke = %v, want %v", got, want)
 	}
+	mustContain(t, dashboardHTML(t, db), "<strong>Wallboxen</strong>", `<option value="wallbox">`)
 	if got := wallboxMonate(s.Verlauf); !slices.Equal(got, []float64{4.40}) {
 		t.Errorf("Monate = %v, want nur Dezember mit 4.40", got)
 	}
@@ -181,6 +191,15 @@ func TestWallboxenKarte_EinzelwerteMitWohnungsRecht(t *testing.T) {
 			t.Errorf("%s: Karte = %+v, want 4.40 mit %d Blöcken", c.name, s, c.want)
 		}
 	}
+	// Without the right of Wohnung 2 there is the sum only, as well.
+	b := store.DefaultBerechtigungen()
+	b[store.ZelleNichtAngemeldet][store.RechtWallboxen] = true
+	b[store.ZelleNichtAngemeldet][store.RechtWohnung1] = true
+	b[store.ZelleNichtAngemeldet][store.RechtWohnung2] = false
+	z := zugriffFuer(store.RolleNichtAngemeldet, matrixAus{b: b})
+	if s := ansichtFuer(t, db, z).haus("wallbox"); s == nil || s.Card.GesamtEUR != 4.40 || s.Card.Bloecke != nil {
+		t.Errorf("ohne Recht Wohnung 2: Karte = %+v, want 4.40 ohne Blöcke", s)
+	}
 }
 
 // No card of a Wohnung shows costs without assignment.
@@ -222,15 +241,6 @@ func TestJahreskarte_AlleOhneRechtWohnung2(t *testing.T) {
 				t.Errorf("Block = %v, Hinweis %q, want %v", blockWerte(w.Card.Wallboxen), w.Card.WallboxHinweis, want)
 			}
 		}
-	}
-}
-
-// wallboxGetrennt sets the newest Fixkosteneingabe of the demo data to
-// "getrennt", so there is a cost without assignment in the newest year.
-func wallboxGetrennt(t *testing.T, db *sql.DB) {
-	t.Helper()
-	if _, err := db.Exec(`UPDATE fixkosten_eingaben SET wallbox_zuordnung = 'getrennt' WHERE monat = (SELECT MAX(monat) FROM fixkosten_eingaben)`); err != nil {
-		t.Fatalf("set wallbox_zuordnung: %v", err)
 	}
 }
 

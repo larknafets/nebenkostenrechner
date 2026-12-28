@@ -6558,12 +6558,12 @@ Dashboard:
           KostenW1: 57.42
           KostenWPGesamtUnrounded: 124.30
           KostenWallbox: 26.84
-          WallboxVerteilt: true
-          KostenWallboxW1: 16.10
-          KostenWallboxW2: 10.74
-          WallboxW1KWh: 73.20
-          WallboxW2KWh: 48.80
-          WallboxZuordnung: "je_wohnung"
+          WallboxVerteilt: false
+          KostenWallboxW1: 0.00
+          KostenWallboxW2: 0.00
+          WallboxW1KWh: 0.00
+          WallboxW2KWh: 0.00
+          WallboxZuordnung: "getrennt"
           WallboxW2Gemessen: true
           Wallbox2KWh: 48.80
           Wallbox2Kosten: 10.74
