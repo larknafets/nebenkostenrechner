@@ -12,7 +12,7 @@ Zähler
 │  ├─ Wärmepumpe (strom_waermepumpe)        ← Unterzähler, ROHER Verbrauch (vor PV-Abzug)
 │  ├─ Wallboxen (strom_wallbox)             ← Unterzähler, ROHER Verbrauch (vor PV-Abzug)
 │  │  ├─ Wallbox Wohnung 1                  ← optional, nur zur Kontrolle
-│  │  └─ Wallbox Wohnung 2                  ← optional, bestimmt bei "je Wohnung eine" den Anteil von Wohnung 2
+│  │  └─ Wallbox Wohnung 2                  ← optional, bestimmt bei "Je Wohnung eine" den Anteil von Wohnung 2
 │  └─ Einspeisung (strom_einspeisung)       ← PV-Überschuss ins Netz
 ├─ Wärme
 │  ├─ Wohnung 1 (waerme_wohnung1)           ← Wärmemengenzähler
@@ -53,13 +53,13 @@ Netzbezug Gesamt (netto)
 
 ## Wallboxen je Wohnung
 
-Verbrauch Wallbox 2 ist, was ihr Zähler zeigt, mindestens 0 und höchstens der Zwischenzähler "Wallboxen", Wallbox 1 ist der Rest. Die Wahl "In den Wallboxen zuerst" der Fixkosteneingabe legt je Monat fest, welche Box die PV zuerst bekommt (Vorgabe Wallbox 1), die andere bekommt den Netzstrom der Wallboxen zuerst, höchstens so viel, wie sie verbraucht hat. Läuft der Zwischenzähler rückwärts, geht sein negativer Netzbezug-Anteil an die Box, die den Netzstrom zuerst bekommt.
+Verbrauch Wallbox 2 ist, was ihr Zähler zeigt, mindestens 0 und höchstens der Zwischenzähler "Wallboxen", Wallbox 1 ist der Rest. Die Wahl "Welche Wallbox zuerst?" der Fixkosteneingabe legt je Monat fest, welche Box die PV zuerst bekommt (Vorgabe Wallbox 1), die andere bekommt den Netzstrom der Wallboxen zuerst, höchstens so viel, wie sie verbraucht hat. Läuft der Zwischenzähler rückwärts, geht sein negativer Netzbezug-Anteil an die Box, die den Netzstrom zuerst bekommt.
 
-Wer zahlt, legt die Wallbox-Zuordnung der Fixkosteneingabe je Monat fest:
+Wer zahlt, legt die "Zuordnung der Wallbox-Kosten" der Fixkosteneingabe je Monat fest:
 
-- **alle zu Wohnung 1:** Wohnung 1 zahlt alles, die Einzelzähler bestimmen die Kosten nicht.
-- **je Wohnung eine:** Wohnung 2 zahlt Wallbox 2, Wohnung 1 den Rest. Fehlt der Zählerstand von Wallbox 2, wird der Betrag keiner Wohnung berechnet.
-- **getrennt:** Der Betrag wird keiner Wohnung berechnet.
+- **Alle zu Wohnung 1:** Wohnung 1 zahlt alles, die Einzelzähler bestimmen die Kosten nicht.
+- **Je Wohnung eine:** Wohnung 2 zahlt Wallbox 2, Wohnung 1 den Rest. Fehlt der Zählerstand von Wallbox 2, wird der Betrag keiner Wohnung berechnet.
+- **Keiner Wohnung:** Der Betrag wird keiner Wohnung berechnet.
 
 Die Formeln stehen in der App auf der Seite "Wie wird gerechnet?".
 
