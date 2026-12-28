@@ -131,6 +131,10 @@ type abrechnungSeite struct {
 	// Hinweise are notes for the person creating the Abrechnung, shown on
 	// screen only (not in print).
 	Hinweise []string
+	// WallboxWarnung is the warning of a missing value of Wallbox 2 in the
+	// months of the Zeitraum, "" without one, screen only (#614). The page is
+	// Vermieter only, so it needs no further check.
+	WallboxWarnung string
 }
 
 // handleAbrechnung serves GET /abrechnung?jahr=&wohnung= (Issue #167). It
@@ -220,6 +224,7 @@ func handleAbrechnung(z *Zugang, jahrJetzt func() int) http.HandlerFunc {
 			data.GewichtungWaerme = int(math.Round(ab.Gewichtung * 100))
 			data.GewichtungFlaeche = 100 - data.GewichtungWaerme
 			data.Hinweise = abrechnungHinweise(ab, data.Eigennutzung)
+			data.WallboxWarnung = abrechnungWallboxWarnung(daten.Kosten, data.Jahr, data.Bereich)
 		}
 
 		renderAbrechnung(w, data)
@@ -271,6 +276,29 @@ func abrechnungHinweise(ab *abr.Jahresabrechnung, eigennutzung bool) []string {
 		out = append(out, fmt.Sprintf("Wechsel des Verteilerschlüssels im Jahr bei: %s. Ein anderer Umlageschlüssel muss den Mieter:innen in Textform vor Beginn des Abrechnungszeitraums erklärt werden (§ 556a Abs. 2 BGB).", joinDE(geteilt)))
 	}
 	return out
+}
+
+// abrechnungWallboxWarnung names the months of bereich in jahr that lack the
+// value of Wallbox 2, "" without one. Its costs go to neither apartment, so
+// the warning stands above both Abrechnungen.
+func abrechnungWallboxWarnung(v *calc.Verbrauchskosten, jahr int, bereich abr.Monatsbereich) string {
+	var fehlt [12]bool
+	for _, a := range v.Berechenbare() {
+		m, err := time.Parse("2006-01-02", a.Period.Monat)
+		if err == nil && m.Year() == jahr && a.Kosten.Strom.Wallbox2Fehlt() {
+			fehlt[m.Month()-1] = true
+		}
+	}
+	var monate []string
+	for i := bereich.Von - 1; i < bereich.Bis; i++ {
+		if fehlt[i] {
+			monate = append(monate, store.Monatsnamen[i])
+		}
+	}
+	if len(monate) == 0 {
+		return ""
+	}
+	return wallboxWarnung(monate...)
 }
 
 // joinDE joins names with ", ", the last one with " und ".

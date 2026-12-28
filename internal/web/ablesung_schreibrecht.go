@@ -83,6 +83,9 @@ func (d *wizardData) beschraenkeAuf(z Zugriff, db *sql.DB, apartments []store.Ap
 	if !d.WallboxHinweisSichtbar {
 		return nil
 	}
+	// The warning needs a consumption to calculate: none without an Ablesung
+	// before this one.
+	d.WarntWallbox2 = z.Vermieter && d.HasPrevious
 	return d.setzeWallboxHinweis(db, d.Monat)
 }
 

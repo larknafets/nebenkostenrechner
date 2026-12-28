@@ -6,6 +6,10 @@
 <div class="panel" style="border-color:#e6a700">{{.FixkostenBanner.Text}}{{if .Vermieter}} <a href="{{.Base}}{{.FixkostenBanner.Pfad}}">{{.FixkostenBanner.LinkText}}</a>{{end}}</div>
 {{end}}
 
+{{with .WallboxWarnung}}
+<p class="text-warning">{{.}}</p>
+{{end}}
+
 <div class="select-row">
 <div class="field ablesung-auswahl">
   <label for="f-auswahl">Andere Ablesung anzeigen</label>
@@ -92,7 +96,7 @@
     </tbody>
   </table>
   {{if .WallboxNichtZugeordnet}}
-  <p class="muted">Die Wallbox-Kosten sind keiner Wohnung zugeordnet (Wallbox-Zuordnung: {{.Fix.WallboxZuordnung}}), sie bleiben informativ.</p>
+  <p class="muted">Die Wallbox-Kosten sind keiner Wohnung zugeordnet{{if not .OhneZuordnungsangabe}} (Wallbox-Zuordnung: {{.Fix.WallboxZuordnung}}){{end}}, sie bleiben informativ.</p>
   {{end}}
   </details>
   {{if .WallboxEinzelHinweis}}

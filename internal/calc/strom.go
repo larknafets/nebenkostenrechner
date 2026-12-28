@@ -115,6 +115,13 @@ const (
 	wallboxAbweichungMinKWh  = 2.0
 )
 
+// Wallbox2Fehlt reports "je Wohnung eine" without a calculable consumption of
+// Wallbox 2: its costs go to no apartment, whatever the consumption (#614). It
+// is false without a result (e nil).
+func (e *StromErgebnis) Wallbox2Fehlt() bool {
+	return e != nil && e.WallboxZuordnung == store.WallboxJeWohnung && !e.WallboxW2Gemessen
+}
+
 // StromZuteilung is the kWh allocation alone, without price and switches: a
 // pure meter value, so the Ablesung view can show the cascade while the
 // Fixkosten are still missing. verbrauch holds the consumption per meter key,

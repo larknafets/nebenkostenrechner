@@ -157,6 +157,10 @@
 {{else if .Ergebnis.Abrechnung}}
 {{$ab := .Ergebnis.Abrechnung}}
 
+{{with .WallboxWarnung}}
+<div class="panel no-print" style="margin-top:1rem"><p class="text-warning">{{.}}</p></div>
+{{end}}
+
 {{if .Hinweise}}
 <div class="panel no-print" style="margin-top:1rem">
   <strong>Hinweise zur Abrechnung</strong>

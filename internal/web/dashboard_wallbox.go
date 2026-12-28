@@ -43,6 +43,11 @@ func periodenImJahr(dd dashboardData) []periodKosten {
 	return out
 }
 
+// wallboxWarnung is the text of a missing value of Wallbox 2 for monate.
+func wallboxWarnung(monate ...string) string {
+	return "Zählerwert Wallbox 2 fehlt: " + strings.Join(monate, ", ")
+}
+
 // wallboxBloecke turns the Ladepunkt amounts from calc into the card's
 // Wallbox blocks and the hint for an amount that could not be split.
 func wallboxBloecke(l calc.Ladepunkte) (bloecke []dashboardSimpleCard, hinweis string) {
@@ -67,7 +72,7 @@ func wallboxBloecke(l calc.Ladepunkte) (bloecke []dashboardSimpleCard, hinweis s
 		for i, m := range fehlend {
 			monate[i] = store.Monatsnamen[m]
 		}
-		hinweis = "Zählerwert Wallbox 2 fehlt: " + strings.Join(monate, ", ")
+		hinweis = wallboxWarnung(monate...)
 	}
 	return bloecke, hinweis
 }
