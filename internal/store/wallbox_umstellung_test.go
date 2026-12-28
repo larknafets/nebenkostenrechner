@@ -38,6 +38,8 @@ func TestOpen_WallboxFlagUmstellung(t *testing.T) {
 				sql  string
 				args []any
 			}{
+				{`ALTER TABLE fixkosten_eingaben DROP COLUMN wallbox_zuordnung`, nil},
+				{`ALTER TABLE fixkosten_eingaben ADD COLUMN wallbox_komplett_w1 INTEGER NOT NULL DEFAULT 0`, nil},
 				{`ALTER TABLE haus ADD COLUMN wallbox_weiterberechnen INTEGER NOT NULL DEFAULT 1`, nil},
 				{`UPDATE haus SET wallbox_weiterberechnen = ?`, []any{tc.flag}},
 				{`UPDATE apartments SET status = ? WHERE id = 1`, []any{tc.statusW1}},
@@ -57,7 +59,7 @@ func TestOpen_WallboxFlagUmstellung(t *testing.T) {
 			schalter := func(want int) {
 				t.Helper()
 				var n int
-				if err := db.QueryRow(`SELECT COUNT(*) FROM fixkosten_eingaben WHERE wallbox_komplett_w1 = 1`).Scan(&n); err != nil {
+				if err := db.QueryRow(`SELECT COUNT(*) FROM fixkosten_eingaben WHERE wallbox_zuordnung = 'wohnung1'`).Scan(&n); err != nil {
 					t.Fatalf("count: %v", err)
 				}
 				if n != want {
@@ -74,7 +76,7 @@ func TestOpen_WallboxFlagUmstellung(t *testing.T) {
 			}
 
 			// Once only: a switch taken back by hand stays off at the next start.
-			if _, err := db.Exec(`UPDATE fixkosten_eingaben SET wallbox_komplett_w1 = 0`); err != nil {
+			if _, err := db.Exec(`UPDATE fixkosten_eingaben SET wallbox_zuordnung = 'je_wohnung'`); err != nil {
 				t.Fatalf("reset: %v", err)
 			}
 			db.Close()

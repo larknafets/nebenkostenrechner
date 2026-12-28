@@ -39,10 +39,11 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Vor dem Update
 
-**Vor dem Update:** „Wallbox weiterberechnen“ entfällt, es zählt nur noch „Wallboxen vollständig Wohnung 1“ je Monat. War das alte Häkchen aus und nur Wohnung 2 vermietet, trägt Wohnung 1 in allen erfassten Monaten beide Wallboxen, ihre Abrechnung und der Dashboard-Saldo von Wohnung 2 ändern sich. War es aus und Wohnung 1 vermietet, steht die Wallbox künftig auch für alte Monate in den Abrechnungen.
+**Vor dem Update:** Beim ersten Start baut die App die Datenbank um, ein Zurück zur alten Version geht nur über die Sicherung, und je nach Vermietung ändern sich Beträge erfasster Monate (siehe Wartung).
 
 ## Neue Funktionen
 
+- Wallbox-Zuordnung: In der Fixkosteneingabe wählst du je Monat „alle zu Wohnung 1“, „je Wohnung eine“ oder „getrennt“. Die Wahl gilt für Dashboard und Jahresabrechnung. Was keiner Wohnung zugeordnet ist, steht auf der Karte „Wallboxen“ und in der Steuerübersicht, und bei fehlendem Zählerwert von Wallbox 2 warnt die App die Vermieter:innen. „Wie wird gerechnet?“ erklärt die drei Wege, die Demo zeigt „je Wohnung eine“ und „getrennt“. Die Umstellung des bisherigen Häkchens ändert keine Beträge (#611, #612, #613, #614, #615, #616).
 - Dashboard: Die Jahreskarte zeigt je Wohnung als Bubble, ob sie „Vermietet“ ist oder in „Eigennutzung“.
 - Sonderkosten in der Jahreskarte: Jede Wohnungskarte zeigt unter „Miete“ die Zeile „Sonderkosten“ mit dem bereits umgelegten Betrag und dem, was Vermieter:in trägt. Sie erscheint nur mit dem neuen Recht „Sonderkosten (Jahreskarte)“ und nur für die eigene Wohnung, und die Berechtigungen in den Stammdaten stehen dazu in drei Gruppen. Summe, Guthaben/Nachzahlung, Monatsübersicht und Abrechnung bleiben unverändert (#590, #591).
 - Dashboard: Die Jahreskarte zeigt je Wohnung mit Sonderkosten die Zeile „Sonderkosten“: „X € bereits umgelegt · Y € trägt Vermieter:in“, für das Jahr bis zum gewählten Monat. Sie steht nur mit dem Recht „Sonderkosten (Jahreskarte)“ und ändert Summe, Guthaben/Nachzahlung, Monatsübersicht und Abrechnung nicht (#591).
@@ -53,8 +54,8 @@ Keep every section, an empty one included. Do not change the headings.
 - Abrechnung: Der Hinweis bei Eigennutzung spricht wie die Auswahl von der „Nebenkostenabrechnung“.
 - „Wie wird gerechnet?“: Die Seite erklärt jetzt die Sonderkosten und, für Vermieter:innen, die Steuerübersicht (#578).
 - Sonderkosten: Die Eingabemaske ist in „Rechnung“, „Nebenkostenabrechnung (Mieter:innen)“ und „Steuer (Vermieter:innen)“ gegliedert, „Objekt“ steht bei der Umlage, freiwillige Felder sind als „optional“ markiert. „Objekt“ heißt „Ganzes Haus“ statt „Haus“ und zeigt je Wohnung, ob sie vermietet ist oder selbst genutzt wird (#578).
-- Wallbox: Nur noch das Häkchen „Wallboxen vollständig Wohnung 1“ der Fixkosteneingabe entscheidet je Monat, wer zahlt, in Dashboard und Jahresabrechnung gleich, auch bei Vermietung. „Wallbox weiterberechnen“ in den Stammdaten entfällt, ohne Anteil zeigt die Abrechnung keinen Wallbox-Block (#567).
-- Dashboard: Die Jahreskarte zeigt „Wallbox 1“ und „Wallbox 2“ getrennt, auch wenn Wohnung 1 beide trägt. Jeder Block zeigt auch den PV-Anteil, und Monate ohne Zuordnung stehen bei der selbst genutzten Wohnung. Fehlt dafür der Zählerwert von Wallbox 2, steht der Betrag als „Wallboxen“ oder „Nicht aufgeteilt“ mit Hinweis auf die Monate. Beträge ohne Zuordnung sieht nur, wer das Recht „Wallboxen“ hat.
+- Wallbox: Nur noch die „Wallbox-Zuordnung“ der Fixkosteneingabe entscheidet je Monat, wer zahlt, in Dashboard und Jahresabrechnung gleich, auch bei Vermietung. „Wallbox weiterberechnen“ in den Stammdaten entfällt, ohne Anteil zeigt die Abrechnung keinen Wallbox-Block (#567).
+- Dashboard: Die Jahreskarte zeigt „Wallbox 1“ und „Wallbox 2“ getrennt, auch wenn Wohnung 1 beide trägt; ohne das Recht für Wohnung 2 steht dort ein gemeinsamer Block „Wallboxen“. Jeder Block zeigt auch den PV-Anteil. Fehlt dafür der Zählerwert von Wallbox 2, steht der Betrag als „Wallboxen“ oder „Nicht aufgeteilt“ mit Hinweis auf die Monate.
 - Dashboard: Guthaben oder Nachzahlung steht in der Jahreskarte nur noch bei Vermietung. Der Reiter „Abschlag“ im Monatsverlauf zeigt den Saldo weiter für jede Wohnung.
 - Ablesung: Ohne das Recht „Wallboxen“ fehlen der Zwischenzähler „Wallboxen“, die Kostenzeile „Wallboxen“, die Aufteilungskaskade und die Hinweise zu Wallbox-Mengen. Der eigene Anteil einer sichtbaren Wohnung bleibt als „Wallbox Wohnung N“ (#574).
 - Stammdaten: Die Berechtigungen stehen in drei Gruppen (Dashboard, Beträge je Wohnung, Seiten) mit neuen Namen. Neu ist das Recht „Sonderkosten (Jahreskarte)“, höchstens für die eigene Wohnung und zu Beginn für alle außer Vermieter:innen aus. Gesetzte Häkchen bleiben (#590).
@@ -68,6 +69,13 @@ Keep every section, an empty one included. Do not change the headings.
 - Sonderkosten: „Beschreibung / Aktionen“ klappt je Eintrag die Beschreibung und darunter „Korrigieren“ und „Löschen“ auf. Am Handy stehen die Filter Jahr, Art und Objekt in einer Zeile (#604).
 - Stammdaten: Alle Abschnitte sind zugeklappt, und „Speichern“ bleibt beim Scrollen sichtbar. Vor dem Verschieben einer Kostenposition warnt die App, wenn im Formular etwas ungespeichert ist (#604).
 - Handy: Die Karten haben links und rechts weniger Innenabstand, Menü und Umschalter für hell und dunkel sind größer zum Antippen (#604).
+- Fixkosteneingabe: Statt des Häkchens „Wallboxen vollständig Wohnung 1“ wählst du je Monat die „Wallbox-Zuordnung“: „alle zu Wohnung 1“, „je Wohnung eine“ oder „getrennt“ (dann zahlt keine Wohnung). Das CSV der Fixkosten hat dafür die Spalte `wallbox_zuordnung`, ältere Dateien lassen sich weiter importieren (#611).
+- Wallbox-Zuordnung: Fixkosten-Detail, Ablesungs-Detail und Ablesungs-Assistent nennen statt des alten Häkchens die Zuordnung des Monats, nur mit dem Recht „Wallboxen“. Unter „Stromkosten“ heißen die Zeilen der Wohnungen „Haushalt Wohnung 1“ und „Haushalt Wohnung 2“ (#612).
+- Dashboard: Karte und Monatsübersicht „Wallboxen“ zeigen nur noch Kosten, die keiner Wohnung zugeordnet sind, ohne solche Kosten fehlen sie. Sie stehen nicht mehr auf der Karte der selbst genutzten Wohnung. Wallbox 1 und 2 einzeln sieht nur, wer beide Wohnungen sehen darf (#613).
+- Dashboard: Die Monatsübersicht einer Wohnung nennt unter „Verbrauchswerte“ den PV-Anteil ihrer Wallbox in kWh (#613).
+- Steuerübersicht: Wallbox-Kosten, die keiner Wohnung zugeordnet sind, stehen aus Monaten mit mindestens einer vermieteten Wohnung mit ihrem Betrag unter „Nicht berücksichtigt“ (#615).
+- Wallbox-Zuordnung „je Wohnung eine“: Fehlt der Zählerwert von Wallbox 2, warnt die App die Vermieter:innen im Ablesungs-Detail und auf dem Bildschirm über der Jahresabrechnung mit den Monaten, nicht im Ausdruck. Mieter:innen und Gäste sehen diese Warnung nicht (#614).
+- Ablesung erfassen und korrigieren: Die Warnung zum fehlenden Zählerwert von Wallbox 2 steht bei „je Wohnung eine“ ab der zweiten Ablesung für Vermieter:innen schon unter dem Feld, sobald die Fixkosten des Monats erfasst sind, ohne das Speichern zu verhindern (#614).
 
 ## Fehlerkorrekturen
 
@@ -76,8 +84,10 @@ Keep every section, an empty one included. Do not change the headings.
 - Handy, Ablesung: Die Auswahl „Andere Ablesung anzeigen“ zeigt Monat und Datum vollständig. Vorher war das Datum abgeschnitten (#602).
 - Handy, Anmeldung: „Abbrechen“ und „Anmelden“ stehen in einer Zeile, und das Menü schließt sich, wenn sich der Dialog öffnet. Vorher brachen die Knöpfe um und das Menü blieb offen (#602).
 - Handy, Monatsübersicht: „Jahr 2025“ bleibt in einer Zeile. Vorher stand die Jahreszahl in der nächsten (#602).
+- Dashboard: Wer nur Ablesungen erfassen darf, sieht den Knopf „Neue Ablesung“ ohne den Hinweis, es sei noch nichts freigegeben. Vorher stand beides da (#609).
 
 ## Wartung
 
-- Beim ersten Start entfernt die App die Datenbankspalte für „Wallbox weiterberechnen“. War das Häkchen aus und nur Wohnung 2 vermietet, setzt sie vorher „Wallboxen vollständig Wohnung 1“ in allen Fixkosteneingaben (#567).
+- Beim ersten Start entfernt die App die Datenbankspalte für „Wallbox weiterberechnen“. War das Häkchen aus und nur Wohnung 2 vermietet, setzt sie alle Fixkosteneingaben auf „alle zu Wohnung 1“: Wohnung 1 trägt dann in allen erfassten Monaten beide Wallboxen, ihre Abrechnung und der Dashboard-Saldo von Wohnung 2 ändern sich. War es aus und Wohnung 1 vermietet, steht die Wallbox künftig auch für alte Monate in den Abrechnungen. Eine ältere Version öffnet die Datenbank zwar, kennt die Wallbox-Zuordnung aber nicht und kann dann anders rechnen, zurück führt nur die Sicherung, die die App vorher anlegt (#567).
 - Beim ersten Start ergänzt die App die Datenbank (Schema 12) um die Steuerauswahl der Kostenpositionen, das Zahlungsdatum und die Steuerauswahl der Sonderkosten. Bestehende Daten erhalten die Vorgaben, vor der Änderung entsteht eine Sicherung. „Für die Steuer“ je Kostenposition in den Stammdaten ist mit einem Vorschlag vorbelegt und muss geprüft werden: die vier Abfallpositionen „Wie in der Abrechnung“, „Wartungskosten PV-Anlage“ und „Streaming-Dienste“ „Nicht abziehbar“, alle anderen „Nach Wohnfläche“. Alle vorhandenen Sonderkosten stehen danach bei „Für die Steuer“ auf „Nicht abziehbar“: In der Steuerübersicht zählen sie erst, wenn beim Eintrag „Ganzes Haus“ oder die Wohnung gewählt ist, bis dahin stehen sie unter „Nicht berücksichtigt“ (#593).
+- Beim ersten Start ersetzt die App das Häkchen „Wallboxen vollständig Wohnung 1“ durch die Wallbox-Zuordnung (Schema 13), vorher entsteht eine Sicherung: gesetzt wird „alle zu Wohnung 1“, nicht gesetzt „je Wohnung eine“, die Beträge bleiben gleich. Bitte nach dem Update die Zuordnung der Monate prüfen (#611).

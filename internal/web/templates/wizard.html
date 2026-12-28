@@ -56,8 +56,8 @@
       <div class="field"><label for="f-{{$key}}">{{.Label}} (kWh)</label><input id="f-{{$key}}" type="number" step="any"{{if $.AmZaehler}} inputmode="decimal"{{end}} name="{{$key}}" data-optional {{if hasReading $.EditReadings $key}}value="{{inputNumber (index $.EditReadings $key)}}"{{end}} {{if hasReading $.PreviousReadings $key}}data-prev="{{index $.PreviousReadings $key}}"{{end}} {{if hasReading $.OutlierAvg $key}}data-outlier-avg="{{index $.OutlierAvg $key}}"{{end}}>{{with $.Zuletzt $key}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-{{$key}}"></div></div>
       {{end}}{{end}}
     </div>
-    {{/* The switch "Wallboxen vollständig Wohnung 1" is part of the Fixkosteneingabe of the month (#359), the wizard only shows its state. */}}
-    {{if .WallboxHinweisSichtbar}}<div class="field" style="margin-left:1.5rem"><div class="muted" id="wallbox-hinweis" data-hinweise="{{.WallboxHinweisJSON}}">{{.WallboxHinweis}}</div></div>{{end}}
+    {{/* The Wallbox-Zuordnung is part of the Fixkosteneingabe of the month (#359), the wizard only names it. */}}
+    {{if .WallboxHinweisSichtbar}}<div class="field" style="margin-left:1.5rem"><div class="muted" id="wallbox-hinweis" data-hinweise="{{.WallboxHinweisJSON}}">{{.WallboxHinweis}}</div>{{if .WarntWallbox2}}<div class="warning no-print" id="wallbox-warnung">{{.WallboxWarnung}}</div>{{end}}</div>{{end}}
   </div>
 
   <div class="c-pane" data-step="2">
@@ -195,19 +195,33 @@
     el.previousElementSibling.setAttribute('aria-describedby', el.id);
   });
 
-  // Wallbox note: the state of the switch in the Fixkosteneingabe of the chosen
+  // Wallbox note: the Zuordnung in the Fixkosteneingabe of the chosen
   // month (#359), updated whenever the month changes.
   const wallboxHinweis = document.getElementById('wallbox-hinweis');
+  // The warning of a missing value of Wallbox 2 (#614), only in the page of a
+  // Vermieter: it also follows the field of Wallbox 2.
+  const wallboxWarnung = document.getElementById('wallbox-warnung');
+  const wallbox2 = document.getElementById('f-strom_wallbox_wohnung2');
+  function zeigeWallboxWarnung() {
+    if (!wallboxWarnung || !monatInput) return;
+    const d = JSON.parse(wallboxHinweis.dataset.hinweise);
+    const fehlt = !d.vorwert || !wallbox2 || wallbox2.value === '';
+    wallboxWarnung.textContent = (fehlt && d.warnungen && d.warnungen[monatInput.value]) || '';
+  }
+  if (wallbox2) wallbox2.addEventListener('input', zeigeWallboxWarnung);
+  // A browser may restore typed values after this script ran.
+  window.addEventListener('pageshow', zeigeWallboxWarnung);
   function zeigeWallboxHinweis() {
     if (!wallboxHinweis || !monatInput) return;
+    zeigeWallboxWarnung();
     const monat = monatInput.value;
     let text = '';
     if (/^\d{4}-\d{2}$/.test(monat)) {
       const d = JSON.parse(wallboxHinweis.dataset.hinweise);
-      if (!(monat in d.haekchen)) {
-        text = d.fehlt.replace('{monat}', d.monate[parseInt(monat.slice(5), 10) - 1] + ' ' + monat.slice(0, 4));
+      if (monat in d.texte) {
+        text = d.texte[monat];
       } else {
-        text = d.haekchen[monat] ? d.gesetzt : d.nichtGesetzt;
+        text = d.fehlt.replace('{monat}', d.monate[parseInt(monat.slice(5), 10) - 1] + ' ' + monat.slice(0, 4));
       }
     }
     wallboxHinweis.textContent = text;

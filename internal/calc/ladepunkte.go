@@ -2,6 +2,8 @@ package calc
 
 import (
 	"time"
+
+	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
 // The Wallbox amounts per Ladepunkt (Wallbox 1, Wallbox 2) and the rest that
@@ -22,54 +24,67 @@ func (s *Ladepunktsumme) add(eur, kwh, pvKWh float64) {
 	s.Gezaehlt = true
 }
 
-// WallboxGesamt is the house-wide Wallbox amount of one period, split by no
-// Ladepunkt: the Zwischenzähler's costs, billed kWh and PV share. A nil
-// Strom counts nowhere (Gezaehlt false).
-func WallboxGesamt(s *StromErgebnis) Ladepunktsumme {
-	if s == nil {
+// WallboxOhneZuordnung is the house-wide Wallbox amount of one period that is
+// assigned to no Wohnung: "getrennt", or no value of charger 2. Pure PV (0 EUR,
+// kWh > 0) counts. Without such an amount Gezaehlt is false.
+func WallboxOhneZuordnung(s *StromErgebnis) Ladepunktsumme {
+	if s == nil || s.WallboxVerteilt || s.WallboxVerbrauchKWh() <= 0 {
 		return Ladepunktsumme{}
 	}
 	return Ladepunktsumme{EUR: s.KostenWallbox, KWh: s.WallboxAnteilKWh, PVKWh: s.PVAnteilWallboxKWh, Gezaehlt: true}
 }
 
-// Ladepunkte is what one Wohnung's card shows of the Wallboxen in a year,
-// split by Ladepunkt. Offen is the amount that cannot be split because
+// Ladepunkte is what one card shows of the Wallboxen in a year, split by
+// Ladepunkt: a Wohnung's card what is assigned to it (Add), the card
+// "Wallboxen" what is assigned to nobody (AddOhneZuordnung). Offen is the amount that cannot be split because
 // charger 2 has no meter value, OffenMonate names those months (index 0 is
-// January). Together the parts of both Wohnungen add up to the house-wide
-// Wallboxen.
+// January). Together the parts of all three cards add up to the whole
+// Zwischenzähler.
 type Ladepunkte struct {
 	Eins, Zwei, Offen Ladepunktsumme
 	OffenMonate       [12]bool
+
+	// OhneRechtWohnung2 is set for a viewer of Wohnung 1 who may not see Wohnung
+	// 2: the months "alle zu Wohnung 1" are not split then, but summed in
+	// Gemeinsam.
+	OhneRechtWohnung2 bool
+	Gemeinsam         Ladepunktsumme
 }
 
 // Add counts one period's charge. Wohnung 2 is charger 2. Wohnung 1 is charger
-// 1, and with the switch "Wallboxen vollständig Wohnung 1" it pays both, then
+// 1, and with "alle zu Wohnung 1" it pays both, then
 // charger 2 is shown as its meter says and charger 1 is the rest.
 func (l *Ladepunkte) Add(apartmentID int64, monat string, s *StromErgebnis) {
 	if s == nil || !s.WallboxVerteilt {
 		return
 	}
-	// What charger 1 does not get of the PV share went into charger 2.
-	pv2 := s.PVAnteilWallboxKWh - s.Wallbox1PVKWh
+	pv := s.WohnungsWallboxPVKWh(apartmentID)
 	switch {
 	case apartmentID == 2:
-		if !s.WallboxKomplettW1 {
-			l.Zwei.add(s.KostenWallboxW2, s.WallboxW2KWh, pv2)
+		if s.WallboxZuordnung != store.WallboxWohnung1 {
+			l.Zwei.add(s.KostenWallboxW2, s.WallboxW2KWh, pv)
 		}
-	case !s.WallboxKomplettW1:
-		l.Eins.add(s.KostenWallboxW1, s.WallboxW1KWh, s.Wallbox1PVKWh)
+	case l.OhneRechtWohnung2 && s.WallboxZuordnung == store.WallboxWohnung1:
+		l.Gemeinsam.add(s.KostenWallboxW1, s.WallboxW1KWh, pv)
+	case s.WallboxZuordnung != store.WallboxWohnung1:
+		l.Eins.add(s.KostenWallboxW1, s.WallboxW1KWh, pv)
 	case s.WallboxW2Gemessen:
-		l.Zwei.add(s.Wallbox2Kosten, s.Wallbox2KWh, pv2)
+		l.Zwei.add(s.Wallbox2Kosten, s.Wallbox2KWh, s.Wallbox2PVKWh())
 		l.Eins.add(s.KostenWallboxW1-s.Wallbox2Kosten, s.WallboxW1KWh-s.Wallbox2KWh, s.Wallbox1PVKWh)
 	default:
 		l.addOffen(monat, s)
 	}
 }
 
-// AddOhneZuordnung counts a period whose Wallbox costs went to nobody (switch
-// off and no value of charger 2). The owners bear them.
+// AddOhneZuordnung counts a period whose Wallbox costs went to nobody, by
+// charger if charger 2 has a meter value, else in Offen.
 func (l *Ladepunkte) AddOhneZuordnung(monat string, s *StromErgebnis) {
-	if s != nil && !s.WallboxVerteilt && s.WallboxAnteilKWh+s.PVAnteilWallboxKWh > 0 {
+	switch {
+	case !WallboxOhneZuordnung(s).Gezaehlt:
+	case s.WallboxW2Gemessen:
+		l.Eins.add(s.KostenWallbox-s.Wallbox2Kosten, s.WallboxAnteilKWh-s.Wallbox2KWh, s.Wallbox1PVKWh)
+		l.Zwei.add(s.Wallbox2Kosten, s.Wallbox2KWh, s.Wallbox2PVKWh())
+	default:
 		l.addOffen(monat, s)
 	}
 }
@@ -98,6 +113,9 @@ func (l Ladepunkte) Aufteilung() (bloecke []Ladepunktblock, fehlend []int) {
 	}
 	if l.Zwei.Gezaehlt {
 		bloecke = append(bloecke, Ladepunktblock{"Wallbox 2", l.Zwei})
+	}
+	if l.Gemeinsam.Gezaehlt {
+		bloecke = append(bloecke, Ladepunktblock{"Wallboxen", l.Gemeinsam})
 	}
 	switch {
 	case !l.Offen.Gezaehlt:

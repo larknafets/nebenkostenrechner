@@ -52,6 +52,9 @@ type ablesungSicht struct {
 	WallboxNichtZugeordnet bool
 	WallboxEinzelHinweis   bool
 	WallboxEinzelSumme     float64
+	// Wallbox2Fehlt is the warning of a missing value of Wallbox 2, only ever
+	// set for the Vermieter (#614).
+	Wallbox2Fehlt bool
 }
 
 // wallboxZeile is one Wallbox row of the Strom cost table.
@@ -71,6 +74,7 @@ func (s sicht) Ablesung(period *store.LatestPeriod, vorperiode []store.PeriodRea
 	a := ablesungSicht{Apartments: s.Wohnungen, SiehtW1: s.SiehtW1, SiehtW2: s.SiehtW2, SiehtWallboxen: s.SiehtWallboxen}
 	if strom != nil {
 		a.wallboxZeilen(s, strom)
+		a.Wallbox2Fehlt = strom.Wallbox2Fehlt() && s.z.Vermieter
 	}
 	// Diff is each meter's absolute change since the previous reading
 	// ("+23,00" / "-5,00"), formatted ready-to-print - empty for the
@@ -185,6 +189,9 @@ type fixkostenDetailSicht struct {
 	Positionen []fixkostenDetailPosition
 	Preise     []fixkostenDetailPreis
 	Haekchen   []fixkostenDetailHaekchen
+	// WallboxZuordnung is the choice of the month, "" without the right
+	// "Wallboxen" (#612).
+	WallboxZuordnung string
 	// EinmalzahlungSpalte is true if a visible row has one.
 	EinmalzahlungSpalte bool
 }
@@ -226,6 +233,9 @@ func (s sicht) FixkostenDetail(m calc.FixkostenMonat) fixkostenDetailSicht {
 		_, ok := sichtbareWohnungPerID(s.z, s.Wohnungen, id)
 		return ok
 	})
+	if s.SiehtWallboxen {
+		d.WallboxZuordnung = eingabe.WallboxZuordnung.Label()
+	}
 	return d
 }
 

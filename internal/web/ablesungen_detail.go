@@ -168,6 +168,9 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			WallboxNichtZugeordnet bool
 			WallboxEinzelHinweis   bool
 			WallboxEinzelSumme     float64
+			// WallboxWarnung is the warning of a missing value of Wallbox 2,
+			// "" without one (#614).
+			WallboxWarnung string
 			// SiehtW1/SiehtW2: the viewer may see that apartment, its columns,
 			// rows and switches are in the page only then (#551).
 			SiehtW1, SiehtW2 bool
@@ -218,6 +221,9 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			Fix:                    fix,
 			FixkostenHinweis:       hinweis,
 		}
+		if a.Wallbox2Fehlt {
+			data.WallboxWarnung = wallboxWarnung(data.MonatLabel)
+		}
 		if wa := k.Wasser; wa != nil {
 			data.WasserW1 = calc.SummeGerundet(wa.KostenFrischwasserW1, wa.KostenAbwasserW1)
 			data.WasserW2 = calc.SummeGerundet(wa.KostenFrischwasserW2, wa.KostenAbwasserW2)
@@ -236,14 +242,15 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 }
 
 // ablesungFixkosten is what the Ablesung detail view reads from the
-// Fixkosteneingabe of the Abrechnungsmonat: prices and the two switches
-// (#359). Vorhanden is false when the month has no Eingabe.
+// Fixkosteneingabe of the Abrechnungsmonat: prices, Wallbox-Zuordnung and
+// PV-Gutschrift (#359). Vorhanden is false when the month has no Eingabe.
 type ablesungFixkosten struct {
-	Vorhanden         bool
-	EingabeID         int64
-	Preise            []fixkostenDetailPreis
-	WallboxKomplettW1 bool
-	PVGutschriftW1    bool
+	Vorhanden bool
+	EingabeID int64
+	Preise    []fixkostenDetailPreis
+	// WallboxZuordnung is the note on the choice of the month (#612).
+	WallboxZuordnung string
+	PVGutschriftW1   bool
 }
 
 // fixkostenAnsicht finds the Fixkosteneingabe of the period's Abrechnungsmonat
@@ -261,7 +268,7 @@ func fixkostenAnsicht(ds *store.Datenstand, period *store.LatestPeriod) ablesung
 	preise, _ := buildFixkostenDetailPreise(eingabe, func(int64) bool { return true })
 	return ablesungFixkosten{
 		Vorhanden: true, EingabeID: eingabe.ID, Preise: preise,
-		WallboxKomplettW1: eingabe.WallboxKomplettW1, PVGutschriftW1: eingabe.PVGutschriftW1,
+		WallboxZuordnung: wallboxZuordnungText(eingabe.WallboxZuordnung), PVGutschriftW1: eingabe.PVGutschriftW1,
 	}
 }
 

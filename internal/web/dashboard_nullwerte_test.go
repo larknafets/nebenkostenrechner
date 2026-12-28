@@ -10,9 +10,8 @@ import (
 
 // dashboard_nullwerte_test.go covers the display rules of the Jahreskarten
 // (#276, #304): zero values of PV-Gutschrift and PV-Anteil stay visible, the
-// Wallbox block of an apartment shows only what it pays or, on an
-// owner-occupied card, what nobody was assigned. Everything goes through the
-// HTTP seam (Dashboard).
+// Wallbox block of an apartment shows only what it pays. Everything goes through
+// the HTTP seam (Dashboard).
 
 const (
 	titelWallbox      = `title="Wallbox"`
@@ -37,8 +36,8 @@ func TestJahreskarte_PVZeilenAuchMitNull(t *testing.T) {
 }
 
 // The Wallbox blocks of a Jahreskarte (#304) show what the Wohnung pays,
-// rented or not (#567). Wohnung 1 is in Eigennutzung, so it always has a block
-// here, also for costs assigned to nobody.
+// rented or not (#567). Costs assigned to nobody are on the card "Wallboxen"
+// only, which does not exist without them (#613).
 func TestJahreskarte_WallboxBlockJeStatusUndZuordnung(t *testing.T) {
 	einzelW2 := 15.0
 	for _, c := range []struct {
@@ -47,7 +46,7 @@ func TestJahreskarte_WallboxBlockJeStatusUndZuordnung(t *testing.T) {
 		w2Status   string
 		wantBloeke int
 	}{
-		{"nicht zugeordnet: Wallboxen bei Wohnung 1", nil, store.StatusEigennutzung, 1},
+		{"nicht zugeordnet: auf keiner Wohnungskarte", nil, store.StatusEigennutzung, 0},
 		{"vermietet: beide", &einzelW2, store.StatusVermietet, 2},
 		{"Eigennutzung: beide", &einzelW2, store.StatusEigennutzung, 2},
 	} {
@@ -66,9 +65,8 @@ func TestJahreskarte_WallboxBlockJeStatusUndZuordnung(t *testing.T) {
 			if strings.Contains(body, titelWallbox) || strings.Contains(body, "stat-bar-seg cat-wallbox") {
 				t.Error("Wallbox steht noch im Hauptbalken oder bei den Chips der Jahreskarte")
 			}
-			// The house-wide card stays.
-			if !strings.Contains(body, "<strong>Wallboxen</strong>") {
-				t.Error("Karte Wallboxen fehlt")
+			if got, want := strings.Contains(body, "<strong>Wallboxen</strong>"), c.einzelW2 == nil; got != want {
+				t.Errorf("Karte Wallboxen vorhanden = %v, want %v", got, want)
 			}
 		})
 	}

@@ -275,7 +275,9 @@ var demoMiete = map[int64]float64{2: 720}
 
 // seedDemoFixkosten creates 39 monthly fixed-cost entries covering the same
 // range as seedDemoPeriods, so Dashboard/history show a complete record
-// instead of meter readings without a matching fixed-cost entry.
+// instead of meter readings without a matching fixed-cost entry. The current
+// month has the Wallbox-Zuordnung "getrennt", all others "je Wohnung eine", so
+// the current year shows both and the card "Wallboxen" (#616).
 func seedDemoFixkosten(db *sql.DB, now time.Time) error {
 	werte := make(map[int64]FixkostenPositionWert, len(KostenpositionDefaults))
 	for _, kd := range KostenpositionDefaults {
@@ -300,6 +302,9 @@ func seedDemoFixkosten(db *sql.DB, now time.Time) error {
 			FrischwasserPreis: Float64(frischwasserPreis),
 			AbwasserPreis:     Float64(abwasserPreis),
 			EinspeisungPreis:  Float64(demoEinspeisungPreis),
+		}
+		if i == monthCount-1 {
+			in.WallboxZuordnung = WallboxGetrennt
 		}
 		if _, err := CreateFixkostenEingabe(db, in); err != nil {
 			return fmt.Errorf("fixkosten monat %s: %w", in.Monat, err)

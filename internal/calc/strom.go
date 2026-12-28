@@ -62,9 +62,10 @@ type StromErgebnis struct {
 	KostenWallbox float64
 
 	// WallboxVerteilt reports whether the Wallbox costs are assigned to the
-	// apartments (#225): the switch "Wallboxen vollständig Wohnung 1" is on,
-	// or Wohnung 2's Einzelzähler has a consumption. Otherwise the fields
-	// below are all 0 and KostenWallbox stays informational.
+	// apartments (#225), by the Wallbox-Zuordnung of the month (#611): with
+	// "alle zu Wohnung 1", or with "je Wohnung eine" and a calculable
+	// consumption of Wallbox 2. Otherwise KostenWallboxW1/W2 and
+	// WallboxW1KWh/W2KWh are 0 and KostenWallbox stays informational.
 	WallboxVerteilt bool
 	// KostenWallboxW1/W2 always add up to KostenWallbox (to the cent) when
 	// WallboxVerteilt. Wohnung 1 is the remainder, including the share not
@@ -75,11 +76,8 @@ type StromErgebnis struct {
 	WallboxW1KWh float64
 	WallboxW2KWh float64
 
-	// WallboxKomplettW1 is the period's switch "Wallboxen vollständig
-	// Wohnung 1". Wallbox2KWh and Wallbox2Kosten are charger 2 by its own
-	// meter, capped at the grid-draw share, whoever pays for it; only with
-	// WallboxW2Gemessen. The Dashboard splits Wohnung 1's amount with them.
-	WallboxKomplettW1 bool
+	// WallboxZuordnung is the choice of the month (#611).
+	WallboxZuordnung  store.WallboxZuordnung
 	WallboxW2Gemessen bool
 	Wallbox2KWh       float64
 	Wallbox2Kosten    float64
@@ -108,9 +106,8 @@ type stromEingabe struct {
 	// that is calculable (reading in the Ablesung and the Vorperiode); a
 	// missing key means "nicht berechenbar".
 	EinzelVerbrauch map[string]float64
-	// WallboxKomplettW1 is the period's switch "Wallboxen vollständig
-	// Wohnung 1".
-	WallboxKomplettW1 bool
+	// WallboxZuordnung is the choice of the month (#611).
+	WallboxZuordnung store.WallboxZuordnung
 }
 
 // Plausibility thresholds for the Wallbox Einzelzähler (#225).
@@ -118,6 +115,13 @@ const (
 	wallboxAbweichungProzent = 0.05
 	wallboxAbweichungMinKWh  = 2.0
 )
+
+// Wallbox2Fehlt reports "je Wohnung eine" without a calculable consumption of
+// Wallbox 2: its costs go to no apartment, whatever the consumption (#614). It
+// is false without a result (e nil).
+func (e *StromErgebnis) Wallbox2Fehlt() bool {
+	return e != nil && e.WallboxZuordnung == store.WallboxJeWohnung && !e.WallboxW2Gemessen
+}
 
 // StromZuteilung is the kWh allocation alone, without price and switches: a
 // pure meter value, so the Ablesung view can show the cascade while the
@@ -144,6 +148,30 @@ func (e *StromErgebnis) WPVerbrauchKWh() float64 { return e.WPAnteilKWh + e.PVAn
 
 func (e *StromErgebnis) WallboxVerbrauchKWh() float64 {
 	return e.WallboxAnteilKWh + e.PVAnteilWallboxKWh
+}
+
+// Wallbox2PVKWh is charger 2's share of PVAnteilWallboxKWh, what charger 1
+// does not get. Only meaningful with WallboxW2Gemessen.
+func (e *StromErgebnis) Wallbox2PVKWh() float64 {
+	return e.PVAnteilWallboxKWh - e.Wallbox1PVKWh
+}
+
+// WohnungsWallboxPVKWh is the PV share of the Wallbox amount assigned to the
+// apartment, 0 while nothing is assigned (WallboxVerteilt).
+func (e *StromErgebnis) WohnungsWallboxPVKWh(apartmentID int64) float64 {
+	switch {
+	case !e.WallboxVerteilt:
+		return 0
+	case e.WallboxZuordnung == store.WallboxWohnung1:
+		if apartmentID == 2 {
+			return 0
+		}
+		return e.PVAnteilWallboxKWh
+	case apartmentID == 2:
+		return e.Wallbox2PVKWh()
+	default:
+		return e.Wallbox1PVKWh
+	}
 }
 
 // PVGedecktKWh is the consumption of the three submeters that PV covered.
@@ -186,10 +214,11 @@ func berechneStrom(in stromEingabe) *StromErgebnis {
 }
 
 // verteileWallbox splits the Wallbox costs between the apartments (#225,
-// decision in #219): the switch puts everything on apartment 1; otherwise
-// apartment 2 pays its own consumption capped at the grid-draw share, and
-// apartment 1 carries the rest (so the sum stays cent-exact). Without the
-// switch and without Wohnung 2's consumption nothing is assigned.
+// decision in #219) by the Wallbox-Zuordnung of the month (#611): "alle zu
+// Wohnung 1" puts everything on apartment 1; with "je Wohnung eine" apartment 2
+// pays its own consumption capped at the grid-draw share, and apartment 1
+// carries the rest (so the sum stays cent-exact). With "getrennt", or without
+// Wohnung 2's consumption, nothing is assigned.
 func verteileWallbox(e *StromErgebnis, in stromEingabe) {
 	w1, ok1 := in.EinzelVerbrauch[store.MeterKeyWallboxWohnung1]
 	w2, ok2 := in.EinzelVerbrauch[store.MeterKeyWallboxWohnung2]
@@ -202,7 +231,7 @@ func verteileWallbox(e *StromErgebnis, in stromEingabe) {
 		e.WallboxEinzelAuffaellig = math.Abs(e.WallboxEinzelSumme-zwischen) > schwelle
 	}
 
-	e.WallboxKomplettW1 = in.WallboxKomplettW1
+	e.WallboxZuordnung = in.WallboxZuordnung
 	if ok2 {
 		e.WallboxW2Gemessen = true
 		e.Wallbox2KWh = min(max(w2, 0), e.WallboxAnteilKWh)
@@ -211,9 +240,10 @@ func verteileWallbox(e *StromErgebnis, in stromEingabe) {
 	}
 
 	switch {
-	case in.WallboxKomplettW1:
+	case in.WallboxZuordnung == store.WallboxWohnung1:
 		e.WallboxVerteilt = true
 		e.KostenWallboxW1, e.WallboxW1KWh = e.KostenWallbox, e.WallboxAnteilKWh
+	case in.WallboxZuordnung == store.WallboxGetrennt:
 	case ok2:
 		e.WallboxVerteilt = true
 		e.WallboxW2KWh, e.KostenWallboxW2 = e.Wallbox2KWh, e.Wallbox2Kosten

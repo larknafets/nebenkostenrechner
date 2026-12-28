@@ -12,8 +12,7 @@ import (
 
 // fixkostenSwitchHinweis explains a switch in the form, by Switch.Name.
 var fixkostenSwitchHinweis = map[string]string{
-	"WallboxKomplettW1": "Alle Wallbox-Kosten (kWh und EUR) dieses Monats gehen an Wohnung 1, die Einzelzähler werden dann nicht verwendet.",
-	"PVGutschriftW1":    "Die Einspeisevergütung dieses Monats wird Wohnung 1 gutgeschrieben und erhöht deren Guthaben.",
+	"PVGutschriftW1": "Die Einspeisevergütung dieses Monats wird Wohnung 1 gutgeschrieben und erhöht deren Guthaben.",
 }
 
 // fixkostenPreisFeld is a price input of the form, Wert ready for value=.
@@ -25,6 +24,33 @@ type fixkostenPreisFeld struct {
 type fixkostenHaekchenFeld struct {
 	Name, Label, Hinweis string
 	An                   bool
+}
+
+// The choice "Wallbox-Zuordnung" of a month (#611): the form field, the CSV
+// column and the column of the old switch, which an import still reads.
+const (
+	wallboxZuordnungFeld = "wallbox_zuordnung"
+	wallboxAltSpalte     = "wallbox_komplett_wohnung1"
+)
+
+// wallboxZuordnungOption is one option of the select.
+type wallboxZuordnungOption struct {
+	Wert, Label string
+	Gewaehlt    bool
+}
+
+// buildWallboxZuordnungOptionen prefills the select from the Eingabe to start
+// from, "je Wohnung eine" without one.
+func buildWallboxZuordnungOptionen(vorlage *store.FixkostenEingabeDetails) []wallboxZuordnungOption {
+	gewaehlt := store.WallboxJeWohnung
+	if vorlage != nil {
+		gewaehlt = vorlage.WallboxZuordnung
+	}
+	var out []wallboxZuordnungOption
+	for _, z := range store.WallboxZuordnungen {
+		out = append(out, wallboxZuordnungOption{Wert: string(z), Label: z.Label(), Gewaehlt: z == gewaehlt})
+	}
+	return out
 }
 
 // buildFixkostenPreisFelder makes the form group from the Eingabe to prefill
@@ -62,8 +88,8 @@ func preisFormularFehler(p store.Preis, grund error) error {
 	return fmt.Errorf("ungültiger Preis für %s: %w", p.Kurz, grund)
 }
 
-// parseFixkostenPreise reads the four required prices and the switches of a
-// submitted form into in. A price is required (0 is allowed). Whether it is
+// parseFixkostenPreise reads the four required prices, the Wallbox-Zuordnung
+// and the switches of a submitted form into in. A price is required (0 is allowed). Whether it is
 // finite and not negative is checked by FixkostenInput.Validate.
 func parseFixkostenPreise(formValue func(string) string, in *store.FixkostenInput) error {
 	for _, p := range store.Preise {
@@ -76,6 +102,10 @@ func parseFixkostenPreise(formValue func(string) string, in *store.FixkostenInpu
 			return preisFormularFehler(p, errPreisKeineZahl)
 		}
 		*p.FixkostenInput(in) = &v
+	}
+	in.WallboxZuordnung = store.WallboxZuordnung(formValue(wallboxZuordnungFeld))
+	if !in.WallboxZuordnung.Gueltig() {
+		return errors.New("ungültige Wallbox-Zuordnung")
 	}
 	// An unchecked checkbox sends no field: absent means off.
 	for _, s := range store.Switches {
@@ -117,8 +147,8 @@ func buildFixkostenDetailPreise(f *store.FixkostenEingabeDetails, sichtbar func(
 	return preise, haekchen
 }
 
-// fixkostenCsvPreisSpalten are the six columns after the Miete: the four prices
-// and the switches, named like the old Ablesung CSV columns. An import may
+// fixkostenCsvPreisSpalten are the six columns after the Miete: the four prices,
+// the Wallbox-Zuordnung and the switches. An import may
 // lack them, the export always writes them.
 var fixkostenCsvPreisSpalten = buildFixkostenCsvPreisSpalten()
 
@@ -127,6 +157,7 @@ func buildFixkostenCsvPreisSpalten() []string {
 	for _, p := range store.Preise {
 		cols = append(cols, p.Spalte)
 	}
+	cols = append(cols, wallboxZuordnungFeld)
 	for _, s := range store.Switches {
 		cols = append(cols, s.CSVColumn)
 	}
@@ -148,13 +179,15 @@ func formatFixkostenPreisCSVZellen(f *store.FixkostenEingabeDetails) []string {
 	for _, p := range store.Preise {
 		cells = append(cells, formatPreisCSV(*p.FixkostenDetail(f)))
 	}
+	cells = append(cells, string(f.WallboxZuordnung))
 	for _, s := range store.Switches {
 		cells = append(cells, formatSwitchCSV(*s.FixkostenDetail(f)))
 	}
 	return cells
 }
 
-// parseFixkostenPreisCSV reads the prices and switches of one CSV row into in.
+// parseFixkostenPreisCSV reads the prices, the Wallbox-Zuordnung and the
+// switches of one CSV row into in.
 // cell gives "" for a column the file lacks.
 func parseFixkostenPreisCSV(record []string, colIdx map[string]int, cell func(string) string, line int, in *store.FixkostenInput) error {
 	for _, p := range store.Preise {
@@ -166,6 +199,11 @@ func parseFixkostenPreisCSV(record []string, colIdx map[string]int, cell func(st
 			*p.FixkostenInput(in) = &v
 		}
 	}
+	z, err := parseWallboxZuordnungCSV(colIdx, cell, line)
+	if err != nil {
+		return err
+	}
+	in.WallboxZuordnung = z
 	for _, s := range store.Switches {
 		on, err := parseSwitchCSV(record, colIdx, s, line)
 		if err != nil {
@@ -174,4 +212,27 @@ func parseFixkostenPreisCSV(record []string, colIdx map[string]int, cell func(st
 		*s.FixkostenInput(in) = on
 	}
 	return nil
+}
+
+// parseWallboxZuordnungCSV reads the column wallbox_zuordnung, or in a file
+// without it the old switch column: 1 is "wohnung1", 0 is "je_wohnung". A
+// missing column and an empty cell mean "je_wohnung".
+func parseWallboxZuordnungCSV(colIdx map[string]int, cell func(string) string, line int) (store.WallboxZuordnung, error) {
+	spalte, erlaubt := wallboxZuordnungFeld, "wohnung1, je_wohnung oder getrennt"
+	if _, neu := colIdx[spalte]; !neu {
+		spalte, erlaubt = wallboxAltSpalte, "0 oder 1"
+	}
+	roh := cell(spalte)
+	wert := strings.TrimSpace(roh)
+	switch {
+	case wert == "":
+		return store.WallboxJeWohnung, nil
+	case spalte == wallboxZuordnungFeld && store.WallboxZuordnung(wert).Gueltig():
+		return store.WallboxZuordnung(wert), nil
+	case spalte == wallboxAltSpalte && wert == "1":
+		return store.WallboxWohnung1, nil
+	case spalte == wallboxAltSpalte && wert == "0":
+		return store.WallboxJeWohnung, nil
+	}
+	return "", fmt.Errorf("Zeile %d: ungültiger Wert für %s: %q (erlaubt: %s)", line, spalte, roh, erlaubt)
 }

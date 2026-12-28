@@ -54,11 +54,10 @@ type wizardData struct {
 	// (#224), shown below the Wallboxen field.
 	EinzelzaehlerFelder []store.Meter
 
-	// WallboxHinweis is the note below the Wallbox-Einzelzähler: the state of
-	// "Wallboxen vollständig Wohnung 1" in the Fixkosteneingabe of the
-	// Abrechnungsmonat (#359), or that the Fixkosten are missing. The switch
-	// is no field of the Ablesung. WallboxHinweisJSON lets the script update
-	// the note when the month changes.
+	// WallboxHinweis is the note below the Wallbox-Einzelzähler: the
+	// Wallbox-Zuordnung in the Fixkosteneingabe of the Abrechnungsmonat (#359),
+	// or that the Fixkosten are missing. It is no field of the Ablesung.
+	// WallboxHinweisJSON lets the script update the note when the month changes.
 	WallboxHinweis     string
 	WallboxHinweisJSON string
 
@@ -71,9 +70,13 @@ type wizardData struct {
 	// Schreibbar holds the meter keys the viewer may write (own apartment and
 	// house, #552). The form offers no other meter.
 	Schreibbar map[string]bool
-	// WallboxHinweisSichtbar is false when Wohnung 1, whose switch the note
-	// is about, is not visible to the viewer.
+	// WallboxHinweisSichtbar is false without the right "Wallboxen" (#612).
 	WallboxHinweisSichtbar bool
+	// WarntWallbox2 is true for a Vermieter whose Ablesung has one before it
+	// (#614). WallboxWarnung is the warning of the form as it opens, "" without
+	// one, the script keeps it up to date.
+	WarntWallbox2  bool
+	WallboxWarnung string
 }
 
 // AmZaehler is true where values are read off the meters: a new reading and the
@@ -212,6 +215,14 @@ func (d *wizardData) setzeWallboxHinweis(db *sql.DB, monat string) error {
 	}
 	hinweise := neueWallboxHinweisDaten(eingaben)
 	d.WallboxHinweis = hinweise.text(monat)
+	if d.WarntWallbox2 {
+		_, vorwert := d.PreviousReadings[store.MeterKeyWallboxWohnung2]
+		_, wert := d.EditReadings[store.MeterKeyWallboxWohnung2]
+		hinweise.mitWarnungen(eingaben, vorwert)
+		if !vorwert || !wert {
+			d.WallboxWarnung = hinweise.Warnungen[monat]
+		}
+	}
 	d.WallboxHinweisJSON = hinweise.json()
 	return nil
 }

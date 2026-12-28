@@ -157,6 +157,10 @@
 {{else if .Ergebnis.Abrechnung}}
 {{$ab := .Ergebnis.Abrechnung}}
 
+{{with .WallboxWarnung}}
+<div class="panel no-print" style="margin-top:1rem"><p class="text-warning">{{.}}</p></div>
+{{end}}
+
 {{if .Hinweise}}
 <div class="panel no-print" style="margin-top:1rem">
   <strong>Hinweise zur Abrechnung</strong>
@@ -556,7 +560,7 @@
   <h3>Nicht berücksichtigt</h3>
   <table>
     <tbody>
-      {{range $s.NichtBeruecksichtigt}}<tr><td>{{.Bezeichnung}}</td><td>{{.Grund}}</td></tr>{{end}}
+      {{range $s.NichtBeruecksichtigt}}<tr><td>{{.Bezeichnung}}{{if .MitBetrag}} ({{deEUR .Betrag}}&nbsp;€){{end}}</td><td>{{.Grund}}</td></tr>{{end}}
     </tbody>
   </table>
   {{end}}

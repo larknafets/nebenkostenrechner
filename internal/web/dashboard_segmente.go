@@ -20,8 +20,8 @@ type dashboardSegment struct {
 	ProzentNeuestesGesamt float64
 
 	// Verbrauch2/Einheit2 is a second, optional quantity shown behind
-	// Verbrauch/Einheit in the consumption values view - only set for
-	// Heizung/Warmwasser (heating/hot water, see kategorie.Verbrauch2).
+	// Verbrauch/Einheit in the consumption values view (see
+	// kategorie.Verbrauch2).
 	// Einheit2 == "" means no second value.
 	Verbrauch2 float64
 	Einheit2   string

@@ -1,6 +1,7 @@
 package web
 
 import (
+	"github.com/larknafets/nebenkostenrechner/internal/store"
 	"strings"
 	"testing"
 )
@@ -14,6 +15,7 @@ func anonymesDashboardSetup(t *testing.T) (anon, eingeloggt string) {
 	t.Helper()
 	db := openTestDB(t)
 	wallboxPVAblesungen(t, db, true)
+	wallboxMonat(t, db, 2, nil, store.WallboxGetrennt)
 	mieteEingabe(t, db, "2026-11-01", map[int64]float64{1: 300, 2: 712.34})
 
 	anon = dashboardHTMLMitAuth(t, db, newZugang("geheim", nil))

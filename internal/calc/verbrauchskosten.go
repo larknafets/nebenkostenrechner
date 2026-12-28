@@ -46,6 +46,8 @@ type Wohnungsanteil struct {
 	// the apartments (StromErgebnis.WallboxVerteilt).
 	WallboxKosten float64
 	WallboxKWh    float64
+	// WallboxPVKWh is the PV share of what is assigned to this apartment.
+	WallboxPVKWh float64
 
 	// PVGutschrift is a credit in EUR (#226), only ever set for apartment 1 and
 	// only with the switch on. Kept apart from the costs: it lowers the balance,
@@ -77,10 +79,12 @@ func (k Kosten) Anteil(apartmentID int64) Wohnungsanteil {
 		a.WasserKosten, a.WasserM3 = Round2(k.Wasser.KostenFrischwasserW2+k.Wasser.KostenAbwasserW2), k.Wasser.FrischwasserW2
 		a.WallboxKosten, a.WallboxKWh = k.Strom.KostenWallboxW2, k.Strom.WallboxW2KWh
 		a.PVAnteilKWh, a.HatPVAnteil = k.Strom.PVAnteilW2KWh, true
+		a.WallboxPVKWh = k.Strom.WohnungsWallboxPVKWh(apartmentID)
 		return a
 	}
 	a.HatStrom, a.StromKosten, a.StromKWh = true, k.Strom.KostenW1, k.Strom.W1RestKWh
 	a.WallboxKosten, a.WallboxKWh = k.Strom.KostenWallboxW1, k.Strom.WallboxW1KWh
+	a.WallboxPVKWh = k.Strom.WohnungsWallboxPVKWh(apartmentID)
 	a.PVGutschrift, a.HatPVGutschrift = k.PVGutschriftW1, true
 	a.HeizungKosten, a.HeizungWPKWh, a.HeizungMWh = k.Heizung.KostenHeizungW1, k.Heizung.WPVerbrauchW1KWh, k.Heizung.WaermeW1MWh
 	a.WasserKosten, a.WasserM3 = Round2(k.Wasser.KostenFrischwasserW1+k.Wasser.KostenAbwasserW1), k.Wasser.FrischwasserW1
@@ -187,7 +191,7 @@ func New(d Daten) *Verbrauchskosten {
 				einzel[key] = v
 			}
 		}
-		strom := berechneStrom(stromEingabe{Strompreis: *e.Strompreis, Verbrauch: verbrauch, EinzelVerbrauch: einzel, WallboxKomplettW1: e.WallboxKomplettW1})
+		strom := berechneStrom(stromEingabe{Strompreis: *e.Strompreis, Verbrauch: verbrauch, EinzelVerbrauch: einzel, WallboxZuordnung: e.WallboxZuordnung})
 		v.alle[i].Kosten = Kosten{
 			Strom: strom,
 			Wasser: berechneWasser(wasserEingabe{

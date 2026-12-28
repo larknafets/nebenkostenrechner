@@ -14,11 +14,9 @@ import (
 )
 
 // wallbox_zuordnung_test.go covers the assignment of the Wallbox costs to
-// Wohnung 1/2 (#225) through the HTTP seam: the switch "Wallboxen
-// vollständig Wohnung 1" in the form (the note), Ablesungsseite and CSV
+// Wohnung 1/2 (#225) through the HTTP seam: the Wallbox-Zuordnung
+// of the month in the form (the note), Ablesungsseite and CSV
 // (switches_test.go).
-
-const wbSchalter = "wallbox_komplett_w1"
 
 // wallboxAblesungen stores a first Ablesung (everything 0, Wallbox Wohnung 2
 // at 0) and a second one with 100 kWh Netzbezug, 30 kWh Wohnung 2, 50 kWh
@@ -75,22 +73,22 @@ func hinweisText(t *testing.T, body string) string {
 }
 
 // TestWizard_WallboxHinweisMitStand: the switch is no field of the form any
-// more (#359), the note below the Wallbox-Einzelzähler shows its state in the
+// more (#359), the note below the Wallbox-Einzelzähler names the Zuordnung in the
 // Fixkosteneingabe of the Abrechnungsmonat, or that the Fixkosten are missing.
 func TestWizard_WallboxHinweisMitStand(t *testing.T) {
-	t.Run("Haekchen gesetzt", func(t *testing.T) {
+	t.Run("alle zu Wohnung 1", func(t *testing.T) {
 		db := openTestDB(t)
 		id := wallboxAblesungen(t, db, nil, nil, true)
 		body := editWizardBody(t, db, id)
-		if got, want := hinweisText(t, body), "Häkchen gesetzt: die Einzelzähler bestimmen die Kosten nicht"; got != want {
+		if got, want := hinweisText(t, body), "Wallbox-Zuordnung: alle zu Wohnung 1"; got != want {
 			t.Errorf("Hinweis = %q, want %q", got, want)
 		}
 	})
-	t.Run("Haekchen nicht gesetzt", func(t *testing.T) {
+	t.Run("je Wohnung eine", func(t *testing.T) {
 		db := openTestDB(t)
 		id := wallboxAblesungen(t, db, nil, nil, false)
 		body := editWizardBody(t, db, id)
-		if got, want := hinweisText(t, body), "nicht gesetzt: Wohnung 2 bestimmt ihren Anteil"; got != want {
+		if got, want := hinweisText(t, body), "Wallbox-Zuordnung: je Wohnung eine, dafür ist der Wert für Wallbox 2 nötig"; got != want {
 			t.Errorf("Hinweis = %q, want %q", got, want)
 		}
 	})
@@ -109,11 +107,11 @@ func TestWizard_WallboxHinweisMitStand(t *testing.T) {
 		db := openTestDB(t)
 		heute := time.Now().Format("2006-01") + "-01"
 		fk := fixkostenMitPreisen(heute)
-		fk.WallboxKomplettW1 = true
+		fk.WallboxZuordnung = store.WallboxWohnung1
 		if _, err := store.CreateFixkostenEingabe(db, fk); err != nil {
 			t.Fatalf("CreateFixkostenEingabe: %v", err)
 		}
-		if got, want := hinweisText(t, wizardBody(t, db)), "Häkchen gesetzt: die Einzelzähler bestimmen die Kosten nicht"; got != want {
+		if got, want := hinweisText(t, wizardBody(t, db)), "Wallbox-Zuordnung: alle zu Wohnung 1"; got != want {
 			t.Errorf("Hinweis = %q, want %q", got, want)
 		}
 	})
@@ -121,7 +119,7 @@ func TestWizard_WallboxHinweisMitStand(t *testing.T) {
 		db := openTestDB(t)
 		wallboxAblesungen(t, db, nil, nil, true)
 		body := wizardBody(t, db)
-		if !strings.Contains(body, `&#34;2026-11&#34;:true`) {
+		if !strings.Contains(body, `&#34;2026-11&#34;:&#34;Wallbox-Zuordnung: alle zu Wohnung 1&#34;`) {
 			t.Errorf("Formular ohne den Stand von 2026-11 für das Skript")
 		}
 	})
@@ -155,7 +153,7 @@ func TestWizard_OhneHaekchenPreiseUndPersonen(t *testing.T) {
 func TestAblesung_OhnePreiseAnlegenAendernVervollstaendigen(t *testing.T) {
 	db := openTestDB(t)
 	form := vollesFormular()
-	form.Set(wbSchalter, "1")
+	form.Set("wallbox_zuordnung", "wohnung1")
 	form.Set("strompreis", "9")
 	form.Set("personen_1", "7")
 	w := httptest.NewRecorder()
@@ -209,20 +207,6 @@ func TestAblesung_OhnePreiseAnlegenAendernVervollstaendigen(t *testing.T) {
 	done, err := store.GetPeriodDetails(db, open.ID)
 	if err != nil || done == nil || done.Teilstand().IstTeilstand {
 		t.Errorf("Ablesung nach dem Vervollständigen = %+v, %v, want vollständig", done, err)
-	}
-}
-
-func TestAblesungDetail_SchalterAlsJaNein(t *testing.T) {
-	for _, c := range []struct {
-		komplett bool
-		want     string
-	}{{true, "Ja"}, {false, "Nein"}} {
-		db := openTestDB(t)
-		id := wallboxAblesungen(t, db, nil, nil, c.komplett)
-		body := detailBody(t, db, id)
-		if !strings.Contains(body, "Wallboxen vollständig Wohnung 1:</strong> "+c.want+"<") {
-			t.Errorf("Schalter %v: Ablesungsseite ohne %q", c.komplett, c.want)
-		}
 	}
 }
 
@@ -288,7 +272,7 @@ func TestAblesungDetail_StromWohnung1(t *testing.T) {
 	body := detailBody(t, db, id)
 	// Rest 100 - 20 - 30 - 10 = 40 kWh, 40 * 0,22 = 8,80 EUR.
 	for _, want := range []string{
-		"<td>Wohnung 1</td><td>40,00&nbsp;kWh</td><td><strong>8,80&nbsp;EUR",
+		"<td>Haushalt Wohnung 1</td><td>40,00&nbsp;kWh</td><td><strong>8,80&nbsp;EUR",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("Ablesungsseite ohne %q", want)

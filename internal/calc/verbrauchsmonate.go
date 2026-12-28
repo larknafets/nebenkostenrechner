@@ -20,6 +20,7 @@ type Verbrauchsmonat struct {
 	PVGutschrift float64
 
 	StromKWh, WallboxKWh, HeizungWPKWh, HeizungMWh, WasserM3, PVAnteilKWh float64
+	WallboxPVKWh                                                          float64
 }
 
 // Verbrauch is the month's Verbrauchskosten: the four Posten summed unrounded,
@@ -48,6 +49,7 @@ func Verbrauchsmonate(apartmentID int64, kosten []MonatsKosten) []Verbrauchsmona
 		m.PVGutschrift += a.PVGutschrift
 		m.StromKWh += a.StromKWh
 		m.WallboxKWh += a.WallboxKWh
+		m.WallboxPVKWh += a.WallboxPVKWh
 		m.HeizungWPKWh += a.HeizungWPKWh
 		m.HeizungMWh += a.HeizungMWh
 		m.WasserM3 += a.WasserM3

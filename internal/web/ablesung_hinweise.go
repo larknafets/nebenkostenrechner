@@ -12,55 +12,58 @@ import (
 // Abrechnungsmonate still lack their Fixkosten. The Ablesung itself carries
 // neither prices, Personenzahl nor switches any more.
 
-const (
-	wallboxHinweisGesetzt      = "Häkchen gesetzt: die Einzelzähler bestimmen die Kosten nicht"
-	wallboxHinweisNichtGesetzt = "nicht gesetzt: Wohnung 2 bestimmt ihren Anteil"
-	wallboxHinweisFehlt        = "Fixkosten für %s fehlen"
-)
+const wallboxHinweisFehlt = "Fixkosten für %s fehlen"
+
+// wallboxZuordnungText names the choice of a month, in the wizard and the
+// Ablesung detail view (#612). "je Wohnung eine" needs the value of Wallbox 2.
+func wallboxZuordnungText(z store.WallboxZuordnung) string {
+	if z == store.WallboxJeWohnung {
+		return z.Label() + ", dafür ist der Wert für Wallbox 2 nötig"
+	}
+	return z.Label()
+}
 
 // wallboxHinweisDaten is what the wizard's script needs to update the Wallbox
-// note when the month changes: the switch of every month that has a
+// note when the month changes: the note of every month that has a
 // Fixkosteneingabe (key "YYYY-MM", the format of the month input), and the
-// texts, so the wording lives in one place.
+// text for the others, so the wording lives in one place.
 type wallboxHinweisDaten struct {
-	Gesetzt      string          `json:"gesetzt"`
-	NichtGesetzt string          `json:"nichtGesetzt"`
-	Fehlt        string          `json:"fehlt"`
-	Monate       []string        `json:"monate"`
-	Haekchen     map[string]bool `json:"haekchen"`
+	Fehlt  string            `json:"fehlt"`
+	Monate []string          `json:"monate"`
+	Texte  map[string]string `json:"texte"`
+	// Warnungen is the warning of a missing value of Wallbox 2 for every month
+	// "je Wohnung eine", only filled for the Vermieter (#614). Vorwert says that
+	// the Ablesung before has the value, so the field of this one decides.
+	Warnungen map[string]string `json:"warnungen,omitempty"`
+	Vorwert   bool              `json:"vorwert,omitempty"`
 }
 
 func neueWallboxHinweisDaten(eingaben []*store.FixkostenEingabeDetails) wallboxHinweisDaten {
 	d := wallboxHinweisDaten{
-		Gesetzt: wallboxHinweisGesetzt, NichtGesetzt: wallboxHinweisNichtGesetzt,
-		Fehlt:    strings.Replace(wallboxHinweisFehlt, "%s", "{monat}", 1),
-		Monate:   store.Monatsnamen[:],
-		Haekchen: make(map[string]bool, len(eingaben)),
+		Fehlt:  strings.Replace(wallboxHinweisFehlt, "%s", "{monat}", 1),
+		Monate: store.Monatsnamen[:],
+		Texte:  make(map[string]string, len(eingaben)),
 	}
 	for _, e := range eingaben {
 		if m := monatInputFromStored(e.Monat); m != "" {
-			d.Haekchen[string(m)] = e.WallboxKomplettW1
+			d.Texte[string(m)] = "Wallbox-Zuordnung: " + wallboxZuordnungText(e.WallboxZuordnung)
 		}
 	}
 	return d
 }
 
-// text is the note for a month ("YYYY-MM" or "YYYY-MM-01"): the state of the
-// switch in that month's Fixkosteneingabe, or that the Fixkosten are missing.
-// An empty month has no note.
+// text is the note for a month ("YYYY-MM" or "YYYY-MM-01"): the
+// Wallbox-Zuordnung of that month's Fixkosteneingabe, or that the Fixkosten are
+// missing. An empty month has no note.
 func (d wallboxHinweisDaten) text(monat string) string {
 	m := monatInputFromStored(monat)
 	if m == "" {
 		return ""
 	}
-	gesetzt, ok := d.Haekchen[string(m)]
-	switch {
-	case !ok:
-		return strings.Replace(d.Fehlt, "{monat}", store.MonatLabel(m.toStored()), 1)
-	case gesetzt:
-		return d.Gesetzt
+	if text, ok := d.Texte[string(m)]; ok {
+		return text
 	}
-	return d.NichtGesetzt
+	return strings.Replace(d.Fehlt, "{monat}", store.MonatLabel(m.toStored()), 1)
 }
 
 func (d wallboxHinweisDaten) json() string {
@@ -69,4 +72,14 @@ func (d wallboxHinweisDaten) json() string {
 		return "{}"
 	}
 	return string(b)
+}
+
+// mitWarnungen adds the warnings of the months "je Wohnung eine".
+func (d *wallboxHinweisDaten) mitWarnungen(eingaben []*store.FixkostenEingabeDetails, vorwert bool) {
+	d.Vorwert, d.Warnungen = vorwert, map[string]string{}
+	for _, e := range eingaben {
+		if m := monatInputFromStored(e.Monat); m != "" && e.WallboxZuordnung == store.WallboxJeWohnung {
+			d.Warnungen[string(m)] = wallboxWarnung(store.MonatLabel(e.Monat))
+		}
+	}
 }

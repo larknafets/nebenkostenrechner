@@ -338,6 +338,7 @@ func TestRechte_DashboardJeRolle(t *testing.T) {
 			}
 
 			// Nothing granted: the hint instead of empty space.
+			setzeRecht(t, db, rolle, store.RechtAblesungAnlegen, false)
 			setzeRecht(t, db, rolle, store.RechtWohnung2, false)
 			setzeRecht(t, db, rolle, store.RechtWaermepumpe, false)
 			if !strings.Contains(zeige(name), "noch nichts freigegeben") {
@@ -345,6 +346,7 @@ func TestRechte_DashboardJeRolle(t *testing.T) {
 			}
 			setzeRecht(t, db, rolle, store.RechtWohnung2, true)
 			setzeRecht(t, db, rolle, store.RechtWaermepumpe, true)
+			setzeRecht(t, db, rolle, store.RechtAblesungAnlegen, true)
 		})
 	}
 

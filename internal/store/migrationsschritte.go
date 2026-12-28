@@ -960,14 +960,68 @@ func wandleWallboxFlagUm(db *sql.DB) (err error) {
 		return err
 	}
 	defer tx.Rollback()
-	if _, err := tx.Exec(`UPDATE fixkosten_eingaben SET wallbox_komplett_w1 = 1
-		WHERE EXISTS (SELECT 1 FROM haus WHERE wallbox_weiterberechnen = 0)
-		AND EXISTS (SELECT 1 FROM apartments WHERE id = 2 AND status = ?)
-		AND NOT EXISTS (SELECT 1 FROM apartments WHERE id = 1 AND status = ?)`, StatusVermietet, StatusVermietet); err != nil {
+	// Without the column schema.sql just created the table, it has no rows.
+	var spalten int
+	if err := tx.QueryRow(`SELECT COUNT(*) FROM pragma_table_info('fixkosten_eingaben') WHERE name = 'wallbox_komplett_w1'`).Scan(&spalten); err != nil {
 		return err
+	}
+	if spalten > 0 {
+		if _, err := tx.Exec(`UPDATE fixkosten_eingaben SET wallbox_komplett_w1 = 1
+			WHERE EXISTS (SELECT 1 FROM haus WHERE wallbox_weiterberechnen = 0)
+			AND EXISTS (SELECT 1 FROM apartments WHERE id = 2 AND status = ?)
+			AND NOT EXISTS (SELECT 1 FROM apartments WHERE id = 1 AND status = ?)`, StatusVermietet, StatusVermietet); err != nil {
+			return err
+		}
 	}
 	if _, err := tx.Exec(`ALTER TABLE haus DROP COLUMN wallbox_weiterberechnen`); err != nil {
 		return err
+	}
+	return tx.Commit()
+}
+
+// wallboxZuordnungSpalte is the column definition of wallbox_zuordnung, as in
+// schema.sql.
+const wallboxZuordnungSpalte = `TEXT NOT NULL DEFAULT 'je_wohnung' CHECK (wallbox_zuordnung IN ('wohnung1', 'je_wohnung', 'getrennt'))`
+
+// wandleWallboxZuordnungUm replaces the switch wallbox_komplett_w1 by
+// wallbox_zuordnung (#611): on becomes WallboxWohnung1, off
+// WallboxJeWohnung, whatever the meters show. One transaction: the old column
+// is the mark that the conversion is still due.
+func wandleWallboxZuordnungUm(db *sql.DB) (err error) {
+	alt := func() (bool, error) { return hasColumn(db, "fixkosten_eingaben", "wallbox_komplett_w1") }
+	has, err := alt()
+	if err != nil || !has {
+		return err
+	}
+	// Another process may have been first, see wandleWallboxFlagUm.
+	defer func() {
+		if err == nil {
+			return
+		}
+		if noch, e := alt(); e == nil && !noch {
+			err = nil
+		}
+	}()
+	neu, err := hasColumn(db, "fixkosten_eingaben", "wallbox_zuordnung")
+	if err != nil {
+		return err
+	}
+	var stmts []string
+	if !neu {
+		stmts = append(stmts, `ALTER TABLE fixkosten_eingaben ADD COLUMN wallbox_zuordnung `+wallboxZuordnungSpalte)
+	}
+	stmts = append(stmts,
+		`UPDATE fixkosten_eingaben SET wallbox_zuordnung = 'wohnung1' WHERE wallbox_komplett_w1 = 1`,
+		`ALTER TABLE fixkosten_eingaben DROP COLUMN wallbox_komplett_w1`)
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	for _, stmt := range stmts {
+		if _, err := tx.Exec(stmt); err != nil {
+			return err
+		}
 	}
 	return tx.Commit()
 }

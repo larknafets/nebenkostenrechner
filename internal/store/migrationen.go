@@ -31,8 +31,10 @@ import (
 // created by schema.sql like mieten, so no step either. Version 11: haus loses
 // wallbox_weiterberechnen (#567, dropHausWallboxWeiterberechnen). Version 12:
 // kostenpositionen.steuer, sonderkosten.bezahlt_am and sonderkosten.steuer (#593, ensureKostenpositionenSteuerColumn,
-// ensureSonderkostenSteuerColumns).
-const schemaVersion = 12
+// ensureSonderkostenSteuerColumns). Version 13: fixkosten_eingaben gets
+// wallbox_zuordnung instead of wallbox_komplett_w1 (#611,
+// wandleWallboxZuordnungUm).
+const schemaVersion = 13
 
 // sicherungenBehalten is how many saves made before a migration are kept.
 const sicherungenBehalten = 3
@@ -55,6 +57,8 @@ type migration struct {
 //     backfill that reads the columns (#368),
 //   - dropHausWallboxWeiterberechnen at the end: it needs the Wohnungsstatus
 //     and the switch column of the Eingaben from the steps above (#567),
+//   - wandleWallboxZuordnungUm after it: the steps above read and write the
+//     old switch column (#611),
 //   - seed before migrateHeizungGewichtungToHaus, which needs the haus row,
 //   - ensureFixkostenWerteLogikTypColumns before dropKostenpositionenJahreTable
 //     (ADR 0001): the table is dropped only after its data has moved.
@@ -91,6 +95,7 @@ var migrationen = []migration{
 	{"dropPeriodsAblesungsFelder", dropPeriodsAblesungsFelder},
 	{"dropPeriodOccupancyTable", dropPeriodOccupancyTable},
 	{"dropHausWallboxWeiterberechnen", dropHausWallboxWeiterberechnen},
+	{"wandleWallboxZuordnungUm", wandleWallboxZuordnungUm},
 }
 
 // migrate runs every step in order and stops at the first error, which names

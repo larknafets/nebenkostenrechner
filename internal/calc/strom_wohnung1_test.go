@@ -14,7 +14,9 @@ func stromW1(t *testing.T, verbrauch map[string]float64, wallboxKomplettW1 bool)
 	t.Helper()
 	p := vollePeriode(2, "2026-11-01", verbrauch)
 	e := volleEingabe("2026-11-01")
-	e.WallboxKomplettW1 = wallboxKomplettW1
+	if wallboxKomplettW1 {
+		e.WallboxZuordnung = store.WallboxWohnung1
+	}
 	v := calc.New(calc.Daten{
 		Periods:    []*store.LatestPeriod{vollePeriode(1, "2026-10-01", nil), p},
 		Eingaben:   []*store.FixkostenEingabeDetails{e},

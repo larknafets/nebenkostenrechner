@@ -37,9 +37,10 @@ Alle Bilder stammen aus dem [Demo-Modus](#demo-modus), die Daten sind erfunden.
 ## Funktionen
 
 - **Ablesungen:** Zählerstände einmal im Monat in einem Wizard (Strom, Wärme, Wasser) erfassen. Auch ein Teilstand ist möglich und wird später vervollständigt. Warnungen bei negativem Verbrauch und bei Ausreißern.
-- **Fixkosten:** Je Monat eine Eingabe mit Kostenpositionen (Grundsteuer, Versicherung, Abfall, Grundgebühren, Wartung u. a.), Preisen, Personenzahl, Nebenkostenabschlag, Miete und optionaler Einmalzahlung.
+- **Fixkosten:** Je Monat eine Eingabe mit Kostenpositionen (Grundsteuer, Versicherung, Abfall, Grundgebühren, Wartung u. a.), Preisen, Personenzahl, Nebenkostenabschlag, Miete, Wallbox-Zuordnung und optionaler Einmalzahlung.
+  Die Wallbox-Zuordnung legt je Monat fest, wer die Wallboxen zahlt: "alle zu Wohnung 1", "je Wohnung eine" oder "getrennt" (keine Wohnung).
   Die Einmalzahlung ist ein Betrag je vermieteter Wohnung für den Monat, in dem sie gezahlt wurde (positiv eine Einzahlung der Mieter:in, negativ eine Auszahlung, leer oder 0 löscht sie), z. B. um einen Saldo aus dem Vorjahr auszugleichen.
-- **Dashboard:** Jahreskarten je Wohnung (mit Wohnungsstatus, Guthaben oder Nachzahlung nur bei Vermietung, mit dem Wallbox-Anteil je Ladepunkt und, mit dem Recht "Sonderkosten (Jahreskarte)", der Zeile "Sonderkosten"), Karten für Wärmepumpe, Wallboxen und PV-Anlage, Monatsverlauf mit Saldo.
+- **Dashboard:** Jahreskarten je Wohnung (mit Wohnungsstatus, Guthaben oder Nachzahlung nur bei Vermietung, mit dem Wallbox-Anteil der Wohnung je Ladepunkt (ohne Recht für Wohnung 2 auf der Karte von Wohnung 1 als gemeinsamer Block) und, mit dem Recht "Sonderkosten (Jahreskarte)", der Zeile "Sonderkosten"), Karten für Wärmepumpe, Wallboxen (nur Kosten, die keiner Wohnung zugeordnet sind) und PV-Anlage, Monatsverlauf mit Saldo.
 - **Sonderkosten:** Einzelne Rechnungen, die in keine Kostenposition passen (Reparatur, Neuanschaffung, Wartung u. a.), mit Abrechnungsmonat, Art, Betreff, Betrag und Objekt (Ganzes Haus, Wohnung 1 oder Wohnung 2), optional mit Firma, Kurzbeschreibung, Rechnungsnummer und Rechnungsdatum. Vermieter:innen tragen dazu "Bezahlt am" und "Für die Steuer" ein. Die Seite lässt sich nach Jahr, Art und Objekt filtern, ein einklappbarer Block "Summen" (zuerst eingeklappt) zeigt die Summenkarten und eine Tabelle der Rechnungsbeträge nach Art und Objekt. Umlegbare Einträge gehen voll in den Abrechnungsmonat ein, in Monatssumme, Jahreskarten, Saldo und Jahresabrechnung, die übrigen trägt die Vermieter:in und sie stehen nur in der Übersicht. Das Rechnungsdatum ändert den Abrechnungsmonat nicht.
 - **Jahresabrechnung:** Nebenkostenabrechnung je Wohnung und Jahr (auch für einen Teilzeitraum), druckbar als PDF mit Anlagen. Umlegbare Sonderkosten stehen als Zeile "Sonderkosten" in der Kostenübersicht und als eigene Anlage 8 mit allen Einträgen der Wohnung.
 - **Steuerübersicht:** Unter "Abrechnung" je Jahr, nur für Vermieter:innen: eine Arbeitshilfe zum Abtippen der Anlage V mit Einnahmen, abziehbaren Kosten und Hinweisen zu Lücken, druckbar als PDF. Sie ist keine Steuerberatung.
@@ -60,6 +61,7 @@ Alle Kosten werden bei jedem Aufruf live aus den Rohdaten berechnet und nicht ge
 Die Formeln stehen in der App auf der Seite "Wie wird gerechnet?".
 
 - **Strom:** Der Netzbezug wird nacheinander Wohnung 2, Wärmepumpe und Wallboxen zugeteilt, der Rest geht an Wohnung 1.
+- **Wallboxen:** Je nach Wallbox-Zuordnung des Monats zahlt Wohnung 1 alles, jede Wohnung ihre Wallbox oder keine Wohnung.
 - **Heizung/Warmwasser:** Die Wärmepumpenkosten werden nach Wärmemenge und Wohnfläche auf beide Wohnungen verteilt.
 - **Wasser:** Frisch- und Abwasser nach Zählern, das Warmwasser nach Personenzahl.
 - **PV:** Die Einspeisevergütung kann Wohnung 1 gutgeschrieben werden.

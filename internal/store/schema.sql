@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS fixkosten_eingaben (
     frischwasser_preis  REAL,
     abwasser_preis      REAL,
     einspeisung_preis   REAL,
-    wallbox_komplett_w1 INTEGER NOT NULL DEFAULT 0,
+    wallbox_zuordnung   TEXT NOT NULL DEFAULT 'je_wohnung' CHECK (wallbox_zuordnung IN ('wohnung1', 'je_wohnung', 'getrennt')),
     pv_gutschrift_w1    INTEGER NOT NULL DEFAULT 0
 );
 
