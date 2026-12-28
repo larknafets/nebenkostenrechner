@@ -217,10 +217,7 @@ var pvZaehler = map[store.PVVerbraucher]string{
 func berechneStrom(in stromEingabe) *StromErgebnis {
 	verbrauch := in.Verbrauch
 	netzbezugGesamt := verbrauch["strom_gesamt"]
-	reihenfolge := in.PVReihenfolge
-	if reihenfolge == "" {
-		reihenfolge = store.PVReihenfolgeStandard
-	}
+	reihenfolge := in.PVReihenfolge.OderVorgabe()
 
 	// Whoever gets the PV last gets grid draw first (#619). Every step is
 	// capped at the remainder before it, so the rest is never negative, also

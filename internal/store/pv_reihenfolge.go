@@ -55,7 +55,7 @@ func NeuePVReihenfolge(plaetze ...PVVerbraucher) PVReihenfolge {
 // PVReihenfolgeStandard.
 func (r PVReihenfolge) Plaetze() []PVVerbraucher {
 	var out []PVVerbraucher
-	for teil := range strings.SplitSeq(string(r.oderVorgabe()), "|") {
+	for teil := range strings.SplitSeq(string(r.OderVorgabe()), "|") {
 		out = append(out, PVVerbraucher(teil))
 	}
 	return out
@@ -71,7 +71,8 @@ func (r PVReihenfolge) Gueltig() bool {
 		!slices.ContainsFunc(PVVerbraucherAlle, func(v PVVerbraucher) bool { return !slices.Contains(plaetze, v) })
 }
 
-func (r PVReihenfolge) oderVorgabe() PVReihenfolge {
+// OderVorgabe is r, or PVReihenfolgeStandard for an empty one.
+func (r PVReihenfolge) OderVorgabe() PVReihenfolge {
 	if r == "" {
 		return PVReihenfolgeStandard
 	}
@@ -88,6 +89,14 @@ const (
 
 // Gueltig reports whether w names one of the two boxes.
 func (w PVWallbox) Gueltig() bool { return w == PVWallbox1 || w == PVWallbox2 }
+
+// Andere is the box that is not w.
+func (w PVWallbox) Andere() PVWallbox {
+	if w == PVWallbox2 {
+		return PVWallbox1
+	}
+	return PVWallbox2
+}
 
 // Label is the German name of the box.
 func (w PVWallbox) Label() string {

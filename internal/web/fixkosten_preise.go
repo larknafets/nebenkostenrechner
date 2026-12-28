@@ -70,7 +70,7 @@ type pvOption struct {
 // buildPVPlaetze prefills the three places from the Eingabe to start from,
 // with the default order without one.
 func buildPVPlaetze(vorlage *store.FixkostenEingabeDetails) []pvPlatz {
-	reihenfolge := store.PVReihenfolgeStandard
+	var reihenfolge store.PVReihenfolge
 	if vorlage != nil {
 		reihenfolge = vorlage.PVReihenfolge
 	}
@@ -109,11 +109,17 @@ const pvReihenfolgeSpalte = "pv_reihenfolge"
 
 // pvReihenfolgeText lists the order of a month, apartment 1 always first.
 func pvReihenfolgeText(r store.PVReihenfolge) string {
-	namen := []string{"Wohnung 1"}
+	namen := pvNamen(r, store.PVVerbraucher.Label)
+	return strings.Join(append([]string{"Wohnung 1"}, namen...), ", ")
+}
+
+// pvNamen names the places of an order with name, the first to get PV first.
+func pvNamen(r store.PVReihenfolge, name func(store.PVVerbraucher) string) []string {
+	var out []string
 	for _, v := range r.Plaetze() {
-		namen = append(namen, v.Label())
+		out = append(out, name(v))
 	}
-	return strings.Join(namen, ", ")
+	return out
 }
 
 // buildFixkostenPreisFelder makes the form group from the Eingabe to prefill

@@ -251,7 +251,7 @@ func (in FixkostenInput) Validate() error {
 	if z := in.WallboxZuordnung.oderVorgabe(); !z.Gueltig() {
 		return &EingabeFehler{Feld: FeldWallboxZuordnung, Wert: string(z)}
 	}
-	if r := in.PVReihenfolge.oderVorgabe(); !r.Gueltig() {
+	if r := in.PVReihenfolge.OderVorgabe(); !r.Gueltig() {
 		return &EingabeFehler{Feld: FeldPVReihenfolge, Wert: string(r)}
 	}
 	if w := in.PVWallboxZuerst.oderVorgabe(); !w.Gueltig() {

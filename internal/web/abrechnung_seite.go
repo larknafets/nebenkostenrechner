@@ -342,21 +342,15 @@ func abrechnungPVSaetze(v *calc.Verbrauchskosten, z abr.Zeitraum) []string {
 // pvSatz is the sentence of one PV order, apartment 1 first. It always names
 // the order inside the Wallboxen, the setting, whether a month was split or not.
 func pvSatz(r store.PVReihenfolge, zuerst store.PVWallbox) string {
-	zweite := store.PVWallbox2
-	if zuerst == store.PVWallbox2 {
-		zweite = store.PVWallbox1
-	}
-	var namen []string
-	for _, v := range r.Plaetze() {
+	namen := pvNamen(r, func(v store.PVVerbraucher) string {
 		switch v {
 		case store.PVWallboxen:
-			namen = append(namen, fmt.Sprintf("die Wallboxen (%s vor %s)", zuerst.Label(), zweite.Label()))
+			return fmt.Sprintf("die Wallboxen (%s vor %s)", zuerst.Label(), zuerst.Andere().Label())
 		case store.PVWaermepumpe:
-			namen = append(namen, "die "+v.Label())
-		default:
-			namen = append(namen, v.Label())
+			return "die " + v.Label()
 		}
-	}
+		return v.Label()
+	})
 	return "PV ging zuerst an Wohnung 1, danach an " + joinDE(namen) + "."
 }
 

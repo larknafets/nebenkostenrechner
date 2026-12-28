@@ -137,7 +137,9 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 		k := ablesung.Kosten
 
 		fix := fixkostenAnsicht(ds, period)
-		reihenfolge, eingabeDesMonats := store.PVReihenfolgeStandard, v.Eingabe(period.Monat)
+		// Empty without an Eingabe, the allocation then takes the default.
+		var reihenfolge store.PVReihenfolge
+		eingabeDesMonats := v.Eingabe(period.Monat)
 		if eingabeDesMonats != nil {
 			reihenfolge = eingabeDesMonats.PVReihenfolge
 		}
