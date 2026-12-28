@@ -53,6 +53,47 @@ func buildWallboxZuordnungOptionen(vorlage *store.FixkostenEingabeDetails) []wal
 	return out
 }
 
+// pvPlatzFelder are the form fields of the three places of the PV order (#619).
+var pvPlatzFelder = []string{"pv_platz_1", "pv_platz_2", "pv_platz_3"}
+
+// pvPlatz is the select of one place.
+type pvPlatz struct {
+	Name, Label string
+	Optionen    []pvOption
+}
+
+type pvOption struct {
+	Wert, Label string
+	Gewaehlt    bool
+}
+
+// buildPVPlaetze prefills the three places from the Eingabe to start from,
+// with the default order without one.
+func buildPVPlaetze(vorlage *store.FixkostenEingabeDetails) []pvPlatz {
+	reihenfolge := store.PVReihenfolgeStandard
+	if vorlage != nil {
+		reihenfolge = vorlage.PVReihenfolge
+	}
+	gewaehlt := reihenfolge.Plaetze()
+	out := make([]pvPlatz, len(pvPlatzFelder))
+	for i, name := range pvPlatzFelder {
+		out[i] = pvPlatz{Name: name, Label: fmt.Sprintf("%d. Platz", i+1)}
+		for _, v := range store.PVVerbraucherAlle {
+			out[i].Optionen = append(out[i].Optionen, pvOption{Wert: string(v), Label: v.Label(), Gewaehlt: v == gewaehlt[i]})
+		}
+	}
+	return out
+}
+
+// pvReihenfolgeText lists the order of a month, apartment 1 always first.
+func pvReihenfolgeText(r store.PVReihenfolge) string {
+	namen := []string{"Wohnung 1"}
+	for _, v := range r.Plaetze() {
+		namen = append(namen, v.Label())
+	}
+	return strings.Join(namen, ", ")
+}
+
 // buildFixkostenPreisFelder makes the form group from the Eingabe to prefill
 // from (nil on the very first Eingabe: empty prices, switches off). A price
 // that is not recorded stays empty, so the required field asks for it.
@@ -88,8 +129,10 @@ func preisFormularFehler(p store.Preis, grund error) error {
 	return fmt.Errorf("ungültiger Preis für %s: %w", p.Kurz, grund)
 }
 
-// parseFixkostenPreise reads the four required prices, the Wallbox-Zuordnung
-// and the switches of a submitted form into in. A price is required (0 is allowed). Whether it is
+// parseFixkostenPreise reads the four required prices, the Wallbox-Zuordnung,
+// the PV order
+// and the switches of a submitted form into in. A price is required (0 is
+// allowed). Whether it is
 // finite and not negative is checked by FixkostenInput.Validate.
 func parseFixkostenPreise(formValue func(string) string, in *store.FixkostenInput) error {
 	for _, p := range store.Preise {
@@ -106,6 +149,14 @@ func parseFixkostenPreise(formValue func(string) string, in *store.FixkostenInpu
 	in.WallboxZuordnung = store.WallboxZuordnung(formValue(wallboxZuordnungFeld))
 	if !in.WallboxZuordnung.Gueltig() {
 		return errors.New("ungültige Wallbox-Zuordnung")
+	}
+	var plaetze []store.PVVerbraucher
+	for _, name := range pvPlatzFelder {
+		plaetze = append(plaetze, store.PVVerbraucher(formValue(name)))
+	}
+	in.PVReihenfolge = store.NeuePVReihenfolge(plaetze...)
+	if !in.PVReihenfolge.Gueltig() {
+		return errors.New("ungültige PV-Reihenfolge: jeder Verbraucher muss genau einmal vorkommen")
 	}
 	// An unchecked checkbox sends no field: absent means off.
 	for _, s := range store.Switches {

@@ -69,8 +69,9 @@ type wallboxZeile struct {
 }
 
 // Ablesung trims the Zähler table and the allocation cascade of period.
-// vorperiode is empty for the oldest period, strom is nil without a result.
-func (s sicht) Ablesung(period *store.LatestPeriod, vorperiode []store.PeriodReadings, status store.TeilstandStatus, strom *calc.StromErgebnis) ablesungSicht {
+// vorperiode is empty for the oldest period, strom is nil without a result,
+// reihenfolge is the PV order of the month (#619).
+func (s sicht) Ablesung(period *store.LatestPeriod, vorperiode []store.PeriodReadings, status store.TeilstandStatus, strom *calc.StromErgebnis, reihenfolge store.PVReihenfolge) ablesungSicht {
 	a := ablesungSicht{Apartments: s.Wohnungen, SiehtW1: s.SiehtW1, SiehtW2: s.SiehtW2, SiehtWallboxen: s.SiehtWallboxen}
 	if strom != nil {
 		a.wallboxZeilen(s, strom)
@@ -91,7 +92,7 @@ func (s sicht) Ablesung(period *store.LatestPeriod, vorperiode []store.PeriodRea
 			// The Rest row of Wohnung 1 hangs on the last meter of its group:
 			// the meter is hidden, the row stays if Wohnung 1 is visible.
 			if s.SiehtW1 && len(vorperiode) > 0 {
-				if z := wohnung1RestZeile(m.Key, m.Unit, period.Readings, vorperiode[0].Readings); z != nil {
+				if z := wohnung1RestZeile(m.Key, m.Unit, period.Readings, vorperiode[0].Readings, reihenfolge); z != nil {
 					a.Meters = append(a.Meters, *z)
 				}
 			}
@@ -112,7 +113,7 @@ func (s sicht) Ablesung(period *store.LatestPeriod, vorperiode []store.PeriodRea
 		if len(vorperiode) == 0 || !s.SiehtW1 {
 			continue
 		}
-		if z := wohnung1RestZeile(m.Key, m.Unit, period.Readings, vorperiode[0].Readings); z != nil {
+		if z := wohnung1RestZeile(m.Key, m.Unit, period.Readings, vorperiode[0].Readings, reihenfolge); z != nil {
 			a.Meters = append(a.Meters, *z)
 		}
 	}
@@ -189,6 +190,8 @@ type fixkostenDetailSicht struct {
 	Positionen []fixkostenDetailPosition
 	Preise     []fixkostenDetailPreis
 	Haekchen   []fixkostenDetailHaekchen
+	// PVReihenfolge is the PV order of the month, apartment 1 first (#619).
+	PVReihenfolge string
 	// WallboxZuordnung is the choice of the month, "" without the right
 	// "Wallboxen" (#612).
 	WallboxZuordnung string
@@ -229,6 +232,7 @@ func (s sicht) FixkostenDetail(m calc.FixkostenMonat) fixkostenDetailSicht {
 			d.Positionen[i].Kosten = append(d.Positionen[i].Kosten, p.KostenFor(ap.ID))
 		}
 	}
+	d.PVReihenfolge = pvReihenfolgeText(eingabe.PVReihenfolge)
 	d.Preise, d.Haekchen = buildFixkostenDetailPreise(eingabe, func(id int64) bool {
 		_, ok := sichtbareWohnungPerID(s.z, s.Wohnungen, id)
 		return ok
