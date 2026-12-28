@@ -37,17 +37,16 @@ _Avoid_: Wallbox-Schalter
 
 **Wallbox-Block**:
 Der eigene Abschnitt der Jahreskarte einer Wohnung auf dem Dashboard mit einem Balken "Stromkosten" (EUR und kWh der Wohnung aus der Wallbox-Kostenposition), einer je Ladepunkt: "Wallbox 1" und "Wallbox 2".
-Er erscheint, wenn der Wohnung Wallbox-Kosten berechnet wurden oder, bei Eigennutzung, Kosten niemandem zugeordnet sind.
+Er erscheint, wenn der Wohnung Wallbox-Kosten zugeordnet sind.
 Jeder Block zeigt auch den PV-Anteil in kWh.
 Zeigt der Zähler von "Wallbox 2" mehr als den Netzbezug-Anteil, ist dieses Mehr ihr PV-Anteil; der Rest des PV-Anteils des Zwischenzählers "Wallboxen" gehört "Wallbox 1".
-Die Blöcke beider Karten ergeben zusammen die haus-weite Karte "Wallboxen", solange eine Wohnung selbst genutzt wird.
-Was keiner Wohnung zugeordnet ist, sieht nur, wer das Recht "Wallboxen" hat.
+Was keiner Wohnung zugeordnet ist, steht auf keiner Wohnungskarte, sondern nur auf der haus-weiten Karte "Wallboxen" (mit dem Recht "Wallboxen"); ohne solche Kosten gibt es Karte und Monatsübersicht "Wallboxen" nicht.
+Deren Einzelwerte "Wallbox 1" und "Wallbox 2" sieht nur, wer beide Wohnungen sehen darf.
 Wohnung 2 hat nur "Wallbox 2", Monate mit **Wallboxen vollständig Wohnung 1** zählen bei ihr nicht.
-In diesen Monaten ist bei Wohnung 1 "Wallbox 2" der Wert ihres Einzelzählers (höchstens der Netzbezug-Anteil) und "Wallbox 1" der Rest.
+In diesen Monaten ist bei Wohnung 1 "Wallbox 2" der Wert ihres Einzelzählers (höchstens der Netzbezug-Anteil) und "Wallbox 1" der Rest; ohne das Recht für Wohnung 2 bleibt dafür ein gemeinsamer Block "Wallboxen".
 Fehlt der Wert, ist der Betrag nicht aufteilbar: ohne jede Aufteilung heißt der Block "Wallboxen", neben aufgeteilten Monaten "Nicht aufgeteilt" mit einem Hinweis auf die Monate.
-Dasselbe gilt für Monate ohne Schalter und ohne Wert, deren Kosten niemandem berechnet werden: sie stehen auf der Karte der selbst genutzten Wohnung (bei zweien: Wohnung 1).
 Die Wallbox steht dann nicht mehr im Hauptbalken und bei den Chips der Jahreskarte, Gesamt und Saldo enthalten sie weiter.
-Der PV-Anteil kostet nichts und zählt in keine Summe, die haus-weite Karte "Wallboxen" zeigt ihn weiter gesamt.
+Der PV-Anteil kostet nichts und zählt in keine Summe.
 _Avoid_: Wallbox-Zeile
 
 **Wallbox (Kostenposition)**:
