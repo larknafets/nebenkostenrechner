@@ -26,8 +26,8 @@ var standSchluessel = func() []byte {
 
 // speicherSperre makes comparing the marker and writing one step: every save
 // of a correcting form holds it.
-// shortcut: CSV import and moving a Kostenposition don't take it, compare
-// inside the write transaction if they ever run alongside saves.
+// CSV imports and moving a Kostenposition don't need it: imports only add
+// entries, and a Stammdaten save writes no order.
 var speicherSperre sync.Mutex
 
 // marke is the marker of the content of an entry.

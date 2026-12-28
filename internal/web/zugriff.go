@@ -341,7 +341,10 @@ func (z *Zugang) Gate(a Anspruch, next http.HandlerFunc) http.HandlerFunc {
 		}
 		// The Teilstand of this form has been completed meanwhile: whoever
 		// could complete it hears that, and keeps the values typed (#625).
-		if komplett && r.Method == http.MethodPost && r.PostFormValue("stand") != "" && zg.Erfuellt(Braucht(store.RechtAblesungAnlegen)) {
+		// Right first, and ParseForm reads no multipart upload, unlike
+		// PostFormValue, which would spool one to disk before the refusal.
+		if komplett && r.Method == http.MethodPost && zg.Erfuellt(Braucht(store.RechtAblesungAnlegen)) &&
+			r.ParseForm() == nil && r.PostForm.Get("stand") != "" {
 			http.Error(w, veraltetText, http.StatusBadRequest)
 			return
 		}

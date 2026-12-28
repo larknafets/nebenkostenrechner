@@ -2,6 +2,7 @@ package web
 
 import (
 	"fmt"
+	"maps"
 	"math"
 	"net/http"
 	"net/http/httptest"
@@ -103,8 +104,12 @@ func TestVeraltet_Stammdaten(t *testing.T) {
 	if w := postRoh(mux, c, "/stammdaten", neu); w.Code != http.StatusFound {
 		t.Fatalf("Recht entziehen: %d %s", w.Code, w.Body.String())
 	}
+	entzogen := laden()
 	w := postRoh(mux, c, "/stammdaten", alt)
 	mussVeraltet(t, "nach Entzug", w.Code, w.Body.String())
+	if got := laden(); got.Encode() != entzogen.Encode() {
+		t.Error("nach Entzug: abgelehnt, aber geändert")
+	}
 
 	alt = laden()
 	positionen, err := store.Kostenpositionen(db)
@@ -114,8 +119,12 @@ func TestVeraltet_Stammdaten(t *testing.T) {
 	if err := store.MoveKostenposition(db, positionen[0].ID, false); err != nil {
 		t.Fatal(err)
 	}
+	verschoben := laden()
 	w = postRoh(mux, c, "/stammdaten", alt)
 	mussVeraltet(t, "nach Verschieben", w.Code, w.Body.String())
+	if got := laden(); got.Encode() != verschoben.Encode() {
+		t.Error("nach Verschieben: abgelehnt, aber geändert")
+	}
 }
 
 func TestVeraltet_Sonderkosten(t *testing.T) {
@@ -156,12 +165,19 @@ func TestVeraltet_TeilstandInzwischenVervollstaendigt(t *testing.T) {
 	if w := postRoh(mux, v, pfad, fertig); w.Code != http.StatusFound {
 		t.Fatalf("vervollständigen: %d %s", w.Code, w.Body.String())
 	}
+	gespeichert, err := store.GetPeriodDetails(db, id)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for name, cookies := range map[string][]*http.Cookie{"Mieter": m, "nicht angemeldet": nil} {
 		w := postRoh(mux, cookies, pfad, alt)
 		if name == "nicht angemeldet" && w.Code == http.StatusFound {
 			continue // without the right to create, the login stays
 		}
 		mussVeraltet(t, name, w.Code, w.Body.String())
+	}
+	if got, err := store.GetPeriodDetails(db, id); err != nil || !maps.Equal(got.Readings, gespeichert.Readings) {
+		t.Errorf("abgelehnt, aber geändert: %v %v", got.Readings, err)
 	}
 }
 
@@ -185,6 +201,12 @@ func TestAblesung_UnendlicherZaehlerstandAbgelehnt(t *testing.T) {
 		w = postRoh(mux, c, pfad, korrektur)
 		if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "Zählerstand") {
 			t.Errorf("%s korrigieren: %d %q, want 400", wert, w.Code, w.Body.String())
+		}
+		if alle, err := store.AllPeriods(db); err != nil || len(alle) != 1 {
+			t.Errorf("%s: %d Ablesungen, want 1 (%v)", wert, len(alle), err)
+		}
+		if got, err := store.GetPeriodDetails(db, id); err != nil || got.Readings["strom_gesamt"] != 0 {
+			t.Errorf("%s: strom_gesamt = %v, want 0 (%v)", wert, got.Readings["strom_gesamt"], err)
 		}
 	}
 }
@@ -239,5 +261,26 @@ func TestVeraltet_FremderUnendlicherStandSperrtNicht(t *testing.T) {
 	handleUpdateAblesung(mieterZugang(1))(w, requestWithDB(req, db))
 	if w.Code != http.StatusFound {
 		t.Fatalf("status = %d, body %s", w.Code, w.Body.String())
+	}
+}
+
+// A refused upload is not read: it would be spooled to disk.
+func TestVeraltet_AblehnungLiestKeinenUpload(t *testing.T) {
+	mux, db := sonderkostenMux(t)
+	id, err := createPeriod(db, seedPeriodInputAt("2026-10-01"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := loginCookies(t, mux, "mieter:1", "mieter")
+	for name, cookies := range map[string][]*http.Cookie{"Mieter": m, "nicht angemeldet": nil} {
+		body := strings.NewReader("--x\r\nContent-Disposition: form-data; name=\"stand\"\r\n\r\n1\r\n--x--\r\n")
+		groesse := body.Len()
+		req := httptest.NewRequest(http.MethodPost, fmt.Sprintf("/ablesungen/%d", id), body)
+		req.Header.Set("Content-Type", "multipart/form-data; boundary=x")
+		attachCookies(req, cookies)
+		mux.ServeHTTP(httptest.NewRecorder(), req)
+		if body.Len() != groesse {
+			t.Errorf("%s: Upload gelesen", name)
+		}
 	}
 }
