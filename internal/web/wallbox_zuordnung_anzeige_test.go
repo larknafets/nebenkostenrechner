@@ -58,3 +58,88 @@ func TestFixkostenDetail_WallboxZuordnung(t *testing.T) {
 		}
 	}
 }
+
+// zuordnungsHinweise is the note of each choice in the wizard and the Ablesung
+// detail.
+var zuordnungsHinweise = map[store.WallboxZuordnung]string{
+	store.WallboxWohnung1:  "alle zu Wohnung 1",
+	store.WallboxJeWohnung: "je Wohnung eine, dafür ist der Wert für Wallbox 2 nötig",
+	store.WallboxGetrennt:  "getrennt",
+}
+
+func TestAblesungDetail_WallboxZuordnung(t *testing.T) {
+	for z, hinweis := range zuordnungsHinweise {
+		db, id, _ := anzeigeDB(t, z)
+		body := detailBodyMit(t, anzeigeZugang(true), db, id, "")
+		if got, want := absatz(body, "Wallbox-Zuordnung"), "<strong>Wallbox-Zuordnung:</strong> "+hinweis; got != want {
+			t.Errorf("%s: Zeile = %q, want %q", z, got, want)
+		}
+		if strings.Contains(body, "vollständig Wohnung 1") {
+			t.Errorf("%s: Detail nennt noch das Häkchen", z)
+		}
+		ohne := detailBodyMit(t, anzeigeZugang(false), db, id, "")
+		if strings.Contains(ohne, "Wallbox-Zuordnung") || strings.Contains(ohne, hinweis) {
+			t.Errorf("%s: Zuordnung ohne Recht Wallboxen sichtbar", z)
+		}
+	}
+}
+
+// TestAblesungDetail_WallboxNichtZugeordnetNenntZuordnung: the note on costs
+// that go to no apartment names the choice of the month.
+func TestAblesungDetail_WallboxNichtZugeordnetNenntZuordnung(t *testing.T) {
+	for z, want := range map[store.WallboxZuordnung]string{
+		store.WallboxJeWohnung: "(Wallbox-Zuordnung: je Wohnung eine, dafür ist der Wert für Wallbox 2 nötig)",
+		store.WallboxGetrennt:  "(Wallbox-Zuordnung: getrennt)",
+	} {
+		db := openTestDB(t)
+		id := wallboxAblesungen(t, db, nil, nil, false)
+		in := fixkostenMitPreisen("2026-11-01")
+		in.WallboxZuordnung = z
+		eingaben, err := store.AllFixkostenEingabenDetails(db)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, e := range eingaben {
+			if e.Monat == in.Monat {
+				if err := store.UpdateFixkostenEingabe(db, e.ID, in); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+		body := detailBody(t, db, id)
+		if !strings.Contains(body, "keiner Wohnung zugeordnet "+want) {
+			t.Errorf("%s: Hinweis ohne %q", z, want)
+		}
+	}
+}
+
+// Without Fixkosten the page says only that they are missing (ADR 0004).
+func TestAblesungDetail_WallboxZuordnungOhneFixkosten(t *testing.T) {
+	db := openTestDB(t)
+	if _, err := store.CreatePeriod(db, seedPeriodInputAt("2026-10-01")); err != nil {
+		t.Fatalf("CreatePeriod: %v", err)
+	}
+	id, err := store.CreatePeriod(db, seedPeriodInputAt("2026-11-01"))
+	if err != nil {
+		t.Fatalf("CreatePeriod: %v", err)
+	}
+	body := detailBodyMit(t, anzeigeZugang(true), db, id, "")
+	if got := absatz(body, "Wallbox-Zuordnung"); !strings.Contains(got, "Fixkosten fehlen") {
+		t.Errorf("Zeile = %q, want Fixkosten fehlen", got)
+	}
+	for _, weg := range []string{"Häkchen", "vollständig Wohnung 1", "Wert für Wallbox 2", "Aufteilung der Wallbox"} {
+		if strings.Contains(body, weg) {
+			t.Errorf("Detail ohne Fixkosten zeigt %q", weg)
+		}
+	}
+}
+
+func TestAblesungDetail_HaushaltJeWohnung(t *testing.T) {
+	db := openTestDB(t)
+	body := detailBody(t, db, wallboxAblesungen(t, db, nil, nil, false))
+	for _, want := range []string{"<tr><td>Haushalt Wohnung 1</td>", "<tr><td>Haushalt Wohnung 2</td>"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("Stromkosten ohne %q", want)
+		}
+	}
+}

@@ -22,8 +22,8 @@
   <p><strong>Ablesedatum:</strong> {{deDatum .Period.ReadingDate}}</p>
   <p><strong>Zeitraum:</strong> {{if .ZeitraumStart}}{{deDatum .ZeitraumStart}} – {{deDatum .Period.ReadingDate}}{{else}}bis {{deDatum .Period.ReadingDate}} (keine Vorperiode){{end}}</p>
   <p><strong>Abrechnungsmonat:</strong> {{if .MonatErfasst}}{{.MonatLabel}}{{else}}<span class="text-warning">noch offen</span>{{end}}</p>
+  {{if .SiehtWallboxen}}<p><strong>Wallbox-Zuordnung:</strong> {{if .Fix.Vorhanden}}{{.Fix.WallboxZuordnung}}{{else}}<span class="text-warning">Fixkosten fehlen</span>{{end}}</p>{{end}}
   {{if .SiehtW1}}
-  <p><strong>Wallboxen vollständig Wohnung 1:</strong> {{if .Fix.Vorhanden}}{{if .Fix.WallboxKomplettW1}}Ja{{else}}Nein{{end}}{{else}}<span class="text-warning">Fixkosten fehlen</span>{{end}}</p>
   <p><strong>PV-Gutschrift Wohnung 1:</strong> {{if .Fix.Vorhanden}}{{if .Fix.PVGutschriftW1}}Ja{{else}}Nein{{end}}{{else}}<span class="text-warning">Fixkosten fehlen</span>{{end}}</p>
   {{end}}
   <p><strong>Preise:</strong>
@@ -73,8 +73,6 @@
   {{if .FixkostenHinweis}}
   <h3 style="margin-top:1.25rem">Kosten</h3>
   <p class="text-warning">{{.FixkostenHinweis.Text}}{{if .Vermieter}} <a href="{{.Base}}{{.FixkostenHinweis.Pfad}}">{{.FixkostenHinweis.LinkText}}</a>{{end}}</p>
-
-  {{if .SiehtWallboxen}}<p class="muted">Die Aufteilung der Wallbox auf die Wohnungen hängt am Häkchen "Wallboxen vollständig Wohnung 1" der Fixkosten. Sie ist offen, bis die Fixkosten erfasst sind.</p>{{end}}
   {{else}}
   {{if .KostenNote}}
   <h3 style="margin-top:1.25rem">Stromkosten</h3>
@@ -85,8 +83,8 @@
   <table class="letzte">
     <thead><tr><th>Position</th><th>Menge</th><th>Kosten</th></tr></thead>
     <tbody>
-      {{if .SiehtW1}}<tr><td>Wohnung 1</td><td>{{de2 .Strom.W1RestKWh}}&nbsp;kWh</td><td><strong>{{deEUR .Strom.KostenW1}}&nbsp;EUR</strong></td></tr>{{end}}
-      {{if .SiehtW2}}<tr><td>Wohnung 2</td><td>{{de2 .Strom.W2AnteilKWh}}&nbsp;kWh</td><td><strong>{{deEUR .Strom.KostenW2}}&nbsp;EUR</strong></td></tr>{{end}}
+      {{if .SiehtW1}}<tr><td>Haushalt Wohnung 1</td><td>{{de2 .Strom.W1RestKWh}}&nbsp;kWh</td><td><strong>{{deEUR .Strom.KostenW1}}&nbsp;EUR</strong></td></tr>{{end}}
+      {{if .SiehtW2}}<tr><td>Haushalt Wohnung 2</td><td>{{de2 .Strom.W2AnteilKWh}}&nbsp;kWh</td><td><strong>{{deEUR .Strom.KostenW2}}&nbsp;EUR</strong></td></tr>{{end}}
       <tr><td>Wärmepumpe (Basis Heizungskosten)</td><td>{{de2 .Strom.WPAnteilKWh}}&nbsp;kWh</td><td><strong>{{deEUR .Strom.KostenWPGesamtUnrounded}}&nbsp;EUR</strong></td></tr>
       {{range .WallboxZeilen}}
       {{if .Haus}}<tr><td>{{.Label}}</td><td>{{de2 .KWh}}&nbsp;kWh</td><td><strong>{{deEUR .EUR}}&nbsp;EUR</strong></td></tr>{{else}}<tr><td{{if .Eingerueckt}} style="padding-left:1.5rem"{{end}}>{{.Label}}</td><td>{{de2 .KWh}}&nbsp;kWh</td><td>{{deEUR .EUR}}&nbsp;EUR</td></tr>{{end}}
@@ -94,7 +92,7 @@
     </tbody>
   </table>
   {{if .WallboxNichtZugeordnet}}
-  <p class="muted">Die Wallbox-Kosten sind keiner Wohnung zugeordnet (weder Schalter "Wallboxen vollständig Wohnung 1" noch Einzelzähler Wallbox Wohnung 2 mit Verbrauch), sie bleiben informativ.</p>
+  <p class="muted">Die Wallbox-Kosten sind keiner Wohnung zugeordnet (Wallbox-Zuordnung: {{.Fix.WallboxZuordnung}}), sie bleiben informativ.</p>
   {{end}}
   </details>
   {{if .WallboxEinzelHinweis}}

@@ -210,20 +210,6 @@ func TestAblesung_OhnePreiseAnlegenAendernVervollstaendigen(t *testing.T) {
 	}
 }
 
-func TestAblesungDetail_SchalterAlsJaNein(t *testing.T) {
-	for _, c := range []struct {
-		komplett bool
-		want     string
-	}{{true, "Ja"}, {false, "Nein"}} {
-		db := openTestDB(t)
-		id := wallboxAblesungen(t, db, nil, nil, c.komplett)
-		body := detailBody(t, db, id)
-		if !strings.Contains(body, "Wallboxen vollständig Wohnung 1:</strong> "+c.want+"<") {
-			t.Errorf("Schalter %v: Ablesungsseite ohne %q", c.komplett, c.want)
-		}
-	}
-}
-
 func TestAblesungDetail_WallboxKostenJeWohnung(t *testing.T) {
 	zwoelf, null := 12.0, 0.0
 
@@ -286,7 +272,7 @@ func TestAblesungDetail_StromWohnung1(t *testing.T) {
 	body := detailBody(t, db, id)
 	// Rest 100 - 20 - 30 - 10 = 40 kWh, 40 * 0,22 = 8,80 EUR.
 	for _, want := range []string{
-		"<td>Wohnung 1</td><td>40,00&nbsp;kWh</td><td><strong>8,80&nbsp;EUR",
+		"<td>Haushalt Wohnung 1</td><td>40,00&nbsp;kWh</td><td><strong>8,80&nbsp;EUR",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("Ablesungsseite ohne %q", want)

@@ -83,11 +83,11 @@ func TestAblesungDetail_NurSichtbareWohnungenJeBeziehung(t *testing.T) {
 	w1 := []string{
 		"Wärme Wohnung 1", "Wallbox Wohnung 1", "Strom Wohnung 1 (Rest)", "Wasser Wohnung 1 (Rest)",
 		"<td>Wohnung 1</td>", "<th>Wohnung 1</th>",
-		"Wallboxen vollständig Wohnung 1", "PV-Gutschrift Wohnung 1",
+		"Haushalt Wohnung 1", "PV-Gutschrift Wohnung 1",
 	}
 	w2 := []string{
 		"Strom Wohnung 2", "Wärme Wohnung 2", "Wasser Wohnung 2", "Wallbox Wohnung 2",
-		"<td>Wohnung 2</td>", "<th>Wohnung 2</th>",
+		"<td>Wohnung 2</td>", "<th>Wohnung 2</th>", "Haushalt Wohnung 2",
 	}
 	ablesungen := []store.Recht{store.RechtAblesungenAnsehen}
 	mit := func(r ...store.Recht) []store.Recht { return append(append([]store.Recht{}, ablesungen...), r...) }
@@ -139,6 +139,7 @@ func TestAblesungDetail_NurSichtbareWohnungenJeBeziehung(t *testing.T) {
 			for m, want := range map[string]bool{
 				"Strom Wallboxen":                    tt.wallboxen,
 				"<td>Wallboxen</td>":                 tt.wallboxen,
+				"Wallbox-Zuordnung":                  tt.wallboxen,
 				"davon Wohnung 1":                    tt.wallboxen && tt.sieht1,
 				"davon Wohnung 2":                    tt.wallboxen && tt.sieht2,
 				"Plausibilität Wallbox-Einzelzähler": tt.wallboxen && tt.sieht1 && tt.sieht2,
@@ -190,7 +191,7 @@ func TestAblesungDetail_OhneWallboxenKeineAngabeZuWohnung1(t *testing.T) {
 	body := ablesungGet(t, z, db, "/ablesungen/"+strconv.FormatInt(id, 10), strconv.FormatInt(id, 10), handleAblesungDetail)
 	for _, m := range []string{
 		"Wallboxen", "Zwischenzähler", "keiner Wohnung zugeordnet", "Plausibilität", "Einzelzähler",
-		"Wallbox Wohnung 1", "davon Wohnung 1", "Wallboxen vollständig Wohnung 1", "Wohnung 1 (Rest)", "<td>Wohnung 1</td>",
+		"Wallbox Wohnung 1", "davon Wohnung 1", "Wallbox-Zuordnung", "Haushalt Wohnung 1", "Wohnung 1 (Rest)", "<td>Wohnung 1</td>",
 	} {
 		if strings.Contains(body, m) {
 			t.Errorf("%q im HTML, want nicht", m)

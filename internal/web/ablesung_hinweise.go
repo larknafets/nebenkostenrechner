@@ -70,3 +70,12 @@ func (d wallboxHinweisDaten) json() string {
 	}
 	return string(b)
 }
+
+// wallboxZuordnungText names the choice of a month, in the wizard and the
+// Ablesung detail view (#612). "je Wohnung eine" needs the value of Wallbox 2.
+func wallboxZuordnungText(z store.WallboxZuordnung) string {
+	if z == store.WallboxJeWohnung {
+		return z.Label() + ", dafür ist der Wert für Wallbox 2 nötig"
+	}
+	return z.Label()
+}
