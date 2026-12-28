@@ -39,7 +39,7 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Vor dem Update
 
-**Vor dem Update:** Beim ersten Start baut die App die Datenbank um, eine ältere Version kann sie danach nicht mehr lesen, der Weg zurück führt nur über die Sicherung, die die App vorher anlegt. „Wallbox weiterberechnen“ entfällt, es zählt nur noch die „Wallbox-Zuordnung“ je Monat. War das alte Häkchen aus und nur Wohnung 2 vermietet, trägt Wohnung 1 in allen erfassten Monaten beide Wallboxen, ihre Abrechnung und der Dashboard-Saldo von Wohnung 2 ändern sich. War es aus und Wohnung 1 vermietet, steht die Wallbox künftig auch für alte Monate in den Abrechnungen.
+**Vor dem Update:** Beim ersten Start baut die App die Datenbank um, ein Zurück zur alten Version geht nur über die Sicherung, und je nach Vermietung ändern sich Beträge erfasster Monate (siehe Wartung).
 
 ## Neue Funktionen
 
@@ -87,6 +87,6 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Wartung
 
-- Beim ersten Start entfernt die App die Datenbankspalte für „Wallbox weiterberechnen“. War das Häkchen aus und nur Wohnung 2 vermietet, setzt sie alle Fixkosteneingaben auf „alle zu Wohnung 1“ (#567).
+- Beim ersten Start entfernt die App die Datenbankspalte für „Wallbox weiterberechnen“. War das Häkchen aus und nur Wohnung 2 vermietet, setzt sie alle Fixkosteneingaben auf „alle zu Wohnung 1“: Wohnung 1 trägt dann in allen erfassten Monaten beide Wallboxen, ihre Abrechnung und der Dashboard-Saldo von Wohnung 2 ändern sich. War es aus und Wohnung 1 vermietet, steht die Wallbox künftig auch für alte Monate in den Abrechnungen. Eine ältere Version kann die Datenbank danach nicht mehr lesen, der Weg zurück führt nur über die Sicherung, die die App vorher anlegt (#567).
 - Beim ersten Start ergänzt die App die Datenbank (Schema 12) um die Steuerauswahl der Kostenpositionen, das Zahlungsdatum und die Steuerauswahl der Sonderkosten. Bestehende Daten erhalten die Vorgaben, vor der Änderung entsteht eine Sicherung. „Für die Steuer“ je Kostenposition in den Stammdaten ist mit einem Vorschlag vorbelegt und muss geprüft werden: die vier Abfallpositionen „Wie in der Abrechnung“, „Wartungskosten PV-Anlage“ und „Streaming-Dienste“ „Nicht abziehbar“, alle anderen „Nach Wohnfläche“. Alle vorhandenen Sonderkosten stehen danach bei „Für die Steuer“ auf „Nicht abziehbar“: In der Steuerübersicht zählen sie erst, wenn beim Eintrag „Ganzes Haus“ oder die Wohnung gewählt ist, bis dahin stehen sie unter „Nicht berücksichtigt“ (#593).
 - Beim ersten Start ersetzt die App das Häkchen „Wallboxen vollständig Wohnung 1“ durch die Wallbox-Zuordnung (Schema 13), vorher entsteht eine Sicherung: gesetzt wird „alle zu Wohnung 1“, nicht gesetzt „je Wohnung eine“, die Beträge bleiben gleich. Bitte nach dem Update die Zuordnung der Monate prüfen (#611).
