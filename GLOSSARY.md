@@ -28,7 +28,8 @@ _Avoid_: Messwert, Reading
 Die zwei optionalen Einzelzähler (kWh) hinter dem Zwischenzähler "Wallboxen", vom Wallbox-Display abgelesen (`strom_wallbox_wohnung1`, `strom_wallbox_wohnung2`).
 Fehlt ein Stand, ist er "nicht erfasst" (nie 0) und die Ablesung bleibt vollständig, also kein Teilstand.
 Ihr Verbrauch ist nur mit Stand in der Ablesung und in der direkten Vorperiode berechenbar, sonst "nicht berechenbar".
-Wallbox Wohnung 2 bestimmt (samt Vorperiode) die Kosten von Wohnung 2, Wallbox Wohnung 1 dient nur der Plausibilität.
+Wallbox Wohnung 2 bestimmt (samt Vorperiode) nur bei der **Wallbox-Zuordnung** "je Wohnung eine" die Kosten von Wohnung 2.
+Wallbox Wohnung 1 dient nur der Plausibilität.
 _Avoid_: Wallbox-Zähler (unklar gegenüber dem Zwischenzähler "Wallboxen")
 
 **Wallbox-Zuordnung**:
