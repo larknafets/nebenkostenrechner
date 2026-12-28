@@ -22,8 +22,8 @@ type StromErgebnis struct {
 	// PVReihenfolge is the order of the month, the first gets the PV first.
 	PVReihenfolge store.PVReihenfolge
 
-	// W1RestKWh is what remains of the grid draw after apartment 2, the heat
-	// pump and the Wallboxen: apartment 1's household electricity (#279),
+	// W1RestKWh is what remains of the grid draw after all consumers of the PV
+	// order are served: apartment 1's household electricity (#279),
 	// never negative. Apartment 1's share of the Wallbox stays in the Wallbox
 	// position, so nothing is counted twice. There is no submeter for
 	// apartment 1, hence no PV share for it.
@@ -86,8 +86,8 @@ type StromErgebnis struct {
 	Wallbox2KWh       float64
 	Wallbox2Kosten    float64
 	// Wallbox1PVKWh is charger 1's share of PVAnteilWallboxKWh, only with
-	// WallboxW2Gemessen: all of it, less what charger 2's meter shows above
-	// the grid-draw share.
+	// WallboxW2Gemessen. It depends on the box that gets the PV first (#620):
+	// what its consumption exceeds its share of the grid draw.
 	Wallbox1PVKWh float64
 
 	// WallboxEinzelPruefbar is true when both Einzelzähler have a
