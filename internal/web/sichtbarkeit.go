@@ -115,9 +115,19 @@ func sichtbareAnsicht(z Zugriff, dd dashboardData, miete []mieteMonat, offen []c
 		art    entitaetArt
 		series simpleSeries
 	}{{entitaetWP, wpSeries}, {entitaetWallbox, wallboxSeries}, {entitaetPV, pvSeries}} {
-		if z.Sichtbar(entitaet{Art: h.art}) {
-			v.Haus = append(v.Haus, buildSichtbarerSimple(h.series, dd))
+		if !z.Sichtbar(entitaet{Art: h.art}) {
+			continue
 		}
+		s := buildSichtbarerSimple(h.series, dd)
+		if h.series.NurMitWert && len(s.Verlauf.Eintraege) == 0 {
+			continue
+		}
+		// Wallbox 1 is the sum less Wallbox 2, so single values need both
+		// Wohnungen.
+		if h.art == entitaetWallbox && z.Sichtbar(wohnungEntitaet(1)) && z.Sichtbar(wohnungEntitaet(2)) {
+			s.Card.Bloecke = wallboxenBloecke(dd)
+		}
+		v.Haus = append(v.Haus, s)
 	}
 	return v
 }

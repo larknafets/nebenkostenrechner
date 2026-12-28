@@ -15,6 +15,7 @@ func TestDashboard_ReihenUndReiter(t *testing.T) {
 	if err := store.SeedDemoData(db, time.Date(2026, time.October, 15, 0, 0, 0, 0, time.UTC)); err != nil {
 		t.Fatalf("SeedDemoData: %v", err)
 	}
+	wallboxGetrennt(t, db)
 	body := dashboardHTML(t, db)
 
 	wohnungen, rest, ok := strings.Cut(body, `class="grid dash-haus"`)

@@ -7,6 +7,42 @@ import (
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
+// wohnungsLadepunkte sums what the card of the Wohnung shows of the Wallboxen
+// in the chosen year. A viewer of Wohnung 1 alone gets no split by charger for
+// the months "alle zu Wohnung 1".
+func wohnungsLadepunkte(dd dashboardData, apartmentID int64) calc.Ladepunkte {
+	l := calc.Ladepunkte{OhneWallbox2: apartmentID == 1 && !dd.zugriff.Sichtbar(wohnungEntitaet(2))}
+	for _, pk := range periodenImJahr(dd) {
+		l.Add(apartmentID, pk.Monat, pk.K.Strom)
+	}
+	return l
+}
+
+// wallboxenBloecke are the blocks per charger of the card "Wallboxen". Without
+// any single value the card's total says it all, there is no block.
+func wallboxenBloecke(dd dashboardData) []dashboardSimpleCard {
+	var l calc.Ladepunkte
+	for _, pk := range periodenImJahr(dd) {
+		l.AddOhneZuordnung(pk.Monat, pk.K.Strom)
+	}
+	if !l.Eins.Gezaehlt {
+		return nil
+	}
+	bloecke, _ := wallboxBloecke(l)
+	return bloecke
+}
+
+// periodenImJahr are the periods of the chosen year up to the chosen month.
+func periodenImJahr(dd dashboardData) []periodKosten {
+	var out []periodKosten
+	for _, pk := range bisMonat(dd.PeriodenKosten, dd.Grenze(), pkMonat) {
+		if y, ok := store.Abrechnungsmonat(pk.Monat).Jahr(); ok && y == dd.Jahr {
+			out = append(out, pk)
+		}
+	}
+	return out
+}
+
 // wallboxBloecke turns the Ladepunkt amounts from calc into the card's
 // Wallbox blocks and the hint for an amount that could not be split.
 func wallboxBloecke(l calc.Ladepunkte) (bloecke []dashboardSimpleCard, hinweis string) {

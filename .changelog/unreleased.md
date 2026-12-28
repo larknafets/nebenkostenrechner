@@ -54,7 +54,7 @@ Keep every section, an empty one included. Do not change the headings.
 - „Wie wird gerechnet?“: Die Seite erklärt jetzt die Sonderkosten und, für Vermieter:innen, die Steuerübersicht (#578).
 - Sonderkosten: Die Eingabemaske ist in „Rechnung“, „Nebenkostenabrechnung (Mieter:innen)“ und „Steuer (Vermieter:innen)“ gegliedert, „Objekt“ steht bei der Umlage, freiwillige Felder sind als „optional“ markiert. „Objekt“ heißt „Ganzes Haus“ statt „Haus“ und zeigt je Wohnung, ob sie vermietet ist oder selbst genutzt wird (#578).
 - Wallbox: Nur noch das Häkchen „Wallboxen vollständig Wohnung 1“ der Fixkosteneingabe entscheidet je Monat, wer zahlt, in Dashboard und Jahresabrechnung gleich, auch bei Vermietung. „Wallbox weiterberechnen“ in den Stammdaten entfällt, ohne Anteil zeigt die Abrechnung keinen Wallbox-Block (#567).
-- Dashboard: Die Jahreskarte zeigt „Wallbox 1“ und „Wallbox 2“ getrennt, auch wenn Wohnung 1 beide trägt. Jeder Block zeigt auch den PV-Anteil, und Monate ohne Zuordnung stehen bei der selbst genutzten Wohnung. Fehlt dafür der Zählerwert von Wallbox 2, steht der Betrag als „Wallboxen“ oder „Nicht aufgeteilt“ mit Hinweis auf die Monate. Beträge ohne Zuordnung sieht nur, wer das Recht „Wallboxen“ hat.
+- Dashboard: Die Jahreskarte zeigt „Wallbox 1“ und „Wallbox 2“ getrennt, auch wenn Wohnung 1 beide trägt. Jeder Block zeigt auch den PV-Anteil,. Fehlt dafür der Zählerwert von Wallbox 2, steht der Betrag als „Wallboxen“ oder „Nicht aufgeteilt“ mit Hinweis auf die Monate.
 - Dashboard: Guthaben oder Nachzahlung steht in der Jahreskarte nur noch bei Vermietung. Der Reiter „Abschlag“ im Monatsverlauf zeigt den Saldo weiter für jede Wohnung.
 - Ablesung: Ohne das Recht „Wallboxen“ fehlen der Zwischenzähler „Wallboxen“, die Kostenzeile „Wallboxen“, die Aufteilungskaskade und die Hinweise zu Wallbox-Mengen. Der eigene Anteil einer sichtbaren Wohnung bleibt als „Wallbox Wohnung N“ (#574).
 - Stammdaten: Die Berechtigungen stehen in drei Gruppen (Dashboard, Beträge je Wohnung, Seiten) mit neuen Namen. Neu ist das Recht „Sonderkosten (Jahreskarte)“, höchstens für die eigene Wohnung und zu Beginn für alle außer Vermieter:innen aus. Gesetzte Häkchen bleiben (#590).
@@ -69,6 +69,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Stammdaten: Alle Abschnitte sind zugeklappt, und „Speichern“ bleibt beim Scrollen sichtbar. Vor dem Verschieben einer Kostenposition warnt die App, wenn im Formular etwas ungespeichert ist (#604).
 - Handy: Die Karten haben links und rechts weniger Innenabstand, Menü und Umschalter für hell und dunkel sind größer zum Antippen (#604).
 - Fixkosteneingabe: Statt des Häkchens „Wallboxen vollständig Wohnung 1“ wählst du je Monat die „Wallbox-Zuordnung“: „alle zu Wohnung 1“, „je Wohnung eine“ oder „getrennt“ (dann zahlt keine Wohnung). Das CSV der Fixkosten hat dafür die Spalte `wallbox_zuordnung`, ältere Dateien lassen sich weiter importieren (#611).
+- Dashboard: Karte und Monatsübersicht „Wallboxen“ zeigen nur noch Kosten, die keiner Wohnung zugeordnet sind, ohne solche Kosten fehlen sie. Sie stehen nicht mehr auf der Karte der selbst genutzten Wohnung. Wallbox 1 und 2 einzeln sieht nur, wer beide Wohnungen sehen darf (#613).
 
 ## Fehlerkorrekturen
 

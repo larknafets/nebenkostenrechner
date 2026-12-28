@@ -36,18 +36,8 @@ func buildEntityView(dd dashboardData, offen []calc.OffenerMonat, apartmentID in
 	bisSK := bisMonat(dd.Sonderkosten[a.ID], grenze, skMonat)
 	card := buildJahresCard(a.ID, a.Name, a.QM, a.FlurstueckGroesse, dd.Jahr, bisPK, bisFK, bisSK)
 	card.Vermietet = a.Vermietet()
-	// The Wallbox blocks (#304) show what the Wohnung pays itself. Months
-	// without any assignment stay with the owners and show on the
-	// owner-occupied card (Wohnung 1's, if both are owner-occupied). That
-	// amount is not the card's own figure: it needs the right "Wallboxen".
-	if !a.Vermietet() && (a.ID == 1 || findApartment(dd.Apartments, 1).Vermietet()) && dd.zugriff.Sichtbar(entitaet{Art: entitaetWallbox}) {
-		for _, pk := range bisPK {
-			if y, ok := store.Abrechnungsmonat(pk.Monat).Jahr(); ok && y == dd.Jahr {
-				card.wallbox.AddOhneZuordnung(pk.Monat, pk.K.Strom)
-			}
-		}
-	}
-	card.Wallboxen, card.WallboxHinweis = wallboxBloecke(card.wallbox)
+	// The Wallbox blocks (#304) show what is assigned to the Wohnung.
+	card.Wallboxen, card.WallboxHinweis = wallboxBloecke(wohnungsLadepunkte(dd, a.ID))
 	// The Saldo is cumulative, so up to the chosen month it comes from a Verlauf
 	// of the months up to then.
 	card.Saldo = verlauf.LatestSaldo

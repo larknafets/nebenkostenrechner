@@ -56,17 +56,7 @@
       {{if .HatPVGutschrift}}<span class="v-pv" title="PV-Gutschrift">{{kategorieIcon "PV-Gutschrift"}}{{if ne .PVGutschriftEUR 0.0}}&minus;{{end}}{{deEUR .PVGutschriftEUR}}&nbsp;€</span>{{end}}
       {{if .HatPVAnteil}}<span class="v-pv" title="Nicht dem Netzbezug zugeordnet (PV)">{{kategorieIcon "PV-Anteil"}}{{de0 .PVAnteilKWh}}&nbsp;kWh</span>{{end}}
     </div>
-    {{range .Wallboxen}}<div class="stat-wallbox">
-      <div class="muted">{{.Name}}</div>
-      <div class="stat-bar-track">
-        {{range .Segmente}}
-        <div class="stat-bar-seg cat-{{.Farbe}}" style="width:{{.ProzentNeuestesGesamt}}%"></div>
-        {{end}}
-      </div>
-      <div class="muted stat-kategorien">
-        {{range .Segmente}}<span class="v-{{.Farbe}}" title="{{.Label}}">{{if eq .Farbe "pv"}}{{kategorieIcon .Label}}{{else}}{{kategorieIcon "Wallbox"}}{{deEUR .Kosten}}&nbsp;€ · {{end}}{{de0 .Verbrauch}}&nbsp;{{.Einheit}}</span>{{end}}
-      </div>
-    </div>{{end}}
+    {{range .Wallboxen}}{{template "wallbox-block" .}}{{end}}
     {{with .WallboxHinweis}}<div class="muted vorlaeufig">ⓘ {{.}}</div>{{end}}
     {{with .Saldo}}{{template "abschlag-value" .}}{{end}}
     {{if and .Saldo .Vorlaeufig}}<div class="muted vorlaeufig">{{.Vorlaeufig}}</div>{{end}}
@@ -79,7 +69,7 @@
   {{end}}
 </div>
 {{if .Haus}}<div class="grid dash-haus">
-  {{range .Haus}}
+  {{range .Haus}}{{if not .Card.Leer}}
   <div class="panel stat-card dash-kompakt">
     <div class="muted"><strong>{{.Card.Name}}</strong></div>
     <div class="stat-value"{{if .Card.IstErtrag}} style="color:var(--success)"{{end}}>{{if .Card.IstErtrag}}+{{end}}{{deEUR .Card.GesamtEUR}}&nbsp;€</div>
@@ -91,8 +81,9 @@
     <div class="muted stat-kategorien">
       {{range .Card.Segmente}}<span class="v-{{.Farbe}}" title="{{.Label}}">{{kategorieIcon .Label}}{{de0 .Verbrauch}}&nbsp;{{.Einheit}}</span>{{end}}
     </div>
+    {{range .Card.Bloecke}}{{template "wallbox-block" .}}{{end}}
   </div>
-  {{end}}
+  {{end}}{{end}}
 </div>{{end}}
 {{if not .VerlaufAuswahl}}
 <p class="muted">Für dich ist hier noch nichts freigegeben. Die Vermieter:innen stellen das in den Stammdaten unter "Berechtigungen" ein.</p>
@@ -235,3 +226,16 @@
 </footer>
 {{end}}
 {{end}}
+
+{{/* wallbox-block is one charger's block on a card. */}}
+{{define "wallbox-block"}}<div class="stat-wallbox">
+      <div class="muted">{{.Name}}</div>
+      <div class="stat-bar-track">
+        {{range .Segmente}}
+        <div class="stat-bar-seg cat-{{.Farbe}}" style="width:{{.ProzentNeuestesGesamt}}%"></div>
+        {{end}}
+      </div>
+      <div class="muted stat-kategorien">
+        {{range .Segmente}}<span class="v-{{.Farbe}}" title="{{.Label}}">{{if eq .Farbe "pv"}}{{kategorieIcon .Label}}{{else}}{{kategorieIcon "Wallbox"}}{{deEUR .Kosten}}&nbsp;€ · {{end}}{{de0 .Verbrauch}}&nbsp;{{.Einheit}}</span>{{end}}
+      </div>
+    </div>{{end}}

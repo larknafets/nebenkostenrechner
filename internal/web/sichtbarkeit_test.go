@@ -16,8 +16,9 @@ import (
 // viewer may see them.
 func TestSichtbareAnsicht_JeRolle(t *testing.T) {
 	dd := dashboardData{
-		HasAnyData:    true,
-		monatsauswahl: monatsauswahl{Jahr: 2026},
+		HasAnyData:     true,
+		monatsauswahl:  monatsauswahl{Jahr: 2026},
+		PeriodenKosten: ohneZuordnung(),
 		Apartments: []store.Apartment{
 			{ID: 1, Name: "Wohnung 1", Status: store.StatusVermietet},
 			{ID: 2, Name: "Wohnung 2", Status: store.StatusVermietet},
@@ -94,8 +95,9 @@ func TestLoadDashboardData_LiefertMieteProjektion(t *testing.T) {
 // order; with one entry only the template shows no dropdown (#306).
 func TestVerlaufAuswahl(t *testing.T) {
 	dd := dashboardData{
-		HasAnyData:    true,
-		monatsauswahl: monatsauswahl{Jahr: 2026},
+		HasAnyData:     true,
+		monatsauswahl:  monatsauswahl{Jahr: 2026},
+		PeriodenKosten: ohneZuordnung(),
 		Apartments: []store.Apartment{
 			{ID: 1, Name: "Wohnung 1", Status: store.StatusVermietet},
 			{ID: 2, Name: "Wohnung 2", Status: store.StatusVermietet},
