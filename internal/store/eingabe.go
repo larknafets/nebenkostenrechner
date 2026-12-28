@@ -38,6 +38,8 @@ const (
 	FeldAbwasserPreis
 	FeldEinspeisungPreis
 	FeldWallboxZuordnung
+	FeldPVReihenfolge
+	FeldPVWallboxZuerst
 )
 
 // EingabeFehler is the typed error for an invalid input. It carries no German

@@ -53,6 +53,75 @@ func buildWallboxZuordnungOptionen(vorlage *store.FixkostenEingabeDetails) []wal
 	return out
 }
 
+// pvPlatzFelder are the form fields of the three places of the PV order (#619).
+var pvPlatzFelder = []string{"pv_platz_1", "pv_platz_2", "pv_platz_3"}
+
+// pvPlatz is the select of one place.
+type pvPlatz struct {
+	Name, Label string
+	Optionen    []pvOption
+}
+
+type pvOption struct {
+	Wert, Label string
+	Gewaehlt    bool
+}
+
+// buildPVPlaetze prefills the three places from the Eingabe to start from,
+// with the default order without one.
+func buildPVPlaetze(vorlage *store.FixkostenEingabeDetails) []pvPlatz {
+	var reihenfolge store.PVReihenfolge
+	if vorlage != nil {
+		reihenfolge = vorlage.PVReihenfolge
+	}
+	gewaehlt := reihenfolge.Plaetze()
+	out := make([]pvPlatz, len(pvPlatzFelder))
+	for i, name := range pvPlatzFelder {
+		out[i] = pvPlatz{Name: name, Label: fmt.Sprintf("%d. Platz", i+1)}
+		for _, v := range store.PVVerbraucherAlle {
+			out[i].Optionen = append(out[i].Optionen, pvOption{Wert: string(v), Label: v.Label(), Gewaehlt: v == gewaehlt[i]})
+		}
+	}
+	return out
+}
+
+// pvWallboxFeld is the form field of the box that gets the PV first inside
+// the Wallboxen (#620).
+const pvWallboxFeld = "pv_wallbox_zuerst"
+
+// buildPVWallboxOptionen prefills the choice from the Eingabe to start from,
+// Wallbox 1 without one.
+func buildPVWallboxOptionen(vorlage *store.FixkostenEingabeDetails) []pvOption {
+	gewaehlt := store.PVWallbox1
+	if vorlage != nil {
+		gewaehlt = vorlage.PVWallboxZuerst
+	}
+	var out []pvOption
+	for _, w := range []store.PVWallbox{store.PVWallbox1, store.PVWallbox2} {
+		out = append(out, pvOption{Wert: string(w), Label: w.Label(), Gewaehlt: w == gewaehlt})
+	}
+	return out
+}
+
+// pvReihenfolgeSpalte is the CSV column of the PV order (#621). The column of
+// the box has the name of the form field, pvWallboxFeld.
+const pvReihenfolgeSpalte = "pv_reihenfolge"
+
+// pvReihenfolgeText lists the order of a month, apartment 1 always first.
+func pvReihenfolgeText(r store.PVReihenfolge) string {
+	namen := pvNamen(r, store.PVVerbraucher.Label)
+	return strings.Join(append([]string{"Wohnung 1"}, namen...), ", ")
+}
+
+// pvNamen names the places of an order with name, the first to get PV first.
+func pvNamen(r store.PVReihenfolge, name func(store.PVVerbraucher) string) []string {
+	var out []string
+	for _, v := range r.Plaetze() {
+		out = append(out, name(v))
+	}
+	return out
+}
+
 // buildFixkostenPreisFelder makes the form group from the Eingabe to prefill
 // from (nil on the very first Eingabe: empty prices, switches off). A price
 // that is not recorded stays empty, so the required field asks for it.
@@ -88,8 +157,10 @@ func preisFormularFehler(p store.Preis, grund error) error {
 	return fmt.Errorf("ungültiger Preis für %s: %w", p.Kurz, grund)
 }
 
-// parseFixkostenPreise reads the four required prices, the Wallbox-Zuordnung
-// and the switches of a submitted form into in. A price is required (0 is allowed). Whether it is
+// parseFixkostenPreise reads the four required prices, the Wallbox-Zuordnung,
+// the PV order with the box that goes first
+// and the switches of a submitted form into in. A price is required (0 is
+// allowed). Whether it is
 // finite and not negative is checked by FixkostenInput.Validate.
 func parseFixkostenPreise(formValue func(string) string, in *store.FixkostenInput) error {
 	for _, p := range store.Preise {
@@ -106,6 +177,18 @@ func parseFixkostenPreise(formValue func(string) string, in *store.FixkostenInpu
 	in.WallboxZuordnung = store.WallboxZuordnung(formValue(wallboxZuordnungFeld))
 	if !in.WallboxZuordnung.Gueltig() {
 		return errors.New("ungültige Wallbox-Zuordnung")
+	}
+	var plaetze []store.PVVerbraucher
+	for _, name := range pvPlatzFelder {
+		plaetze = append(plaetze, store.PVVerbraucher(formValue(name)))
+	}
+	in.PVReihenfolge = store.NeuePVReihenfolge(plaetze...)
+	if !in.PVReihenfolge.Gueltig() {
+		return errors.New("ungültige PV-Reihenfolge: jeder Verbraucher muss genau einmal vorkommen")
+	}
+	in.PVWallboxZuerst = store.PVWallbox(formValue(pvWallboxFeld))
+	if !in.PVWallboxZuerst.Gueltig() {
+		return errors.New("ungültige Wahl bei \"In den Wallboxen zuerst\"")
 	}
 	// An unchecked checkbox sends no field: absent means off.
 	for _, s := range store.Switches {
@@ -147,8 +230,9 @@ func buildFixkostenDetailPreise(f *store.FixkostenEingabeDetails, sichtbar func(
 	return preise, haekchen
 }
 
-// fixkostenCsvPreisSpalten are the six columns after the Miete: the four prices,
-// the Wallbox-Zuordnung and the switches. An import may
+// fixkostenCsvPreisSpalten are the eight columns after the Miete: the four
+// prices, the Wallbox-Zuordnung, the PV order with the box that goes first and
+// the switches. An import may
 // lack them, the export always writes them.
 var fixkostenCsvPreisSpalten = buildFixkostenCsvPreisSpalten()
 
@@ -157,7 +241,7 @@ func buildFixkostenCsvPreisSpalten() []string {
 	for _, p := range store.Preise {
 		cols = append(cols, p.Spalte)
 	}
-	cols = append(cols, wallboxZuordnungFeld)
+	cols = append(cols, wallboxZuordnungFeld, pvReihenfolgeSpalte, pvWallboxFeld)
 	for _, s := range store.Switches {
 		cols = append(cols, s.CSVColumn)
 	}
@@ -173,21 +257,21 @@ func formatPreisCSV(v *float64) string {
 	return strings.ReplaceAll(strconv.FormatFloat(math.Round(*v*1e4)/1e4, 'f', -1, 64), ".", ",")
 }
 
-// formatFixkostenPreisCSVZellen returns the six cells of formatFixkostenCSVRow.
+// formatFixkostenPreisCSVZellen returns the eight cells of formatFixkostenCSVRow.
 func formatFixkostenPreisCSVZellen(f *store.FixkostenEingabeDetails) []string {
 	var cells []string
 	for _, p := range store.Preise {
 		cells = append(cells, formatPreisCSV(*p.FixkostenDetail(f)))
 	}
-	cells = append(cells, string(f.WallboxZuordnung))
+	cells = append(cells, string(f.WallboxZuordnung), string(f.PVReihenfolge), string(f.PVWallboxZuerst))
 	for _, s := range store.Switches {
 		cells = append(cells, formatSwitchCSV(*s.FixkostenDetail(f)))
 	}
 	return cells
 }
 
-// parseFixkostenPreisCSV reads the prices, the Wallbox-Zuordnung and the
-// switches of one CSV row into in.
+// parseFixkostenPreisCSV reads the prices, the Wallbox-Zuordnung, the PV order
+// with the box that goes first and the switches of one CSV row into in.
 // cell gives "" for a column the file lacks.
 func parseFixkostenPreisCSV(record []string, colIdx map[string]int, cell func(string) string, line int, in *store.FixkostenInput) error {
 	for _, p := range store.Preise {
@@ -204,6 +288,9 @@ func parseFixkostenPreisCSV(record []string, colIdx map[string]int, cell func(st
 		return err
 	}
 	in.WallboxZuordnung = z
+	// Empty means the default, FixkostenInput.Validate rejects anything invalid.
+	in.PVReihenfolge = store.PVReihenfolge(strings.TrimSpace(cell(pvReihenfolgeSpalte)))
+	in.PVWallboxZuerst = store.PVWallbox(strings.TrimSpace(cell(pvWallboxFeld)))
 	for _, s := range store.Switches {
 		on, err := parseSwitchCSV(record, colIdx, s, line)
 		if err != nil {

@@ -3962,9 +3962,9 @@ Abrechnung 2025 Wohnung 1:
       Von: "2025-01-01"
       Bis: "2025-12-01"
       Schluessel: "70 % Wärmeverbrauch, 30 % Wohnfläche"
-      Gesamt: 1578.64
-      Betrag: 906.61
-      Prozent: 57.43
+      Gesamt: 1539.65
+      Betrag: 886.24
+      Prozent: 57.56
       VerbrauchM3: 0.00
       Geteilt: false
     Wasser:
@@ -3979,7 +3979,7 @@ Abrechnung 2025 Wohnung 1:
       Geteilt: false
     Sonderkosten: nil
     SonderkostenAnlage: [0]
-    Betriebskosten: 2904.47
+    Betriebskosten: 2884.10
     Strom:
       VerbrauchKWh: 2316.60
       Kosten: 481.17
@@ -3991,7 +3991,7 @@ Abrechnung 2025 Wohnung 1:
     Einmalzahlungen: 0.00
     HatEinmalzahlungen: false
     Saldo:
-      wert: -457.17
+      wert: -436.80
     Monatsverlauf:
       Zeilen: [12]
         [0]:
@@ -4045,19 +4045,19 @@ Abrechnung 2025 Wohnung 1:
         [6]:
           Monat: "2025-07-01"
           Fixkosten: 105.17
-          Verbrauch: 94.76
+          Verbrauch: 82.25
           Abschlag: 260.00
           Gutschrift: 0.00
           Einmalzahlung: 0.00
-          Saldo: -295.54
+          Saldo: -283.03
         [7]:
           Monat: "2025-08-01"
           Fixkosten: 105.17
-          Verbrauch: 96.00
+          Verbrauch: 88.14
           Abschlag: 260.00
           Gutschrift: 0.00
           Einmalzahlung: 0.00
-          Saldo: -236.71
+          Saldo: -216.34
         [8]:
           Monat: "2025-09-01"
           Fixkosten: 105.17
@@ -4065,7 +4065,7 @@ Abrechnung 2025 Wohnung 1:
           Abschlag: 260.00
           Gutschrift: 0.00
           Einmalzahlung: 0.00
-          Saldo: -211.42
+          Saldo: -191.05
         [9]:
           Monat: "2025-10-01"
           Fixkosten: 105.17
@@ -4073,7 +4073,7 @@ Abrechnung 2025 Wohnung 1:
           Abschlag: 260.00
           Gutschrift: 0.00
           Einmalzahlung: 0.00
-          Saldo: -238.21
+          Saldo: -217.84
         [10]:
           Monat: "2025-11-01"
           Fixkosten: 105.17
@@ -4081,7 +4081,7 @@ Abrechnung 2025 Wohnung 1:
           Abschlag: 260.00
           Gutschrift: 0.00
           Einmalzahlung: 0.00
-          Saldo: -311.77
+          Saldo: -291.40
         [11]:
           Monat: "2025-12-01"
           Fixkosten: 105.17
@@ -4089,7 +4089,7 @@ Abrechnung 2025 Wohnung 1:
           Abschlag: 260.00
           Gutschrift: 0.00
           Einmalzahlung: 0.00
-          Saldo: -457.17
+          Saldo: -436.80
       Uebertrag:
         Vorhanden: true
         Betrag: -174.35
@@ -4099,11 +4099,11 @@ Abrechnung 2025 Wohnung 1:
         NichtBerechenbar: false
         HatEinmalzahlung: false
       Fixkosten: 1262.04
-      Verbrauch: 2140.78
+      Verbrauch: 2120.41
       Abschlag: 3120.00
       Gutschrift: 0.00
       Einmalzahlung: 0.00
-      Endsaldo: -457.17
+      Endsaldo: -436.80
       HatEinmalzahlung: false
     Zaehlerstaende:
       Spalten: [12]
@@ -4996,13 +4996,13 @@ Abrechnung 2025 Wohnung 1:
         WPStromKWh: 250.00
         WaermeW1MWh: 0.00
         WaermeW2MWh: 0.00
-        Anteil: 23.38
+        Anteil: 10.87
       [7]:
         Monat: "2025-08-01"
         WPStromKWh: 250.00
         WaermeW1MWh: 0.00
         WaermeW2MWh: 0.00
-        Anteil: 27.29
+        Anteil: 19.43
       [8]:
         Monat: "2025-09-01"
         WPStromKWh: 385.00
@@ -5287,9 +5287,9 @@ Abrechnung 2025 Wohnung 2:
       Von: "2025-01-01"
       Bis: "2025-12-01"
       Schluessel: "70 % Wärmeverbrauch, 30 % Wohnfläche"
-      Gesamt: 1578.64
-      Betrag: 672.03
-      Prozent: 42.57
+      Gesamt: 1539.65
+      Betrag: 653.41
+      Prozent: 42.44
       VerbrauchM3: 0.00
       Geteilt: false
     Wasser:
@@ -5304,7 +5304,7 @@ Abrechnung 2025 Wohnung 2:
       Geteilt: false
     Sonderkosten: nil
     SonderkostenAnlage: [0]
-    Betriebskosten: 2148.56
+    Betriebskosten: 2129.94
     Strom:
       VerbrauchKWh: 2110.00
       Kosten: 438.33
@@ -5316,7 +5316,7 @@ Abrechnung 2025 Wohnung 2:
     Einmalzahlungen: 0.00
     HatEinmalzahlungen: false
     Saldo:
-      wert: -564.47
+      wert: -545.85
     Monatsverlauf:
       Zeilen: [12]
         [0]:
@@ -5370,19 +5370,19 @@ Abrechnung 2025 Wohnung 2:
         [6]:
           Monat: "2025-07-01"
           Fixkosten: 89.39
-          Verbrauch: 89.40
+          Verbrauch: 77.97
           Abschlag: 190.00
           Gutschrift: 0.00
           Einmalzahlung: 0.00
-          Saldo: -420.31
+          Saldo: -408.88
         [7]:
           Monat: "2025-08-01"
           Fixkosten: 89.39
-          Verbrauch: 93.17
+          Verbrauch: 85.98
           Abschlag: 190.00
           Gutschrift: 0.00
           Einmalzahlung: 0.00
-          Saldo: -412.87
+          Saldo: -394.25
         [8]:
           Monat: "2025-09-01"
           Fixkosten: 89.39
@@ -5390,7 +5390,7 @@ Abrechnung 2025 Wohnung 2:
           Abschlag: 190.00
           Gutschrift: 0.00
           Einmalzahlung: 0.00
-          Saldo: -415.40
+          Saldo: -396.78
         [9]:
           Monat: "2025-10-01"
           Fixkosten: 89.39
@@ -5398,7 +5398,7 @@ Abrechnung 2025 Wohnung 2:
           Abschlag: 190.00
           Gutschrift: 0.00
           Einmalzahlung: 0.00
-          Saldo: -435.25
+          Saldo: -416.63
         [10]:
           Monat: "2025-11-01"
           Fixkosten: 89.39
@@ -5406,7 +5406,7 @@ Abrechnung 2025 Wohnung 2:
           Abschlag: 190.00
           Gutschrift: 0.00
           Einmalzahlung: 0.00
-          Saldo: -476.79
+          Saldo: -458.17
         [11]:
           Monat: "2025-12-01"
           Fixkosten: 89.39
@@ -5414,7 +5414,7 @@ Abrechnung 2025 Wohnung 2:
           Abschlag: 190.00
           Gutschrift: 0.00
           Einmalzahlung: 0.00
-          Saldo: -564.47
+          Saldo: -545.85
       Uebertrag:
         Vorhanden: true
         Betrag: -246.13
@@ -5424,11 +5424,11 @@ Abrechnung 2025 Wohnung 2:
         NichtBerechenbar: false
         HatEinmalzahlung: false
       Fixkosten: 1072.68
-      Verbrauch: 1525.66
+      Verbrauch: 1507.04
       Abschlag: 2280.00
       Gutschrift: 0.00
       Einmalzahlung: 0.00
-      Endsaldo: -564.47
+      Endsaldo: -545.85
       HatEinmalzahlung: false
     Zaehlerstaende:
       Spalten: [12]
@@ -6321,13 +6321,13 @@ Abrechnung 2025 Wohnung 2:
         WPStromKWh: 250.00
         WaermeW1MWh: 0.00
         WaermeW2MWh: 0.00
-        Anteil: 21.37
+        Anteil: 9.94
       [7]:
         Monat: "2025-08-01"
         WPStromKWh: 250.00
         WaermeW1MWh: 0.00
         WaermeW2MWh: 0.00
-        Anteil: 24.95
+        Anteil: 17.76
       [8]:
         Monat: "2025-09-01"
         WPStromKWh: 385.00
@@ -6549,6 +6549,7 @@ Dashboard:
           W2AnteilKWh: 173.75
           WPAnteilKWh: 565.00
           WallboxAnteilKWh: 122.00
+          PVReihenfolge: "waermepumpe|wohnung2|wallboxen"
           W1RestKWh: 261.00
           W2VerbrauchKWh: 173.75
           PVAnteilW2KWh: 0.00
@@ -6613,6 +6614,7 @@ Dashboard:
           W2AnteilKWh: 168.75
           WPAnteilKWh: 385.00
           WallboxAnteilKWh: 118.00
+          PVReihenfolge: "waermepumpe|wohnung2|wallboxen"
           W1RestKWh: 93.00
           W2VerbrauchKWh: 168.75
           PVAnteilW2KWh: 0.00
@@ -6675,27 +6677,28 @@ Dashboard:
         Strom:
           NetzbezugGesamtKWh: 458.00
           W2AnteilKWh: 165.00
-          WPAnteilKWh: 250.00
-          WallboxAnteilKWh: 43.00
+          WPAnteilKWh: 178.00
+          WallboxAnteilKWh: 115.00
+          PVReihenfolge: "waermepumpe|wohnung2|wallboxen"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 165.00
           PVAnteilW2KWh: 0.00
-          PVAnteilWPKWh: 0.00
-          PVAnteilWallboxKWh: 72.00
+          PVAnteilWPKWh: 72.00
+          PVAnteilWallboxKWh: 0.00
           KostenW2: 36.04
           KostenW1: 0.00
-          KostenWPGesamtUnrounded: 54.61
-          KostenWallbox: 9.39
+          KostenWPGesamtUnrounded: 38.88
+          KostenWallbox: 25.12
           WallboxVerteilt: true
-          KostenWallboxW1: 0.00
-          KostenWallboxW2: 9.39
-          WallboxW1KWh: 0.00
-          WallboxW2KWh: 43.00
+          KostenWallboxW1: 15.07
+          KostenWallboxW2: 10.05
+          WallboxW1KWh: 69.00
+          WallboxW2KWh: 46.00
           WallboxZuordnung: "je_wohnung"
           WallboxW2Gemessen: true
-          Wallbox2KWh: 43.00
-          Wallbox2Kosten: 9.39
-          Wallbox1PVKWh: 69.00
+          Wallbox2KWh: 46.00
+          Wallbox2Kosten: 10.05
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: true
           WallboxEinzelSumme: 115.00
           WallboxEinzelAuffaellig: false
@@ -6713,7 +6716,7 @@ Dashboard:
           KostenAbwasserW1: 53.90
           KostenAbwasserW2: 26.46
         Heizung:
-          TotalHeizungskostenUnrounded: 54.61
+          TotalHeizungskostenUnrounded: 38.88
           WaermeW1MWh: 0.00
           WaermeW2MWh: 0.00
           QMW1: 116.23
@@ -6722,10 +6725,10 @@ Dashboard:
           RatioWaermeW2: 0.50
           RatioFlaecheW1: 0.57
           RatioFlaecheW2: 0.43
-          KostenHeizungW1: 28.53
-          KostenHeizungW2: 26.08
-          WPAnteilW1KWh: 130.61
-          WPAnteilW2KWh: 119.39
+          KostenHeizungW1: 20.31
+          KostenHeizungW2: 18.57
+          WPAnteilW1KWh: 92.99
+          WPAnteilW2KWh: 85.01
           WPVerbrauchW1KWh: 130.61
           WPVerbrauchW2KWh: 119.39
         Einspeisung:
@@ -6739,27 +6742,28 @@ Dashboard:
         Strom:
           NetzbezugGesamtKWh: 380.00
           W2AnteilKWh: 165.00
-          WPAnteilKWh: 215.00
-          WallboxAnteilKWh: 0.00
+          WPAnteilKWh: 100.00
+          WallboxAnteilKWh: 115.00
+          PVReihenfolge: "waermepumpe|wohnung2|wallboxen"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 165.00
           PVAnteilW2KWh: 0.00
-          PVAnteilWPKWh: 35.00
-          PVAnteilWallboxKWh: 115.00
+          PVAnteilWPKWh: 150.00
+          PVAnteilWallboxKWh: 0.00
           KostenW2: 35.91
           KostenW1: 0.00
-          KostenWPGesamtUnrounded: 46.79
-          KostenWallbox: 0.00
+          KostenWPGesamtUnrounded: 21.76
+          KostenWallbox: 25.03
           WallboxVerteilt: true
-          KostenWallboxW1: 0.00
-          KostenWallboxW2: 0.00
-          WallboxW1KWh: 0.00
-          WallboxW2KWh: 0.00
+          KostenWallboxW1: 15.02
+          KostenWallboxW2: 10.01
+          WallboxW1KWh: 69.00
+          WallboxW2KWh: 46.00
           WallboxZuordnung: "je_wohnung"
           WallboxW2Gemessen: true
-          Wallbox2KWh: 0.00
-          Wallbox2Kosten: 0.00
-          Wallbox1PVKWh: 69.00
+          Wallbox2KWh: 46.00
+          Wallbox2Kosten: 10.01
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: true
           WallboxEinzelSumme: 115.00
           WallboxEinzelAuffaellig: false
@@ -6777,7 +6781,7 @@ Dashboard:
           KostenAbwasserW1: 56.00
           KostenAbwasserW2: 26.43
         Heizung:
-          TotalHeizungskostenUnrounded: 46.79
+          TotalHeizungskostenUnrounded: 21.76
           WaermeW1MWh: 0.00
           WaermeW2MWh: 0.00
           QMW1: 116.23
@@ -6786,10 +6790,10 @@ Dashboard:
           RatioWaermeW2: 0.50
           RatioFlaecheW1: 0.57
           RatioFlaecheW2: 0.43
-          KostenHeizungW1: 24.44
-          KostenHeizungW2: 22.35
-          WPAnteilW1KWh: 112.32
-          WPAnteilW2KWh: 102.68
+          KostenHeizungW1: 11.37
+          KostenHeizungW2: 10.39
+          WPAnteilW1KWh: 52.24
+          WPAnteilW2KWh: 47.76
           WPVerbrauchW1KWh: 130.61
           WPVerbrauchW2KWh: 119.39
         Einspeisung:
@@ -6803,27 +6807,28 @@ Dashboard:
         Strom:
           NetzbezugGesamtKWh: 380.00
           W2AnteilKWh: 165.00
-          WPAnteilKWh: 215.00
-          WallboxAnteilKWh: 0.00
+          WPAnteilKWh: 100.00
+          WallboxAnteilKWh: 115.00
+          PVReihenfolge: "waermepumpe|wohnung2|wallboxen"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 165.00
           PVAnteilW2KWh: 0.00
-          PVAnteilWPKWh: 35.00
-          PVAnteilWallboxKWh: 115.00
+          PVAnteilWPKWh: 150.00
+          PVAnteilWallboxKWh: 0.00
           KostenW2: 35.78
           KostenW1: 0.00
-          KostenWPGesamtUnrounded: 46.62
-          KostenWallbox: 0.00
+          KostenWPGesamtUnrounded: 21.68
+          KostenWallbox: 24.94
           WallboxVerteilt: true
-          KostenWallboxW1: 0.00
-          KostenWallboxW2: 0.00
-          WallboxW1KWh: 0.00
-          WallboxW2KWh: 0.00
+          KostenWallboxW1: 14.97
+          KostenWallboxW2: 9.97
+          WallboxW1KWh: 69.00
+          WallboxW2KWh: 46.00
           WallboxZuordnung: "je_wohnung"
           WallboxW2Gemessen: true
-          Wallbox2KWh: 0.00
-          Wallbox2Kosten: 0.00
-          Wallbox1PVKWh: 69.00
+          Wallbox2KWh: 46.00
+          Wallbox2Kosten: 9.97
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: true
           WallboxEinzelSumme: 115.00
           WallboxEinzelAuffaellig: false
@@ -6841,7 +6846,7 @@ Dashboard:
           KostenAbwasserW1: 55.92
           KostenAbwasserW2: 26.39
         Heizung:
-          TotalHeizungskostenUnrounded: 46.62
+          TotalHeizungskostenUnrounded: 21.68
           WaermeW1MWh: 0.00
           WaermeW2MWh: 0.00
           QMW1: 116.23
@@ -6850,10 +6855,10 @@ Dashboard:
           RatioWaermeW2: 0.50
           RatioFlaecheW1: 0.57
           RatioFlaecheW2: 0.43
-          KostenHeizungW1: 24.36
-          KostenHeizungW2: 22.27
-          WPAnteilW1KWh: 112.32
-          WPAnteilW2KWh: 102.68
+          KostenHeizungW1: 11.33
+          KostenHeizungW2: 10.36
+          WPAnteilW1KWh: 52.24
+          WPAnteilW2KWh: 47.76
           WPVerbrauchW1KWh: 130.61
           WPVerbrauchW2KWh: 119.39
         Einspeisung:
@@ -6867,27 +6872,28 @@ Dashboard:
         Strom:
           NetzbezugGesamtKWh: 608.75
           W2AnteilKWh: 168.75
-          WPAnteilKWh: 385.00
-          WallboxAnteilKWh: 55.00
+          WPAnteilKWh: 322.00
+          WallboxAnteilKWh: 118.00
+          PVReihenfolge: "waermepumpe|wohnung2|wallboxen"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 168.75
           PVAnteilW2KWh: 0.00
-          PVAnteilWPKWh: 0.00
-          PVAnteilWallboxKWh: 63.00
+          PVAnteilWPKWh: 63.00
+          PVAnteilWallboxKWh: 0.00
           KostenW2: 36.46
           KostenW1: 0.00
-          KostenWPGesamtUnrounded: 83.18
-          KostenWallbox: 11.88
+          KostenWPGesamtUnrounded: 69.57
+          KostenWallbox: 25.49
           WallboxVerteilt: true
-          KostenWallboxW1: 1.68
+          KostenWallboxW1: 15.29
           KostenWallboxW2: 10.20
-          WallboxW1KWh: 7.80
+          WallboxW1KWh: 70.80
           WallboxW2KWh: 47.20
           WallboxZuordnung: "je_wohnung"
           WallboxW2Gemessen: true
           Wallbox2KWh: 47.20
           Wallbox2Kosten: 10.20
-          Wallbox1PVKWh: 63.00
+          Wallbox1PVKWh: 0.00
           WallboxEinzelPruefbar: true
           WallboxEinzelSumme: 118.00
           WallboxEinzelAuffaellig: false
@@ -6905,7 +6911,7 @@ Dashboard:
           KostenAbwasserW1: 53.66
           KostenAbwasserW2: 26.35
         Heizung:
-          TotalHeizungskostenUnrounded: 83.18
+          TotalHeizungskostenUnrounded: 69.57
           WaermeW1MWh: 0.19
           WaermeW2MWh: 0.13
           QMW1: 116.23
@@ -6914,10 +6920,10 @@ Dashboard:
           RatioWaermeW2: 0.42
           RatioFlaecheW1: 0.57
           RatioFlaecheW2: 0.43
-          KostenHeizungW1: 48.19
-          KostenHeizungW2: 34.99
-          WPAnteilW1KWh: 223.07
-          WPAnteilW2KWh: 161.93
+          KostenHeizungW1: 40.31
+          KostenHeizungW2: 29.26
+          WPAnteilW1KWh: 186.57
+          WPAnteilW2KWh: 135.43
           WPVerbrauchW1KWh: 223.07
           WPVerbrauchW2KWh: 161.93
         Einspeisung:
@@ -6933,6 +6939,7 @@ Dashboard:
           W2AnteilKWh: 173.75
           WPAnteilKWh: 565.00
           WallboxAnteilKWh: 122.00
+          PVReihenfolge: "waermepumpe|wohnung2|wallboxen"
           W1RestKWh: 105.00
           W2VerbrauchKWh: 173.75
           PVAnteilW2KWh: 0.00
@@ -6997,6 +7004,7 @@ Dashboard:
           W2AnteilKWh: 180.00
           WPAnteilKWh: 790.00
           WallboxAnteilKWh: 127.00
+          PVReihenfolge: "waermepumpe|wohnung2|wallboxen"
           W1RestKWh: 276.00
           W2VerbrauchKWh: 180.00
           PVAnteilW2KWh: 0.00
@@ -7061,6 +7069,7 @@ Dashboard:
           W2AnteilKWh: 190.00
           WPAnteilKWh: 1150.00
           WallboxAnteilKWh: 135.00
+          PVReihenfolge: "waermepumpe|wohnung2|wallboxen"
           W1RestKWh: 388.40
           W2VerbrauchKWh: 190.00
           PVAnteilW2KWh: 0.00
@@ -7125,6 +7134,7 @@ Dashboard:
           W2AnteilKWh: 190.00
           WPAnteilKWh: 1150.00
           WallboxAnteilKWh: 135.00
+          PVReihenfolge: "waermepumpe|wohnung2|wallboxen"
           W1RestKWh: 414.40
           W2VerbrauchKWh: 190.00
           PVAnteilW2KWh: 0.00
@@ -7189,6 +7199,7 @@ Dashboard:
           W2AnteilKWh: 190.00
           WPAnteilKWh: 1150.00
           WallboxAnteilKWh: 135.00
+          PVReihenfolge: "waermepumpe|wohnung2|wallboxen"
           W1RestKWh: 414.40
           W2VerbrauchKWh: 190.00
           PVAnteilW2KWh: 0.00
@@ -7253,6 +7264,7 @@ Dashboard:
           W2AnteilKWh: 180.00
           WPAnteilKWh: 790.00
           WallboxAnteilKWh: 127.00
+          PVReihenfolge: "waermepumpe|wohnung2|wallboxen"
           W1RestKWh: 364.40
           W2VerbrauchKWh: 180.00
           PVAnteilW2KWh: 0.00
@@ -7317,6 +7329,7 @@ Dashboard:
           W2AnteilKWh: 173.75
           WPAnteilKWh: 565.00
           WallboxAnteilKWh: 122.00
+          PVReihenfolge: "waermepumpe|wohnung2|wallboxen"
           W1RestKWh: 261.00
           W2VerbrauchKWh: 173.75
           PVAnteilW2KWh: 0.00
@@ -7381,6 +7394,7 @@ Dashboard:
           W2AnteilKWh: 168.75
           WPAnteilKWh: 385.00
           WallboxAnteilKWh: 118.00
+          PVReihenfolge: "waermepumpe|wohnung2|wallboxen"
           W1RestKWh: 93.00
           W2VerbrauchKWh: 168.75
           PVAnteilW2KWh: 0.00
@@ -7443,17 +7457,18 @@ Dashboard:
         Strom:
           NetzbezugGesamtKWh: 458.00
           W2AnteilKWh: 165.00
-          WPAnteilKWh: 250.00
-          WallboxAnteilKWh: 43.00
+          WPAnteilKWh: 178.00
+          WallboxAnteilKWh: 115.00
+          PVReihenfolge: "waermepumpe|wohnung2|wallboxen"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 165.00
           PVAnteilW2KWh: 0.00
-          PVAnteilWPKWh: 0.00
-          PVAnteilWallboxKWh: 72.00
+          PVAnteilWPKWh: 72.00
+          PVAnteilWallboxKWh: 0.00
           KostenW2: 34.48
           KostenW1: 0.00
-          KostenWPGesamtUnrounded: 52.24
-          KostenWallbox: 8.98
+          KostenWPGesamtUnrounded: 37.19
+          KostenWallbox: 24.03
           WallboxVerteilt: false
           KostenWallboxW1: 0.00
           KostenWallboxW2: 0.00
@@ -7481,7 +7496,7 @@ Dashboard:
           KostenAbwasserW1: 52.95
           KostenAbwasserW2: 26.00
         Heizung:
-          TotalHeizungskostenUnrounded: 52.24
+          TotalHeizungskostenUnrounded: 37.19
           WaermeW1MWh: 0.00
           WaermeW2MWh: 0.00
           QMW1: 116.23
@@ -7490,10 +7505,10 @@ Dashboard:
           RatioWaermeW2: 0.50
           RatioFlaecheW1: 0.57
           RatioFlaecheW2: 0.43
-          KostenHeizungW1: 27.29
-          KostenHeizungW2: 24.95
-          WPAnteilW1KWh: 130.61
-          WPAnteilW2KWh: 119.39
+          KostenHeizungW1: 19.43
+          KostenHeizungW2: 17.76
+          WPAnteilW1KWh: 92.99
+          WPAnteilW2KWh: 85.01
           WPVerbrauchW1KWh: 130.61
           WPVerbrauchW2KWh: 119.39
         Einspeisung:
@@ -7507,17 +7522,18 @@ Dashboard:
         Strom:
           NetzbezugGesamtKWh: 380.00
           W2AnteilKWh: 165.00
-          WPAnteilKWh: 215.00
-          WallboxAnteilKWh: 0.00
+          WPAnteilKWh: 100.00
+          WallboxAnteilKWh: 115.00
+          PVReihenfolge: "waermepumpe|wohnung2|wallboxen"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 165.00
           PVAnteilW2KWh: 0.00
-          PVAnteilWPKWh: 35.00
-          PVAnteilWallboxKWh: 115.00
+          PVAnteilWPKWh: 150.00
+          PVAnteilWallboxKWh: 0.00
           KostenW2: 34.35
           KostenW1: 0.00
-          KostenWPGesamtUnrounded: 44.75
-          KostenWallbox: 0.00
+          KostenWPGesamtUnrounded: 20.82
+          KostenWallbox: 23.94
           WallboxVerteilt: false
           KostenWallboxW1: 0.00
           KostenWallboxW2: 0.00
@@ -7545,7 +7561,7 @@ Dashboard:
           KostenAbwasserW1: 55.02
           KostenAbwasserW2: 25.96
         Heizung:
-          TotalHeizungskostenUnrounded: 44.75
+          TotalHeizungskostenUnrounded: 20.82
           WaermeW1MWh: 0.00
           WaermeW2MWh: 0.00
           QMW1: 116.23
@@ -7554,10 +7570,10 @@ Dashboard:
           RatioWaermeW2: 0.50
           RatioFlaecheW1: 0.57
           RatioFlaecheW2: 0.43
-          KostenHeizungW1: 23.38
-          KostenHeizungW2: 21.37
-          WPAnteilW1KWh: 112.32
-          WPAnteilW2KWh: 102.68
+          KostenHeizungW1: 10.87
+          KostenHeizungW2: 9.94
+          WPAnteilW1KWh: 52.24
+          WPAnteilW2KWh: 47.76
           WPVerbrauchW1KWh: 130.61
           WPVerbrauchW2KWh: 119.39
         Einspeisung:
@@ -7573,6 +7589,7 @@ Dashboard:
           W2AnteilKWh: 165.00
           WPAnteilKWh: 215.00
           WallboxAnteilKWh: 0.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 165.00
           PVAnteilW2KWh: 0.00
@@ -7637,6 +7654,7 @@ Dashboard:
           W2AnteilKWh: 168.75
           WPAnteilKWh: 385.00
           WallboxAnteilKWh: 55.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 168.75
           PVAnteilW2KWh: 0.00
@@ -7701,6 +7719,7 @@ Dashboard:
           W2AnteilKWh: 173.75
           WPAnteilKWh: 565.00
           WallboxAnteilKWh: 122.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 105.00
           W2VerbrauchKWh: 173.75
           PVAnteilW2KWh: 0.00
@@ -7765,6 +7784,7 @@ Dashboard:
           W2AnteilKWh: 180.00
           WPAnteilKWh: 790.00
           WallboxAnteilKWh: 127.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 276.00
           W2VerbrauchKWh: 180.00
           PVAnteilW2KWh: 0.00
@@ -7829,6 +7849,7 @@ Dashboard:
           W2AnteilKWh: 190.00
           WPAnteilKWh: 1150.00
           WallboxAnteilKWh: 135.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 388.40
           W2VerbrauchKWh: 190.00
           PVAnteilW2KWh: 0.00
@@ -7893,6 +7914,7 @@ Dashboard:
           W2AnteilKWh: 190.00
           WPAnteilKWh: 1150.00
           WallboxAnteilKWh: 135.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 414.40
           W2VerbrauchKWh: 190.00
           PVAnteilW2KWh: 0.00
@@ -7957,6 +7979,7 @@ Dashboard:
           W2AnteilKWh: 190.00
           WPAnteilKWh: 1150.00
           WallboxAnteilKWh: 135.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 414.40
           W2VerbrauchKWh: 190.00
           PVAnteilW2KWh: 0.00
@@ -8021,6 +8044,7 @@ Dashboard:
           W2AnteilKWh: 180.00
           WPAnteilKWh: 790.00
           WallboxAnteilKWh: 127.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 364.40
           W2VerbrauchKWh: 180.00
           PVAnteilW2KWh: 0.00
@@ -8085,6 +8109,7 @@ Dashboard:
           W2AnteilKWh: 173.75
           WPAnteilKWh: 565.00
           WallboxAnteilKWh: 122.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 261.00
           W2VerbrauchKWh: 173.75
           PVAnteilW2KWh: 0.00
@@ -8149,6 +8174,7 @@ Dashboard:
           W2AnteilKWh: 168.75
           WPAnteilKWh: 385.00
           WallboxAnteilKWh: 118.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 93.00
           W2VerbrauchKWh: 168.75
           PVAnteilW2KWh: 0.00
@@ -8213,6 +8239,7 @@ Dashboard:
           W2AnteilKWh: 165.00
           WPAnteilKWh: 250.00
           WallboxAnteilKWh: 43.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 165.00
           PVAnteilW2KWh: 0.00
@@ -8277,6 +8304,7 @@ Dashboard:
           W2AnteilKWh: 165.00
           WPAnteilKWh: 215.00
           WallboxAnteilKWh: 0.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 165.00
           PVAnteilW2KWh: 0.00
@@ -8341,6 +8369,7 @@ Dashboard:
           W2AnteilKWh: 165.00
           WPAnteilKWh: 215.00
           WallboxAnteilKWh: 0.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 165.00
           PVAnteilW2KWh: 0.00
@@ -8405,6 +8434,7 @@ Dashboard:
           W2AnteilKWh: 168.75
           WPAnteilKWh: 385.00
           WallboxAnteilKWh: 55.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 168.75
           PVAnteilW2KWh: 0.00
@@ -8469,6 +8499,7 @@ Dashboard:
           W2AnteilKWh: 173.75
           WPAnteilKWh: 565.00
           WallboxAnteilKWh: 122.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 105.00
           W2VerbrauchKWh: 173.75
           PVAnteilW2KWh: 0.00
@@ -8533,6 +8564,7 @@ Dashboard:
           W2AnteilKWh: 180.00
           WPAnteilKWh: 790.00
           WallboxAnteilKWh: 127.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 276.00
           W2VerbrauchKWh: 180.00
           PVAnteilW2KWh: 0.00
@@ -8597,6 +8629,7 @@ Dashboard:
           W2AnteilKWh: 190.00
           WPAnteilKWh: 1150.00
           WallboxAnteilKWh: 135.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 388.40
           W2VerbrauchKWh: 190.00
           PVAnteilW2KWh: 0.00
@@ -8661,6 +8694,7 @@ Dashboard:
           W2AnteilKWh: 190.00
           WPAnteilKWh: 1150.00
           WallboxAnteilKWh: 135.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 414.40
           W2VerbrauchKWh: 190.00
           PVAnteilW2KWh: 0.00
@@ -8725,6 +8759,7 @@ Dashboard:
           W2AnteilKWh: 190.00
           WPAnteilKWh: 1150.00
           WallboxAnteilKWh: 135.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 414.40
           W2VerbrauchKWh: 190.00
           PVAnteilW2KWh: 0.00
@@ -8789,6 +8824,7 @@ Dashboard:
           W2AnteilKWh: 180.00
           WPAnteilKWh: 790.00
           WallboxAnteilKWh: 127.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 364.40
           W2VerbrauchKWh: 180.00
           PVAnteilW2KWh: 0.00
@@ -8853,6 +8889,7 @@ Dashboard:
           W2AnteilKWh: 173.75
           WPAnteilKWh: 565.00
           WallboxAnteilKWh: 122.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 261.00
           W2VerbrauchKWh: 173.75
           PVAnteilW2KWh: 0.00
@@ -8917,6 +8954,7 @@ Dashboard:
           W2AnteilKWh: 168.75
           WPAnteilKWh: 385.00
           WallboxAnteilKWh: 118.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 93.00
           W2VerbrauchKWh: 168.75
           PVAnteilW2KWh: 0.00

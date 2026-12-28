@@ -236,3 +236,28 @@ func TestWallboxWarnung_NichtImAusdruck(t *testing.T) {
 		}
 	}
 }
+
+// Once a month of the Zeitraum has the value of Wallbox 2, the months without
+// it are named with every Zuordnung: the order within the Wallboxen has no
+// effect there.
+func TestAbrechnung_WarnungWallbox2TeilweiseErfasst(t *testing.T) {
+	w2 := 15.0
+	db := openTestDB(t)
+	abrechnungStammdaten(t, db, false)
+	wallboxAblesungen(t, db, &w2, &w2, false)
+	dezember := seedPeriodInputAt("2026-12-01")
+	dezember.Readings["strom_gesamt"] = 200
+	dezember.Readings["strom_wohnung2"] = 60
+	dezember.Readings["strom_waermepumpe"] = 100
+	dezember.Readings["strom_wallbox"] = 80
+	if _, err := createPeriod(db, dezember); err != nil {
+		t.Fatal(err)
+	}
+	// Each Ablesung of the test helpers comes with its Fixkosteneingabe.
+	setzeZuordnung(t, db, "2026-11-01", store.WallboxGetrennt)
+	setzeZuordnung(t, db, "2026-12-01", store.WallboxGetrennt)
+	mustContain(t, abrechnungsSeite(t, db, "?jahr=2026&wohnung=2"),
+		">Zählerwert Wallbox 2 fehlt: Dezember. Die Wallbox-Reihenfolge wirkt in diesen Monaten nicht.<")
+	// November alone has its value.
+	mustNotContain(t, abrechnungsSeite(t, db, "?jahr=2026&wohnung=2&teil=1&von=11&bis=11"), "Wallbox 2 fehlt")
+}

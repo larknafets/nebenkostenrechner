@@ -205,6 +205,11 @@ type FixkostenInput struct {
 	// WallboxZuordnung says who pays the Wallboxen in the month (#611). A
 	// write always overwrites it, empty means WallboxJeWohnung.
 	WallboxZuordnung WallboxZuordnung
+	// PVReihenfolge and PVWallboxZuerst say who gets the PV first in the month
+	// (#619). A write always overwrites them, empty means
+	// PVReihenfolgeStandard and PVWallbox1.
+	PVReihenfolge   PVReihenfolge
+	PVWallboxZuerst PVWallbox
 	// PVGutschriftW1 ("PV-Gutschrift Wohnung 1") is the switch of the month,
 	// see Switches. A write always overwrites it, false is a real answer.
 	PVGutschriftW1 bool
@@ -245,6 +250,12 @@ func (in FixkostenInput) Validate() error {
 	}
 	if z := in.WallboxZuordnung.oderVorgabe(); !z.Gueltig() {
 		return &EingabeFehler{Feld: FeldWallboxZuordnung, Wert: string(z)}
+	}
+	if r := in.PVReihenfolge.OderVorgabe(); !r.Gueltig() {
+		return &EingabeFehler{Feld: FeldPVReihenfolge, Wert: string(r)}
+	}
+	if w := in.PVWallboxZuerst.OderVorgabe(); !w.Gueltig() {
+		return &EingabeFehler{Feld: FeldPVWallboxZuerst, Wert: string(w)}
 	}
 	for _, p := range Preise {
 		wert := *p.FixkostenInput(&in)
@@ -519,6 +530,8 @@ type FixkostenEingabeDetails struct {
 	AbwasserPreis     *float64
 	EinspeisungPreis  *float64
 	WallboxZuordnung  WallboxZuordnung
+	PVReihenfolge     PVReihenfolge
+	PVWallboxZuerst   PVWallbox
 	PVGutschriftW1    bool
 }
 

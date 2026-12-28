@@ -2,24 +2,28 @@ package calc
 
 import (
 	"math"
+	"slices"
 
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
 // StromErgebnis is the PV grid-draw allocation result for one period. See
-// https://github.com/larknafets/nebenkostenrechner/issues/2 for the
-// formula: grid draw is allocated to apartment 2 first (capped at its own
-// consumption), then the heat pump against the remainder, then the wallboxes
-// against whatever remains after that (Ticket #67 follow-up). Whatever's left
-// after that is apartment 1's household electricity (W1RestKWh, #279).
+// https://github.com/larknafets/nebenkostenrechner/issues/2 for the formula:
+// the grid draw is allocated in the reverse PV order of the month (#619), so
+// whoever gets the PV last is served first, each consumer capped at its own
+// consumption. Whatever's left is apartment 1's household electricity
+// (W1RestKWh, #279).
 type StromErgebnis struct {
 	NetzbezugGesamtKWh float64
 	W2AnteilKWh        float64
 	WPAnteilKWh        float64
 	WallboxAnteilKWh   float64
 
-	// W1RestKWh is what remains of the grid draw after apartment 2, the heat
-	// pump and the Wallboxen: apartment 1's household electricity (#279),
+	// PVReihenfolge is the order of the month, the first gets the PV first.
+	PVReihenfolge store.PVReihenfolge
+
+	// W1RestKWh is what remains of the grid draw after all consumers of the PV
+	// order are served: apartment 1's household electricity (#279),
 	// never negative. Apartment 1's share of the Wallbox stays in the Wallbox
 	// position, so nothing is counted twice. There is no submeter for
 	// apartment 1, hence no PV share for it.
@@ -82,8 +86,8 @@ type StromErgebnis struct {
 	Wallbox2KWh       float64
 	Wallbox2Kosten    float64
 	// Wallbox1PVKWh is charger 1's share of PVAnteilWallboxKWh, only with
-	// WallboxW2Gemessen: all of it, less what charger 2's meter shows above
-	// the grid-draw share.
+	// WallboxW2Gemessen. It depends on the box that gets the PV first (#620):
+	// what its consumption exceeds its share of the grid draw.
 	Wallbox1PVKWh float64
 
 	// WallboxEinzelPruefbar is true when both Einzelzähler have a
@@ -108,6 +112,11 @@ type stromEingabe struct {
 	EinzelVerbrauch map[string]float64
 	// WallboxZuordnung is the choice of the month (#611).
 	WallboxZuordnung store.WallboxZuordnung
+	// PVReihenfolge is the order of the month (#619), empty the default.
+	PVReihenfolge store.PVReihenfolge
+	// PVWallboxZuerst is the box of the Wallboxen that gets the PV first
+	// (#620), empty Wallbox 1.
+	PVWallboxZuerst store.PVWallbox
 }
 
 // Plausibility thresholds for the Wallbox Einzelzähler (#225).
@@ -126,20 +135,38 @@ func (e *StromErgebnis) Wallbox2Fehlt() bool {
 // StromZuteilung is the kWh allocation alone, without price and switches: a
 // pure meter value, so the Ablesung view can show the cascade while the
 // Fixkosten are still missing. verbrauch holds the consumption per meter key,
-// as store.Verbrauch gives it.
-func StromZuteilung(verbrauch map[string]float64) *StromErgebnis {
-	return berechneStrom(stromEingabe{Verbrauch: verbrauch})
+// as store.Verbrauch gives it, an empty reihenfolge is the default.
+func StromZuteilung(verbrauch map[string]float64, reihenfolge store.PVReihenfolge) *StromErgebnis {
+	return berechneStrom(stromEingabe{Verbrauch: verbrauch, PVReihenfolge: reihenfolge})
 }
 
-// RestNachWohnung2 is the grid draw left after apartment 2.
-func (e *StromErgebnis) RestNachWohnung2() float64 {
-	return e.NetzbezugGesamtKWh - e.W2AnteilKWh
+// StromStufe is one consumer's step of the grid-draw allocation.
+type StromStufe struct {
+	Verbraucher store.PVVerbraucher
+	// VerbrauchKWh is the raw submeter consumption: AnteilKWh from the grid
+	// draw plus PVKWh that PV covered.
+	VerbrauchKWh, AnteilKWh, PVKWh float64
+	// UebrigKWh is the grid draw left after this step.
+	UebrigKWh float64
 }
 
-// RestNachWaermepumpe is the grid draw left after apartment 2 and the heat
-// pump. What the Wallboxen take from it is W1RestKWh's remainder.
-func (e *StromErgebnis) RestNachWaermepumpe() float64 {
-	return e.RestNachWohnung2() - e.WPAnteilKWh
+// Stufen are the steps in the order the grid draw is allocated, the reverse of
+// the PV order. What is left after the last one is W1RestKWh.
+func (e *StromErgebnis) Stufen() []StromStufe {
+	je := map[store.PVVerbraucher]StromStufe{
+		store.PVWohnung2:    {VerbrauchKWh: e.W2VerbrauchKWh, AnteilKWh: e.W2AnteilKWh, PVKWh: e.PVAnteilW2KWh},
+		store.PVWaermepumpe: {VerbrauchKWh: e.WPVerbrauchKWh(), AnteilKWh: e.WPAnteilKWh, PVKWh: e.PVAnteilWPKWh},
+		store.PVWallboxen:   {VerbrauchKWh: e.WallboxVerbrauchKWh(), AnteilKWh: e.WallboxAnteilKWh, PVKWh: e.PVAnteilWallboxKWh},
+	}
+	uebrig := e.NetzbezugGesamtKWh
+	var out []StromStufe
+	for _, v := range slices.Backward(e.PVReihenfolge.Plaetze()) {
+		s := je[v]
+		uebrig -= s.AnteilKWh
+		s.Verbraucher, s.UebrigKWh = v, uebrig
+		out = append(out, s)
+	}
+	return out
 }
 
 // WPVerbrauchKWh and WallboxVerbrauchKWh are the raw submeter consumptions,
@@ -179,23 +206,35 @@ func (e *StromErgebnis) PVGedecktKWh() float64 {
 	return e.PVAnteilW2KWh + e.PVAnteilWPKWh + e.PVAnteilWallboxKWh
 }
 
+// pvZaehler is the submeter of each consumer of the PV order.
+var pvZaehler = map[store.PVVerbraucher]string{
+	store.PVWallboxen:   "strom_wallbox",
+	store.PVWaermepumpe: "strom_waermepumpe",
+	store.PVWohnung2:    "strom_wohnung2",
+}
+
 // berechneStrom is the allocation itself, a pure function of its input.
 func berechneStrom(in stromEingabe) *StromErgebnis {
 	verbrauch := in.Verbrauch
 	netzbezugGesamt := verbrauch["strom_gesamt"]
+	reihenfolge := in.PVReihenfolge.OderVorgabe()
 
-	w2Anteil := min(netzbezugGesamt, verbrauch["strom_wohnung2"])
-	rest1 := netzbezugGesamt - w2Anteil
-	wpAnteil := min(rest1, verbrauch["strom_waermepumpe"])
-	rest2 := rest1 - wpAnteil
-	wallboxAnteil := min(rest2, verbrauch["strom_wallbox"])
-	// Every stage is capped at the remainder before it, so the rest is never
-	// negative, also for a falling meter reading (only warned about on input,
-	// it reaches this point). No clamp needed (#279).
-	w1Rest := rest2 - wallboxAnteil
+	// Whoever gets the PV last gets grid draw first (#619). Every step is
+	// capped at the remainder before it, so the rest is never negative, also
+	// for a falling meter reading (only warned about on input, it reaches this
+	// point). No clamp needed (#279).
+	anteil := map[store.PVVerbraucher]float64{}
+	rest := netzbezugGesamt
+	for _, v := range slices.Backward(reihenfolge.Plaetze()) {
+		anteil[v] = min(rest, verbrauch[pvZaehler[v]])
+		rest -= anteil[v]
+	}
+	w2Anteil, wpAnteil, wallboxAnteil := anteil[store.PVWohnung2], anteil[store.PVWaermepumpe], anteil[store.PVWallboxen]
+	w1Rest := rest
 
 	e := &StromErgebnis{
 		NetzbezugGesamtKWh:      netzbezugGesamt,
+		PVReihenfolge:           reihenfolge,
 		W2AnteilKWh:             w2Anteil,
 		WPAnteilKWh:             wpAnteil,
 		WallboxAnteilKWh:        wallboxAnteil,
@@ -216,9 +255,10 @@ func berechneStrom(in stromEingabe) *StromErgebnis {
 // verteileWallbox splits the Wallbox costs between the apartments (#225,
 // decision in #219) by the Wallbox-Zuordnung of the month (#611): "alle zu
 // Wohnung 1" puts everything on apartment 1; with "je Wohnung eine" apartment 2
-// pays its own consumption capped at the grid-draw share, and apartment 1
-// carries the rest (so the sum stays cent-exact). With "getrennt", or without
-// Wohnung 2's consumption, nothing is assigned.
+// pays charger 2, and apartment 1 carries the rest (so the sum stays
+// cent-exact). With "getrennt", or without charger 2's consumption, nothing is
+// assigned. The grid draw of charger 2 depends on the box that gets the PV
+// first (#620): the other one is served with grid draw first.
 func verteileWallbox(e *StromErgebnis, in stromEingabe) {
 	w1, ok1 := in.EinzelVerbrauch[store.MeterKeyWallboxWohnung1]
 	w2, ok2 := in.EinzelVerbrauch[store.MeterKeyWallboxWohnung2]
@@ -234,9 +274,20 @@ func verteileWallbox(e *StromErgebnis, in stromEingabe) {
 	e.WallboxZuordnung = in.WallboxZuordnung
 	if ok2 {
 		e.WallboxW2Gemessen = true
-		e.Wallbox2KWh = min(max(w2, 0), e.WallboxAnteilKWh)
+		if in.PVWallboxZuerst == store.PVWallbox2 {
+			// Charger 2 consumes what its meter shows, between 0 and the
+			// block, charger 1 the rest. With a falling block meter charger 1
+			// takes the negative share.
+			block := in.Verbrauch["strom_wallbox"]
+			verbrauch1 := block - min(max(w2, 0), max(block, 0))
+			anteil1 := min(verbrauch1, e.WallboxAnteilKWh)
+			e.Wallbox2KWh = e.WallboxAnteilKWh - anteil1
+			e.Wallbox1PVKWh = max(0, verbrauch1-anteil1)
+		} else {
+			e.Wallbox2KWh = min(max(w2, 0), e.WallboxAnteilKWh)
+			e.Wallbox1PVKWh = max(0, e.PVAnteilWallboxKWh-max(0, w2-e.Wallbox2KWh))
+		}
 		e.Wallbox2Kosten = Round2(e.Wallbox2KWh * in.Strompreis)
-		e.Wallbox1PVKWh = max(0, e.PVAnteilWallboxKWh-max(0, w2-e.Wallbox2KWh))
 	}
 
 	switch {

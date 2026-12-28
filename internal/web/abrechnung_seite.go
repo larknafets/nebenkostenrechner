@@ -135,6 +135,9 @@ type abrechnungSeite struct {
 	// months of the Zeitraum, "" without one, screen only (#614). The page is
 	// Vermieter only, so it needs no further check.
 	WallboxWarnung string
+	// PVSaetze say in which order the PV was distributed, part of the printed
+	// statement (#622).
+	PVSaetze []string
 }
 
 // handleAbrechnung serves GET /abrechnung?jahr=&wohnung= (Issue #167). It
@@ -225,6 +228,10 @@ func handleAbrechnung(z *Zugang, jahrJetzt func() int) http.HandlerFunc {
 			data.GewichtungFlaeche = 100 - data.GewichtungWaerme
 			data.Hinweise = abrechnungHinweise(ab, data.Eigennutzung)
 			data.WallboxWarnung = abrechnungWallboxWarnung(daten.Kosten, data.Jahr, data.Bereich)
+			data.PVSaetze = abrechnungPVSaetze(daten.Kosten, ab.Zeitraum)
+			if !data.Eigennutzung && len(data.PVSaetze) > 1 {
+				data.Hinweise = append(data.Hinweise, pvWechselHinweis)
+			}
 		}
 
 		renderAbrechnung(w, data)
@@ -278,27 +285,107 @@ func abrechnungHinweise(ab *abr.Jahresabrechnung, eigennutzung bool) []string {
 	return out
 }
 
+// pvWechselHinweis warns of a change of the PV order within the Zeitraum, it
+// moves costs like another Verteilerschluessel.
+const pvWechselHinweis = "Wechsel der PV-Reihenfolge im Jahr. Sie verschiebt Kosten: Prüfe, ob der Wechsel wie ein anderer Umlageschlüssel den Mieter:innen in Textform vor Beginn des Abrechnungszeitraums erklärt werden muss (§ 556a Abs. 2 BGB)."
+
 // abrechnungWallboxWarnung names the months of bereich in jahr that lack the
-// value of Wallbox 2, "" without one. Its costs go to neither apartment, so
-// the warning stands above both Abrechnungen.
+// value of Wallbox 2, "" without one, the same above both Abrechnungen. Once
+// a month of bereich has the value, every month without it counts: there the
+// order within the Wallboxen has no effect. A value that is never recorded is
+// only missed with "je Wohnung eine", where its costs go to neither apartment.
 func abrechnungWallboxWarnung(v *calc.Verbrauchskosten, jahr int, bereich abr.Monatsbereich) string {
-	var fehlt [12]bool
+	var fehlt, ohneKosten [12]bool
+	aufgeteilt := false
 	for _, a := range v.Berechenbare() {
 		m, err := time.Parse("2006-01-02", a.Period.Monat)
-		if err == nil && m.Year() == jahr && a.Kosten.Strom.Wallbox2Fehlt() {
+		s := a.Kosten.Strom
+		if err != nil || s == nil || m.Year() != jahr || int(m.Month()) < bereich.Von || int(m.Month()) > bereich.Bis {
+			continue
+		}
+		if s.WallboxW2Gemessen {
+			aufgeteilt = true
+		} else {
 			fehlt[m.Month()-1] = true
 		}
+		if s.Wallbox2Fehlt() {
+			ohneKosten[m.Month()-1] = true
+		}
+	}
+	nachsatz := ". Die Wallbox-Reihenfolge wirkt in diesen Monaten nicht."
+	if !aufgeteilt {
+		fehlt, nachsatz = ohneKosten, ""
 	}
 	var monate []string
-	for i := bereich.Von - 1; i < bereich.Bis; i++ {
+	for i, name := range store.Monatsnamen {
 		if fehlt[i] {
-			monate = append(monate, store.Monatsnamen[i])
+			monate = append(monate, name)
 		}
 	}
 	if len(monate) == 0 {
 		return ""
 	}
-	return wallboxWarnung(monate...)
+	return wallboxWarnung(monate...) + nachsatz
+}
+
+// abrechnungPVSaetze names the PV order of the Zeitraum, one sentence per
+// order with its months, without them if there is only one. Only months with
+// Verbrauchskosten count: in the others (the Ausgangsstand) no PV was
+// distributed. A Zeitraum without any such month still gets its sentence, from
+// the Fixkosteneingaben of its months, the default for a month without one.
+func abrechnungPVSaetze(v *calc.Verbrauchskosten, z abr.Zeitraum) []string {
+	// genannt are the months the sentences name.
+	var genannt [12]bool
+	for _, a := range v.Berechenbare() {
+		m, err := time.Parse("2006-01-02", a.Period.Monat)
+		if err == nil && !m.Before(z.ErsterMonat) && !m.After(z.LetzterMonat) {
+			genannt[m.Month()-1] = true
+		}
+	}
+	if genannt == [12]bool{} {
+		for m := z.ErsterMonat; !m.After(z.LetzterMonat); m = m.AddDate(0, 1, 0) {
+			genannt[m.Month()-1] = true
+		}
+	}
+	// saetze are in the order of their first month.
+	var saetze []string
+	monate := map[string][]string{}
+	for i, name := range store.Monatsnamen {
+		if !genannt[i] {
+			continue
+		}
+		var reihenfolge store.PVReihenfolge
+		var zuerst store.PVWallbox
+		if e := v.Eingabe(time.Date(z.Jahr, time.Month(i+1), 1, 0, 0, 0, 0, time.UTC).Format("2006-01-02")); e != nil {
+			reihenfolge, zuerst = e.PVReihenfolge, e.PVWallboxZuerst
+		}
+		satz := pvSatz(reihenfolge.OderVorgabe(), zuerst.OderVorgabe())
+		if monate[satz] == nil {
+			saetze = append(saetze, satz)
+		}
+		monate[satz] = append(monate[satz], name)
+	}
+	if len(saetze) > 1 {
+		for i, satz := range saetze {
+			saetze[i] = joinDE(monate[satz]) + ": " + satz
+		}
+	}
+	return saetze
+}
+
+// pvSatz is the sentence of one PV order, apartment 1 first. It always names
+// the order inside the Wallboxen, the setting, whether a month was split or not.
+func pvSatz(r store.PVReihenfolge, zuerst store.PVWallbox) string {
+	namen := pvNamen(r, func(v store.PVVerbraucher) string {
+		switch v {
+		case store.PVWallboxen:
+			return fmt.Sprintf("die Wallboxen (%s vor %s)", zuerst.Label(), zuerst.Andere().Label())
+		case store.PVWaermepumpe:
+			return "die " + v.Label()
+		}
+		return v.Label()
+	})
+	return "PV ging zuerst an Wohnung 1, danach an " + joinDE(namen) + "."
 }
 
 // joinDE joins names with ", ", the last one with " und ".

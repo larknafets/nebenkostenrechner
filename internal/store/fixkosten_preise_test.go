@@ -212,6 +212,7 @@ func TestFixkostenEingaben_SpaltenFrischUndMigriertGleich(t *testing.T) {
 	for _, want := range []string{
 		"strompreis REAL 0 -", "frischwasser_preis REAL 0 -", "abwasser_preis REAL 0 -", "einspeisung_preis REAL 0 -",
 		"wallbox_zuordnung TEXT 1 'je_wohnung'", "pv_gutschrift_w1 INTEGER 1 0",
+		"pv_reihenfolge TEXT 1 'wallboxen|waermepumpe|wohnung2'", "pv_wallbox_zuerst TEXT 1 'wallbox1'",
 	} {
 		if !slices.Contains(frisch, want) {
 			t.Errorf("frische Datenbank: Spalte %q fehlt in %v", want, frisch)
@@ -227,7 +228,7 @@ func TestFixkostenEingaben_SpaltenFrischUndMigriertGleich(t *testing.T) {
 	if _, err := alt.Exec(`INSERT INTO fixkosten_eingaben (monat) VALUES ('2026-06-01')`); err != nil {
 		t.Fatal(err)
 	}
-	for _, c := range []string{"strompreis", "frischwasser_preis", "abwasser_preis", "einspeisung_preis", "wallbox_zuordnung", "pv_gutschrift_w1"} {
+	for _, c := range []string{"strompreis", "frischwasser_preis", "abwasser_preis", "einspeisung_preis", "wallbox_zuordnung", "pv_gutschrift_w1", "pv_reihenfolge", "pv_wallbox_zuerst"} {
 		if _, err := alt.Exec(`ALTER TABLE fixkosten_eingaben DROP COLUMN ` + c); err != nil {
 			t.Fatalf("drop %s: %v", c, err)
 		}

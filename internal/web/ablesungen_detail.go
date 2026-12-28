@@ -1,6 +1,7 @@
 package web
 
 import (
+	"fmt"
 	"net/http"
 	"strconv"
 
@@ -136,6 +137,12 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 		k := ablesung.Kosten
 
 		fix := fixkostenAnsicht(ds, period)
+		// Empty without an Eingabe, the allocation then takes the default.
+		var reihenfolge store.PVReihenfolge
+		eingabeDesMonats := v.Eingabe(period.Monat)
+		if eingabeDesMonats != nil {
+			reihenfolge = eingabeDesMonats.PVReihenfolge
+		}
 		var hinweis *fixkostenHinweis
 		stromKWh := k.Strom
 		if ablesung.Grund == calc.GrundFixkostenFehlen {
@@ -145,11 +152,11 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 				for _, key := range store.MeterKeys {
 					verbrauch[key], _ = store.Verbrauch(period.Readings, vorperiode[0].Readings, key)
 				}
-				stromKWh = calc.StromZuteilung(verbrauch)
+				stromKWh = calc.StromZuteilung(verbrauch, reihenfolge)
 			}
 		}
 
-		a := sicht.Ablesung(period, vorperiode, status, stromKWh)
+		a := sicht.Ablesung(period, vorperiode, status, stromKWh, reihenfolge)
 
 		data := struct {
 			navData
@@ -162,6 +169,9 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			Meters        []meterZeile
 			Strom         *calc.StromErgebnis
 			Kaskade       []kaskadeZeile
+			// PVVorlaeufig marks a cascade in the default order because the month
+			// has no Fixkosteneingabe (#619).
+			PVVorlaeufig bool
 			// Wallbox rows and notes of the Strom table, trimmed by the sicht (#574).
 			SiehtWallboxen         bool
 			WallboxZeilen          []wallboxZeile
@@ -204,6 +214,7 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			Meters:          a.Meters,
 			Strom:           k.Strom,
 			Kaskade:         a.Kaskade,
+			PVVorlaeufig:    eingabeDesMonats == nil,
 			SiehtWallboxen:  a.SiehtWallboxen,
 			WallboxZeilen:   a.WallboxZeilen,
 
@@ -286,19 +297,19 @@ type kaskadeZeile struct {
 	Uebrig       float64
 }
 
-// kaskadeZeilen lays out the allocation row by row in calculation order, nil
-// without a result (Teilstand, first Ablesung).
+// kaskadeZeilen lays out the allocation row by row in calculation order (the
+// reverse PV order of the month, #619), nil without a result (Teilstand, first
+// Ablesung).
 func kaskadeZeilen(s *calc.StromErgebnis) []kaskadeZeile {
 	if s == nil {
 		return nil
 	}
-	return []kaskadeZeile{
-		{Label: "Netzbezug Gesamt", Gesamt: true, Uebrig: s.NetzbezugGesamtKWh},
-		{Label: "1. Wohnung 2", HatVerbrauch: true, Verbrauch: s.W2VerbrauchKWh, Anteil: s.W2AnteilKWh, PV: s.PVAnteilW2KWh, Uebrig: s.RestNachWohnung2()},
-		{Label: "2. Wärmepumpe", HatVerbrauch: true, Verbrauch: s.WPVerbrauchKWh(), Anteil: s.WPAnteilKWh, PV: s.PVAnteilWPKWh, Uebrig: s.RestNachWaermepumpe()},
-		{Label: "3. Wallboxen", HatVerbrauch: true, Verbrauch: s.WallboxVerbrauchKWh(), Anteil: s.WallboxAnteilKWh, PV: s.PVAnteilWallboxKWh, Uebrig: s.W1RestKWh},
-		{Label: "4. Wohnung 1 (Rest)", Anteil: s.W1RestKWh},
+	out := []kaskadeZeile{{Label: "Netzbezug Gesamt", Gesamt: true, Uebrig: s.NetzbezugGesamtKWh}}
+	for i, st := range s.Stufen() {
+		out = append(out, kaskadeZeile{Label: fmt.Sprintf("%d. %s", i+1, st.Verbraucher.Label()), HatVerbrauch: true,
+			Verbrauch: st.VerbrauchKWh, Anteil: st.AnteilKWh, PV: st.PVKWh, Uebrig: st.UebrigKWh})
 	}
+	return append(out, kaskadeZeile{Label: fmt.Sprintf("%d. Wohnung 1 (Rest)", len(out)), Anteil: s.W1RestKWh})
 }
 
 // pvGedeckt is the PV-covered sum of the three submeters, 0 without a result.
@@ -315,7 +326,7 @@ func pvGedeckt(s *calc.StromErgebnis) float64 {
 // anchor (TestWohnung1RestZeile_AnkerLetzterZaehler). nil when the row does not apply: Strom only while the grid draw
 // leaves a remainder (otherwise PV covered it and the amount is unknown),
 // and only when every consumption it depends on is recorded in both readings.
-func wohnung1RestZeile(key, unit string, cur, vor map[string]float64) *meterZeile {
+func wohnung1RestZeile(key, unit string, cur, vor map[string]float64, reihenfolge store.PVReihenfolge) *meterZeile {
 	var label string
 	var rest float64
 	switch key {
@@ -328,7 +339,7 @@ func wohnung1RestZeile(key, unit string, cur, vor map[string]float64) *meterZeil
 			}
 			verbrauch[k] = v
 		}
-		if rest = calc.StromZuteilung(verbrauch).W1RestKWh; rest <= 0 {
+		if rest = calc.StromZuteilung(verbrauch, reihenfolge).W1RestKWh; rest <= 0 {
 			return nil
 		}
 		label = "Strom Wohnung 1 (Rest)"

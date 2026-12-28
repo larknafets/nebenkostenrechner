@@ -117,14 +117,14 @@ func scanPeriodRow(rows *sql.Rows) (*LatestPeriod, error) {
 }
 
 // fixkostenEingabeSpalten are the columns of fixkosten_eingaben besides id:
-// the Monat, the four prices, the Wallbox-Zuordnung and the switches
-// (Switches order).
+// the Monat, the four prices, the Wallbox-Zuordnung, the two PV settings and
+// the switches (Switches order).
 func fixkostenEingabeSpalten() []string {
 	cols := []string{"monat"}
 	for _, p := range Preise {
 		cols = append(cols, p.Spalte)
 	}
-	cols = append(cols, "wallbox_zuordnung")
+	cols = append(cols, "wallbox_zuordnung", "pv_reihenfolge", "pv_wallbox_zuerst")
 	return append(cols, switchColumns()...)
 }
 
@@ -135,7 +135,8 @@ func fixkostenEingabeArgs(in FixkostenInput) []any {
 	for _, p := range Preise {
 		args = append(args, *p.FixkostenInput(&in))
 	}
-	args = append(args, string(in.WallboxZuordnung.oderVorgabe()))
+	args = append(args, string(in.WallboxZuordnung.oderVorgabe()),
+		string(in.PVReihenfolge.OderVorgabe()), string(in.PVWallboxZuerst.OderVorgabe()))
 	for _, s := range Switches {
 		args = append(args, boolToInt(*s.FixkostenInput(&in)))
 	}
@@ -171,7 +172,7 @@ func scanFixkostenEingabeRow(rows *sql.Rows, f *FixkostenEingabeDetails) error {
 	for _, p := range Preise {
 		dest = append(dest, p.FixkostenDetail(f))
 	}
-	dest = append(dest, &f.WallboxZuordnung)
+	dest = append(dest, &f.WallboxZuordnung, &f.PVReihenfolge, &f.PVWallboxZuerst)
 	for i := range flags {
 		dest = append(dest, &flags[i])
 	}

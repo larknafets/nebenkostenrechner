@@ -1079,3 +1079,27 @@ func ensureSonderkostenSteuerColumns(db *sql.DB) error {
 	}
 	return nil
 }
+
+// ensurePVReihenfolgeColumns adds fixkosten_eingaben.pv_reihenfolge and
+// pv_wallbox_zuerst (#619), as in schema.sql. The column defaults give every
+// existing Eingabe the order that was fixed until then, so no amount changes.
+func ensurePVReihenfolgeColumns(db *sql.DB) error {
+	for _, c := range []struct{ name, def string }{
+		{"pv_reihenfolge", `TEXT NOT NULL DEFAULT 'wallboxen|waermepumpe|wohnung2' CHECK (pv_reihenfolge IN (
+			'wallboxen|waermepumpe|wohnung2', 'wallboxen|wohnung2|waermepumpe', 'waermepumpe|wallboxen|wohnung2',
+			'waermepumpe|wohnung2|wallboxen', 'wohnung2|wallboxen|waermepumpe', 'wohnung2|waermepumpe|wallboxen'))`},
+		{"pv_wallbox_zuerst", `TEXT NOT NULL DEFAULT 'wallbox1' CHECK (pv_wallbox_zuerst IN ('wallbox1', 'wallbox2'))`},
+	} {
+		has, err := hasColumn(db, "fixkosten_eingaben", c.name)
+		if err != nil {
+			return fmt.Errorf("migrate fixkosten_eingaben.%s: %w", c.name, err)
+		}
+		if has {
+			continue
+		}
+		if _, err := db.Exec(`ALTER TABLE fixkosten_eingaben ADD COLUMN ` + c.name + ` ` + c.def); err != nil {
+			return fmt.Errorf("migrate fixkosten_eingaben.%s: %w", c.name, err)
+		}
+	}
+	return nil
+}

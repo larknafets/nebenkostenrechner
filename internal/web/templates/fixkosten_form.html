@@ -34,6 +34,29 @@
     </select>
     <div class="muted">alle zu Wohnung 1: Wohnung 1 zahlt beide Wallboxen, die Einzelzähler bestimmen die Kosten nicht. je Wohnung eine: Wohnung 2 zahlt Wallbox 2, Wohnung 1 den Rest, dafür ist der Wert für Wallbox 2 nötig. getrennt: Die Kosten gehören zu keiner Wohnung.</div>
   </div>
+  <fieldset>
+    <legend><strong>Wer bekommt die PV zuerst?</strong></legend>
+    <p class="muted">Wohnung 1 steht fest ganz oben: Sie hat keinen Zähler und bekommt immer den Rest des Netzbezugs. Danach gilt diese Reihenfolge, jeder Verbraucher genau einmal.</p>
+    <div class="grid grid-3">
+      {{range .PVPlaetze}}
+      <div class="field"><label for="f-{{.Name}}">{{.Label}}</label>
+        <select id="f-{{.Name}}" name="{{.Name}}" required>
+          {{range .Optionen}}
+          <option value="{{.Wert}}" {{if .Gewaehlt}}selected{{end}}>{{.Label}}</option>
+          {{end}}
+        </select>
+      </div>
+      {{end}}
+    </div>
+    <div class="field">
+      <label for="f-pv_wallbox_zuerst">In den Wallboxen zuerst</label>
+      <select id="f-pv_wallbox_zuerst" name="pv_wallbox_zuerst" style="max-width:220px" required>
+        {{range .PVWallboxen}}
+        <option value="{{.Wert}}" {{if .Gewaehlt}}selected{{end}}>{{.Label}}</option>
+        {{end}}
+      </select>
+    </div>
+  </fieldset>
   {{range .Haekchen}}
   <div class="field"><label><input type="checkbox" name="{{.Name}}" value="1" {{if .An}}checked{{end}}> {{.Label}}</label><div class="muted">{{.Hinweis}}</div></div>
   {{end}}

@@ -27,32 +27,23 @@ Wohnung 1's Strom hat **keinen eigenen Zähler** - er ergibt sich implizit als R
 
 ## PV-Verrechnungskaskade
 
-Reihenfolge ist fix: Wohnung 2 → Wärmepumpe → Wallboxen → Rest = Wohnung 1.
+Wer die PV zuerst bekommt, legt die **PV-Reihenfolge** der Fixkosteneingabe je Monat fest: eine Reihenfolge von Wallboxen, Wärmepumpe und Wohnung 2 (Vorgabe in dieser Folge). Wohnung 1 steht fest ganz oben. Der Netzbezug wird in umgekehrter PV-Reihenfolge zugeteilt: Stufe 1 ist, wer die PV zuletzt bekommt (P3), den Rest bekommt Wohnung 1.
 
 ```
 Netzbezug Gesamt (netto)
         │
         ▼
-┌───────────────────────┐  strom_wohnung2 (roh) ──┐
-│ Stufe 1: Wohnung 2      │                          │
-│ Anteil = min(Netzbezug, W2-roh)                    │
-└───────────┬────────────┘                          │
-   Rest1 = Netzbezug − W2-Anteil        PV-Anteil W2 = W2-roh − W2-Anteil
-        │                                (nur >0, falls Netzbezug < W2-roh)
+   Stufe 1: P3 (bekommt die PV zuletzt)
+   Anteil = min(Netzbezug, Verbrauch P3)        aus PV = Verbrauch P3 − Anteil
+        │  Rest1 = Netzbezug − Anteil
         ▼
-┌───────────────────────┐  strom_waermepumpe (roh) ┐
-│ Stufe 2: Wärmepumpe     │                          │
-│ Anteil = min(Rest1, WP-roh)      ← Basis für Heizungskosten (Gewichtung, Default 70/30)
-└───────────┬────────────┘                          │
-   Rest2 = Rest1 − WP-Anteil          PV-Anteil WP = WP-roh − WP-Anteil
-        │
+   Stufe 2: P2
+   Anteil = min(Rest1, Verbrauch P2)            aus PV = Verbrauch P2 − Anteil
+        │  Rest2 = Rest1 − Anteil
         ▼
-┌───────────────────────┐  strom_wallbox (roh) ────┐
-│ Stufe 3: Wallboxen      │                          │
-│ Anteil = min(Rest2, Wallbox-roh)   ← beide Ladepunkte zusammen, Aufteilung siehe unten
-└───────────┬────────────┘                          │
-   Rest3 = Rest2 − Wallbox-Anteil    PV-Anteil Wallbox = Wallbox-roh − Wallbox-Anteil
-        │
+   Stufe 3: P1 (bekommt die PV nach Wohnung 1 zuerst)
+   Anteil = min(Rest2, Verbrauch P1)            aus PV = Verbrauch P1 − Anteil
+        │  Rest3 = Rest2 − Anteil
         ▼
    Wohnung 1 = Rest3
    (kompletter verbleibender Netzbezug, kein eigener Zähler/PV-Anteil)
@@ -62,7 +53,7 @@ Netzbezug Gesamt (netto)
 
 ## Wallboxen je Wohnung
 
-Wallbox 2 bekommt zuerst den Netzstrom der Wallboxen, höchstens so viel, wie ihr Zähler zeigt, Wallbox 1 ist der Rest. Die PV geht deshalb zuerst an Wallbox 1.
+Verbrauch Wallbox 2 ist, was ihr Zähler zeigt, mindestens 0 und höchstens der Zwischenzähler "Wallboxen", Wallbox 1 ist der Rest. Die Wahl "In den Wallboxen zuerst" der Fixkosteneingabe legt je Monat fest, welche Box die PV zuerst bekommt (Vorgabe Wallbox 1), die andere bekommt den Netzstrom der Wallboxen zuerst, höchstens so viel, wie sie verbraucht hat. Läuft der Zwischenzähler rückwärts, geht sein negativer Netzbezug-Anteil an die Box, die den Netzstrom zuerst bekommt.
 
 Wer zahlt, legt die Wallbox-Zuordnung der Fixkosteneingabe je Monat fest:
 

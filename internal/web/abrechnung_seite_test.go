@@ -504,8 +504,9 @@ func TestAbrechnungSeite_Monatsverlauf(t *testing.T) {
 	// The demo data has PV self-consumption in summer, which lowers the grid draw.
 	// The Warmwasser split of the months with one person in Wohnung 2 in the
 	// Ablesung now follows the two persons of their Fixkosteneingabe (#359).
-	if got := strings.Count(body, "564,47"); got < 3 {
-		t.Errorf("Endsaldo - 564,47 € erscheint %d Mal, want at least 3 (Ergebnis, Saldoberechnung, Summenzeile)", got)
+	// From July 2025 the heat pump gets the PV first in the demo (#623).
+	if got := strings.Count(body, "545,85"); got < 3 {
+		t.Errorf("Endsaldo - 545,85 € erscheint %d Mal, want at least 3 (Ergebnis, Saldoberechnung, Summenzeile)", got)
 	}
 }
 

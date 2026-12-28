@@ -33,8 +33,9 @@ import (
 // kostenpositionen.steuer, sonderkosten.bezahlt_am and sonderkosten.steuer (#593, ensureKostenpositionenSteuerColumn,
 // ensureSonderkostenSteuerColumns). Version 13: fixkosten_eingaben gets
 // wallbox_zuordnung instead of wallbox_komplett_w1 (#611,
-// wandleWallboxZuordnungUm).
-const schemaVersion = 13
+// wandleWallboxZuordnungUm). Version 14: fixkosten_eingaben.pv_reihenfolge and
+// pv_wallbox_zuerst (#619, ensurePVReihenfolgeColumns).
+const schemaVersion = 14
 
 // sicherungenBehalten is how many saves made before a migration are kept.
 const sicherungenBehalten = 3
@@ -89,6 +90,7 @@ var migrationen = []migration{
 	{"dropKostenpositionenJahreTable", dropKostenpositionenJahreTable},
 	{"ensureFixkostenEingabenMonatUnique", ensureFixkostenEingabenMonatUnique},
 	{"ensureFixkostenEingabenPreisColumns", ensureFixkostenEingabenPreisColumns},
+	{"ensurePVReihenfolgeColumns", ensurePVReihenfolgeColumns},
 	{"backfillFixkostenEingabenAusAblesungen", backfillFixkostenEingabenAusAblesungen},
 	// Destructive, at the end (#368): only after everything that reads the
 	// columns has run.

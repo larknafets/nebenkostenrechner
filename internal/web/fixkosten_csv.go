@@ -17,7 +17,8 @@ import (
 // Logik/Typ are editable per Eingabe and can't be omitted like a period's
 // static meter keys), then the Wohnungsfelder before the prices (Personen,
 // Abschlag, Miete, per apartment, see fixkostenCsvWohnungen), then the four
-// prices and the two switches of the month (fixkostenCsvPreisSpalten, #359),
+// prices, the Wallbox-Zuordnung, the PV order and the switches of the month
+// (fixkostenCsvPreisSpalten, #359),
 // then the Wohnungsfelder after them (Einmalzahlung, #560). All of it derives
 // from store.Wohnungsfelder. The export always has all columns, an empty cell
 // means "not recorded" (#277).
@@ -364,6 +365,10 @@ func fixkostenCsvFehler(err error, line int, colIdx map[string]int, record []str
 		return fmt.Errorf("Zeile %d: ungültige Berechnungslogik für %s: %q", line, label(ef.ID), ef.Wert)
 	case store.FeldTyp:
 		return fmt.Errorf("Zeile %d: ungültiger Typ für %s: %q", line, label(ef.ID), ef.Wert)
+	case store.FeldPVReihenfolge:
+		return fmt.Errorf("Zeile %d: ungültiger Wert für %s: %q (erlaubt: wallboxen, waermepumpe und wohnung2, jeder genau einmal, mit | getrennt)", line, pvReihenfolgeSpalte, roh(pvReihenfolgeSpalte))
+	case store.FeldPVWallboxZuerst:
+		return fmt.Errorf("Zeile %d: ungültiger Wert für %s: %q (erlaubt: wallbox1 oder wallbox2)", line, pvWallboxFeld, roh(pvWallboxFeld))
 	case store.FeldWert:
 		return fmt.Errorf("Zeile %d: ungültiger Wert für %s: %q (%w)", line, label(ef.ID), roh(kostenKey(ef.ID)+"_wert"), ef.Err)
 	}

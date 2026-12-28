@@ -78,6 +78,8 @@ type fixkostenFormData struct {
 	Positionen       []fixkostenPositionRow
 	Preise           []fixkostenPreisFeld // the four prices of the month
 	Wallbox          []wallboxZuordnungOption
+	PVPlaetze        []pvPlatz               // the PV order of the month (#619)
+	PVWallboxen      []pvOption              // the box that gets the PV first (#620)
 	Haekchen         []fixkostenHaekchenFeld // the switches of the month
 }
 
@@ -223,6 +225,8 @@ func handleFixkostenForm(z *Zugang) http.HandlerFunc {
 		data.Positionen = buildFixkostenPositionRows(kostenpositionen, werte)
 		data.Preise, data.Haekchen = buildFixkostenPreisFelder(latest)
 		data.Wallbox = buildWallboxZuordnungOptionen(latest)
+		data.PVPlaetze = buildPVPlaetze(latest)
+		data.PVWallboxen = buildPVWallboxOptionen(latest)
 
 		if err := fixkostenFormTemplate.ExecuteTemplate(w, "layout", data); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -278,6 +282,8 @@ func handleFixkostenEditForm(z *Zugang) http.HandlerFunc {
 		}
 		data.Preise, data.Haekchen = buildFixkostenPreisFelder(target)
 		data.Wallbox = buildWallboxZuordnungOptionen(target)
+		data.PVPlaetze = buildPVPlaetze(target)
+		data.PVWallboxen = buildPVWallboxOptionen(target)
 
 		if err := fixkostenFormTemplate.ExecuteTemplate(w, "layout", data); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
