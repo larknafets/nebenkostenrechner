@@ -38,7 +38,8 @@ Alle Bilder stammen aus dem [Demo-Modus](#demo-modus), die Daten sind erfunden.
 
 - **Ablesungen:** Zählerstände einmal im Monat in einem Wizard (Strom, Wärme, Wasser) erfassen. Auch ein Teilstand ist möglich und wird später vervollständigt. Warnungen bei negativem Verbrauch und bei Ausreißern.
 - **Fixkosten:** Je Monat eine Eingabe mit Kostenpositionen (Grundsteuer, Versicherung, Abfall, Grundgebühren, Wartung u. a.), Preisen, Personenzahl, Nebenkostenabschlag, Miete, Wallbox-Zuordnung, PV-Reihenfolge und optionaler Einmalzahlung.
-  Die PV-Reihenfolge legt je Monat fest, wer die PV nach Wohnung 1 zuerst bekommt: Wallboxen, Wärmepumpe und Wohnung 2 in beliebiger Folge, dazu Wallbox 1 oder 2 zuerst. Die Jahresabrechnung nennt sie.
+  Die PV-Reihenfolge legt je Monat fest, wer die PV nach Wohnung 1 zuerst bekommt: Wallboxen, Wärmepumpe und Wohnung 2 in beliebiger Folge, dazu Wallbox 1 oder 2 zuerst.
+  Die Jahresabrechnung nennt sie.
   Die Wallbox-Zuordnung legt je Monat fest, wer die Wallboxen zahlt: "alle zu Wohnung 1", "je Wohnung eine" oder "getrennt" (keine Wohnung).
   Die Einmalzahlung ist ein Betrag je vermieteter Wohnung für den Monat, in dem sie gezahlt wurde (positiv eine Einzahlung der Mieter:in, negativ eine Auszahlung, leer oder 0 löscht sie), z. B. um einen Saldo aus dem Vorjahr auszugleichen.
 - **Dashboard:** Jahreskarten je Wohnung (mit Wohnungsstatus, Guthaben oder Nachzahlung nur bei Vermietung, mit dem Wallbox-Anteil der Wohnung je Ladepunkt (ohne Recht für Wohnung 2 auf der Karte von Wohnung 1 als gemeinsamer Block) und, mit dem Recht "Sonderkosten (Jahreskarte)", der Zeile "Sonderkosten"), Karten für Wärmepumpe, Wallboxen (nur Kosten, die keiner Wohnung zugeordnet sind) und PV-Anlage, Monatsverlauf mit Saldo.
@@ -61,7 +62,8 @@ Alle Bilder stammen aus dem [Demo-Modus](#demo-modus), die Daten sind erfunden.
 Alle Kosten werden bei jedem Aufruf live aus den Rohdaten berechnet und nicht gespeichert.
 Die Formeln stehen in der App auf der Seite "Wie wird gerechnet?".
 
-- **Strom:** Wer die PV zuerst bekommt, legt die PV-Reihenfolge des Monats fest. Der Netzbezug wird in umgekehrter Reihenfolge zugeteilt, der Rest geht an Wohnung 1.
+- **Strom:** Wer die PV zuerst bekommt, legt die PV-Reihenfolge des Monats fest.
+  Der Netzbezug wird in umgekehrter Reihenfolge zugeteilt, der Rest geht an Wohnung 1.
   Beispiel: Bei 400 kWh Netzbezug und den Verbräuchen Wallboxen 115, Wärmepumpe 250 und Wohnung 2 190 kWh bekommt die Wärmepumpe mit der Vorgabe (Wallboxen, Wärmepumpe, Wohnung 2) 210 kWh aus dem Netz, mit "Wärmepumpe, Wohnung 2, Wallboxen" nur 95 kWh.
 - **Wallboxen:** Je nach Wallbox-Zuordnung des Monats zahlt Wohnung 1 alles, jede Wohnung ihre Wallbox oder keine Wohnung.
 - **Heizung/Warmwasser:** Die Wärmepumpenkosten werden nach Wärmemenge und Wohnfläche auf beide Wohnungen verteilt.

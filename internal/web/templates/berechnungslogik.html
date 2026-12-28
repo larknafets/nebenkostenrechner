@@ -74,19 +74,20 @@ Kosten_Wallbox   = Wallbox_Anteil_kWh * Strompreis</pre>
     <li><strong>je Wohnung eine:</strong> Wohnung 2 zahlt Wallbox 2, Wohnung 1 den Rest. Das ist die Vorgabe, wenn es keine frühere Fixkosteneingabe gibt.</li>
     <li><strong>getrennt:</strong> Kosten und kWh werden berechnet, aber keiner Wohnung zugeordnet.</li>
   </ul>
-  <p>Verbrauch Wallbox 2 ist, was ihr Zähler zeigt, Wallbox 1 ist der Rest. Unter "In den Wallboxen zuerst" legt die Fixkosteneingabe je Monat fest, welche der beiden die PV zuerst bekommt (Vorgabe Wallbox 1). Die andere bekommt den Netzstrom der Wallboxen zuerst, höchstens so viel, wie sie verbraucht hat.</p>
+  <p>Verbrauch Wallbox 2 ist, was ihr Zähler zeigt, mindestens 0 und höchstens der Zwischenzähler "Wallboxen", Wallbox 1 ist der Rest. Unter "In den Wallboxen zuerst" legt die Fixkosteneingabe je Monat fest, welche der beiden die PV zuerst bekommt (Vorgabe Wallbox 1). Die andere bekommt den Netzstrom der Wallboxen zuerst, höchstens so viel, wie sie verbraucht hat. Läuft der Zwischenzähler rückwärts, geht sein negativer Netzbezug-Anteil an die Box, die den Netzstrom zuerst bekommt.</p>
   <pre class="formula">PV_Wallboxen       = Verbrauch(strom_wallbox) - Wallbox_Anteil_kWh
 
 Wallbox 1 zuerst:
-W2_Netz_kWh        = min(Verbrauch(Wallbox 2), Wallbox_Anteil_kWh)
-W2_PV_kWh          = min(PV_Wallboxen, Verbrauch(Wallbox 2) - W2_Netz_kWh)
+W2_Netz_kWh        = min(max(Verbrauch(Wallbox 2), 0), Wallbox_Anteil_kWh)
+W2_PV_kWh          = min(PV_Wallboxen, max(Verbrauch(Wallbox 2) - W2_Netz_kWh, 0))
 W1_Netz_kWh        = Wallbox_Anteil_kWh - W2_Netz_kWh
 W1_PV_kWh          = PV_Wallboxen - W2_PV_kWh
 
 Wallbox 2 zuerst:
-W1_Verbrauch       = Verbrauch(strom_wallbox) - min(Verbrauch(Wallbox 2), Verbrauch(strom_wallbox))
+W2_Verbrauch       = min(max(Verbrauch(Wallbox 2), 0), max(Verbrauch(strom_wallbox), 0))
+W1_Verbrauch       = Verbrauch(strom_wallbox) - W2_Verbrauch
 W1_Netz_kWh        = min(W1_Verbrauch, Wallbox_Anteil_kWh)
-W1_PV_kWh          = W1_Verbrauch - W1_Netz_kWh
+W1_PV_kWh          = max(W1_Verbrauch - W1_Netz_kWh, 0)
 W2_Netz_kWh        = Wallbox_Anteil_kWh - W1_Netz_kWh
 W2_PV_kWh          = PV_Wallboxen - W1_PV_kWh
 

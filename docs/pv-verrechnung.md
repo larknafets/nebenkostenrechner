@@ -53,7 +53,7 @@ Netzbezug Gesamt (netto)
 
 ## Wallboxen je Wohnung
 
-Verbrauch Wallbox 2 ist, was ihr Zähler zeigt, Wallbox 1 ist der Rest. Die Wahl "In den Wallboxen zuerst" der Fixkosteneingabe legt je Monat fest, welche Box die PV zuerst bekommt (Vorgabe Wallbox 1), die andere bekommt den Netzstrom der Wallboxen zuerst, höchstens so viel, wie sie verbraucht hat.
+Verbrauch Wallbox 2 ist, was ihr Zähler zeigt, mindestens 0 und höchstens der Zwischenzähler "Wallboxen", Wallbox 1 ist der Rest. Die Wahl "In den Wallboxen zuerst" der Fixkosteneingabe legt je Monat fest, welche Box die PV zuerst bekommt (Vorgabe Wallbox 1), die andere bekommt den Netzstrom der Wallboxen zuerst, höchstens so viel, wie sie verbraucht hat. Läuft der Zwischenzähler rückwärts, geht sein negativer Netzbezug-Anteil an die Box, die den Netzstrom zuerst bekommt.
 
 Wer zahlt, legt die Wallbox-Zuordnung der Fixkosteneingabe je Monat fest:
 

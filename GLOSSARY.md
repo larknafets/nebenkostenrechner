@@ -106,11 +106,17 @@ Sie ist unabhängig von der **Wallbox-Zuordnung**, die entscheidet, wer die Wall
 _Avoid_: Zuteilungsreihenfolge, PV-Priorität
 
 **Zuteilungskaskade**:
-Die Stufen, auf die der Netzbezug verteilt wird: Wallboxen, Wärmepumpe und Wohnung 2 in umgekehrter **PV-Reihenfolge** des Monats, den Rest bekommt Wohnung 1. Jede Stufe nimmt höchstens, was vom Netzbezug noch übrig ist. Für jede Stufe mit Zwischenzähler gilt: Verbrauch laut Zähler = Netzbezug-Anteil + Nicht dem Netzbezug zugeordnet (PV). Wohnung 1 hat keinen Zähler, ihr Verbrauch ist nicht gemessen. Ist der Rest für sie 0, hat die PV ihren Verbrauch gedeckt, die Menge ist nicht messbar.
+Die Stufen, auf die der Netzbezug verteilt wird: Wallboxen, Wärmepumpe und Wohnung 2 in umgekehrter **PV-Reihenfolge** des Monats, den Rest bekommt Wohnung 1.
+Jede Stufe nimmt höchstens, was vom Netzbezug noch übrig ist.
+Für jede Stufe mit Zwischenzähler gilt: Verbrauch laut Zähler = Netzbezug-Anteil + Nicht dem Netzbezug zugeordnet (PV).
+Wohnung 1 hat keinen Zähler, ihr Verbrauch ist nicht gemessen.
+Ist der Rest für sie 0, hat die PV ihren Verbrauch gedeckt, die Menge ist nicht messbar.
 _Avoid_: Kaskade (allein), Zuteilungsreihenfolge
 
 **Wohnung 1 / Wohnung 2**:
-Die zwei Hausparteien, auf die Kosten verteilt werden. Wohnung 1 trägt als Strom-Kostenposition den Rest des Netzbezugs nach Wallboxen, Wärmepumpe und Wohnung 2 (mal Strompreis der Ablesung, je Ablesung auf den Cent gerundet, nie negativ). Ihr Wallbox-Anteil bleibt in der Wallbox-Position, einen PV-Anteil gibt es für sie nicht (kein Zwischenzähler).
+Die zwei Hausparteien, auf die Kosten verteilt werden.
+Wohnung 1 trägt als Strom-Kostenposition den Rest des Netzbezugs nach Wallboxen, Wärmepumpe und Wohnung 2 (mal Strompreis der Ablesung, je Ablesung auf den Cent gerundet, nie negativ).
+Ihr Wallbox-Anteil bleibt in der Wallbox-Position, einen PV-Anteil gibt es für sie nicht (kein Zwischenzähler).
 
 **Rolle**:
 Wer die App benutzt: **Nicht angemeldet**, **Mieter:in** oder **Vermieter:in**. Die Vermieter:innen sehen und dürfen alles, für Nicht angemeldete und Mieter:innen bestimmen Häkchen, was sie sehen und tun dürfen; einiges bleibt fest bei den Vermieter:innen.
