@@ -309,3 +309,30 @@ func TestSteuerUebersicht_Hinweise(t *testing.T) {
 	mustNotContain(t, druck, `class="no-print"`)
 	mustContain(t, body, `<form method="get" action="`)
 }
+
+// #615: Wallbox costs without a Wohnung stand under "Nicht berücksichtigt".
+func TestSteuerUebersicht_WallboxOhneZuordnung(t *testing.T) {
+	db := steuerDB(t)
+	readings := map[string]float64{}
+	for i, datum := range []string{"2024-12-28", "2025-01-28"} {
+		for j, k := range store.MeterKeys {
+			readings[k] = float64(i * (j + 1) * 10)
+		}
+		readings["strom_gesamt"], readings["wasser_gesamt"] = float64(i*1000), float64(i*1000)
+		monat := datum[:7] + "-01"
+		if _, err := store.CreatePeriod(db, store.PeriodInput{ReadingDate: datum, Monat: monat, Readings: readings}); err != nil {
+			t.Fatalf("CreatePeriod %s: %v", datum, err)
+		}
+	}
+	in := seedFixkostenInput("2025-01-01")
+	in.Miete = map[int64]float64{1: 0, 2: 500}
+	in.Strompreis = store.Float64(0.25)
+	in.FrischwasserPreis, in.AbwasserPreis, in.EinspeisungPreis = store.Float64(1), store.Float64(2), store.Float64(0.08)
+	in.WallboxZuordnung = store.WallboxGetrennt
+	if _, err := store.CreateFixkostenEingabe(db, in); err != nil {
+		t.Fatalf("CreateFixkostenEingabe: %v", err)
+	}
+	// Zwischenzähler "Wallboxen": 40 kWh x 0,25 = 10,00 EUR.
+	seite := text(between(steuerSeite(t, db, "2025"), `<div class="panel abrechnung"`, "</html>"))
+	mustContain(t, seite, "Nicht berücksichtigt", "Wallboxen (10,00 €) keiner Wohnung zugeordnet")
+}

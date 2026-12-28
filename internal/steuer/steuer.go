@@ -268,6 +268,7 @@ func Berechne(d abr.BerechnungsDaten, jahr int) Uebersicht {
 
 	if !hatWohnflaeche0(apartments) {
 		u.laufendeKosten(d, eingaben, vermieteteMonate)
+		u.wallboxOhneZuordnung(d, vermieteteMonate)
 		u.sonderkosten(d)
 		u.Umgelegt.addiere()
 		u.AbziehbarGesamt = calc.Round2(calc.Round2(u.Reparaturen.Summe+u.Umgelegt.Summe) + u.NichtUmgelegt.Summe)

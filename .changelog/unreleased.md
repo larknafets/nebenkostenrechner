@@ -72,6 +72,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Wallbox-Zuordnung: Fixkosten-Detail, Ablesungs-Detail und Ablesungs-Assistent nennen statt des alten Häkchens die Zuordnung des Monats, nur mit dem Recht „Wallboxen“. Unter „Stromkosten“ heißen die Zeilen der Wohnungen „Haushalt Wohnung 1“ und „Haushalt Wohnung 2“ (#612).
 - Dashboard: Karte und Monatsübersicht „Wallboxen“ zeigen nur noch Kosten, die keiner Wohnung zugeordnet sind, ohne solche Kosten fehlen sie. Sie stehen nicht mehr auf der Karte der selbst genutzten Wohnung. Wallbox 1 und 2 einzeln sieht nur, wer beide Wohnungen sehen darf (#613).
 - Dashboard: Die Monatsübersicht einer Wohnung nennt unter „Verbrauchswerte“ den PV-Anteil ihrer Wallbox in kWh (#613).
+- Steuerübersicht: Wallbox-Kosten, die keiner Wohnung zugeordnet sind, stehen mit ihrem Betrag unter „Nicht berücksichtigt“ (#615).
 
 ## Fehlerkorrekturen
 

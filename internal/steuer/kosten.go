@@ -9,6 +9,10 @@ import (
 // GrundNichtAbziehbar is the Grund of an entry in NichtBeruecksichtigt.
 const GrundNichtAbziehbar = "Für die Steuer: nicht abziehbar"
 
+// GrundKeinerWohnungZugeordnet is the Grund of the Wallbox costs that went to
+// no Wohnung (#615).
+const GrundKeinerWohnungZugeordnet = "keiner Wohnung zugeordnet"
+
 // AnteiligeZeile is a row of a cost that is split: Gesamt is the whole-house
 // amount of the rented months, Betrag the deductible part, Anteil the part of
 // Gesamt that is deductible (0 to 1). Both amounts are rounded to the cent.
@@ -47,6 +51,30 @@ type NichtBeruecksichtigt struct {
 	Grund       string
 	// Betrag is the whole-house amount of the rented months (0 if unknown).
 	Betrag float64
+	// MitBetrag says that the page shows Betrag.
+	MitBetrag bool
+}
+
+// wallboxOhneZuordnung lists the Wallbox costs no Wohnung carries ("getrennt",
+// or no value of charger 2) with their full amount, over the months with at
+// least one rented apartment. They are in no KostenBlock.
+func (u *Uebersicht) wallboxOhneZuordnung(d abr.BerechnungsDaten, vermieteteMonate map[int64]map[string]bool) {
+	var summe float64
+	for _, ab := range d.Kosten.Berechenbare() {
+		if ab.Kosten.Strom.WallboxVerteilt {
+			continue
+		}
+		for _, monate := range vermieteteMonate {
+			if monate[ab.Period.Monat] {
+				summe += ab.Kosten.Strom.KostenWallbox
+				break
+			}
+		}
+	}
+	if summe = calc.Round2(summe); summe != 0 {
+		u.NichtBeruecksichtigt = append(u.NichtBeruecksichtigt, NichtBeruecksichtigt{
+			Bezeichnung: "Wallboxen", Grund: GrundKeinerWohnungZugeordnet, Betrag: summe, MitBetrag: true})
+	}
 }
 
 // laufendeKosten fills Umgelegt, NichtUmgelegt and NichtBeruecksichtigt from
@@ -116,7 +144,7 @@ func (u *Uebersicht) laufendeKosten(d abr.BerechnungsDaten, eingaben []*store.Fi
 		var betrag float64
 		switch kp.Steuer {
 		case store.SteuerNichtAbziehbar:
-			u.NichtBeruecksichtigt = append(u.NichtBeruecksichtigt, NichtBeruecksichtigt{kp.Label, GrundNichtAbziehbar, calc.Round2(gesamt)})
+			u.NichtBeruecksichtigt = append(u.NichtBeruecksichtigt, NichtBeruecksichtigt{Bezeichnung: kp.Label, Grund: GrundNichtAbziehbar, Betrag: calc.Round2(gesamt)})
 			continue
 		case store.SteuerAbrechnung:
 			betrag = abrechnung
