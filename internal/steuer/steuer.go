@@ -148,8 +148,9 @@ type Uebersicht struct {
 	// NichtBeruecksichtigt lists what is left out and why (#596; Sonderkosten
 	// and more follow).
 	NichtBeruecksichtigt []NichtBeruecksichtigt
-	// OhneMiete lists the months a Mietwohnung should be rented (status
-	// Vermietung, from "Mieter:innen seit") without Miete and Abschlag.
+	// OhneMiete lists the months without Miete and Abschlag of the apartments
+	// rented today or in the year, from "Mieter:innen seit". Ungewiss marks
+	// those the app cannot call overdue.
 	OhneMiete []MonatsHinweis
 	// VorMieterSeit lists the months with Miete or Abschlag before "Mieter:innen
 	// seit" (can come from the Vorbelegung when a month is entered late).
@@ -218,9 +219,9 @@ func (u *Uebersicht) monatshinweise(apartments []store.Apartment, eingaben []*st
 
 // fehlendeMonate fills OhneEingabe: the months of the year before the month of
 // heute without a Fixkosteneingabe, from the earliest "Mieter:innen seit" of the
-// Mietwohnungen of the year. Rent before it belongs to an earlier tenancy and
-// lifts that limit. As in the Abrechnung no Eingabe is needed before the month
-// after the first Ablesung ever.
+// apartments rented in the year or today. Rent before it belongs to an earlier
+// tenancy and lifts that limit. As in the Abrechnung no Eingabe is needed
+// before the month after the first Ablesung ever.
 func (u *Uebersicht) fehlendeMonate(d abr.Daten, vermietet map[int64]map[string]bool, heute time.Time) {
 	if len(d.Periods) == 0 {
 		return
@@ -231,7 +232,11 @@ func (u *Uebersicht) fehlendeMonate(d abr.Daten, vermietet map[int64]map[string]
 	}
 	beginn := abr.FixkostenBeginn(erste, erste).Format("2006-01-02")
 	ab := ""
-	for _, a := range u.Mietwohnungen {
+	// The same apartments as in monatshinweise.
+	for _, a := range d.Apartments {
+		if !a.Vermietet() && len(vermietet[a.ID]) == 0 {
+			continue
+		}
 		seit := a.MieterSeit
 		for monat := range vermietet[a.ID] {
 			if monat < a.MieterSeit {

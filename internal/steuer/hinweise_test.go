@@ -124,3 +124,18 @@ func TestBerechne_FehlendeMonate(t *testing.T) {
 		}
 	}
 }
+
+// Wohnung 1 is rented today since January 2025 but no rent was ever recorded
+// for it: it still asks for the Eingaben of January and February.
+func TestBerechne_FehlendeMonate_HeuteVermietetOhneMiete(t *testing.T) {
+	d := hinweisDaten(store.StatusVermietet, "2025-03-01")
+	d.Pruef.Apartments[0].Status = store.StatusVermietet
+	d.Pruef.Apartments[0].MieterSeit = "2025-01-01"
+	d.Pruef.Eingaben = d.Pruef.Eingaben[2:] // without January and February
+
+	got := Berechne(d, 2025, time.Date(2025, 9, 1, 0, 0, 0, 0, time.UTC)).OhneEingabe
+	want := []string{"Januar 2025", "Februar 2025", "Juli 2025", "August 2025"}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("OhneEingabe = %v, want %v", got, want)
+	}
+}
