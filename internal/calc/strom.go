@@ -114,6 +114,9 @@ type stromEingabe struct {
 	WallboxZuordnung store.WallboxZuordnung
 	// PVReihenfolge is the order of the month (#619), empty the default.
 	PVReihenfolge store.PVReihenfolge
+	// PVWallboxZuerst is the box of the Wallboxen that gets the PV first
+	// (#620), empty Wallbox 1.
+	PVWallboxZuerst store.PVWallbox
 }
 
 // Plausibility thresholds for the Wallbox Einzelzähler (#225).
@@ -255,9 +258,10 @@ func berechneStrom(in stromEingabe) *StromErgebnis {
 // verteileWallbox splits the Wallbox costs between the apartments (#225,
 // decision in #219) by the Wallbox-Zuordnung of the month (#611): "alle zu
 // Wohnung 1" puts everything on apartment 1; with "je Wohnung eine" apartment 2
-// pays its own consumption capped at the grid-draw share, and apartment 1
-// carries the rest (so the sum stays cent-exact). With "getrennt", or without
-// Wohnung 2's consumption, nothing is assigned.
+// pays charger 2, and apartment 1 carries the rest (so the sum stays
+// cent-exact). With "getrennt", or without charger 2's consumption, nothing is
+// assigned. The grid draw of charger 2 depends on the box that gets the PV
+// first (#620): the other one is served with grid draw first.
 func verteileWallbox(e *StromErgebnis, in stromEingabe) {
 	w1, ok1 := in.EinzelVerbrauch[store.MeterKeyWallboxWohnung1]
 	w2, ok2 := in.EinzelVerbrauch[store.MeterKeyWallboxWohnung2]
@@ -273,9 +277,20 @@ func verteileWallbox(e *StromErgebnis, in stromEingabe) {
 	e.WallboxZuordnung = in.WallboxZuordnung
 	if ok2 {
 		e.WallboxW2Gemessen = true
-		e.Wallbox2KWh = min(max(w2, 0), e.WallboxAnteilKWh)
+		if in.PVWallboxZuerst == store.PVWallbox2 {
+			// Charger 2 consumes what its meter shows, between 0 and the
+			// block, charger 1 the rest. With a falling block meter charger 1
+			// takes the negative share.
+			block := in.Verbrauch["strom_wallbox"]
+			verbrauch1 := block - min(max(w2, 0), max(block, 0))
+			anteil1 := min(verbrauch1, e.WallboxAnteilKWh)
+			e.Wallbox2KWh = e.WallboxAnteilKWh - anteil1
+			e.Wallbox1PVKWh = max(0, verbrauch1-anteil1)
+		} else {
+			e.Wallbox2KWh = min(max(w2, 0), e.WallboxAnteilKWh)
+			e.Wallbox1PVKWh = max(0, e.PVAnteilWallboxKWh-max(0, w2-e.Wallbox2KWh))
+		}
 		e.Wallbox2Kosten = Round2(e.Wallbox2KWh * in.Strompreis)
-		e.Wallbox1PVKWh = max(0, e.PVAnteilWallboxKWh-max(0, w2-e.Wallbox2KWh))
 	}
 
 	switch {

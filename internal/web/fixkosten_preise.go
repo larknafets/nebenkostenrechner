@@ -85,6 +85,24 @@ func buildPVPlaetze(vorlage *store.FixkostenEingabeDetails) []pvPlatz {
 	return out
 }
 
+// pvWallboxFeld is the form field of the box that gets the PV first inside
+// the Wallboxen (#620).
+const pvWallboxFeld = "pv_wallbox_zuerst"
+
+// buildPVWallboxOptionen prefills the choice from the Eingabe to start from,
+// Wallbox 1 without one.
+func buildPVWallboxOptionen(vorlage *store.FixkostenEingabeDetails) []pvOption {
+	gewaehlt := store.PVWallbox1
+	if vorlage != nil {
+		gewaehlt = vorlage.PVWallboxZuerst
+	}
+	var out []pvOption
+	for _, w := range []store.PVWallbox{store.PVWallbox1, store.PVWallbox2} {
+		out = append(out, pvOption{Wert: string(w), Label: w.Label(), Gewaehlt: w == gewaehlt})
+	}
+	return out
+}
+
 // pvReihenfolgeText lists the order of a month, apartment 1 always first.
 func pvReihenfolgeText(r store.PVReihenfolge) string {
 	namen := []string{"Wohnung 1"}
@@ -130,7 +148,7 @@ func preisFormularFehler(p store.Preis, grund error) error {
 }
 
 // parseFixkostenPreise reads the four required prices, the Wallbox-Zuordnung,
-// the PV order
+// the PV order with the box that goes first
 // and the switches of a submitted form into in. A price is required (0 is
 // allowed). Whether it is
 // finite and not negative is checked by FixkostenInput.Validate.
@@ -157,6 +175,10 @@ func parseFixkostenPreise(formValue func(string) string, in *store.FixkostenInpu
 	in.PVReihenfolge = store.NeuePVReihenfolge(plaetze...)
 	if !in.PVReihenfolge.Gueltig() {
 		return errors.New("ungültige PV-Reihenfolge: jeder Verbraucher muss genau einmal vorkommen")
+	}
+	in.PVWallboxZuerst = store.PVWallbox(formValue(pvWallboxFeld))
+	if !in.PVWallboxZuerst.Gueltig() {
+		return errors.New("ungültige Wahl bei \"In den Wallboxen zuerst\"")
 	}
 	// An unchecked checkbox sends no field: absent means off.
 	for _, s := range store.Switches {
