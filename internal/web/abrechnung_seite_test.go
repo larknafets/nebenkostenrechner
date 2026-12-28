@@ -280,7 +280,7 @@ func TestAbrechnungSeite_Layout(t *testing.T) {
 		mustContain(t, body,
 			`class="abr-ergebnis"`, `class="abr-body"`, `class="abr-haupt"`, `<aside class="abr-seite">`,
 			"<h3>Fixkosten</h3>", "<h3>Verbrauchsabhängig</h3>", "<h3>Saldoberechnung</h3>",
-			`<div class="anhang">`, "<h3>Anlage 6: Verbrauchsübersicht</h3>", "<h3>Anlage 2: Bezugsgrößen der Verteilerschlüssel</h3>", "<h3>Anlage 3: Personenzahl je Monat</h3>")
+			`<div class="anhang">`, "<h3>Anlage 7: Verbrauchsübersicht</h3>", "<h3>Anlage 3: Bezugsgrößen der Verteilerschlüssel</h3>", "<h3>Anlage 4: Personenzahl je Monat</h3>")
 		// The sidebar carries the calculation and the notes, the notes name the legal basis.
 		mustContain(t, body, "Belege können auf Verlangen eingesehen werden", "Rundungsdifferenzen")
 		// The month table of the heating has no weighting and no Personen column.
@@ -406,13 +406,14 @@ func TestAbrechnungSeite_Teilzeitraum(t *testing.T) {
 // each Anlage is its own block that does not break.
 func TestAbrechnungSeite_Anlagen(t *testing.T) {
 	want := []string{
-		"Anlage 1: Verteilerschlüssel",
-		"Anlage 2: Bezugsgrößen der Verteilerschlüssel",
-		"Anlage 3: Personenzahl je Monat",
-		"Anlage 4: Monatsverlauf und Saldo",
-		"Anlage 5: Heizung und Warmwasser je Monat",
-		"Anlage 6: Verbrauchsübersicht",
-		"Anlage 7: Zählerstände",
+		"Anlage 1: Verteilung des PV-Stroms",
+		"Anlage 2: Verteilerschlüssel",
+		"Anlage 3: Bezugsgrößen der Verteilerschlüssel",
+		"Anlage 4: Personenzahl je Monat",
+		"Anlage 5: Monatsverlauf und Saldo",
+		"Anlage 6: Heizung und Warmwasser je Monat",
+		"Anlage 7: Verbrauchsübersicht",
+		"Anlage 8: Zählerstände",
 	}
 	for _, wohnung := range []string{"1", "2"} {
 		t.Run("Wohnung "+wohnung, func(t *testing.T) {
@@ -448,7 +449,7 @@ func TestAbrechnungSeite_Anlagen(t *testing.T) {
 	}
 }
 
-// TestAbrechnungSeite_VerteilerschluesselJeZeile checks that Anlage 1 shows
+// TestAbrechnungSeite_VerteilerschluesselJeZeile checks that Anlage 2 shows
 // each Schlüssel in its own paragraph, with the Heizung weighting computed.
 func TestAbrechnungSeite_VerteilerschluesselJeZeile(t *testing.T) {
 	mux := demoMux(t)
@@ -483,19 +484,19 @@ func TestAbrechnungSeite_VerteilerschluesselJeZeile(t *testing.T) {
 	}
 }
 
-// TestAbrechnungSeite_Monatsverlauf checks that the Monatsverlauf (Anlage 4)
+// TestAbrechnungSeite_Monatsverlauf checks that the Monatsverlauf (Anlage 5)
 // is rendered with its rows and the sum row, without a second "Jahressaldo".
 func TestAbrechnungSeite_Monatsverlauf(t *testing.T) {
 	mux := demoMux(t)
 	_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
 
 	mustContain(t, body,
-		"<h3>Anlage 4: Monatsverlauf und Saldo</h3>",
+		"<h3>Anlage 5: Monatsverlauf und Saldo</h3>",
 		`data-l="Saldo kumuliert"`, "Januar 2025", "Dezember 2025",
 		"sowie der Strom Wohnung 2")
 	// The Monatsverlauf is directly followed by the Heizung Anlage.
-	if strings.Index(body, "Anlage 4: Monatsverlauf") > strings.Index(body, "Anlage 5: Heizung") {
-		t.Error("Anlage 4 steht nicht vor Anlage 5")
+	if strings.Index(body, "Anlage 5: Monatsverlauf") > strings.Index(body, "Anlage 6: Heizung") {
+		t.Error("Anlage 5 steht nicht vor Anlage 6")
 	}
 	mustNotContain(t, body, "Jahressaldo")
 	// The Ergebnis is the Endsaldo including the Übertrag from 2023 and 2024
@@ -510,7 +511,7 @@ func TestAbrechnungSeite_Monatsverlauf(t *testing.T) {
 	}
 }
 
-// TestAbrechnungSeite_Zaehlerstaende checks Anlage 7: all meters as columns,
+// TestAbrechnungSeite_Zaehlerstaende checks Anlage 8: all meters as columns,
 // the Ausgangsstand, the landscape page rule in the right order and the
 // Anlage as the last block of the Anhang.
 func TestAbrechnungSeite_Zaehlerstaende(t *testing.T) {
@@ -518,7 +519,7 @@ func TestAbrechnungSeite_Zaehlerstaende(t *testing.T) {
 	_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
 
 	mustContain(t, body,
-		"<h3>Anlage 7: Zählerstände</h3>", `id="anlage-zaehlerstaende"`, "Ausgangsstand",
+		"<h3>Anlage 8: Zählerstände</h3>", `id="anlage-zaehlerstaende"`, "Ausgangsstand",
 		"Ablesedatum", "Abrechnungsmonat", "Einspeisung (PV)", "Wallboxen", "01.12.2024", "Dezember 2024")
 
 	// The named page must come after the default @page rule, or Chrome keeps
@@ -530,12 +531,12 @@ func TestAbrechnungSeite_Zaehlerstaende(t *testing.T) {
 	}
 	mustContain(t, body, ".anlage-quer { page: quer; break-before: page; }")
 
-	// Anlage 7 is the last block of the Anhang: after it only closing tags.
+	// Anlage 8 is the last block of the Anhang: after it only closing tags.
 	rest := body[strings.Index(body, `id="anlage-zaehlerstaende"`):]
 	rest = rest[strings.Index(rest, "</section>")+len("</section>"):]
 	nach := regexp.MustCompile(`(?s)^(\s|</div>)*`).FindString(rest)
 	if after := strings.TrimPrefix(rest, nach); strings.Contains(after[:min(len(after), 400)], "<section") || strings.Contains(after[:min(len(after), 400)], "<h3") {
-		t.Errorf("there is more content after Anlage 7: %q", after[:min(len(after), 120)])
+		t.Errorf("there is more content after Anlage 8: %q", after[:min(len(after), 120)])
 	}
 
 	// Not in the card layout: the mobile rules keep it a table.

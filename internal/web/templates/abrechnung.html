@@ -45,7 +45,7 @@
 
   /* Druck und PDF: immer DIN A4, hell, ohne Bedienelemente. */
   @page { size: A4; margin: 14mm 15mm; }
-  /* Benannte Seite für Anlage 7: Querformat. Muss NACH der Regel oben stehen,
+  /* Benannte Seite für Anlage 8: Querformat. Muss NACH der Regel oben stehen,
      sonst überschreibt Chrome sie und alles bleibt Hochformat. */
   @page quer { size: A4 landscape; margin: 14mm 12mm; }
   .anlage-quer { page: quer; break-before: page; }
@@ -96,7 +96,7 @@
     .abrechnung td { border: 0; padding: .1rem 0; text-align: left !important; }
     .abrechnung td[data-l]::before { content: attr(data-l) ": "; color: var(--muted); font-size: .75rem; }
     .abrechnung tr.summe { border-color: var(--text); }
-    /* Anlage 7 hat 12 Spalten: kein Karten-Layout, sondern waagerecht scrollen. */
+    /* Anlage 8 hat 12 Spalten: kein Karten-Layout, sondern waagerecht scrollen. */
     .anlage-quer table { display: table; width: auto; min-width: 100%; }
     .anlage-quer thead { display: table-header-group; }
     .anlage-quer tbody { display: table-row-group; }
@@ -292,8 +292,6 @@
       </table>
 
       <h3>Hinweise</h3>
-      {{range .PVSaetze}}<p class="klein">{{.}}</p>
-      {{end}}
       {{if not .Eigennutzung}}
       <p class="klein">Belege können auf Verlangen eingesehen werden (§ 556 Abs. 4 BGB). Einwendungen gegen diese Abrechnung sind spätestens zwölf Monate nach Zugang zu erheben (§ 556 Abs. 3 BGB).</p>
       {{end}}
@@ -311,6 +309,11 @@
 
   <div class="anhang">
     <h2>Anhang</h2>
+    <section class="anlage" id="anlage-pv">
+    <h3>{{anlage "pv"}}</h3>
+    {{range .PVSaetze}}<p class="muted klein">{{.}}</p>
+    {{end}}
+    </section>
     <section class="anlage" id="anlage-schluessel">
     <h3>{{anlage "schluessel"}}</h3>
     <p class="muted klein"><strong>Je Wohneinheit:</strong> beide Wohnungen zu gleichen Teilen.</p>
@@ -437,9 +440,9 @@
       </tbody>
     </table>
     </section>
-    {{/* Anlage 7 steht allein auf einer Querseite. Anlage 8 (Sonderkosten) folgt
+    {{/* Anlage 8 steht allein auf einer Querseite. Anlage 9 (Sonderkosten) folgt
          nur bei umlegbaren Einträgen und steht im Hochformat dahinter; ohne sie
-         ist Anlage 7 das letzte Element im Fluss (sonst eine leere Seite). */}}
+         ist Anlage 8 das letzte Element im Fluss (sonst eine leere Seite). */}}
     <section class="anlage anlage-quer" id="anlage-zaehlerstaende">
       <h3>{{anlage "zaehlerstaende"}}</h3>
       <div class="tabwrap">
