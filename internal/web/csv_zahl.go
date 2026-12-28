@@ -2,6 +2,7 @@ package web
 
 import (
 	"errors"
+	"math"
 	"strconv"
 	"strings"
 )
@@ -49,9 +50,9 @@ func parseCSVZahl(s string) (float64, error) {
 }
 
 // formatCSVZahl is the one number writer of all CSV exports and parseCSVZahl's
-// inverse: rounded to at most 2 decimal places, decimal comma, no thousands
-// separator ("2345,43"). The rounding to 2 decimals is lossy, so a value with
-// more decimals reads back as its rounded value, not unchanged.
+// inverse: rounded to at most 3 decimal places, what a meter reading needs,
+// decimal comma, no thousands separator ("2345,433"). A value with more
+// decimals (only the main water meter has a 4th) reads back rounded.
 func formatCSVZahl(x float64) string {
-	return strings.Replace(round2String(x), ".", ",", 1)
+	return strings.Replace(strconv.FormatFloat(math.Round(x*1000)/1000, 'f', -1, 64), ".", ",", 1)
 }
