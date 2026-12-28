@@ -1311,9 +1311,12 @@ func seedPeriodInputAt(date string) store.PeriodInput {
 
 // mitHaekchen sets the two switches of the Fixkosteneingabe that
 // createPeriod makes for the month.
-func mitHaekchen(wallboxKomplettW1, pvGutschriftW1 bool) func(*store.FixkostenInput) {
+func mitHaekchen(wallboxAlleW1, pvGutschriftW1 bool) func(*store.FixkostenInput) {
 	return func(f *store.FixkostenInput) {
-		f.WallboxKomplettW1, f.PVGutschriftW1 = wallboxKomplettW1, pvGutschriftW1
+		f.PVGutschriftW1 = pvGutschriftW1
+		if wallboxAlleW1 {
+			f.WallboxZuordnung = store.WallboxWohnung1
+		}
 	}
 }
 

@@ -25,7 +25,9 @@ func wallboxDaten(statusW1, statusW2 string, komplettW1, pvSchalter bool) Berech
 		p.Readings[store.MeterKeyWallboxWohnung2] = 20 * float64(k)
 	}
 	for _, m := range d.Fixkosten.Neueste() {
-		m.Eingabe.WallboxKomplettW1 = komplettW1
+		if komplettW1 {
+			m.Eingabe.WallboxZuordnung = store.WallboxWohnung1
+		}
 		m.Eingabe.PVGutschriftW1 = pvSchalter
 	}
 	d.Pruef.Apartments[0].Status, d.Pruef.Apartments[1].Status = statusW1, statusW2

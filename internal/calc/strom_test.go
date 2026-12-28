@@ -75,7 +75,7 @@ func createPeriod(db *sql.DB, in ablesungMitFixkosten) (int64, error) {
 		Monat: in.Monat, Personen: in.Personen,
 		Strompreis: in.Strompreis, FrischwasserPreis: in.FrischwasserPreis,
 		AbwasserPreis: in.AbwasserPreis, EinspeisungPreis: in.EinspeisungPreis,
-		WallboxKomplettW1: in.WallboxKomplettW1, PVGutschriftW1: in.PVGutschriftW1,
+		WallboxZuordnung: zuordnungAus(in.WallboxKomplettW1), PVGutschriftW1: in.PVGutschriftW1,
 	}
 	_, err = store.CreateFixkostenEingabe(db, fk)
 	return id, err
@@ -296,4 +296,12 @@ func TestStromZuteilung(t *testing.T) {
 			t.Errorf("%s = %v, want %v", name, c[0], c[1])
 		}
 	}
+}
+
+// zuordnungAus maps "alles an Wohnung 1" of the tests onto the choice.
+func zuordnungAus(alleW1 bool) store.WallboxZuordnung {
+	if alleW1 {
+		return store.WallboxWohnung1
+	}
+	return store.WallboxJeWohnung
 }

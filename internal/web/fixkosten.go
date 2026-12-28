@@ -76,8 +76,9 @@ type fixkostenFormData struct {
 	PreviousPersonen map[int64]float64
 	Vermietet        []fixkostenMieteRow // Abschlag and Miete fields, one per apartment with Status Vermietung only
 	Positionen       []fixkostenPositionRow
-	Preise           []fixkostenPreisFeld    // the four prices of the month
-	Haekchen         []fixkostenHaekchenFeld // the two switches of the month
+	Preise           []fixkostenPreisFeld // the four prices of the month
+	Wallbox          []wallboxZuordnungOption
+	Haekchen         []fixkostenHaekchenFeld // the switches of the month
 }
 
 // fixkostenMieteRow is the Abschlag, Miete and Einmalzahlung input of one
@@ -221,6 +222,7 @@ func handleFixkostenForm(z *Zugang) http.HandlerFunc {
 		}
 		data.Positionen = buildFixkostenPositionRows(kostenpositionen, werte)
 		data.Preise, data.Haekchen = buildFixkostenPreisFelder(latest)
+		data.Wallbox = buildWallboxZuordnungOptionen(latest)
 
 		if err := fixkostenFormTemplate.ExecuteTemplate(w, "layout", data); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -275,6 +277,7 @@ func handleFixkostenEditForm(z *Zugang) http.HandlerFunc {
 			Positionen:       positionen,
 		}
 		data.Preise, data.Haekchen = buildFixkostenPreisFelder(target)
+		data.Wallbox = buildWallboxZuordnungOptionen(target)
 
 		if err := fixkostenFormTemplate.ExecuteTemplate(w, "layout", data); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)

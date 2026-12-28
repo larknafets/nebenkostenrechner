@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -22,6 +23,8 @@ var ablesungsSpalten = []string{"strompreis", "frischwasser_preis", "abwasser_pr
 func mitAltenAblesungsFeldern(t *testing.T, db *sql.DB) {
 	t.Helper()
 	for _, stmt := range []string{
+		`ALTER TABLE fixkosten_eingaben DROP COLUMN wallbox_zuordnung`,
+		`ALTER TABLE fixkosten_eingaben ADD COLUMN wallbox_komplett_w1 INTEGER NOT NULL DEFAULT 0`,
 		`ALTER TABLE periods ADD COLUMN strompreis REAL`,
 		`ALTER TABLE periods ADD COLUMN frischwasser_preis REAL`,
 		`ALTER TABLE periods ADD COLUMN abwasser_preis REAL`,
@@ -235,10 +238,8 @@ func TestMigrationen_ZerstoerendeSchritteStehenAmEnde(t *testing.T) {
 		namen = append(namen, m.name)
 	}
 	n := len(namen)
-	if n < 4 || namen[n-3] != "dropPeriodsAblesungsFelder" || namen[n-2] != "dropPeriodOccupancyTable" || namen[n-1] != "dropHausWallboxWeiterberechnen" {
-		t.Fatalf("die letzten Schritte = %v, want dropPeriodsAblesungsFelder, dropPeriodOccupancyTable, dropHausWallboxWeiterberechnen", namen[max(0, n-3):])
-	}
-	if namen[n-4] != "backfillFixkostenEingabenAusAblesungen" {
-		t.Errorf("vor den zerstörenden Schritten steht %s, want backfillFixkostenEingabenAusAblesungen", namen[n-4])
+	want := []string{"backfillFixkostenEingabenAusAblesungen", "dropPeriodsAblesungsFelder", "dropPeriodOccupancyTable", "dropHausWallboxWeiterberechnen", "wandleWallboxZuordnungUm"}
+	if !slices.Equal(namen[n-len(want):], want) {
+		t.Fatalf("die letzten Schritte = %v, want %v", namen[n-len(want):], want)
 	}
 }

@@ -22,7 +22,7 @@ func TestFixkostenCSV_RoundtripAlleFelder(t *testing.T) {
 	in.Miete = map[int64]float64{1: 700, 2: 520.25}
 	in.Einmalzahlung = map[int64]float64{1: -240.5, 2: 80}
 	in.Strompreis, in.FrischwasserPreis, in.AbwasserPreis, in.EinspeisungPreis = &strom, &frisch, &abwasser, &einsp
-	in.WallboxKomplettW1, in.PVGutschriftW1 = true, true
+	in.WallboxZuordnung, in.PVGutschriftW1 = store.WallboxGetrennt, true
 	// Second month: only the required fields, the optional ones stay empty.
 	in2 := seedFixkostenInput("2026-07-01")
 	for _, i := range []store.FixkostenInput{in, in2} {

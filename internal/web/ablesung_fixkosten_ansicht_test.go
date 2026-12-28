@@ -33,7 +33,9 @@ func ablesungenMitOffenemMonat(t *testing.T, db *sql.DB) (okt, nov, dez int64) {
 		in := seedFixkostenInput(monat)
 		in.Strompreis, in.FrischwasserPreis = store.Float64(0.31), store.Float64(1.9)
 		in.AbwasserPreis, in.EinspeisungPreis = store.Float64(2.4), store.Float64(0.0786)
-		in.WallboxKomplettW1 = monat == "2026-12-01"
+		if monat == "2026-12-01" {
+			in.WallboxZuordnung = store.WallboxWohnung1
+		}
 		if _, err := store.CreateFixkostenEingabe(db, in); err != nil {
 			t.Fatalf("CreateFixkostenEingabe %s: %v", monat, err)
 		}

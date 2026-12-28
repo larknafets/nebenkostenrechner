@@ -18,8 +18,6 @@ import (
 // vollständig Wohnung 1" in the form (the note), Ablesungsseite and CSV
 // (switches_test.go).
 
-const wbSchalter = "wallbox_komplett_w1"
-
 // wallboxAblesungen stores a first Ablesung (everything 0, Wallbox Wohnung 2
 // at 0) and a second one with 100 kWh Netzbezug, 30 kWh Wohnung 2, 50 kWh
 // Wärmepumpe and 40 kWh Wallboxen, so 20 kWh of grid draw are left for the
@@ -109,7 +107,7 @@ func TestWizard_WallboxHinweisMitStand(t *testing.T) {
 		db := openTestDB(t)
 		heute := time.Now().Format("2006-01") + "-01"
 		fk := fixkostenMitPreisen(heute)
-		fk.WallboxKomplettW1 = true
+		fk.WallboxZuordnung = store.WallboxWohnung1
 		if _, err := store.CreateFixkostenEingabe(db, fk); err != nil {
 			t.Fatalf("CreateFixkostenEingabe: %v", err)
 		}
@@ -155,7 +153,7 @@ func TestWizard_OhneHaekchenPreiseUndPersonen(t *testing.T) {
 func TestAblesung_OhnePreiseAnlegenAendernVervollstaendigen(t *testing.T) {
 	db := openTestDB(t)
 	form := vollesFormular()
-	form.Set(wbSchalter, "1")
+	form.Set("wallbox_zuordnung", "wohnung1")
 	form.Set("strompreis", "9")
 	form.Set("personen_1", "7")
 	w := httptest.NewRecorder()
