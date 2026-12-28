@@ -238,6 +238,7 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 			VerlaufSpalten   []dashboardVerlaufSpalte
 			Haus             []sichtbarerSimple
 			VerlaufAuswahl   []verlaufOption
+			OhneWerte        bool
 			Version          string
 			BuildDate        string
 			UpdateAvailable  bool
@@ -258,6 +259,7 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 			VerlaufSpalten:   view.VerlaufSpalten,
 			Haus:             view.Haus,
 			VerlaufAuswahl:   verlaufAuswahl(view),
+			OhneWerte:        view.OhneWerte,
 			Version:          version,
 			BuildDate:        buildDate,
 			UpdateAvailable:  updateAvailable,
