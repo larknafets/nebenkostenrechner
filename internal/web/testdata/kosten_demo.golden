@@ -6549,6 +6549,7 @@ Dashboard:
           W2AnteilKWh: 173.75
           WPAnteilKWh: 565.00
           WallboxAnteilKWh: 122.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 261.00
           W2VerbrauchKWh: 173.75
           PVAnteilW2KWh: 0.00
@@ -6613,6 +6614,7 @@ Dashboard:
           W2AnteilKWh: 168.75
           WPAnteilKWh: 385.00
           WallboxAnteilKWh: 118.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 93.00
           W2VerbrauchKWh: 168.75
           PVAnteilW2KWh: 0.00
@@ -6677,6 +6679,7 @@ Dashboard:
           W2AnteilKWh: 165.00
           WPAnteilKWh: 250.00
           WallboxAnteilKWh: 43.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 165.00
           PVAnteilW2KWh: 0.00
@@ -6741,6 +6744,7 @@ Dashboard:
           W2AnteilKWh: 165.00
           WPAnteilKWh: 215.00
           WallboxAnteilKWh: 0.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 165.00
           PVAnteilW2KWh: 0.00
@@ -6805,6 +6809,7 @@ Dashboard:
           W2AnteilKWh: 165.00
           WPAnteilKWh: 215.00
           WallboxAnteilKWh: 0.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 165.00
           PVAnteilW2KWh: 0.00
@@ -6869,6 +6874,7 @@ Dashboard:
           W2AnteilKWh: 168.75
           WPAnteilKWh: 385.00
           WallboxAnteilKWh: 55.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 168.75
           PVAnteilW2KWh: 0.00
@@ -6933,6 +6939,7 @@ Dashboard:
           W2AnteilKWh: 173.75
           WPAnteilKWh: 565.00
           WallboxAnteilKWh: 122.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 105.00
           W2VerbrauchKWh: 173.75
           PVAnteilW2KWh: 0.00
@@ -6997,6 +7004,7 @@ Dashboard:
           W2AnteilKWh: 180.00
           WPAnteilKWh: 790.00
           WallboxAnteilKWh: 127.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 276.00
           W2VerbrauchKWh: 180.00
           PVAnteilW2KWh: 0.00
@@ -7061,6 +7069,7 @@ Dashboard:
           W2AnteilKWh: 190.00
           WPAnteilKWh: 1150.00
           WallboxAnteilKWh: 135.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 388.40
           W2VerbrauchKWh: 190.00
           PVAnteilW2KWh: 0.00
@@ -7125,6 +7134,7 @@ Dashboard:
           W2AnteilKWh: 190.00
           WPAnteilKWh: 1150.00
           WallboxAnteilKWh: 135.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 414.40
           W2VerbrauchKWh: 190.00
           PVAnteilW2KWh: 0.00
@@ -7189,6 +7199,7 @@ Dashboard:
           W2AnteilKWh: 190.00
           WPAnteilKWh: 1150.00
           WallboxAnteilKWh: 135.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 414.40
           W2VerbrauchKWh: 190.00
           PVAnteilW2KWh: 0.00
@@ -7253,6 +7264,7 @@ Dashboard:
           W2AnteilKWh: 180.00
           WPAnteilKWh: 790.00
           WallboxAnteilKWh: 127.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 364.40
           W2VerbrauchKWh: 180.00
           PVAnteilW2KWh: 0.00
@@ -7317,6 +7329,7 @@ Dashboard:
           W2AnteilKWh: 173.75
           WPAnteilKWh: 565.00
           WallboxAnteilKWh: 122.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 261.00
           W2VerbrauchKWh: 173.75
           PVAnteilW2KWh: 0.00
@@ -7381,6 +7394,7 @@ Dashboard:
           W2AnteilKWh: 168.75
           WPAnteilKWh: 385.00
           WallboxAnteilKWh: 118.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 93.00
           W2VerbrauchKWh: 168.75
           PVAnteilW2KWh: 0.00
@@ -7445,6 +7459,7 @@ Dashboard:
           W2AnteilKWh: 165.00
           WPAnteilKWh: 250.00
           WallboxAnteilKWh: 43.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 165.00
           PVAnteilW2KWh: 0.00
@@ -7509,6 +7524,7 @@ Dashboard:
           W2AnteilKWh: 165.00
           WPAnteilKWh: 215.00
           WallboxAnteilKWh: 0.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 165.00
           PVAnteilW2KWh: 0.00
@@ -7573,6 +7589,7 @@ Dashboard:
           W2AnteilKWh: 165.00
           WPAnteilKWh: 215.00
           WallboxAnteilKWh: 0.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 165.00
           PVAnteilW2KWh: 0.00
@@ -7637,6 +7654,7 @@ Dashboard:
           W2AnteilKWh: 168.75
           WPAnteilKWh: 385.00
           WallboxAnteilKWh: 55.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 168.75
           PVAnteilW2KWh: 0.00
@@ -7701,6 +7719,7 @@ Dashboard:
           W2AnteilKWh: 173.75
           WPAnteilKWh: 565.00
           WallboxAnteilKWh: 122.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 105.00
           W2VerbrauchKWh: 173.75
           PVAnteilW2KWh: 0.00
@@ -7765,6 +7784,7 @@ Dashboard:
           W2AnteilKWh: 180.00
           WPAnteilKWh: 790.00
           WallboxAnteilKWh: 127.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 276.00
           W2VerbrauchKWh: 180.00
           PVAnteilW2KWh: 0.00
@@ -7829,6 +7849,7 @@ Dashboard:
           W2AnteilKWh: 190.00
           WPAnteilKWh: 1150.00
           WallboxAnteilKWh: 135.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 388.40
           W2VerbrauchKWh: 190.00
           PVAnteilW2KWh: 0.00
@@ -7893,6 +7914,7 @@ Dashboard:
           W2AnteilKWh: 190.00
           WPAnteilKWh: 1150.00
           WallboxAnteilKWh: 135.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 414.40
           W2VerbrauchKWh: 190.00
           PVAnteilW2KWh: 0.00
@@ -7957,6 +7979,7 @@ Dashboard:
           W2AnteilKWh: 190.00
           WPAnteilKWh: 1150.00
           WallboxAnteilKWh: 135.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 414.40
           W2VerbrauchKWh: 190.00
           PVAnteilW2KWh: 0.00
@@ -8021,6 +8044,7 @@ Dashboard:
           W2AnteilKWh: 180.00
           WPAnteilKWh: 790.00
           WallboxAnteilKWh: 127.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 364.40
           W2VerbrauchKWh: 180.00
           PVAnteilW2KWh: 0.00
@@ -8085,6 +8109,7 @@ Dashboard:
           W2AnteilKWh: 173.75
           WPAnteilKWh: 565.00
           WallboxAnteilKWh: 122.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 261.00
           W2VerbrauchKWh: 173.75
           PVAnteilW2KWh: 0.00
@@ -8149,6 +8174,7 @@ Dashboard:
           W2AnteilKWh: 168.75
           WPAnteilKWh: 385.00
           WallboxAnteilKWh: 118.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 93.00
           W2VerbrauchKWh: 168.75
           PVAnteilW2KWh: 0.00
@@ -8213,6 +8239,7 @@ Dashboard:
           W2AnteilKWh: 165.00
           WPAnteilKWh: 250.00
           WallboxAnteilKWh: 43.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 165.00
           PVAnteilW2KWh: 0.00
@@ -8277,6 +8304,7 @@ Dashboard:
           W2AnteilKWh: 165.00
           WPAnteilKWh: 215.00
           WallboxAnteilKWh: 0.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 165.00
           PVAnteilW2KWh: 0.00
@@ -8341,6 +8369,7 @@ Dashboard:
           W2AnteilKWh: 165.00
           WPAnteilKWh: 215.00
           WallboxAnteilKWh: 0.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 165.00
           PVAnteilW2KWh: 0.00
@@ -8405,6 +8434,7 @@ Dashboard:
           W2AnteilKWh: 168.75
           WPAnteilKWh: 385.00
           WallboxAnteilKWh: 55.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 0.00
           W2VerbrauchKWh: 168.75
           PVAnteilW2KWh: 0.00
@@ -8469,6 +8499,7 @@ Dashboard:
           W2AnteilKWh: 173.75
           WPAnteilKWh: 565.00
           WallboxAnteilKWh: 122.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 105.00
           W2VerbrauchKWh: 173.75
           PVAnteilW2KWh: 0.00
@@ -8533,6 +8564,7 @@ Dashboard:
           W2AnteilKWh: 180.00
           WPAnteilKWh: 790.00
           WallboxAnteilKWh: 127.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 276.00
           W2VerbrauchKWh: 180.00
           PVAnteilW2KWh: 0.00
@@ -8597,6 +8629,7 @@ Dashboard:
           W2AnteilKWh: 190.00
           WPAnteilKWh: 1150.00
           WallboxAnteilKWh: 135.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 388.40
           W2VerbrauchKWh: 190.00
           PVAnteilW2KWh: 0.00
@@ -8661,6 +8694,7 @@ Dashboard:
           W2AnteilKWh: 190.00
           WPAnteilKWh: 1150.00
           WallboxAnteilKWh: 135.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 414.40
           W2VerbrauchKWh: 190.00
           PVAnteilW2KWh: 0.00
@@ -8725,6 +8759,7 @@ Dashboard:
           W2AnteilKWh: 190.00
           WPAnteilKWh: 1150.00
           WallboxAnteilKWh: 135.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 414.40
           W2VerbrauchKWh: 190.00
           PVAnteilW2KWh: 0.00
@@ -8789,6 +8824,7 @@ Dashboard:
           W2AnteilKWh: 180.00
           WPAnteilKWh: 790.00
           WallboxAnteilKWh: 127.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 364.40
           W2VerbrauchKWh: 180.00
           PVAnteilW2KWh: 0.00
@@ -8853,6 +8889,7 @@ Dashboard:
           W2AnteilKWh: 173.75
           WPAnteilKWh: 565.00
           WallboxAnteilKWh: 122.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 261.00
           W2VerbrauchKWh: 173.75
           PVAnteilW2KWh: 0.00
@@ -8917,6 +8954,7 @@ Dashboard:
           W2AnteilKWh: 168.75
           WPAnteilKWh: 385.00
           WallboxAnteilKWh: 118.00
+          PVReihenfolge: "wallboxen|waermepumpe|wohnung2"
           W1RestKWh: 93.00
           W2VerbrauchKWh: 168.75
           PVAnteilW2KWh: 0.00

@@ -60,6 +60,7 @@
   {{if .Kaskade}}
   <details class="klapp block">
   <summary><h3>Stromverbrauch und PV-Zuteilung <span class="klapp-ergebnis"><span>PV gedeckt: {{de2 .PVSumme}}&nbsp;kWh</span></span></h3></summary>
+  {{if .PVVorlaeufig}}<p class="text-warning">Vorläufig: Für diesen Monat fehlt die Fixkosteneingabe, die Zuteilung zeigt die Standardreihenfolge.</p>{{end}}
   <p class="muted">Der Netzbezug wird von oben nach unten verteilt. Jede Stufe nimmt höchstens so viel, wie noch übrig ist. Was ein Zähler mehr verbraucht hat, als ihm vom Netzbezug zugeteilt wurde, deckte die PV.</p>
   <table class="letzte kaskade" role="table">
     <thead role="rowgroup"><tr role="row"><th role="columnheader">Stufe</th><th role="columnheader">Verbrauch laut Zähler</th><th role="columnheader">davon aus Netzbezug</th><th role="columnheader" title="Nicht dem Netzbezug zugeordnet (PV)">davon aus PV</th><th role="columnheader">Netzbezug übrig</th></tr></thead>

@@ -34,6 +34,7 @@
       {{range .Preise}}
       <tr><td>{{.Label}}</td><td>{{if .Erfasst}}{{dePreis .Wert}}&nbsp;{{.Einheit}}{{else}}<span class="muted">nicht erfasst</span>{{end}}</td></tr>
       {{end}}
+      <tr><td>PV-Reihenfolge</td><td>{{.PVReihenfolge}}</td></tr>
       {{if .WallboxZuordnung}}<tr><td>Wallbox-Zuordnung</td><td>{{.WallboxZuordnung}}</td></tr>{{end}}
       {{range .Haekchen}}
       <tr><td>{{.Label}}</td><td>{{if .An}}Ja{{else}}Nein{{end}}</td></tr>

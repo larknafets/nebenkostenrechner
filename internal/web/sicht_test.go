@@ -57,7 +57,7 @@ func TestSicht_BeschnitteneDatenJeRolle(t *testing.T) {
 				period := ds.Periods[len(ds.Periods)-1]
 				vor := ds.Periods[len(ds.Periods)-2]
 				ablesung, _ := calc.KostenAus(ds).Ablesung(period.ID)
-				a := s.Ablesung(period, []store.PeriodReadings{{ID: vor.ID, ReadingDate: vor.ReadingDate, Readings: vor.Readings}}, period.Teilstand(), ablesung.Kosten.Strom)
+				a := s.Ablesung(period, []store.PeriodReadings{{ID: vor.ID, ReadingDate: vor.ReadingDate, Readings: vor.Readings}}, period.Teilstand(), ablesung.Kosten.Strom, store.PVReihenfolgeStandard)
 
 				if a.SiehtW1 != tt.want.w1 || a.SiehtW2 != tt.want.w2 {
 					t.Errorf("SiehtW1/SiehtW2 = %v/%v, want %v/%v", a.SiehtW1, a.SiehtW2, tt.want.w1, tt.want.w2)

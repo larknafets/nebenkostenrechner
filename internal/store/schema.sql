@@ -62,7 +62,11 @@ CREATE TABLE IF NOT EXISTS fixkosten_eingaben (
     abwasser_preis      REAL,
     einspeisung_preis   REAL,
     wallbox_zuordnung   TEXT NOT NULL DEFAULT 'je_wohnung' CHECK (wallbox_zuordnung IN ('wohnung1', 'je_wohnung', 'getrennt')),
-    pv_gutschrift_w1    INTEGER NOT NULL DEFAULT 0
+    pv_gutschrift_w1    INTEGER NOT NULL DEFAULT 0,
+    pv_reihenfolge      TEXT NOT NULL DEFAULT 'wallboxen|waermepumpe|wohnung2' CHECK (pv_reihenfolge IN (
+        'wallboxen|waermepumpe|wohnung2', 'wallboxen|wohnung2|waermepumpe', 'waermepumpe|wallboxen|wohnung2',
+        'waermepumpe|wohnung2|wallboxen', 'wohnung2|wallboxen|waermepumpe', 'wohnung2|waermepumpe|wallboxen')),
+    pv_wallbox_zuerst   TEXT NOT NULL DEFAULT 'wallbox1' CHECK (pv_wallbox_zuerst IN ('wallbox1', 'wallbox2'))
 );
 
 CREATE TABLE IF NOT EXISTS fixkosten_werte (
