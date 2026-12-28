@@ -69,6 +69,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Stammdaten: Alle Abschnitte sind zugeklappt, und „Speichern“ bleibt beim Scrollen sichtbar. Vor dem Verschieben einer Kostenposition warnt die App, wenn im Formular etwas ungespeichert ist (#604).
 - Handy: Die Karten haben links und rechts weniger Innenabstand, Menü und Umschalter für hell und dunkel sind größer zum Antippen (#604).
 - Fixkosteneingabe: Statt des Häkchens „Wallboxen vollständig Wohnung 1“ wählst du je Monat die „Wallbox-Zuordnung“: „alle zu Wohnung 1“, „je Wohnung eine“ oder „getrennt“ (dann zahlt keine Wohnung). Das CSV der Fixkosten hat dafür die Spalte `wallbox_zuordnung`, ältere Dateien lassen sich weiter importieren (#611).
+- Wallbox-Zuordnung: Fixkosten-Detail, Ablesungs-Detail und Ablesungs-Assistent nennen statt des alten Häkchens die Zuordnung des Monats, nur mit dem Recht „Wallboxen“. Unter „Stromkosten“ heißen die Zeilen der Wohnungen „Haushalt Wohnung 1“ und „Haushalt Wohnung 2“ (#612).
 
 ## Fehlerkorrekturen
 

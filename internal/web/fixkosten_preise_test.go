@@ -137,8 +137,8 @@ func TestFixkostenDetail_ZeigtPreiseUndHaekchen(t *testing.T) {
 	// The switches belong to Wohnung 1, so every role needs its Wohnungsrecht
 	// to see them (#542).
 	zugaenge := map[string]*Zugang{
-		"nicht angemeldet": zugangMit(store.RolleNichtAngemeldet, store.RechtWohnung1),
-		"mieter":           zugangMit(store.RolleMieter, store.RechtFixkostenAnsehen, store.RechtWohnung1),
+		"nicht angemeldet": zugangMit(store.RolleNichtAngemeldet, store.RechtWohnung1, store.RechtWallboxen),
+		"mieter":           zugangMit(store.RolleMieter, store.RechtFixkostenAnsehen, store.RechtWohnung1, store.RechtWallboxen),
 		"vermieter":        zugangMit(RolleVermieter),
 	}
 	for name, z := range zugaenge {
@@ -169,8 +169,8 @@ func TestFixkostenDetail_ZeigtPreiseUndHaekchen(t *testing.T) {
 			if row := tabellenzeile(t, body, "PV-Gutschrift Wohnung 1"); !strings.Contains(row, "Ja") {
 				t.Errorf("PV-Zeile %q ohne Ja", row)
 			}
-			if row := tabellenzeile(t, body, "Wallboxen vollständig Wohnung 1"); !strings.Contains(row, "Nein") {
-				t.Errorf("Wallbox-Zeile %q ohne Nein", row)
+			if row := tabellenzeile(t, body, "Wallbox-Zuordnung"); !strings.Contains(row, "je Wohnung eine") {
+				t.Errorf("Wallbox-Zeile %q ohne Zuordnung", row)
 			}
 
 			leer := fixkostenDetailHTML(t, db, z, idLeer)

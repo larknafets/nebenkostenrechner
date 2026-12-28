@@ -14,8 +14,8 @@ import (
 // follow the Fixkosteneingabe as the only source (#365, Spec #359).
 
 // ablesungenMitOffenemMonat creates three Ablesungen: October with an Eingabe,
-// November without one (Fixkosten fehlen), December with an Eingabe (switch
-// "Wallboxen vollständig Wohnung 1" set, Strompreis 0.31). It returns the ids
+// November without one (Fixkosten fehlen), December with an Eingabe (
+// Wallbox-Zuordnung "alle zu Wohnung 1", Strompreis 0.31). It returns the ids
 // in this order.
 func ablesungenMitOffenemMonat(t *testing.T, db *sql.DB) (okt, nov, dez int64) {
 	t.Helper()
@@ -109,8 +109,8 @@ func TestAblesungsDetail_FixkostenFehlen(t *testing.T) {
 	if !strings.Contains(body, `href="/fixkosten/neu"`) || !strings.Contains(body, "Fixkosten erfassen") {
 		t.Error("Vermieter sieht den Link \"Fixkosten erfassen\" nicht")
 	}
-	// Preise and the switch read the Eingabe, here there is none.
-	for _, label := range []string{"Preise", "Wallboxen vollständig Wohnung 1"} {
+	// Preise and the Zuordnung read the Eingabe, here there is none.
+	for _, label := range []string{"Preise", "Wallbox-Zuordnung"} {
 		if !strings.Contains(absatz(body, label), "Fixkosten fehlen") {
 			t.Errorf("Zeile %q zeigt nicht \"Fixkosten fehlen\"", label)
 		}
@@ -150,8 +150,8 @@ func TestAblesungsDetail_ZeilenAusDerEingabe(t *testing.T) {
 	if strings.Contains(body, "Fixkosten fehlen") {
 		t.Error("Detail mit Eingabe zeigt \"Fixkosten fehlen\"")
 	}
-	if row := absatz(body, "Wallboxen vollständig Wohnung 1"); !strings.Contains(row, "Ja") {
-		t.Errorf("Wallbox-Zeile %q ohne Ja (Häkchen der Eingabe)", row)
+	if row := absatz(body, "Wallbox-Zuordnung"); !strings.Contains(row, "alle zu Wohnung 1") {
+		t.Errorf("Wallbox-Zeile %q ohne die Zuordnung der Eingabe", row)
 	}
 	for _, want := range []string{"0,31", "1,90", "2,40", "0,0786"} {
 		if !strings.Contains(body, want) {
@@ -161,8 +161,8 @@ func TestAblesungsDetail_ZeilenAusDerEingabe(t *testing.T) {
 	if !strings.Contains(body, `href="/fixkosten/`) {
 		t.Error("kein Link zur Fixkosteneingabe")
 	}
-	if row := absatz(detailBody(t, db, okt), "Wallboxen vollständig Wohnung 1"); !strings.Contains(row, "Nein") {
-		t.Errorf("Wallbox-Zeile Oktober %q ohne Nein", row)
+	if row := absatz(detailBody(t, db, okt), "Wallbox-Zuordnung"); !strings.Contains(row, "je Wohnung eine") {
+		t.Errorf("Wallbox-Zeile Oktober %q ohne je Wohnung eine", row)
 	}
 	// The Personenzahl stays in the Wasserblock only.
 	if strings.Contains(body, "<th>Personen</th>") || !strings.Contains(body, "<td>Personen</td>") {

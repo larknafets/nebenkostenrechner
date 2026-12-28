@@ -117,7 +117,7 @@ func TestTeilstand_FremdeWohnungAbgelehntUndErhalten(t *testing.T) {
 	}
 }
 
-func TestWizard_NurSichtbareZaehlerUndWallboxHinweis(t *testing.T) {
+func TestWizard_NurSichtbareZaehler(t *testing.T) {
 	get := func(z *Zugang) string {
 		db := openTestDB(t)
 		req := httptest.NewRequest(http.MethodGet, "/ablesungen/neu", nil)
@@ -139,17 +139,11 @@ func TestWizard_NurSichtbareZaehlerUndWallboxHinweis(t *testing.T) {
 			t.Errorf("Feld %s fehlt für Mieter 1", k)
 		}
 	}
-	if !strings.Contains(body, `id="wallbox-hinweis"`) {
-		t.Error("Wallbox-Hinweis fehlt für Mieter 1 (Wohnung 1 sichtbar)")
-	}
 
 	// Mieter 2 without the right for foreign apartments does not see Wohnung 1.
 	b := berechtigtMit(store.RolleMieter, store.RechtAblesungAnlegen, store.RechtWohnung2)
 	z := NewZugang(festeRolle{rolle: store.RolleMieter, sitz: true, wohnung: 2}, matrixAus{b: b})
 	body = get(z)
-	if strings.Contains(body, `id="wallbox-hinweis"`) {
-		t.Error("Wallbox-Hinweis für nicht sichtbare Wohnung 1")
-	}
 	if strings.Contains(body, `name="waerme_wohnung1"`) {
 		t.Error("Feld waerme_wohnung1 für Mieter 2")
 	}

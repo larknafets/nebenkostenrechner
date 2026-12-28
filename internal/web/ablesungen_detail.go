@@ -236,14 +236,15 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 }
 
 // ablesungFixkosten is what the Ablesung detail view reads from the
-// Fixkosteneingabe of the Abrechnungsmonat: prices and the two switches
-// (#359). Vorhanden is false when the month has no Eingabe.
+// Fixkosteneingabe of the Abrechnungsmonat: prices, Wallbox-Zuordnung and
+// PV-Gutschrift (#359). Vorhanden is false when the month has no Eingabe.
 type ablesungFixkosten struct {
-	Vorhanden         bool
-	EingabeID         int64
-	Preise            []fixkostenDetailPreis
-	WallboxKomplettW1 bool
-	PVGutschriftW1    bool
+	Vorhanden bool
+	EingabeID int64
+	Preise    []fixkostenDetailPreis
+	// WallboxZuordnung is the note on the choice of the month (#612).
+	WallboxZuordnung string
+	PVGutschriftW1   bool
 }
 
 // fixkostenAnsicht finds the Fixkosteneingabe of the period's Abrechnungsmonat
@@ -261,7 +262,7 @@ func fixkostenAnsicht(ds *store.Datenstand, period *store.LatestPeriod) ablesung
 	preise, _ := buildFixkostenDetailPreise(eingabe, func(int64) bool { return true })
 	return ablesungFixkosten{
 		Vorhanden: true, EingabeID: eingabe.ID, Preise: preise,
-		WallboxKomplettW1: eingabe.WallboxZuordnung == store.WallboxWohnung1, PVGutschriftW1: eingabe.PVGutschriftW1,
+		WallboxZuordnung: wallboxZuordnungText(eingabe.WallboxZuordnung), PVGutschriftW1: eingabe.PVGutschriftW1,
 	}
 }
 

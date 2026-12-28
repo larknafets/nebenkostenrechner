@@ -185,6 +185,9 @@ type fixkostenDetailSicht struct {
 	Positionen []fixkostenDetailPosition
 	Preise     []fixkostenDetailPreis
 	Haekchen   []fixkostenDetailHaekchen
+	// WallboxZuordnung is the choice of the month, "" without the right
+	// "Wallboxen" (#612).
+	WallboxZuordnung string
 	// EinmalzahlungSpalte is true if a visible row has one.
 	EinmalzahlungSpalte bool
 }
@@ -226,6 +229,9 @@ func (s sicht) FixkostenDetail(m calc.FixkostenMonat) fixkostenDetailSicht {
 		_, ok := sichtbareWohnungPerID(s.z, s.Wohnungen, id)
 		return ok
 	})
+	if s.SiehtWallboxen {
+		d.WallboxZuordnung = eingabe.WallboxZuordnung.Label()
+	}
 	return d
 }
 
