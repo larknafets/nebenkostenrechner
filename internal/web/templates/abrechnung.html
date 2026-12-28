@@ -292,6 +292,8 @@
       </table>
 
       <h3>Hinweise</h3>
+      {{range .PVSaetze}}<p class="klein">{{.}}</p>
+      {{end}}
       {{if not .Eigennutzung}}
       <p class="klein">Belege können auf Verlangen eingesehen werden (§ 556 Abs. 4 BGB). Einwendungen gegen diese Abrechnung sind spätestens zwölf Monate nach Zugang zu erheben (§ 556 Abs. 3 BGB).</p>
       {{end}}

@@ -51,6 +51,7 @@ Keep every section, an empty one included. Do not change the headings.
 - PV-Reihenfolge: In der Fixkosteneingabe legst du je Monat unter „Wer bekommt die PV zuerst?“ die Reihenfolge von Wallboxen, Wärmepumpe und Wohnung 2 fest, Wohnung 1 bleibt fest ganz oben. Berechnung, Anzeigen und die Zuteilung im Ablesungs-Detail folgen der Wahl, das Fixkosten-Detail nennt sie. Ohne Fixkosten des Monats zeigt das Ablesungs-Detail die Standardreihenfolge als vorläufig (#619).
 - PV-Reihenfolge: In der Fixkosteneingabe wählst du unter „In den Wallboxen zuerst“ Wallbox 1 oder Wallbox 2. Die andere Box bekommt den Netzstrom der Wallboxen zuerst, alle Werte je Box folgen der Wahl des Monats, und das Fixkosten-Detail nennt sie (#620).
 - PV-Reihenfolge: Das CSV der Fixkosten hat dafür die Spalten `pv_reihenfolge` und `pv_wallbox_zuerst`. Fehlen sie oder sind die Zellen leer, gilt der Standard, ältere Dateien lassen sich weiter importieren (#621).
+- PV-Reihenfolge: Die Jahresabrechnung nennt unter „Hinweise“, in welcher Reihenfolge ab Wohnung 1 die PV verteilt wurde, auch im Ausdruck, und bei einem Wechsel im Jahr je Reihenfolge mit den Monaten (#622).
 
 ## Verbesserungen
 
