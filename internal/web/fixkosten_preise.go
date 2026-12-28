@@ -137,11 +137,6 @@ func buildFixkostenDetailPreise(f *store.FixkostenEingabeDetails, sichtbar func(
 		preise = append(preise, row)
 	}
 	haekchen := make([]fixkostenDetailHaekchen, 0, len(store.Switches))
-	// The row of the old switch, for a role that sees apartment 1 (#612 shows
-	// the Zuordnung instead).
-	if sichtbar(1) {
-		haekchen = append(haekchen, fixkostenDetailHaekchen{Label: "Wallboxen vollständig Wohnung 1", An: f.WallboxZuordnung == store.WallboxWohnung1})
-	}
 	for _, s := range store.Switches {
 		// A switch of an apartment the role may not see stays out (#542).
 		if !sichtbar(s.WohnungID) {

@@ -123,7 +123,7 @@ func TestSicht_BeschnitteneDatenJeRolle(t *testing.T) {
 				var summen []float64
 				var haekchen int
 				if tt.want.w1 {
-					spalten, summen, haekchen = append(spalten, "Wohnung 1"), append(summen, 397.25), 2
+					spalten, summen, haekchen = append(spalten, "Wohnung 1"), append(summen, 397.25), 1
 				}
 				if tt.want.w2 {
 					spalten, summen = append(spalten, "Wohnung 2"), append(summen, 386.14)
@@ -151,7 +151,7 @@ func TestSicht_BeschnitteneDatenJeRolle(t *testing.T) {
 						t.Errorf("Position %q: %d Werte, want %d", p.Label, len(p.Kosten), len(spalten))
 					}
 				}
-				// The Haekchen of Wohnung 1 (Wallboxen, PV-Gutschrift) only with Wohnung 1.
+				// The Haekchen of Wohnung 1 (PV-Gutschrift) only with Wohnung 1.
 				if len(d.Haekchen) != haekchen {
 					t.Errorf("Detail: %d Häkchen, want %d", len(d.Haekchen), haekchen)
 				}

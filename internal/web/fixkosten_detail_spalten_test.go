@@ -30,7 +30,7 @@ func spaltenEingabe(t *testing.T, db *sql.DB) int64 {
 
 func TestFixkostenDetail_SpaltenSummenEinstellungenJeRolle(t *testing.T) {
 	// Markers that appear in the HTML only through one apartment.
-	w1 := []string{"<th>Wohnung 1</th>", "397,25", "5,56", "8,33", "Wallboxen vollständig Wohnung 1", "PV-Gutschrift Wohnung 1"}
+	w1 := []string{"<th>Wohnung 1</th>", "397,25", "5,56", "8,33", "PV-Gutschrift Wohnung 1"}
 	w2 := []string{"<th>Wohnung 2</th>", "386,14", "2,78"}
 
 	for _, rolle := range []store.Rolle{store.RolleNichtAngemeldet, store.RolleMieter, RolleVermieter} {
