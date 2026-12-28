@@ -88,7 +88,7 @@
 {{if not .VerlaufAuswahl}}
 {{if .OhneWerte}}
 <p class="muted">Keine Wallbox-Kosten ohne Zuordnung.</p>
-{{else}}
+{{else if not .KannAblesungAnlegen}}
 <p class="muted">Für dich ist hier noch nichts freigegeben. Die Vermieter:innen stellen das in den Stammdaten unter "Berechtigungen" ein.</p>
 {{end}}
 {{end}}

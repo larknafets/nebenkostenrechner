@@ -71,7 +71,7 @@ func TestDashboard_NurRechtWallboxenOhneKostenOhneZuordnung(t *testing.T) {
 func TestDashboard_OhneDashboardRechtBleibtHinweis(t *testing.T) {
 	ohneKarte := []store.Recht{
 		store.RechtMiete, store.RechtSonderkostenJahreskarte, store.RechtEinmalzahlung,
-		store.RechtAblesungenAnsehen, store.RechtAblesungAnlegen, store.RechtFixkostenAnsehen,
+		store.RechtAblesungenAnsehen, store.RechtFixkostenAnsehen,
 		store.RechtSonderkostenAnsehen, store.RechtSonderkostenErfassen, store.RechtStammdatenAnsehen,
 	}
 	for _, r := range wallboxRollen {
@@ -159,6 +159,21 @@ func TestDashboard_NurRechtWallboxenFehlenderWertZeigtKarte(t *testing.T) {
 			wallboxAblesungen(t, db, nil, nil, false)
 			body := dashboardNurMit(t, db, r.rolle, store.RechtWallboxen)("")
 			mustContain(t, body, karteWallboxen, monateWallboxen)
+			mustNotContain(t, body, nichtsFreigegeben, keineOhneZuordng)
+		})
+	}
+}
+
+// "Ablesung anlegen" shows the button "Neue Ablesung", so it is not true that
+// nothing is set; the Wallbox hint needs the right "Wallboxen".
+func TestDashboard_NurRechtAblesungAnlegenKeinHinweis(t *testing.T) {
+	for _, r := range wallboxRollen {
+		t.Run(r.name, func(t *testing.T) {
+			db := openTestDB(t)
+			w2 := 15.0
+			wallboxAblesungen(t, db, nil, &w2, false)
+			body := dashboardNurMit(t, db, r.rolle, store.RechtAblesungAnlegen)("")
+			mustContain(t, body, "Neue Ablesung")
 			mustNotContain(t, body, nichtsFreigegeben, keineOhneZuordng)
 		})
 	}
