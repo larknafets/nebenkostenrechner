@@ -470,6 +470,8 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
     .dash-haus .dash-kompakt { display: grid; grid-template-columns: minmax(0, 1fr) auto 6.5rem; align-items: center; gap: .75rem; padding: .5rem 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
     .dash-haus .dash-kompakt + .dash-kompakt { border-top: 1px solid var(--border); }
     .dash-haus .stat-bar-track { display: none; }
+    .dash-haus .dash-kompakt .stat-wallbox { grid-column: 1 / -1; margin: 0; padding-top: .4rem; }
+    .dash-haus .stat-wallbox .stat-kategorien { flex-direction: row; justify-content: space-between; }
     .dash-haus .dash-kompakt .stat-value { font-size: 1rem; margin: 0; white-space: nowrap; }
     .dash-haus .stat-kategorien { flex-direction: column; align-items: flex-end; margin: 0; white-space: nowrap; }
   }

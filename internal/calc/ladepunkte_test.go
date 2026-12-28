@@ -69,10 +69,25 @@ func TestLadepunkte(t *testing.T) {
 		}
 	})
 
-	t.Run("Wallboxen des ganzen Hauses", func(t *testing.T) {
-		got := WallboxGesamt(&StromErgebnis{KostenWallbox: 30, WallboxAnteilKWh: 100, PVAnteilWallboxKWh: 20})
+	t.Run("ohne Zuordnung je Ladepunkt", func(t *testing.T) {
+		s := &StromErgebnis{KostenWallbox: 30, WallboxAnteilKWh: 100, PVAnteilWallboxKWh: 20,
+			WallboxW2Gemessen: true, Wallbox2KWh: 40, Wallbox2Kosten: 12, Wallbox1PVKWh: 15}
+		var l Ladepunkte
+		l.AddOhneZuordnung("2026-01-01", s)
+		if l.Eins.EUR != 18 || l.Eins.KWh != 60 || l.Eins.PVKWh != 15 || l.Zwei.EUR != 12 || l.Zwei.PVKWh != 5 || l.Offen.Gezaehlt {
+			t.Errorf("Eins = %+v, Zwei = %+v, Offen = %+v", l.Eins, l.Zwei, l.Offen)
+		}
+	})
+
+	t.Run("Wallboxen ohne Zuordnung des ganzen Hauses", func(t *testing.T) {
+		s := StromErgebnis{KostenWallbox: 30, WallboxAnteilKWh: 100, PVAnteilWallboxKWh: 20}
+		got := WallboxOhneZuordnung(&s)
 		if !got.Gezaehlt || got.EUR != 30 || got.KWh != 100 || got.PVKWh != 20 {
-			t.Errorf("Gesamt = %+v", got)
+			t.Errorf("ohne Zuordnung = %+v", got)
+		}
+		s.WallboxVerteilt = true
+		if got := WallboxOhneZuordnung(&s); got.Gezaehlt {
+			t.Errorf("zugeordnet zählt: %+v", got)
 		}
 	})
 }

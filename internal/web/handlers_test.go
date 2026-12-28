@@ -332,10 +332,11 @@ func TestBuildSimpleVerlaufUndJahresCard(t *testing.T) {
 			jahreszeilen = append(jahreszeilen, *e.Jahreszeile)
 		}
 	}
-	if len(monate) != 3 {
-		t.Fatalf("want 3 Monate, got %d: %+v", len(monate), monate)
+	// The Wallbox series leaves out a month without an amount.
+	if len(monate) != 2 {
+		t.Fatalf("want 2 Monate, got %d: %+v", len(monate), monate)
 	}
-	if !monate[0].IsCurrent || monate[1].IsCurrent || monate[2].IsCurrent {
+	if !monate[0].IsCurrent || monate[1].IsCurrent {
 		t.Errorf("nur der erste (neueste) Monat soll IsCurrent sein, got %+v", monate)
 	}
 	if !monate[0].HasWert || monate[0].EUR != 12 {
@@ -349,9 +350,6 @@ func TestBuildSimpleVerlaufUndJahresCard(t *testing.T) {
 	}
 	if s := monate[0].Segmente[1]; s.Label != "PV-Anteil" || s.Verbrauch != 10 || s.Einheit != "kWh" {
 		t.Errorf("Segment 1 = %+v, want Label=PV-Anteil Verbrauch=10 Einheit=kWh", s)
-	}
-	if monate[2].HasWert {
-		t.Errorf("Monat ohne Wallbox-Ergebnis soll HasWert=false sein, got %+v", monate[2])
 	}
 	// Scale = newest actual total kWh (30+10=40) - each segment of the older
 	// month (15/5 kWh) scales against this shared denominator (not against

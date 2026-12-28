@@ -112,6 +112,7 @@ func TestJahreskarte_WallboxBlockMitWallboxIcon(t *testing.T) {
 func TestDashboard_HausweiteKartenReihenfolge(t *testing.T) {
 	db := openTestDB(t)
 	wallboxPVAblesungen(t, db, true)
+	wallboxMonat(t, db, 2, nil, store.WallboxGetrennt)
 	body := dashboardHTML(t, db)
 
 	last := -1

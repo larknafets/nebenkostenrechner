@@ -27,7 +27,8 @@ type dashboardData struct {
 	// monatsauswahl is the chosen year, month set and Bis-Monat.
 	monatsauswahl
 	// zugriff is the viewer, set by sichtbareAnsicht for a Jahreskarte. It
-	// guards the Wallbox amount that no month assigned; the zero value hides it.
+	// guards the split of the Wallbox blocks by charger; the zero value hides
+	// the split.
 	zugriff Zugriff
 }
 

@@ -1,6 +1,7 @@
 package web
 
 import (
+	"slices"
 	"sort"
 
 	"github.com/larknafets/nebenkostenrechner/internal/calc"
@@ -22,6 +23,12 @@ type dashboardSimpleCard struct {
 	// PV-Anlage (feed-in compensation), analogous to buildSimpleVerlauf's
 	// monthly segments.
 	Segmente []dashboardSegment
+
+	// Leer: a series with NurMitWert has no value in the year, so no card.
+	Leer bool
+	// Bloecke are the single values per charger on the card "Wallboxen", set
+	// only for a viewer of both Wohnungen.
+	Bloecke []dashboardSimpleCard
 }
 
 // dashboardSimpleMonat is one calendar month's row in a Wallbox/PV-Anlage
@@ -72,21 +79,19 @@ type simpleSeries struct {
 	Name      string
 	IstErtrag bool
 	Wert      simpleWert
+	// NurMitWert: the card and the months show only where Wert has one.
+	NurMitWert bool
 }
 
-// wallboxSeries reads the wallbox share from StromErgebnis - a 3rd,
-// PV-grid-draw-capped allocation tier after apartment 2 and the heat pump
-// (Ticket #67 follow-up). The bar shows the actual wallbox consumption as
-// 2 segments: "Stromkosten" (WallboxAnteilKWh, the billed share) and
-// "PV-Anteil" (PVAnteilWallboxKWh, the gap between sub-meter consumption
-// and what the grid draw actually provided - analogous to the "not
-// allocated to grid draw (PV)" row for apartment 2/heat pump). The sum of
-// both segments is the raw sub-meter consumption, not just the billed
-// part.
+// wallboxSeries reads the Wallbox amounts from StromErgebnis that are assigned
+// to no Wohnung, the others are on the cards of the Wohnungen. The bar shows
+// the consumption as 2 segments: "Stromkosten" (the grid-draw share) and
+// "PV-Anteil" (the gap between sub-meter consumption and what the grid draw
+// actually provided).
 var wallboxSeries = simpleSeries{
-	ID: "wallbox", Name: "Wallboxen", IstErtrag: false,
+	ID: "wallbox", Name: "Wallboxen", IstErtrag: false, NurMitWert: true,
 	Wert: func(k calc.Kosten) (segs []dashboardSegment, eur float64, ok bool) {
-		w := calc.WallboxGesamt(k.Strom)
+		w := calc.WallboxOhneZuordnung(k.Strom)
 		if !w.Gezaehlt {
 			return nil, 0, false
 		}
@@ -151,7 +156,7 @@ func buildSimpleJahresCard(series simpleSeries, jahr int, periodenKosten []perio
 		}
 	}
 
-	return dashboardSimpleCard{Name: series.Name, GesamtEUR: gerundet.EUR, IstErtrag: series.IstErtrag, Segmente: segSummen}
+	return dashboardSimpleCard{Name: series.Name, GesamtEUR: gerundet.EUR, IstErtrag: series.IstErtrag, Segmente: segSummen, Leer: series.NurMitWert && !summe.Hat}
 }
 
 // calcSegmente and webSegmente convert between the segments of a series and
@@ -206,11 +211,21 @@ func buildSimpleVerlauf(series simpleSeries, periodenKosten []periodKosten) dash
 		}
 	}
 	sort.Sort(sort.Reverse(sort.StringSlice(order)))
+	// The newest reading month decides what is current and which year is
+	// running, also when a series leaves it out.
+	var neuester string
+	var laufend int
+	if len(order) > 0 {
+		neuester, laufend = order[0], byMonat[order[0]].jahr
+	}
+	if series.NurMitWert {
+		order = slices.DeleteFunc(order, func(monat string) bool { return !byMonat[monat].summe.Hat })
+	}
 
 	monate := make([]dashboardSimpleMonat, 0, len(order))
 	for _, monat := range order {
 		agg := byMonat[monat]
-		dm := dashboardSimpleMonat{Label: germanPeriodLabelShort(monat), Jahr: agg.jahr, HasWert: agg.summe.Hat}
+		dm := dashboardSimpleMonat{Label: germanPeriodLabelShort(monat), Jahr: agg.jahr, HasWert: agg.summe.Hat, IsCurrent: monat == neuester}
 		if agg.summe.Hat {
 			gerundet := agg.summe.Gerundet()
 			dm.Segmente = webSegmente(gerundet.Segmente)
@@ -218,10 +233,6 @@ func buildSimpleVerlauf(series simpleSeries, periodenKosten []periodKosten) dash
 		}
 		monate = append(monate, dm)
 	}
-	if len(monate) > 0 {
-		monate[0].IsCurrent = true
-	}
-
 	segmentSumme := func(segs []dashboardSegment) float64 {
 		var sum float64
 		for _, s := range segs {
@@ -259,7 +270,7 @@ func buildSimpleVerlauf(series simpleSeries, periodenKosten []periodKosten) dash
 			eintraege = append(eintraege, dashboardSimpleEintrag{Monat: &m})
 		}
 		eintraege = append(eintraege, dashboardSimpleEintrag{Jahreszeile: &dashboardSimpleJahreszeile{
-			Jahr: g.Jahr, IstLaufend: g.IstLaufend, Summe: calc.SummeGerundet(monatsEUR...),
+			Jahr: g.Jahr, IstLaufend: g.Jahr == laufend, Summe: calc.SummeGerundet(monatsEUR...),
 		}})
 	}
 

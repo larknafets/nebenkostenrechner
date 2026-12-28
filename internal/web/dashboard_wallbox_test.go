@@ -97,9 +97,8 @@ func TestJahreskarte_WallboxBlockBeiBeidenWohnungen(t *testing.T) {
 	}
 }
 
-// Without an assignment of the Wallbox costs only the owner-occupied card has
-// a block, "Wallboxen"; the Monatsverlauf still lists the Wallbox with 0 EUR
-// for both (#227).
+// Without an assignment of the Wallbox costs no card of a Wohnung has a block
+// (#613); the Monatsverlauf still lists the Wallbox with 0 EUR for both (#227).
 func TestJahreskarte_WallboxOhneZuordnungBeiEigennutzung(t *testing.T) {
 	db := openTestDB(t)
 	// Without Einzelzähler and switch the Wallbox costs stay informative.
@@ -111,16 +110,8 @@ func TestJahreskarte_WallboxOhneZuordnungBeiEigennutzung(t *testing.T) {
 	dd.zugriff = Zugriff{Vermieter: true}
 	for _, apt := range []int64{1, 2} {
 		card, verlauf := buildEntityView(dd, nil, apt)
-		var got []string
-		for _, b := range card.Wallboxen {
-			got = append(got, b.Name)
-		}
-		var want []string
-		if apt == 1 {
-			want = []string{"Wallboxen"}
-		}
-		if !slices.Equal(got, want) {
-			t.Errorf("Wohnung %d: Blöcke ohne Zuordnung = %v, want %v", apt, got, want)
+		if len(card.Wallboxen) != 0 {
+			t.Errorf("Wohnung %d: Blöcke ohne Zuordnung = %v, want keine", apt, blockWerte(card.Wallboxen))
 		}
 		m := verlauf.Eintraege[0].Monat
 		if m == nil || segmentByLabel(m.VerbrauchSegmente, "Wallbox") == nil {
@@ -154,7 +145,7 @@ func TestJahreskarte_WallboxBloeckeJeLadepunkt(t *testing.T) {
 		{"alles Wohnung 1, mit Zählerwert", &w2, true, false, []block{{"Wallbox 1", 1.10, 5, 20}, {"Wallbox 2", 3.30, 15, 0}}, nil, ""},
 		{"Wallbox 2 über dem Netzbezug", &viel, true, false, []block{{"Wallbox 1", 0, 0, 10}, {"Wallbox 2", 4.40, 20, 10}}, nil, ""},
 		{"alles Wohnung 1, ohne Zählerwert", nil, true, false, []block{{"Wallboxen", 4.40, 20, 20}}, nil, ""},
-		{"ohne Zählerwert und Schalter", nil, false, false, []block{{"Wallboxen", 4.40, 20, 20}}, nil, ""},
+		{"ohne Zählerwert und Schalter", nil, false, false, nil, nil, ""},
 		{"ein Monat ohne Zählerwert", &w2, false, true, []block{{"Wallbox 1", 1.10, 5, 20}, {"Nicht aufgeteilt", 4.40, 20, 20}}, []block{{"Wallbox 2", 3.30, 15, 0}}, "Zählerwert Wallbox 2 fehlt: Dezember"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
@@ -195,54 +186,8 @@ func TestJahreskarte_WallboxBloeckeJeLadepunkt(t *testing.T) {
 	}
 }
 
-// What no month assigned to a Wohnung is not the card's own figure: it shows
-// only with the right "Wallboxen". The other Wohnung's charger never shows.
-// Without a login only the card of Wohnung 2 is visible by default.
-func TestJahreskarte_NichtZugeordnetNurMitRecht(t *testing.T) {
-	einzelW2 := 15.0
-	for _, c := range []struct {
-		name     string
-		einzelW2 *float64
-		recht    store.Recht // granted to "Nicht angemeldet" besides the defaults
-		want     []string
-	}{
-		{"Voreinstellung", &einzelW2, "", []string{"Wallbox 2"}},
-		{"Recht Wallboxen", &einzelW2, store.RechtWallboxen, []string{"Wallbox 2"}},
-		{"ohne Zuordnung, Voreinstellung", nil, "", nil},
-		{"ohne Zuordnung, Recht Wallboxen", nil, store.RechtWallboxen, []string{"Wallboxen"}},
-		{"ohne Zuordnung, Recht Wohnung 1", nil, store.RechtWohnung1, nil},
-	} {
-		t.Run(c.name, func(t *testing.T) {
-			db := openTestDB(t)
-			wallboxAblesungen(t, db, nil, c.einzelW2, false)
-			dd := mustLoadDashboard(t, db)
-			for i, a := range dd.Apartments {
-				dd.Apartments[i].Status = store.StatusVermietet
-				if a.ID == 2 {
-					dd.Apartments[i].Status = store.StatusEigennutzung
-				}
-			}
-			b := store.DefaultBerechtigungen()
-			if c.recht != "" {
-				b[store.ZelleNichtAngemeldet][c.recht] = true
-			}
-			ansicht := sichtbareAnsicht(zugriffFuer(store.RolleNichtAngemeldet, matrixAus{b: b}), dd, nil, nil)
-			w, ok := ansicht.Wohnung(2)
-			if !ok {
-				t.Fatal("Karte Wohnung 2 fehlt")
-			}
-			var got []string
-			for _, block := range w.Card.Wallboxen {
-				got = append(got, block.Name)
-			}
-			if !slices.Equal(got, c.want) {
-				t.Errorf("Blöcke = %v, want %v", got, c.want)
-			}
-		})
-	}
-}
-
-// The blocks of both cards add up to the house-wide Wallboxen card. The demo has a first month without assignment and
+// The blocks of the cards of the Wohnungen and the card "Wallboxen" add up to
+// the whole Zwischenzähler. The demo has a first month without assignment and
 // months in which charger 2 takes PV.
 func TestJahreskarte_WallboxBloeckeErgebenHausSumme(t *testing.T) {
 	db := openTestDB(t)
@@ -273,6 +218,10 @@ func TestJahreskarte_WallboxBloeckeErgebenHausSumme(t *testing.T) {
 			gotPV += b.Segmente[1].Verbrauch
 		}
 	}
+	haus := sichtbareAnsicht(dd.zugriff, dd, nil, nil).haus("wallbox").Card
+	gotEUR += haus.GesamtEUR
+	gotKWh += haus.Segmente[0].Verbrauch
+	gotPV += haus.Segmente[1].Verbrauch
 	if math.Abs(gotEUR-eur) > 0.005 || math.Abs(gotKWh-kWh) > 0.001 || math.Abs(gotPV-pv) > 0.001 {
 		t.Errorf("Blöcke %.2f EUR %.1f kWh %.1f PV, Haus %.2f EUR %.1f kWh %.1f PV", gotEUR, gotKWh, gotPV, eur, kWh, pv)
 	}
@@ -419,6 +368,7 @@ func dashboardHTML(t *testing.T, db *sql.DB) string {
 func TestDashboardHTML_WallboxUndPVGutschrift(t *testing.T) {
 	db := openTestDB(t)
 	wallboxPVAblesungen(t, db, true)
+	wallboxMonat(t, db, 2, nil, store.WallboxGetrennt)
 	body := dashboardHTML(t, db)
 
 	if n := strings.Count(body, `class="stat-wallbox"`); n != 2 {
