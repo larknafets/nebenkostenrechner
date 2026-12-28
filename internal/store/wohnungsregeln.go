@@ -56,8 +56,8 @@ func (s Wohnungsregeln) Vermietung() bool {
 }
 
 // AbrechnungPVGutschrift reports whether the PV-Gutschrift stands in the
-// Jahresabrechnung: Wohnung 1 in Eigennutzung only (the Gutschrift follows its
-// assignment to Wohnung 1).
+// Jahresabrechnung: Wohnung 1 whatever its Wohnungsstatus (the Gutschrift
+// follows its assignment to Wohnung 1).
 func (s Wohnungsregeln) AbrechnungPVGutschrift() bool {
-	return s.apartment.ID == 1 && !s.apartment.Vermietet()
+	return s.apartment.ID == 1
 }

@@ -252,8 +252,8 @@ type Jahresabrechnung struct {
 	// period assign to it, whatever its Wohnungsstatus (#567). It is nil if
 	// that is nothing.
 	Wallbox *Wallbox
-	// PVGutschrift is nil unless Wohnung 1 is settled, in Eigennutzung, and
-	// the period has a PV-Gutschrift.
+	// PVGutschrift is nil unless Wohnung 1 is settled and the period has a
+	// PV-Gutschrift.
 	PVGutschrift *PVGutschrift
 	// Vorauszahlungen is the sum of the Nebenkostenabschläge of the period
 	// (a month without a recorded Abschlag counts as 0).

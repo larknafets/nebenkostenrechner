@@ -60,8 +60,8 @@ func TestBerechne_Statustabelle(t *testing.T) {
 		{"Wohnung 2 Eigennutzung", eigen, eigen, false, 2, 1, false},
 		{"Wohnung 1 Eigennutzung", eigen, miete, false, 1, 1, true},
 		{"Wohnung 1 Eigennutzung, Schalter an: beide Wallboxen", eigen, miete, true, 1, 2, true},
-		{"Wohnung 1 vermietet: Wallbox ja, Gutschrift nie", miete, miete, false, 1, 1, false},
-		{"Wohnung 1 vermietet, Schalter an: beide Wallboxen", miete, miete, true, 1, 2, false},
+		{"Wohnung 1 vermietet: Gutschrift wie bei Eigennutzung", miete, miete, false, 1, 1, true},
+		{"Wohnung 1 vermietet, Schalter an: beide Wallboxen", miete, miete, true, 1, 2, true},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
