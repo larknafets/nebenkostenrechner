@@ -221,3 +221,17 @@ func TestWizard_KeineWarnungWallbox2OhneVorperiode(t *testing.T) {
 		t.Error("Warnung ohne Vorperiode")
 	}
 }
+
+// The warning is for the screen only, never in a print (#609).
+func TestWallboxWarnung_NichtImAusdruck(t *testing.T) {
+	db, id := warnungDB(t, store.WallboxJeWohnung, nil)
+	for seite, c := range map[string]struct{ body, warnung string }{
+		"Detail":      {detailBody(t, db, id), `<p class="text-warning no-print">` + warnungNovember + `</p>`},
+		"Korrigieren": {editWizardBody(t, db, id), `<div class="warning no-print" id="wallbox-warnung">`},
+	} {
+		mustContain(t, c.body, c.warnung, "@media print { .no-print { display: none !important; } }")
+		if t.Failed() {
+			t.Fatalf("%s: Warnung im Ausdruck", seite)
+		}
+	}
+}

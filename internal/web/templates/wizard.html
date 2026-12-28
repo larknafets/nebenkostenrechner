@@ -57,7 +57,7 @@
       {{end}}{{end}}
     </div>
     {{/* The Wallbox-Zuordnung is part of the Fixkosteneingabe of the month (#359), the wizard only names it. */}}
-    {{if .WallboxHinweisSichtbar}}<div class="field" style="margin-left:1.5rem"><div class="muted" id="wallbox-hinweis" data-hinweise="{{.WallboxHinweisJSON}}">{{.WallboxHinweis}}</div>{{if .WarntWallbox2}}<div class="warning" id="wallbox-warnung">{{.WallboxWarnung}}</div>{{end}}</div>{{end}}
+    {{if .WallboxHinweisSichtbar}}<div class="field" style="margin-left:1.5rem"><div class="muted" id="wallbox-hinweis" data-hinweise="{{.WallboxHinweisJSON}}">{{.WallboxHinweis}}</div>{{if .WarntWallbox2}}<div class="warning no-print" id="wallbox-warnung">{{.WallboxWarnung}}</div>{{end}}</div>{{end}}
   </div>
 
   <div class="c-pane" data-step="2">
