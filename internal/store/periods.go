@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"math"
 	"time"
 )
 
@@ -62,11 +61,6 @@ func (in PeriodInput) Validate() error {
 	if in.Monat != "" {
 		if _, err := time.Parse("2006-01-02", in.Monat); err != nil {
 			return &EingabeFehler{Feld: FeldMonat, Wert: in.Monat}
-		}
-	}
-	for _, key := range allMeterKeys() {
-		if v, ok := in.Readings[key]; ok && (math.IsNaN(v) || math.IsInf(v, 0)) {
-			return &EingabeFehler{Feld: FeldZaehlerstand, Wert: key}
 		}
 	}
 	return nil

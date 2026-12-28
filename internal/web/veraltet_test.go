@@ -30,24 +30,24 @@ func pruefeVeraltet(t *testing.T, mux *http.ServeMux, c []*http.Cookie, pfad str
 	if erstes.Get("stand") == "" {
 		t.Fatal("Formular ohne Stand")
 	}
-	if w := postOhneStandHilfe(mux, c, pfad, erstes); w.Code != http.StatusFound {
+	if w := postRoh(mux, c, pfad, erstes); w.Code != http.StatusFound {
 		t.Fatalf("unverändert speichern: %d %s", w.Code, w.Body.String())
 	}
 	// Saving without a change makes no other form stale.
-	if w := postOhneStandHilfe(mux, c, pfad, erstes); w.Code != http.StatusFound {
+	if w := postRoh(mux, c, pfad, erstes); w.Code != http.StatusFound {
 		t.Fatalf("zweimal unverändert: %d %s", w.Code, w.Body.String())
 	}
 	anderes := laden()
 	anderes.Set(feld, neu)
-	if w := postOhneStandHilfe(mux, c, pfad, anderes); w.Code != http.StatusFound {
+	if w := postRoh(mux, c, pfad, anderes); w.Code != http.StatusFound {
 		t.Fatalf("ändern: %d %s", w.Code, w.Body.String())
 	}
 	danach := laden()
-	w := postOhneStandHilfe(mux, c, pfad, erstes)
+	w := postRoh(mux, c, pfad, erstes)
 	mussVeraltet(t, "altes Formular", w.Code, w.Body.String())
 	ohne := laden()
 	ohne.Del("stand")
-	w = postOhneStandHilfe(mux, c, pfad, ohne)
+	w = postRoh(mux, c, pfad, ohne)
 	mussVeraltet(t, "ohne Stand", w.Code, w.Body.String())
 	if got := laden(); got.Encode() != danach.Encode() {
 		t.Errorf("abgelehnt, aber geändert:\n%s\n%s", danach.Encode(), got.Encode())
@@ -62,7 +62,7 @@ func TestVeraltet_Fixkosten(t *testing.T) {
 	}
 	form := laden()
 	form.Set("miete_1", "0")
-	if w := postOhneStandHilfe(mux, c, "/fixkosten/"+id, form); w.Code != http.StatusFound {
+	if w := postRoh(mux, c, "/fixkosten/"+id, form); w.Code != http.StatusFound {
 		t.Fatalf("vervollständigen: %d %s", w.Code, w.Body.String())
 	}
 	pruefeVeraltet(t, mux, c, "/fixkosten/"+id, laden, "strompreis", "0.4444")
@@ -72,7 +72,7 @@ func TestVeraltet_Fixkosten(t *testing.T) {
 	if _, err := db.Exec(`UPDATE fixkosten_personen SET personen = personen + 1 WHERE fixkosten_eingabe_id = ?`, id); err != nil {
 		t.Fatal(err)
 	}
-	w := postOhneStandHilfe(mux, c, "/fixkosten/"+id, alt)
+	w := postRoh(mux, c, "/fixkosten/"+id, alt)
 	mussVeraltet(t, "anderer Schreiber", w.Code, w.Body.String())
 }
 
@@ -100,10 +100,10 @@ func TestVeraltet_Stammdaten(t *testing.T) {
 	alt := laden()
 	neu := laden()
 	neu.Del("recht_angemeldet_eigene_wohnung1")
-	if w := postOhneStandHilfe(mux, c, "/stammdaten", neu); w.Code != http.StatusFound {
+	if w := postRoh(mux, c, "/stammdaten", neu); w.Code != http.StatusFound {
 		t.Fatalf("Recht entziehen: %d %s", w.Code, w.Body.String())
 	}
-	w := postOhneStandHilfe(mux, c, "/stammdaten", alt)
+	w := postRoh(mux, c, "/stammdaten", alt)
 	mussVeraltet(t, "nach Entzug", w.Code, w.Body.String())
 
 	alt = laden()
@@ -114,7 +114,7 @@ func TestVeraltet_Stammdaten(t *testing.T) {
 	if err := store.MoveKostenposition(db, positionen[0].ID, false); err != nil {
 		t.Fatal(err)
 	}
-	w = postOhneStandHilfe(mux, c, "/stammdaten", alt)
+	w = postRoh(mux, c, "/stammdaten", alt)
 	mussVeraltet(t, "nach Verschieben", w.Code, w.Body.String())
 }
 
@@ -153,11 +153,11 @@ func TestVeraltet_TeilstandInzwischenVervollstaendigt(t *testing.T) {
 	alt := formularWerte(t, seite(t, mux, m, pfad+"/bearbeiten"), `class="panel" data-fehler-overlay autocomplete="off">`)
 	fertig := formularWerte(t, seite(t, mux, v, pfad+"/bearbeiten"), `class="panel" data-fehler-overlay autocomplete="off">`)
 	fertig.Set("strom_gesamt", "5")
-	if w := postOhneStandHilfe(mux, v, pfad, fertig); w.Code != http.StatusFound {
+	if w := postRoh(mux, v, pfad, fertig); w.Code != http.StatusFound {
 		t.Fatalf("vervollständigen: %d %s", w.Code, w.Body.String())
 	}
 	for name, cookies := range map[string][]*http.Cookie{"Mieter": m, "nicht angemeldet": nil} {
-		w := postOhneStandHilfe(mux, cookies, pfad, alt)
+		w := postRoh(mux, cookies, pfad, alt)
 		if name == "nicht angemeldet" && w.Code == http.StatusFound {
 			continue // without the right to create, the login stays
 		}
@@ -171,7 +171,7 @@ func TestAblesung_UnendlicherZaehlerstandAbgelehnt(t *testing.T) {
 		c := loginCookies(t, mux, "vermieter", "geheim")
 		form := vollesFormular()
 		form.Set("strom_gesamt", wert)
-		w := postOhneStandHilfe(mux, c, "/ablesungen", form)
+		w := postRoh(mux, c, "/ablesungen", form)
 		if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "Zählerstand") {
 			t.Errorf("%s erfassen: %d %q, want 400", wert, w.Code, w.Body.String())
 		}
@@ -182,7 +182,7 @@ func TestAblesung_UnendlicherZaehlerstandAbgelehnt(t *testing.T) {
 		pfad := fmt.Sprintf("/ablesungen/%d", id)
 		korrektur := formularWerte(t, seite(t, mux, c, pfad+"/bearbeiten"), `class="panel" data-fehler-overlay autocomplete="off">`)
 		korrektur.Set("strom_gesamt", wert)
-		w = postOhneStandHilfe(mux, c, pfad, korrektur)
+		w = postRoh(mux, c, pfad, korrektur)
 		if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "Zählerstand") {
 			t.Errorf("%s korrigieren: %d %q, want 400", wert, w.Code, w.Body.String())
 		}
@@ -205,17 +205,39 @@ func TestVeraltet_GespeicherterUnendlicherStandBleibtKorrigierbar(t *testing.T) 
 	for _, key := range store.MeterKeys {
 		form.Set(key, "1")
 	}
-	if w := postOhneStandHilfe(mux, c, pfad, form); w.Code != http.StatusFound {
+	if w := postRoh(mux, c, pfad, form); w.Code != http.StatusFound {
 		t.Fatalf("korrigieren: %d %s", w.Code, w.Body.String())
 	}
 }
 
-// postOhneStandHilfe posts exactly the given form, without postPfad's marker.
-func postOhneStandHilfe(mux *http.ServeMux, cookies []*http.Cookie, pfad string, form url.Values) *httptest.ResponseRecorder {
+// postRoh posts exactly the given form, without postPfad's marker.
+func postRoh(mux *http.ServeMux, cookies []*http.Cookie, pfad string, form url.Values) *httptest.ResponseRecorder {
 	req := httptest.NewRequest(http.MethodPost, pfad, strings.NewReader(form.Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	attachCookies(req, cookies)
 	w := httptest.NewRecorder()
 	mux.ServeHTTP(w, req)
 	return w
+}
+
+// A stored infinite value on a meter the tenant may not write does not stop
+// them from saving.
+func TestVeraltet_FremderUnendlicherStandSperrtNicht(t *testing.T) {
+	db := openTestDB(t)
+	in := seedPeriodInputAt("2026-11-01")
+	delete(in.Readings, "wasser_gesamt")
+	in.Readings["waerme_wohnung2"] = math.Inf(1)
+	id, err := store.CreatePeriod(db, in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	form := mitStand(t, db, store.EintragAblesung, id, teilFormular(map[string]string{"wasser_gesamt": "1"}))
+	req := httptest.NewRequest(http.MethodPost, "/ablesungen/"+strconv.FormatInt(id, 10), strings.NewReader(form.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.SetPathValue("id", strconv.FormatInt(id, 10))
+	w := httptest.NewRecorder()
+	handleUpdateAblesung(mieterZugang(1))(w, requestWithDB(req, db))
+	if w.Code != http.StatusFound {
+		t.Fatalf("status = %d, body %s", w.Code, w.Body.String())
+	}
 }

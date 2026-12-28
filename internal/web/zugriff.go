@@ -323,7 +323,7 @@ func (z *Zugang) Gate(a Anspruch, next http.HandlerFunc) http.HandlerFunc {
 	}
 	return func(w http.ResponseWriter, r *http.Request) {
 		a := a // resolved per request, never written back to the shared value
-		vervollstaendigt := false
+		komplett := false
 		if a.art == anspruchAnlegenOderVermieter {
 			// The id is looked up first: a missing reading answers 404 and an
 			// invalid id 400 before any right is checked.
@@ -332,7 +332,7 @@ func (z *Zugang) Gate(a Anspruch, next http.HandlerFunc) http.HandlerFunc {
 				return
 			}
 			a = resolved
-			vervollstaendigt = a.art == anspruchNurVermieter
+			komplett = a.art == anspruchNurVermieter
 		}
 		zg := z.Zugriff(r)
 		if zg.Erfuellt(a) {
@@ -341,7 +341,7 @@ func (z *Zugang) Gate(a Anspruch, next http.HandlerFunc) http.HandlerFunc {
 		}
 		// The Teilstand of this form has been completed meanwhile: whoever
 		// could complete it hears that, and keeps the values typed (#625).
-		if vervollstaendigt && r.Method == http.MethodPost && r.PostFormValue("stand") != "" && zg.Erfuellt(Braucht(store.RechtAblesungAnlegen)) {
+		if komplett && r.Method == http.MethodPost && r.PostFormValue("stand") != "" && zg.Erfuellt(Braucht(store.RechtAblesungAnlegen)) {
 			http.Error(w, veraltetText, http.StatusBadRequest)
 			return
 		}

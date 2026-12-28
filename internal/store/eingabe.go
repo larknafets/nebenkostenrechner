@@ -40,7 +40,6 @@ const (
 	FeldWallboxZuordnung
 	FeldPVReihenfolge
 	FeldPVWallboxZuerst
-	FeldZaehlerstand // Wert = meter key
 )
 
 // EingabeFehler is the typed error for an invalid input. It carries no German

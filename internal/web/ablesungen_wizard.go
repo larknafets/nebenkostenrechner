@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"math"
 	"net/http"
 	"strconv"
 
@@ -378,7 +379,10 @@ func parsePeriodInput(r *http.Request) (store.PeriodInput, error) {
 			continue
 		}
 		v, err := strconv.ParseFloat(raw, 64)
-		if err != nil {
+		// ParseFloat also reads "Inf" and "NaN" (#625). Checked here, not in
+		// PeriodInput.Validate: a stored one on a meter the person may not
+		// write must not block their save.
+		if err != nil || math.IsNaN(v) || math.IsInf(v, 0) {
 			return store.PeriodInput{}, fmt.Errorf("ungültiger Zählerstand für %s", key)
 		}
 		readings[key] = v
@@ -407,8 +411,6 @@ func ablesungFormularFehler(err error) error {
 		return imFeld("reading_date", "ungültiges Ablesedatum %q (Format JJJJ-MM-TT)", ef.Wert)
 	case store.FeldMonat:
 		return imFeld("monat", "ungültiger Abrechnungsmonat %q (Format JJJJ-MM)", ef.Wert)
-	case store.FeldZaehlerstand:
-		return imFeld(ef.Wert, "ungültiger Zählerstand für %s", ef.Wert)
 	}
 	return err
 }
