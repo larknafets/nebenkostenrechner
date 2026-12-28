@@ -61,8 +61,9 @@ func TestAblesungDetail_WarnungWallbox2Fehlt(t *testing.T) {
 		if strings.Contains(body, "Wallbox 2 fehlt") {
 			t.Errorf("%s: Warnung sichtbar", wer)
 		}
-		// The note on the unassigned costs stays, without the missing value.
-		if want := "keiner Wohnung zugeordnet, sie bleiben informativ."; !strings.Contains(body, want) {
+		// The note on the unassigned costs stays, it names the Zuordnung as the
+		// line above it does.
+		if want := "keiner Wohnung zugeordnet (Wallbox-Zuordnung: je Wohnung eine, dafür ist der Wert für Wallbox 2 nötig), sie bleiben informativ."; !strings.Contains(body, want) {
 			t.Errorf("%s: Detail ohne %q", wer, want)
 		}
 	}

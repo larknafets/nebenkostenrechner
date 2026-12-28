@@ -53,11 +53,8 @@ type ablesungSicht struct {
 	WallboxEinzelHinweis   bool
 	WallboxEinzelSumme     float64
 	// Wallbox2Fehlt is the warning of a missing value of Wallbox 2, only ever
-	// set for the Vermieter (#614). OhneZuordnungsangabe drops the Zuordnung
-	// from the note on unassigned costs for everybody else then: it would name
-	// the missing value.
-	Wallbox2Fehlt        bool
-	OhneZuordnungsangabe bool
+	// set for the Vermieter (#614).
+	Wallbox2Fehlt bool
 }
 
 // wallboxZeile is one Wallbox row of the Strom cost table.
@@ -78,7 +75,6 @@ func (s sicht) Ablesung(period *store.LatestPeriod, vorperiode []store.PeriodRea
 	if strom != nil {
 		a.wallboxZeilen(s, strom)
 		a.Wallbox2Fehlt = strom.Wallbox2Fehlt() && s.z.Vermieter
-		a.OhneZuordnungsangabe = strom.Wallbox2Fehlt() && !s.z.Vermieter
 	}
 	// Diff is each meter's absolute change since the previous reading
 	// ("+23,00" / "-5,00"), formatted ready-to-print - empty for the

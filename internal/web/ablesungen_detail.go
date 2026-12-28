@@ -170,8 +170,7 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			WallboxEinzelSumme     float64
 			// WallboxWarnung is the warning of a missing value of Wallbox 2,
 			// "" without one (#614).
-			WallboxWarnung       string
-			OhneZuordnungsangabe bool
+			WallboxWarnung string
 			// SiehtW1/SiehtW2: the viewer may see that apartment, its columns,
 			// rows and switches are in the page only then (#551).
 			SiehtW1, SiehtW2 bool
@@ -221,7 +220,6 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			MonatLabel:             store.MonatLabel(period.Monat),
 			Fix:                    fix,
 			FixkostenHinweis:       hinweis,
-			OhneZuordnungsangabe:   a.OhneZuordnungsangabe,
 		}
 		if a.Wallbox2Fehlt {
 			data.WallboxWarnung = wallboxWarnung(data.MonatLabel)
