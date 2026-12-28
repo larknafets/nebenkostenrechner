@@ -66,6 +66,8 @@ type fixkostenPositionRow struct {
 // prefilled with the entry's own current values), same split as
 // wizardData for readings.
 type fixkostenFormData struct {
+	// Stand is the marker of the entry being corrected (#625).
+	Stand string
 	navData
 	Aktuell          string
 	FormAction       string
@@ -245,6 +247,12 @@ func handleFixkostenEditForm(z *Zugang) http.HandlerFunc {
 			return
 		}
 
+		marke, err := stand(db, store.EintragFixkosten, eingabeID)
+		if err != nil {
+			http.Error(w, "stand: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+
 		target, err := store.GetFixkostenEingabeDetails(db, eingabeID)
 		if err != nil {
 			http.Error(w, "fixkosten eingabe: "+err.Error(), http.StatusInternalServerError)
@@ -274,6 +282,7 @@ func handleFixkostenEditForm(z *Zugang) http.HandlerFunc {
 			Aktuell:          "fixkosten",
 			FormAction:       fmt.Sprintf("%s/fixkosten/%d", requestBase(r), target.ID),
 			IsEdit:           true,
+			Stand:            marke,
 			Monat:            monatForInput(target.Monat),
 			Apartments:       apartments,
 			PreviousPersonen: target.Personen,
@@ -498,6 +507,14 @@ func handleUpdateFixkosten() http.HandlerFunc {
 			return
 		}
 
+		// Read before the lock: a slow upload must not block other saves.
+		if err := r.ParseForm(); err != nil {
+			http.Error(w, "invalid form: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		speicherSperre.Lock()
+		defer speicherSperre.Unlock()
+
 		existing, err := store.GetFixkostenEingabeDetails(db, eingabeID)
 		if err != nil {
 			http.Error(w, "fixkosten eingabe: "+err.Error(), http.StatusInternalServerError)
@@ -507,9 +524,8 @@ func handleUpdateFixkosten() http.HandlerFunc {
 			http.NotFound(w, r)
 			return
 		}
-
-		if err := r.ParseForm(); err != nil {
-			http.Error(w, "invalid form: "+err.Error(), http.StatusBadRequest)
+		aktuell, err := stand(db, store.EintragFixkosten, eingabeID)
+		if !passtStand(w, r, aktuell, err) {
 			return
 		}
 

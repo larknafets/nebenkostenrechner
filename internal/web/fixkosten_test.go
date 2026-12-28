@@ -127,7 +127,7 @@ func TestStammdaten_FlagsAnzeigenUndSpeichern(t *testing.T) {
 		"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "heizung_gewichtung": {"0.7"},
 		"umlagefaehig_15": {"1"},
 	}
-	post := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(form.Encode()))
+	post := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(mitStand(t, db, store.EintragStammdaten, 0, form).Encode()))
 	post.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	pw := httptest.NewRecorder()
 	handleUpdateStammdaten()(pw, requestWithDB(post, db))
@@ -175,7 +175,7 @@ func TestStammdaten_MieterUndVermieterNurAngemeldet(t *testing.T) {
 		"kontoinhaber":          {"Max und Erika Beispielkonto"},
 		"strom_weiterberechnen": {"1"},
 	}
-	post := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(form.Encode()))
+	post := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(mitStand(t, db, store.EintragStammdaten, 0, form).Encode()))
 	post.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	pw := httptest.NewRecorder()
 	handleUpdateStammdaten()(pw, requestWithDB(post, db))
@@ -241,7 +241,7 @@ func TestStammdaten_UngueltigerStatusWird400(t *testing.T) {
 		"qm_2": {"50"}, "flurstueck_groesse_2": {"400"},
 		"status_1": {"leerstand"}, "status_2": {"vermietet"}, "heizung_gewichtung": {"0.7"},
 	}
-	post := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(form.Encode()))
+	post := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(mitStand(t, db, store.EintragStammdaten, 0, form).Encode()))
 	post.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	pw := httptest.NewRecorder()
 	handleUpdateStammdaten()(pw, requestWithDB(post, db))
@@ -265,7 +265,7 @@ func TestStammdaten_HeizungGewichtung(t *testing.T) {
 		}
 	}
 	post := func(v url.Values) int {
-		req := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(v.Encode()))
+		req := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(mitStand(t, db, store.EintragStammdaten, 0, v).Encode()))
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		w := httptest.NewRecorder()
 		handleUpdateStammdaten()(w, requestWithDB(req, db))
@@ -326,6 +326,9 @@ func TestFixkosten_EineEingabeJeMonat(t *testing.T) {
 	db := openTestDB(t)
 
 	post := func(path string, form url.Values, id string) *httptest.ResponseRecorder {
+		if n, err := strconv.ParseInt(id, 10, 64); err == nil {
+			form = mitStand(t, db, store.EintragFixkosten, n, form)
+		}
 		req := httptest.NewRequest(http.MethodPost, path, strings.NewReader(form.Encode()))
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		w := httptest.NewRecorder()
@@ -398,7 +401,7 @@ func TestStammdaten_MieterSeit(t *testing.T) {
 		}
 	}
 	post := func(form url.Values) int {
-		req := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(form.Encode()))
+		req := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(mitStand(t, db, store.EintragStammdaten, 0, form).Encode()))
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		w := httptest.NewRecorder()
 		handleUpdateStammdaten()(w, requestWithDB(req, db))

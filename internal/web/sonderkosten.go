@@ -272,6 +272,13 @@ func handleSonderkostenKorrigieren() http.HandlerFunc {
 			http.Error(w, "invalid sonderkosten id", http.StatusBadRequest)
 			return
 		}
+		// Read before the lock: a slow upload must not block other saves.
+		if err := r.ParseForm(); err != nil {
+			http.Error(w, "invalid form: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		speicherSperre.Lock()
+		defer speicherSperre.Unlock()
 		alle, err := store.AllSonderkosten(dbFromContext(r.Context()))
 		if err != nil {
 			http.Error(w, "sonderkosten: "+err.Error(), http.StatusInternalServerError)
@@ -280,6 +287,9 @@ func handleSonderkostenKorrigieren() http.HandlerFunc {
 		i := slices.IndexFunc(alle, func(e store.Sonderkosten) bool { return e.ID == id })
 		if i < 0 {
 			http.NotFound(w, r)
+			return
+		}
+		if !passtStand(w, r, sonderkostenStand(alle[i]), nil) {
 			return
 		}
 		// Korrigieren is for the Vermieter only (routen.go).
@@ -384,7 +394,8 @@ func handleSonderkostenListe(z *Zugang) http.HandlerFunc {
 			HatEintraege bool
 			NeuMonat     string
 			NeuMaske     sonderkostenMaske
-			FixMonate    []string // months ("YYYY-MM") with a Fixkosteneingabe, for the Personen option
+			FixMonate    []string         // months ("YYYY-MM") with a Fixkosteneingabe, for the Personen option
+			Staende      map[int64]string // markers for the correcting forms, by id (#625)
 		}{
 			navData: z.NavData(r), Aktuell: "sonderkosten", sonderkostenListe: liste,
 			Aufstellung: sk.Aufstellung(filter),
@@ -396,6 +407,13 @@ func handleSonderkostenListe(z *Zugang) http.HandlerFunc {
 		data.NeuMaske.Objekte = sonderkostenMitStatus(sk.ErfassbareObjekte, apartments)
 		data.NeuMaske.Steuern = steuern
 		data.NeuMaske.Steuerfelder = zg.Vermieter
+		// The values and their markers come from the same read.
+		if zg.Vermieter {
+			data.Staende = map[int64]string{}
+			for _, e := range alleRoh {
+				data.Staende[e.ID] = sonderkostenStand(e)
+			}
+		}
 		if err := sonderkostenTemplate.ExecuteTemplate(w, "layout", data); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 		}

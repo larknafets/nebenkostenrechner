@@ -223,17 +223,26 @@
     var form = e.target;
     if (!form.hasAttribute || !form.hasAttribute("data-fehler-overlay") || e.defaultPrevented) return;
     e.preventDefault();
+    // Ein Doppelklick sendet nur einmal, sonst gälte der zweite als veraltet.
+    if (form.wirdGesendet) return;
+    form.wirdGesendet = true;
     // Die Handler lesen urlencoded, nur Datei-Uploads sind multipart.
     var daten = new FormData(form);
     var body = form.enctype === "multipart/form-data" ? daten : new URLSearchParams(daten);
     fetch(form.action, {method: "POST", body: body, credentials: "same-origin"}).then(function (r) {
-      if (r.redirected) { window.location.href = r.url; return; }
+      if (r.redirected) {
+        // Erst beim Verlassen freigeben: "Zurück" kann diese Seite wiederherstellen.
+        window.addEventListener("pagehide", function () { form.wirdGesendet = false; }, {once: true});
+        window.location.href = r.url;
+        return;
+      }
+      form.wirdGesendet = false;
       if (r.status === 400) {
         var feld = r.headers.get("X-Fehler-Feld");
         return r.text().then(function (t) { zeige(t.trim() || ALLGEMEIN, form, feld); });
       }
       zeige(ALLGEMEIN, form);
-    }).catch(function () { zeige(ALLGEMEIN, form); });
+    }).catch(function () { form.wirdGesendet = false; zeige(ALLGEMEIN, form); });
   });
 })();
 </script>

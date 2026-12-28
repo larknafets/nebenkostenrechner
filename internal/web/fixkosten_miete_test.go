@@ -17,6 +17,13 @@ import (
 
 func postFixkostenForm(t *testing.T, db *sql.DB, path string, form url.Values, id string) *httptest.ResponseRecorder {
 	t.Helper()
+	if id != "" {
+		n, err := strconv.ParseInt(id, 10, 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		form = mitStand(t, db, store.EintragFixkosten, n, form)
+	}
 	req := httptest.NewRequest(http.MethodPost, path, strings.NewReader(form.Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w := httptest.NewRecorder()

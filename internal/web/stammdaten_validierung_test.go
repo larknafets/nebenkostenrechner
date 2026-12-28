@@ -6,6 +6,8 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+
+	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
 // TestHandleUpdateStammdaten_UngueltigeEingabe verifies that invalid input is
@@ -33,7 +35,7 @@ func TestHandleUpdateStammdaten_UngueltigeEingabe(t *testing.T) {
 			db := openTestDB(t)
 			form := gueltig()
 			c.mutate(form)
-			req := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(form.Encode()))
+			req := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(mitStand(t, db, store.EintragStammdaten, 0, form).Encode()))
 			req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 			w := httptest.NewRecorder()
 			handleUpdateStammdaten()(w, requestWithDB(req, db))

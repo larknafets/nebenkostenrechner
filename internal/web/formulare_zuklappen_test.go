@@ -196,7 +196,7 @@ func TestFixkostenSpeichern_UnveraendertAendertNichts(t *testing.T) {
 	mux, db, cookies := vermieterDemo(t)
 	id := neuesteFixkostenID(t, db)
 	bearbeiten := func() url.Values {
-		return formularWerte(t, seite(t, mux, cookies, "/fixkosten/"+id+"/bearbeiten"), `class="panel" data-fehler-overlay>`)
+		return formularWerte(t, seite(t, mux, cookies, "/fixkosten/"+id+"/bearbeiten"), `class="panel" data-fehler-overlay autocomplete="off">`)
 	}
 	speichern := func(form url.Values) {
 		if w := postPfad(t, mux, cookies, "/fixkosten/"+id, form); w.Code != http.StatusFound {
@@ -217,7 +217,7 @@ func TestFixkostenSpeichern_UnveraendertAendertNichts(t *testing.T) {
 func TestFixkostenSpeichern_FehlerNenntDasFeld(t *testing.T) {
 	mux, db, cookies := vermieterDemo(t)
 	id := neuesteFixkostenID(t, db)
-	form := formularWerte(t, seite(t, mux, cookies, "/fixkosten/"+id+"/bearbeiten"), `class="panel" data-fehler-overlay>`)
+	form := formularWerte(t, seite(t, mux, cookies, "/fixkosten/"+id+"/bearbeiten"), `class="panel" data-fehler-overlay autocomplete="off">`)
 	form.Set("miete_1", "0")
 	for feld, wert := range map[string]string{"wert_3": "x", "wert_4": "NaN", "typ_5": "nie", "logik_6": "egal"} {
 		f := url.Values{}
@@ -277,7 +277,7 @@ func TestStammdatenSpeichern_UnveraendertAendertNichts(t *testing.T) {
 	if _, err := db.Exec(`UPDATE apartments SET mieter_name = 'M', mieter_seit = '2024-03-01' WHERE status = 'vermietet'`); err != nil {
 		t.Fatal(err)
 	}
-	form := formularWerte(t, seite(t, mux, cookies, "/stammdaten"), `stammdaten-form" data-fehler-overlay>`)
+	form := formularWerte(t, seite(t, mux, cookies, "/stammdaten"), `stammdaten-form" data-fehler-overlay autocomplete="off">`)
 	vorher := dbAbzug(t, db)
 	rechte, err := store.GetBerechtigungen(db)
 	if err != nil {
@@ -294,7 +294,7 @@ func TestStammdatenSpeichern_UnveraendertAendertNichts(t *testing.T) {
 
 func TestStammdatenSpeichern_FehlerNenntDasFeld(t *testing.T) {
 	mux, _, cookies := vermieterDemo(t)
-	form := formularWerte(t, seite(t, mux, cookies, "/stammdaten"), `stammdaten-form" data-fehler-overlay>`)
+	form := formularWerte(t, seite(t, mux, cookies, "/stammdaten"), `stammdaten-form" data-fehler-overlay autocomplete="off">`)
 	for feld, wert := range map[string]string{
 		"qm_2": "x", "flurstueck_groesse_1": "", "status_1": "leer", "mieter_seit_2": "gestern",
 		"heizung_gewichtung": "0.8", "steuer_3": "egal",

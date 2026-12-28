@@ -12,7 +12,8 @@
 </form>
 {{end}}
 
-<form method="post" action="{{.FormAction}}" class="panel" data-fehler-overlay>
+<form method="post" action="{{.FormAction}}" class="panel" data-fehler-overlay{{if .IsEdit}} autocomplete="off"{{end}}>
+  {{if .IsEdit}}<input type="hidden" name="stand" value="{{.Stand}}">{{end}}
   <div class="field" style="max-width:220px">
     <label for="f-monat">Monat</label>
     <input id="f-monat" type="month" name="monat" value="{{.Monat}}" required>

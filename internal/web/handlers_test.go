@@ -1434,7 +1434,7 @@ func TestHandleUpdateAblesung_ErrorMapping(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			form := periodFormValues(c.readingDate, c.monat)
-			req := httptest.NewRequest(http.MethodPost, fmt.Sprintf("/ablesungen/%d", target), strings.NewReader(form.Encode()))
+			req := httptest.NewRequest(http.MethodPost, fmt.Sprintf("/ablesungen/%d", target), strings.NewReader(mitStand(t, db, store.EintragAblesung, target, form).Encode()))
 			req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 			req.SetPathValue("id", strconv.FormatInt(target, 10))
 
@@ -1452,7 +1452,7 @@ func TestHandleUpdateAblesung_ErrorMapping(t *testing.T) {
 
 	t.Run("Erfolgsfall redirected mit StatusFound", func(t *testing.T) {
 		form := periodFormValues("2026-06-15", "2026-06")
-		req := httptest.NewRequest(http.MethodPost, fmt.Sprintf("/ablesungen/%d", target), strings.NewReader(form.Encode()))
+		req := httptest.NewRequest(http.MethodPost, fmt.Sprintf("/ablesungen/%d", target), strings.NewReader(mitStand(t, db, store.EintragAblesung, target, form).Encode()))
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		req.SetPathValue("id", strconv.FormatInt(target, 10))
 
@@ -1593,7 +1593,7 @@ func TestHandleUpdateAblesung_Teilstand_Vervollstaendigen(t *testing.T) {
 		form.Set(key, "0")
 	}
 
-	req := httptest.NewRequest(http.MethodPost, fmt.Sprintf("/ablesungen/%d", id), strings.NewReader(form.Encode()))
+	req := httptest.NewRequest(http.MethodPost, fmt.Sprintf("/ablesungen/%d", id), strings.NewReader(mitStand(t, db, store.EintragAblesung, id, form).Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.SetPathValue("id", strconv.FormatInt(id, 10))
 

@@ -173,7 +173,7 @@ func TestAblesung_OhnePreiseAnlegenAendernVervollstaendigen(t *testing.T) {
 	// Change: new date and a meter reading, nothing else posted.
 	change := vollesFormular()
 	change.Set("strom_gesamt", "5")
-	req := httptest.NewRequest(http.MethodPost, "/ablesungen/"+strconv.FormatInt(latest.ID, 10), strings.NewReader(change.Encode()))
+	req := httptest.NewRequest(http.MethodPost, "/ablesungen/"+strconv.FormatInt(latest.ID, 10), strings.NewReader(mitStand(t, db, store.EintragAblesung, latest.ID, change).Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.SetPathValue("id", strconv.FormatInt(latest.ID, 10))
 	w = httptest.NewRecorder()
@@ -196,7 +196,7 @@ func TestAblesung_OhnePreiseAnlegenAendernVervollstaendigen(t *testing.T) {
 	full := vollesFormular()
 	full.Set("reading_date", "2026-12-01")
 	full.Set("monat", "2026-12")
-	req = httptest.NewRequest(http.MethodPost, "/ablesungen/"+strconv.FormatInt(open.ID, 10), strings.NewReader(full.Encode()))
+	req = httptest.NewRequest(http.MethodPost, "/ablesungen/"+strconv.FormatInt(open.ID, 10), strings.NewReader(mitStand(t, db, store.EintragAblesung, open.ID, full).Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.SetPathValue("id", strconv.FormatInt(open.ID, 10))
 	w = httptest.NewRecorder()

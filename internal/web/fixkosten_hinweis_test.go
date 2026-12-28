@@ -60,6 +60,7 @@ func fixkostenListeHTML(t *testing.T, db *sql.DB, z *Zugang, query string) strin
 
 func fixkostenPost(t *testing.T, db *sql.DB, h http.HandlerFunc, pfad string, id int64, form url.Values) *httptest.ResponseRecorder {
 	t.Helper()
+	form = mitStand(t, db, store.EintragFixkosten, id, form) // ignored by delete
 	req := httptest.NewRequest(http.MethodPost, pfad, strings.NewReader(form.Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.SetPathValue("id", strconv.FormatInt(id, 10))

@@ -18,6 +18,8 @@ import (
 // outlier-warning baseline the new values are checked against - never
 // the reading being edited itself.
 type wizardData struct {
+	// Stand is the marker of the Ablesung being corrected (#625).
+	Stand string
 	navData
 	Aktuell    string
 	FormAction string
@@ -280,6 +282,12 @@ func handleEditWizardForm(z *Zugang) http.HandlerFunc {
 			return
 		}
 
+		marke, err := stand(db, store.EintragAblesung, periodID)
+		if err != nil {
+			http.Error(w, "stand: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+
 		target, err := store.GetPeriodDetails(db, periodID)
 		if err != nil {
 			http.Error(w, "period: "+err.Error(), http.StatusInternalServerError)
@@ -302,6 +310,7 @@ func handleEditWizardForm(z *Zugang) http.HandlerFunc {
 			Aktuell:             "ablesungen",
 			FormAction:          fmt.Sprintf("%s/ablesungen/%d", requestBase(r), target.ID),
 			IsEdit:              true,
+			Stand:               marke,
 			Vervollstaendigen:   target.Teilstand().IstTeilstand,
 			ReadingDate:         target.ReadingDate,
 			Monat:               string(monatInputFromStored(target.Monat)),
@@ -398,6 +407,8 @@ func ablesungFormularFehler(err error) error {
 		return imFeld("reading_date", "ungültiges Ablesedatum %q (Format JJJJ-MM-TT)", ef.Wert)
 	case store.FeldMonat:
 		return imFeld("monat", "ungültiger Abrechnungsmonat %q (Format JJJJ-MM)", ef.Wert)
+	case store.FeldZaehlerstand:
+		return imFeld(ef.Wert, "ungültiger Zählerstand für %s", ef.Wert)
 	}
 	return err
 }
@@ -486,6 +497,8 @@ func handleUpdateAblesung(z *Zugang) http.HandlerFunc {
 		if !zg.zaehlerErlaubt(w, r) {
 			return
 		}
+		speicherSperre.Lock()
+		defer speicherSperre.Unlock()
 
 		existing, err := store.GetPeriodDetails(db, periodID)
 		if err != nil {
@@ -494,6 +507,10 @@ func handleUpdateAblesung(z *Zugang) http.HandlerFunc {
 		}
 		if existing == nil {
 			http.NotFound(w, r)
+			return
+		}
+		aktuell, err := stand(db, store.EintragAblesung, periodID)
+		if !passtStand(w, r, aktuell, err) {
 			return
 		}
 

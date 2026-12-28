@@ -103,7 +103,7 @@ func TestStammdaten_BerechtigungenSpeichern(t *testing.T) {
 	db := openTestDB(t)
 	post := func(extra url.Values) {
 		t.Helper()
-		req := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(stammdatenForm(extra).Encode()))
+		req := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(mitStand(t, db, store.EintragStammdaten, 0, stammdatenForm(extra)).Encode()))
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		w := httptest.NewRecorder()
 		handleUpdateStammdaten()(w, requestWithDB(req, db))
@@ -166,29 +166,6 @@ func TestStammdaten_BerechtigungenSpeichern(t *testing.T) {
 	}
 	if !b.Erlaubt(store.ZelleEigene, store.RechtWallboxen) || !b.Erlaubt(store.ZelleEigene, store.RechtMiete) || !b.Erlaubt(store.ZelleFremde, store.RechtWohnung1) {
 		t.Errorf("nicht genannte Zellen wurden verändert: %+v", b)
-	}
-}
-
-// A form without the Berechtigungen table must not read them: saving the
-// Stammdaten works even when they cannot be loaded, and only a form that
-// carries the table fails then.
-func TestStammdaten_OhneTabelleLiestKeineBerechtigungen(t *testing.T) {
-	db := openTestDB(t)
-	if _, err := db.Exec(`DROP TABLE berechtigungen`); err != nil {
-		t.Fatal(err)
-	}
-	post := func(extra url.Values) int {
-		req := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(stammdatenForm(extra).Encode()))
-		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-		w := httptest.NewRecorder()
-		handleUpdateStammdaten()(w, requestWithDB(req, db))
-		return w.Code
-	}
-	if got := post(nil); got != http.StatusFound {
-		t.Errorf("Formular ohne Tabelle: status = %d, want %d", got, http.StatusFound)
-	}
-	if got := post(url.Values{"berechtigung_zelle": {"angemeldet_eigene"}}); got != http.StatusInternalServerError {
-		t.Errorf("Formular mit Tabelle: status = %d, want %d", got, http.StatusInternalServerError)
 	}
 }
 

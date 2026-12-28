@@ -13,6 +13,7 @@ import (
 
 func postPfad(t *testing.T, mux *http.ServeMux, cookies []*http.Cookie, pfad string, form url.Values) *httptest.ResponseRecorder {
 	t.Helper()
+	form = mitSeitenStand(t, mux, cookies, pfad, form)
 	req := httptest.NewRequest(http.MethodPost, pfad, strings.NewReader(form.Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	attachCookies(req, cookies)
