@@ -46,7 +46,7 @@ func neueWallboxHinweisDaten(eingaben []*store.FixkostenEingabeDetails) wallboxH
 	}
 	for _, e := range eingaben {
 		if m := monatInputFromStored(e.Monat); m != "" {
-			d.Texte[string(m)] = "Wallbox-Zuordnung: " + wallboxZuordnungText(e.WallboxZuordnung)
+			d.Texte[string(m)] = "Zuordnung der Wallbox-Kosten: " + wallboxZuordnungText(e.WallboxZuordnung)
 		}
 	}
 	return d

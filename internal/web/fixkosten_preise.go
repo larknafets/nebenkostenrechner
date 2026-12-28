@@ -12,7 +12,7 @@ import (
 
 // fixkostenSwitchHinweis explains a switch in the form, by Switch.Name.
 var fixkostenSwitchHinweis = map[string]string{
-	"PVGutschriftW1": "Die Einspeisevergütung dieses Monats wird Wohnung 1 gutgeschrieben und erhöht deren Guthaben.",
+	"PVGutschriftW1": "Die Vergütung für den eingespeisten PV-Strom dieses Monats erhöht das Guthaben von Wohnung 1.",
 }
 
 // fixkostenPreisFeld is a price input of the form, Wert ready for value=.
@@ -176,7 +176,7 @@ func parseFixkostenPreise(formValue func(string) string, in *store.FixkostenInpu
 	}
 	in.WallboxZuordnung = store.WallboxZuordnung(formValue(wallboxZuordnungFeld))
 	if !in.WallboxZuordnung.Gueltig() {
-		return errors.New("ungültige Wallbox-Zuordnung")
+		return errors.New("ungültige Zuordnung der Wallbox-Kosten")
 	}
 	var plaetze []store.PVVerbraucher
 	for _, name := range pvPlatzFelder {
@@ -188,7 +188,7 @@ func parseFixkostenPreise(formValue func(string) string, in *store.FixkostenInpu
 	}
 	in.PVWallboxZuerst = store.PVWallbox(formValue(pvWallboxFeld))
 	if !in.PVWallboxZuerst.Gueltig() {
-		return errors.New("ungültige Wahl bei \"In den Wallboxen zuerst\"")
+		return errors.New("ungültige Wahl bei \"Welche Wallbox zuerst?\"")
 	}
 	// An unchecked checkbox sends no field: absent means off.
 	for _, s := range store.Switches {

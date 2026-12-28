@@ -4,7 +4,7 @@
 
 <div class="panel">
   <h2>Strom (PV-Netzbezug-Zuteilung)</h2>
-  <p>Das Haus hat keinen Zähler dafür, wer wie viel PV-Strom verbraucht hat. Die App teilt deshalb den Netzbezug zu, und was ein Zähler darüber hinaus verbraucht hat, deckte die PV. Wer die PV zuerst bekommt, legt die "PV-Reihenfolge" der <a href="{{.Base}}/fixkosten">Fixkosteneingabe</a> je Monat fest, unter "Wer bekommt die PV zuerst?": eine Reihenfolge von Wallboxen, Wärmepumpe und Wohnung 2. Sie gilt für alle Ablesungen des Monats. Vorgabe ist Wallboxen, Wärmepumpe, Wohnung 2, eine neue Eingabe übernimmt die Reihenfolge der letzten.</p>
+  <p>Das Haus hat keinen Zähler dafür, wer wie viel PV-Strom verbraucht hat. Die App teilt deshalb den Netzbezug zu, und was ein Zähler darüber hinaus verbraucht hat, deckte die PV. Wer die PV zuerst bekommt, legt die "PV-Reihenfolge" der <a href="{{.Base}}/fixkosten">Fixkosteneingabe</a> je Monat fest, unter "Wer bekommt den PV-Strom zuerst?": eine Reihenfolge von Wallboxen, Wärmepumpe und Wohnung 2. Sie gilt für alle Ablesungen des Monats. Vorgabe ist Wallboxen, Wärmepumpe, Wohnung 2, eine neue Eingabe übernimmt die Reihenfolge der letzten.</p>
   <p>Wohnung 1 steht fest ganz oben und ist nicht wählbar: Sie hat keinen Zähler und bekommt immer den Rest des Netzbezugs. Er ist ihre Strom-Kostenposition (ihr Wallbox-Anteil bleibt in der Wallbox-Position).</p>
   <p>Der Netzbezug wird in umgekehrter PV-Reihenfolge zugeteilt: Wer die PV zuletzt bekommt, erhält zuerst Netzstrom, höchstens so viel, wie er verbraucht hat. Dann folgt der Vorletzte mit dem, was noch übrig ist, und so weiter. Die Wallboxen sind dabei ein Block mit dem Zwischenzähler "Wallboxen". Wie ihr Betrag auf die Wohnungen verteilt wird, steht unter "Wallboxen je Wohnung".</p>
   <pre class="formula">Netzbezug_Gesamt = Verbrauch(strom_gesamt)
@@ -70,11 +70,11 @@ Kosten_Wallbox   = Wallbox_Anteil_kWh * Strompreis</pre>
   <h3 style="margin-top:1.25rem">Wallboxen je Wohnung</h3>
   <p>Wer die Wallboxen zahlt, legt die "Wallbox-Zuordnung" der <a href="{{.Base}}/fixkosten">Fixkosteneingabe</a> je Monat fest, für Dashboard und Jahresabrechnung, egal ob die Wohnung vermietet ist:</p>
   <ul>
-    <li><strong>alle zu Wohnung 1:</strong> Wohnung 1 zahlt alles, die Einzelzähler bestimmen die Kosten nicht.</li>
-    <li><strong>je Wohnung eine:</strong> Wohnung 2 zahlt Wallbox 2, Wohnung 1 den Rest. Das ist die Vorgabe, wenn es keine frühere Fixkosteneingabe gibt.</li>
-    <li><strong>getrennt:</strong> Kosten und kWh werden berechnet, aber keiner Wohnung zugeordnet.</li>
+    <li><strong>Alle zu Wohnung 1:</strong> Wohnung 1 zahlt alles, die Einzelzähler bestimmen die Kosten nicht.</li>
+    <li><strong>Je Wohnung eine:</strong> Wohnung 2 zahlt Wallbox 2, Wohnung 1 den Rest. Das ist die Vorgabe, wenn es keine frühere Fixkosteneingabe gibt.</li>
+    <li><strong>Keiner Wohnung:</strong> Kosten und kWh werden berechnet, aber keiner Wohnung zugeordnet.</li>
   </ul>
-  <p>Verbrauch Wallbox 2 ist, was ihr Zähler zeigt, mindestens 0 und höchstens der Zwischenzähler "Wallboxen", Wallbox 1 ist der Rest. Unter "In den Wallboxen zuerst" legt die Fixkosteneingabe je Monat fest, welche der beiden die PV zuerst bekommt (Vorgabe Wallbox 1). Die andere bekommt den Netzstrom der Wallboxen zuerst, höchstens so viel, wie sie verbraucht hat. Läuft der Zwischenzähler rückwärts, geht sein negativer Netzbezug-Anteil an die Box, die den Netzstrom zuerst bekommt.</p>
+  <p>Verbrauch Wallbox 2 ist, was ihr Zähler zeigt, mindestens 0 und höchstens der Zwischenzähler "Wallboxen", Wallbox 1 ist der Rest. Unter "Welche Wallbox zuerst?" legt die Fixkosteneingabe je Monat fest, welche der beiden die PV zuerst bekommt (Vorgabe Wallbox 1). Die andere bekommt den Netzstrom der Wallboxen zuerst, höchstens so viel, wie sie verbraucht hat. Läuft der Zwischenzähler rückwärts, geht sein negativer Netzbezug-Anteil an die Box, die den Netzstrom zuerst bekommt.</p>
   <pre class="formula">PV_Wallboxen       = Verbrauch(strom_wallbox) - Wallbox_Anteil_kWh
 
 Wallbox 1 zuerst:
@@ -96,9 +96,9 @@ Kosten_Wallbox_W1  = Kosten_Wallbox - Kosten_Wallbox_W2</pre>
   <p>Beispiel: Die Wallboxen verbrauchen 115 kWh, davon 43 kWh aus dem Netz, und der Zähler von Wallbox 2 zeigt 46 kWh. Mit "Wallbox 1 zuerst" hat Wallbox 2 43 kWh Netzstrom und 3 kWh PV, Wallbox 1 0 kWh Netzstrom und 69 kWh PV. Mit "Wallbox 2 zuerst" hat Wallbox 1 43 kWh Netzstrom und 26 kWh PV, Wallbox 2 0 kWh Netzstrom und 46 kWh PV.</p>
   <ul>
     <li>Die PV kostet nichts.</li>
-    <li>Für Wallbox 2 braucht es den Zählerstand in dieser und in der vorherigen Ablesung. Fehlt er bei "je Wohnung eine", wird der Betrag dieser Ablesung keiner Wohnung berechnet, und die Vermieter:innen sehen die Warnung "Zählerwert Wallbox 2 fehlt". Fehlt er nur in einzelnen Monaten einer Jahresabrechnung, nennt die Warnung über der Abrechnung diese Monate bei jeder Zuordnung, denn dort wirkt die Wahl, welche Wallbox die PV zuerst bekommt, nicht.</li>
+    <li>Für Wallbox 2 braucht es den Zählerstand in dieser und in der vorherigen Ablesung. Fehlt er bei "Je Wohnung eine", wird der Betrag dieser Ablesung keiner Wohnung berechnet, und die Vermieter:innen sehen die Warnung "Zählerwert Wallbox 2 fehlt". Fehlt er nur in einzelnen Monaten einer Jahresabrechnung, nennt die Warnung über der Abrechnung diese Monate bei jeder Zuordnung, denn dort wirkt die Wahl, welche Wallbox die PV zuerst bekommt, nicht.</li>
     <li>Kosten ohne Zuordnung stehen im Dashboard nur auf der Karte "Wallboxen", die das Recht "Wallboxen" verlangt. Wallbox 1 und Wallbox 2 einzeln zeigt sie nur, wenn man beide Wohnungen sehen darf.</li>
-    <li>Bei "alle zu Wohnung 1" zeigt die Karte von Wohnung 1 trotzdem beide Ladepunkte, wenn der Zählerstand von Wallbox 2 da ist, ohne das Recht für Wohnung 2 nur gemeinsam als "Wallboxen".</li>
+    <li>Bei "Alle zu Wohnung 1" zeigt die Karte von Wohnung 1 trotzdem beide Ladepunkte, wenn der Zählerstand von Wallbox 2 da ist, ohne das Recht für Wohnung 2 nur gemeinsam als "Wallboxen".</li>
     <li>Weicht die Summe beider Einzelzähler vom Zwischenzähler ab, gilt der Zwischenzähler, die Abweichung landet bei Wallbox 1. Ab mehr als 5 % oder 2 kWh (der größere Wert zählt) gibt es einen Hinweis.</li>
   </ul>
 </div>
@@ -142,8 +142,8 @@ Kosten_Abwasser_X     = Abwasser_X * Abwasserpreis</pre>
 <div class="panel" style="margin-top:1rem">
   <h2>Fixkosten/Grundgebühren</h2>
   <p>Die festen <a href="{{.Base}}/stammdaten">Kostenpositionen</a> (Grundsteuer, Wohngebäudeversicherung, Deichbeiträge, Abfallwirtschaft, Grundpreise Strom/Wasser/Abwasser/Internet, Wärmepumpen-Wartung, PV-Anlagen-Wartung, Streaming-Dienste, Sonstige Kosten) werden getrennt von Strom/Heizung/Wasser berechnet, auf der monatlichen <a href="{{.Base}}/fixkosten">Fixkosteneingabe</a>. Jede Position hat pro Jahr einen Typ:</p>
-  <pre class="formula">Monatswert("jährlich")  = Jahreswert / 12                       (aus den Stammdaten, im Formular nicht editierbar)
-Monatswert("monatlich") = expliziter Wert der Fixkosteneingabe  (fehlt er, z.B. nach Typwechsel:
+  <pre class="formula">Monatswert("Jährlich")  = Jahreswert / 12                       (aus den Stammdaten, im Formular nicht editierbar)
+Monatswert("Monatlich") =expliziter Wert der Fixkosteneingabe  (fehlt er, z.B. nach Typwechsel:
                                                                    letzter_bekannter_Jahreswert / 12, sonst 0)</pre>
   <p>Die Aufteilung auf Wohnung 1/2 hängt von der je Position/Jahr gewählten Berechnungslogik ab:</p>
   <pre class="formula">Je Wohneinheit          : 50 / 50
@@ -188,6 +188,7 @@ Nicht abziehbar       : zählt nicht (Vorgabe)</pre>
 <div class="panel" style="margin-top:1rem">
   <h2>Rundung</h2>
   <p>Jede Kostenposition (Strom, Heizung/Warmwasser, Frischwasser, Abwasser, jede Fixkosten-Position) wird einzeln je Wohnung kaufmännisch auf Cent gerundet (0,5 Cent immer aufgerundet), erst nach der vollständigen Berechnung mit float-Genauigkeit. Die angezeigte Gesamtsumme je Wohnung kann dadurch um 1-2 Cent von der rechnerisch exakten Summe abweichen - das ist akzeptiert, es gibt keinen Korrekturmechanismus.</p>
+  <p>Zählerstände gehen mit allen eingetragenen Nachkommastellen in die Rechnung ein, gerundet wird nur für die Anzeige (Zählerstände mit höchstens 3 Stellen, Mengen je nach Stelle mit 0, 2 oder 3) und im CSV-Export (höchstens 3 Stellen).</p>
 </div>
 
 <div class="panel" style="margin-top:1rem">

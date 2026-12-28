@@ -22,8 +22,8 @@ func TestFixkostenFormular_ZeigtGruppeLeerBeiErsterEingabe(t *testing.T) {
 	if !strings.Contains(body, "Preise und Einstellungen des Monats") {
 		t.Error("Gruppe fehlt")
 	}
-	if !strings.Contains(body, "Die Einspeisevergütung dieses Monats wird Wohnung 1 gutgeschrieben") {
-		t.Error("Erklärtext zur PV-Gutschrift fehlt")
+	if !strings.Contains(body, "Die Vergütung für den eingespeisten PV-Strom dieses Monats erhöht das Guthaben von Wohnung 1.") {
+		t.Error("Erklärtext zur Einspeisevergütung fehlt")
 	}
 	for _, n := range preisFelder {
 		tag := inputTag(t, body, n)
@@ -166,10 +166,10 @@ func TestFixkostenDetail_ZeigtPreiseUndHaekchen(t *testing.T) {
 			if strings.Contains(body, "nicht erfasst") {
 				t.Error("vollständige Eingabe zeigt \"nicht erfasst\"")
 			}
-			if row := tabellenzeile(t, body, "PV-Gutschrift Wohnung 1"); !strings.Contains(row, "Ja") {
+			if row := tabellenzeile(t, body, "Einspeisevergütung an Wohnung 1 gutschreiben"); !strings.Contains(row, "Ja") {
 				t.Errorf("PV-Zeile %q ohne Ja", row)
 			}
-			if row := tabellenzeile(t, body, "Wallbox-Zuordnung"); !strings.Contains(row, "je Wohnung eine") {
+			if row := tabellenzeile(t, body, "Zuordnung der Wallbox-Kosten"); !strings.Contains(row, "Je Wohnung eine") {
 				t.Errorf("Wallbox-Zeile %q ohne Zuordnung", row)
 			}
 

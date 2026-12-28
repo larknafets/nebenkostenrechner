@@ -26,7 +26,7 @@ func TestAblesungDetail_PVSchalterAlsJaNein(t *testing.T) {
 			t.Fatalf("CreatePeriod: %v", err)
 		}
 		body := detailBody(t, db, id)
-		if !strings.Contains(body, "PV-Gutschrift Wohnung 1:</strong> "+c.want+"<") {
+		if !strings.Contains(body, "Einspeisevergütung an Wohnung 1 gutschreiben:</strong> "+c.want+"<") {
 			t.Errorf("Schalter %v: Ablesungsseite ohne %q", c.an, c.want)
 		}
 		// The house-wide table "Einspeisevergütung" stays either way.

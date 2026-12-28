@@ -48,7 +48,7 @@ func (s Switch) FixkostenDetail(f *FixkostenEingabeDetails) *bool { return s.fix
 var Switches = []Switch{
 	{
 		Name: "PVGutschriftW1", Column: "pv_gutschrift_w1", CSVColumn: "pv_gutschrift_wohnung1",
-		FormName: "pv_gutschrift_w1", Label: "PV-Gutschrift Wohnung 1", WohnungID: 1,
+		FormName: "pv_gutschrift_w1", Label: "Einspeisevergütung an Wohnung 1 gutschreiben", WohnungID: 1,
 		fixkostenInput:  func(in *FixkostenInput) *bool { return &in.PVGutschriftW1 },
 		fixkostenDetail: func(f *FixkostenEingabeDetails) *bool { return &f.PVGutschriftW1 },
 	},

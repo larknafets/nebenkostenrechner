@@ -80,7 +80,7 @@ func TestWizard_WallboxHinweisMitStand(t *testing.T) {
 		db := openTestDB(t)
 		id := wallboxAblesungen(t, db, nil, nil, true)
 		body := editWizardBody(t, db, id)
-		if got, want := hinweisText(t, body), "Wallbox-Zuordnung: alle zu Wohnung 1"; got != want {
+		if got, want := hinweisText(t, body), "Zuordnung der Wallbox-Kosten: Alle zu Wohnung 1"; got != want {
 			t.Errorf("Hinweis = %q, want %q", got, want)
 		}
 	})
@@ -88,7 +88,7 @@ func TestWizard_WallboxHinweisMitStand(t *testing.T) {
 		db := openTestDB(t)
 		id := wallboxAblesungen(t, db, nil, nil, false)
 		body := editWizardBody(t, db, id)
-		if got, want := hinweisText(t, body), "Wallbox-Zuordnung: je Wohnung eine, dafür ist der Wert für Wallbox 2 nötig"; got != want {
+		if got, want := hinweisText(t, body), "Zuordnung der Wallbox-Kosten: Je Wohnung eine, dafür ist der Wert für Wallbox 2 nötig"; got != want {
 			t.Errorf("Hinweis = %q, want %q", got, want)
 		}
 	})
@@ -111,7 +111,7 @@ func TestWizard_WallboxHinweisMitStand(t *testing.T) {
 		if _, err := store.CreateFixkostenEingabe(db, fk); err != nil {
 			t.Fatalf("CreateFixkostenEingabe: %v", err)
 		}
-		if got, want := hinweisText(t, wizardBody(t, db)), "Wallbox-Zuordnung: alle zu Wohnung 1"; got != want {
+		if got, want := hinweisText(t, wizardBody(t, db)), "Zuordnung der Wallbox-Kosten: Alle zu Wohnung 1"; got != want {
 			t.Errorf("Hinweis = %q, want %q", got, want)
 		}
 	})
@@ -119,7 +119,7 @@ func TestWizard_WallboxHinweisMitStand(t *testing.T) {
 		db := openTestDB(t)
 		wallboxAblesungen(t, db, nil, nil, true)
 		body := wizardBody(t, db)
-		if !strings.Contains(body, `&#34;2026-11&#34;:&#34;Wallbox-Zuordnung: alle zu Wohnung 1&#34;`) {
+		if !strings.Contains(body, `&#34;2026-11&#34;:&#34;Zuordnung der Wallbox-Kosten: Alle zu Wohnung 1&#34;`) {
 			t.Errorf("Formular ohne den Stand von 2026-11 für das Skript")
 		}
 	})

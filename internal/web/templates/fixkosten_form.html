@@ -27,16 +27,16 @@
     {{end}}
   </div>
   <div class="field">
-    <label for="f-wallbox_zuordnung">Wallbox-Zuordnung</label>
+    <label for="f-wallbox_zuordnung">Zuordnung der Wallbox-Kosten</label>
     <select id="f-wallbox_zuordnung" name="wallbox_zuordnung" style="max-width:220px" required>
       {{range .Wallbox}}
       <option value="{{.Wert}}" {{if .Gewaehlt}}selected{{end}}>{{.Label}}</option>
       {{end}}
     </select>
-    <div class="muted">alle zu Wohnung 1: Wohnung 1 zahlt beide Wallboxen, die Einzelzähler bestimmen die Kosten nicht. je Wohnung eine: Wohnung 2 zahlt Wallbox 2, Wohnung 1 den Rest, dafür ist der Wert für Wallbox 2 nötig. getrennt: Die Kosten gehören zu keiner Wohnung.</div>
+    <div class="muted">Alle zu Wohnung 1: Wohnung 1 zahlt beide Wallboxen, die Einzelzähler ändern daran nichts.<br>Je Wohnung eine: Wohnung 2 zahlt Wallbox 2, Wohnung 1 den Rest. Dafür ist der Zählerstand von Wallbox 2 nötig.<br>Keiner Wohnung: Die Kosten stehen nur auf der Karte „Wallboxen“.</div>
   </div>
   <fieldset>
-    <legend><strong>Wer bekommt die PV zuerst?</strong></legend>
+    <legend><strong>Wer bekommt den PV-Strom zuerst?</strong></legend>
     <p class="muted">Wohnung 1 steht fest ganz oben: Sie hat keinen Zähler und bekommt immer den Rest des Netzbezugs. Danach gilt diese Reihenfolge, jeder Verbraucher genau einmal.</p>
     <div class="grid grid-3">
       {{range .PVPlaetze}}
@@ -50,7 +50,7 @@
       {{end}}
     </div>
     <div class="field">
-      <label for="f-pv_wallbox_zuerst">In den Wallboxen zuerst</label>
+      <label for="f-pv_wallbox_zuerst">Welche Wallbox zuerst?</label>
       <select id="f-pv_wallbox_zuerst" name="pv_wallbox_zuerst" style="max-width:220px" required>
         {{range .PVWallboxen}}
         <option value="{{.Wert}}" {{if .Gewaehlt}}selected{{end}}>{{.Label}}</option>
@@ -85,7 +85,7 @@
   <div class="abschlag-divider"></div>
 
   <h3>Fixkosten</h3>
-  <p class="muted">Bei Typ "jährlich" ist der Wert ein Jahresgesamtbetrag (wird für die Berechnung durch 12 geteilt), bei "monatlich" ein direkter Monatsbetrag. Alle Felder sind vorbelegt (letzte erfasste Eingabe bzw. Standardwerte bei der allerersten), aber jeden Monat frei überschreibbar.</p>
+  <p class="muted">Bei Typ "Jährlich" ist der Wert ein Jahresgesamtbetrag (wird für die Berechnung durch 12 geteilt), bei "Monatlich" ein direkter Monatsbetrag. Alle Felder sind vorbelegt (letzte erfasste Eingabe bzw. Standardwerte bei der allerersten), aber jeden Monat frei überschreibbar.</p>
   {{/* One row per position (#604): closed fields are submitted all the same */}}
   {{range .Positionen}}
   {{$posLogik := .Logik}}
@@ -104,8 +104,8 @@
       <div class="field">
         <label for="f-typ_{{.ID}}">Typ</label>
         <select id="f-typ_{{.ID}}" aria-describedby="pos-{{.ID}}" name="typ_{{.ID}}">
-          <option value="jaehrlich" {{if eq $posTyp "jaehrlich"}}selected{{end}}>jährlich</option>
-          <option value="monatlich" {{if eq $posTyp "monatlich"}}selected{{end}}>monatlich</option>
+          <option value="jaehrlich" {{if eq $posTyp "jaehrlich"}}selected{{end}}>Jährlich</option>
+          <option value="monatlich" {{if eq $posTyp "monatlich"}}selected{{end}}>Monatlich</option>
         </select>
       </div>
       <div class="field"><label for="f-wert_{{.ID}}">Wert (EUR)</label><input id="f-wert_{{.ID}}" aria-describedby="pos-{{.ID}}" type="number" step="any" name="wert_{{.ID}}" value="{{.Wert}}" required></div>
@@ -124,7 +124,7 @@
     function zeige() {
       var wert = d.querySelector("input"), typ = d.querySelector('select[name^="typ_"]');
       var betrag = wert.value === "" ? "–" : Number(wert.value).toLocaleString("de-DE", {maximumFractionDigits: 2});
-      d.querySelector(".position-kurz").textContent = betrag + "\u00a0€ " + typ.options[typ.selectedIndex].text;
+      d.querySelector(".position-kurz").textContent = betrag + "\u00a0€ " + typ.options[typ.selectedIndex].text.toLowerCase();
     }
     d.addEventListener("input", zeige);
     window.addEventListener("pageshow", zeige);
