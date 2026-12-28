@@ -204,9 +204,9 @@ Welche Posten in der Abrechnung einer Wohnung stehen:
 | Status der Wohnung | Block "Strom" (ihr Strom) | Block "Wallbox" (ihr Anteil) | Block "PV-Gutschrift" (nur Wohnung 1, wenn der Schalter der Ablesung an ist) |
 |---|---|---|---|
 | Eigennutzung | immer (das Flag "Stromverbrauch weiterberechnen" gilt nicht) | wenn ihr ein Anteil zugeordnet ist | immer |
-| Vermietung | nur mit gesetztem Flag "Stromverbrauch weiterberechnen" | wenn ihr ein Anteil zugeordnet ist | nie |
+| Vermietung | nur mit gesetztem Flag "Stromverbrauch weiterberechnen" | wenn ihr ein Anteil zugeordnet ist | immer |
 
-Sind beide Wohnungen vermietet und das Flag ist aus, steht der Strom in keiner Abrechnung und die PV-Gutschrift nirgends. Die PV-Gutschrift folgt ihrer Zuordnung zu Wohnung 1, auch wenn Wohnung 1 vermietet und Wohnung 2 Eigennutzung ist. Kein Personenbezug, deshalb auch ohne Anmeldung sichtbar (nicht änderbar).
+Sind beide Wohnungen vermietet und das Flag ist aus, steht der Strom in keiner Abrechnung. Die PV-Gutschrift folgt ihrer Zuordnung zu Wohnung 1, unabhängig vom Status beider Wohnungen. Kein Personenbezug, deshalb auch ohne Anmeldung sichtbar (nicht änderbar).
 _Avoid_: Vermietungsstatus, Nutzungsart
 
 **Mieter:innen seit**:

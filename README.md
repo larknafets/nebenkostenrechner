@@ -49,7 +49,7 @@ Alle Bilder stammen aus dem [Demo-Modus](#demo-modus), die Daten sind erfunden.
   Was zählt, legt "Für die Steuer" fest: je Kostenposition in den Stammdaten (mit einem Vorschlag vorbelegt, bitte prüfen) und je Sonderkosten-Eintrag (Vorgabe "Nicht abziehbar").
 - **Stammdaten:** Wohnungsgrößen, Wohnungsstatus (Vermietung oder Eigennutzung), Namen und Anschriften, Heizungsgewichtung, Reihenfolge, Umlagefähigkeit und "Für die Steuer" der Kostenpositionen.
 - **CSV:** Export und Import von Ablesungen, Fixkosten und Sonderkosten (Sonderkosten nur für Vermieter:innen, der Import nur, solange noch keine Sonderkosten existieren).
-  Zahlen im CSV haben keinen Tausenderpunkt: Der Export schreibt sie mit Komma auf höchstens drei Stellen gerundet (`2345,432`), der Import liest Punkt oder Komma als Dezimaltrenner (`12,50` und `12.50` ergeben 12,5).
+  Zahlen im CSV haben keinen Tausenderpunkt: Der Export schreibt sie mit Komma und allen Nachkommastellen (`2345,4321`), der Import liest Punkt oder Komma als Dezimaltrenner (`12,50` und `12.50` ergeben 12,5).
   Der Fixkosten-CSV hat am Ende die Spalten `einmalzahlung_1` und `einmalzahlung_2`, der Sonderkosten-CSV die Spalten `rechnungsdatum`, `bezahlt_am` und `steuer`.
   Eine ältere Datei ohne sie lässt sich weiter importieren (gespeicherte Werte bleiben), eine leere Zelle oder 0 löscht einen Wert, für eine eigengenutzte Wohnung lehnt der Import einen Wert ungleich 0 ab (Stammdaten zuerst wiederherstellen).
   Zahlen mit Tausenderpunkt (`1.234,50`), mehreren Trennern, Exponent (`1e3`), `NaN`, `Inf` oder Leerzeichen in der Zahl werden mit Zeile, Feld und Wert abgelehnt, dann wird nichts importiert.
