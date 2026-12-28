@@ -7,7 +7,7 @@ import (
 )
 
 // Switch is one on/off switch (Schalter) of a Fixkosteneingabe, e.g.
-// "PV-Gutschrift Wohnung 1". Switches is the single place a
+// "Einspeisevergütung an Wohnung 1 gutschreiben". Switches is the single place a
 // switch is written down: the fixkosten_eingaben column, its migration,
 // INSERT, UPDATE and scan, the CSV column and the form field name all derive
 // from it. Since #368 the Ablesung carries no switches any more.

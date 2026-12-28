@@ -210,7 +210,7 @@ type FixkostenInput struct {
 	// PVReihenfolgeStandard and PVWallbox1.
 	PVReihenfolge   PVReihenfolge
 	PVWallboxZuerst PVWallbox
-	// PVGutschriftW1 ("PV-Gutschrift Wohnung 1") is the switch of the month,
+	// PVGutschriftW1 (feed-in credit for Wohnung 1) is the switch of the month,
 	// see Switches. A write always overwrites it, false is a real answer.
 	PVGutschriftW1 bool
 }

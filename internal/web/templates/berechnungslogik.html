@@ -37,7 +37,7 @@ Kosten_Wallbox   = Wallbox_Anteil_kWh * Strompreis</pre>
 │  ├─ Wärmepumpe (strom_waermepumpe)        ← Unterzähler, ROHER Verbrauch (vor PV-Abzug)
 │  ├─ Wallboxen (strom_wallbox)             ← Unterzähler, ROHER Verbrauch (vor PV-Abzug)
 │  │  ├─ Wallbox Wohnung 1                  ← optional, nur zur Kontrolle
-│  │  └─ Wallbox Wohnung 2                  ← optional, bestimmt bei "je Wohnung eine" den Anteil von Wohnung 2
+│  │  └─ Wallbox Wohnung 2                  ← optional, bestimmt bei "Je Wohnung eine" den Anteil von Wohnung 2
 │  └─ Einspeisung (strom_einspeisung)       ← PV-Überschuss ins Netz
 ├─ Wärme
 │  ├─ Wohnung 1 (waerme_wohnung1)           ← Wärmemengenzähler
@@ -68,7 +68,7 @@ Kosten_Wallbox   = Wallbox_Anteil_kWh * Strompreis</pre>
    (kompletter verbleibender Netzbezug, kein eigener Zähler/PV-Anteil)</pre>
 
   <h3 style="margin-top:1.25rem">Wallboxen je Wohnung</h3>
-  <p>Wer die Wallboxen zahlt, legt die "Wallbox-Zuordnung" der <a href="{{.Base}}/fixkosten">Fixkosteneingabe</a> je Monat fest, für Dashboard und Jahresabrechnung, egal ob die Wohnung vermietet ist:</p>
+  <p>Wer die Wallboxen zahlt, legt die "Zuordnung der Wallbox-Kosten" der <a href="{{.Base}}/fixkosten">Fixkosteneingabe</a> je Monat fest, für Dashboard und Jahresabrechnung, egal ob die Wohnung vermietet ist:</p>
   <ul>
     <li><strong>Alle zu Wohnung 1:</strong> Wohnung 1 zahlt alles, die Einzelzähler bestimmen die Kosten nicht.</li>
     <li><strong>Je Wohnung eine:</strong> Wohnung 2 zahlt Wallbox 2, Wohnung 1 den Rest. Das ist die Vorgabe, wenn es keine frühere Fixkosteneingabe gibt.</li>
@@ -143,7 +143,7 @@ Kosten_Abwasser_X     = Abwasser_X * Abwasserpreis</pre>
   <h2>Fixkosten/Grundgebühren</h2>
   <p>Die festen <a href="{{.Base}}/stammdaten">Kostenpositionen</a> (Grundsteuer, Wohngebäudeversicherung, Deichbeiträge, Abfallwirtschaft, Grundpreise Strom/Wasser/Abwasser/Internet, Wärmepumpen-Wartung, PV-Anlagen-Wartung, Streaming-Dienste, Sonstige Kosten) werden getrennt von Strom/Heizung/Wasser berechnet, auf der monatlichen <a href="{{.Base}}/fixkosten">Fixkosteneingabe</a>. Jede Position hat pro Jahr einen Typ:</p>
   <pre class="formula">Monatswert("Jährlich")  = Jahreswert / 12                       (aus den Stammdaten, im Formular nicht editierbar)
-Monatswert("Monatlich") =expliziter Wert der Fixkosteneingabe  (fehlt er, z.B. nach Typwechsel:
+Monatswert("Monatlich") = expliziter Wert der Fixkosteneingabe  (fehlt er, z.B. nach Typwechsel:
                                                                    letzter_bekannter_Jahreswert / 12, sonst 0)</pre>
   <p>Die Aufteilung auf Wohnung 1/2 hängt von der je Position/Jahr gewählten Berechnungslogik ab:</p>
   <pre class="formula">Je Wohneinheit          : 50 / 50
