@@ -25,7 +25,7 @@ Der am Ablesedatum abgelesene Wert eines Zählers - ein kumulativer Punktwert, k
 _Avoid_: Messwert, Reading
 
 **Wallbox Wohnung 1 / Wallbox Wohnung 2**:
-Die zwei optionalen Einzelzähler (kWh) hinter dem Zwischenzähler "Wallboxen", nur nachrichtlich vom Wallbox-Display abgelesen (`strom_wallbox_wohnung1`, `strom_wallbox_wohnung2`).
+Die zwei optionalen Einzelzähler (kWh) hinter dem Zwischenzähler "Wallboxen", vom Wallbox-Display abgelesen (`strom_wallbox_wohnung1`, `strom_wallbox_wohnung2`).
 Fehlt ein Stand, ist er "nicht erfasst" (nie 0) und die Ablesung bleibt vollständig, also kein Teilstand.
 Ihr Verbrauch ist nur mit Stand in der Ablesung und in der direkten Vorperiode berechenbar, sonst "nicht berechenbar".
 Wallbox Wohnung 2 bestimmt (samt Vorperiode) die Kosten von Wohnung 2, Wallbox Wohnung 1 dient nur der Plausibilität.
