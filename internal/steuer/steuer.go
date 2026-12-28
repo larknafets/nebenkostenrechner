@@ -153,6 +153,9 @@ type Uebersicht struct {
 	// VorMieterSeit lists the months with Miete or Abschlag before "Mieter:innen
 	// seit" (can come from the Vorbelegung when a month is entered late).
 	VorMieterSeit []MonatsHinweis
+	// OhneEingabe lists the past months without a Fixkosteneingabe in which a
+	// Mietwohnung should be rented: they are in no sum.
+	OhneEingabe []string
 }
 
 // MonatsHinweis names the months of one apartment a hint is about.
@@ -199,6 +202,48 @@ func (u *Uebersicht) monatshinweise(apartments []store.Apartment, eingaben []*st
 	}
 }
 
+// fehlendeMonate fills OhneEingabe: the months of the year before the month of
+// heute without a Fixkosteneingabe, from the earliest "Mieter:innen seit" of the
+// Mietwohnungen of the year. Rent before it belongs to an earlier tenancy and
+// lifts that limit. As in the Abrechnung no Eingabe is needed before the month
+// after the first Ablesung ever.
+func (u *Uebersicht) fehlendeMonate(d abr.Daten, vermietet map[int64]map[string]bool, heute time.Time) {
+	if len(d.Periods) == 0 {
+		return
+	}
+	_, erste, err := abr.Erfassungsbeginn(d.Periods[0])
+	if err != nil {
+		return // the Pruefung of the Abrechnung reports it
+	}
+	beginn := abr.FixkostenBeginn(erste, erste).Format("2006-01-02")
+	ab := ""
+	for _, a := range u.Mietwohnungen {
+		seit := a.MieterSeit
+		for monat := range vermietet[a.ID] {
+			if monat < a.MieterSeit {
+				seit = ""
+			}
+		}
+		if s := max(seit, beginn); ab == "" || s < ab {
+			ab = s
+		}
+	}
+	if ab == "" {
+		return
+	}
+	erfasst := map[string]bool{}
+	for _, e := range d.Eingaben {
+		erfasst[e.Monat] = true
+	}
+	bis := heute.Format("2006-01") + "-01"
+	for m := time.January; m <= time.December; m++ {
+		key := time.Date(u.Jahr, m, 1, 0, 0, 0, 0, time.UTC).Format("2006-01-02")
+		if key >= ab && key < bis && !erfasst[key] {
+			u.OhneEingabe = append(u.OhneEingabe, store.MonatLabel(key))
+		}
+	}
+}
+
 // Hinweise shown instead of numbers.
 const (
 	HinweisNichtsVermietet = "Keine Mietwohnung und keine Einmalzahlung in diesem Jahr: Es gibt nichts zu zeigen."
@@ -212,7 +257,7 @@ func MonatsAnteil(e *store.FixkostenEingabeDetails, apartments []store.Apartment
 }
 
 // Berechne builds the Uebersicht of year from the loaded data.
-func Berechne(d abr.BerechnungsDaten, jahr int) Uebersicht {
+func Berechne(d abr.BerechnungsDaten, jahr int, heute time.Time) Uebersicht {
 	apartments := d.Pruef.Apartments
 	u := Uebersicht{Jahr: jahr}
 
@@ -265,6 +310,7 @@ func Berechne(d abr.BerechnungsDaten, jahr int) Uebersicht {
 
 	u.Einnahmen = einnahmen(eingaben, apartments)
 	u.monatshinweise(apartments, eingaben)
+	u.fehlendeMonate(d.Pruef, vermieteteMonate, heute)
 
 	if !hatWohnflaeche0(apartments) {
 		u.laufendeKosten(d, eingaben, vermieteteMonate)

@@ -536,7 +536,7 @@ func fixkostenJeMonat(reihe *calc.Fixkostenreihe, monate []string) map[string]ca
 // Abrechnungsprüfung the carry-over cannot be calculated and the result says
 // why instead of a wrong number. The month range and the first month needing
 // a Fixkosteneingabe follow the same rules as the Zeitraum of the Prüfung
-// (Zeitraum.Vormonat, fixkostenBeginn).
+// (Zeitraum.Vormonat, FixkostenBeginn).
 func berechneUebertrag(d BerechnungsDaten, z Zeitraum, apartment store.Apartment, p store.Wohnungsregeln) Uebertrag {
 	periods := d.Pruef.Periods
 	if len(periods) == 0 {
@@ -563,7 +563,7 @@ func berechneUebertrag(d BerechnungsDaten, z Zeitraum, apartment store.Apartment
 		return Uebertrag{} // nothing before the period
 	}
 
-	maengel := PruefeMonate(d.Pruef, start, letzter, fixkostenBeginn(beginn, start))
+	maengel := PruefeMonate(d.Pruef, start, letzter, FixkostenBeginn(beginn, start))
 	if len(maengel) > 0 {
 		erster := maengel[0]
 		for _, m := range maengel[1:] {

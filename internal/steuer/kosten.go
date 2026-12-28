@@ -144,6 +144,9 @@ func (u *Uebersicht) laufendeKosten(d abr.BerechnungsDaten, eingaben []*store.Fi
 		var betrag float64
 		switch kp.Steuer {
 		case store.SteuerNichtAbziehbar:
+			if calc.Round2(gesamt) == 0 {
+				continue
+			}
 			u.NichtBeruecksichtigt = append(u.NichtBeruecksichtigt, NichtBeruecksichtigt{Bezeichnung: kp.Label, Grund: GrundNichtAbziehbar, Betrag: calc.Round2(gesamt)})
 			continue
 		case store.SteuerAbrechnung:
@@ -152,7 +155,7 @@ func (u *Uebersicht) laufendeKosten(d abr.BerechnungsDaten, eingaben []*store.Fi
 			betrag = wohnflaeche
 		}
 		z := AnteiligeZeile{Bezeichnung: kp.Label, Gesamt: calc.Round2(gesamt), Betrag: calc.Round2(betrag)}
-		if z.Betrag == 0 {
+		if z.Betrag == 0 && z.Gesamt == 0 {
 			continue
 		}
 		if z.Gesamt != 0 {

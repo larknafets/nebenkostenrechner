@@ -1,6 +1,7 @@
 package steuer
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -95,6 +96,9 @@ func kostenDaten() abr.BerechnungsDaten {
 	return d
 }
 
+// stichtag is the fixed "today" of the tests: the test years are over.
+var stichtag = time.Date(2026, time.March, 15, 0, 0, 0, 0, time.UTC)
+
 func zeile(zeilen []AnteiligeZeile, bezeichnung string) (AnteiligeZeile, bool) {
 	for _, z := range zeilen {
 		if z.Bezeichnung == bezeichnung {
@@ -106,7 +110,7 @@ func zeile(zeilen []AnteiligeZeile, bezeichnung string) (AnteiligeZeile, bool) {
 
 // Wohnung 2 is rented August to December (5 months), Anteil 80/200 = 40 %.
 func TestBerechne_LaufendeKosten_DreiSteuerwerte(t *testing.T) {
-	u := Berechne(kostenDaten(), 2025)
+	u := Berechne(kostenDaten(), 2025, stichtag)
 
 	// nach Wohnfläche: Grundsteuer 600 / 12 = 50 per month, 5 x 50 x 40 % =
 	// 100,00 (Gesamt 5 x 50 = 250,00). Umlagefähig and Wohnung 2 gets 40 %
@@ -117,12 +121,16 @@ func TestBerechne_LaufendeKosten_DreiSteuerwerte(t *testing.T) {
 	}
 	// wie in der Abrechnung: Müll 30 per month goes fully to Wohnung 2 =
 	// 150,00; Kaminkehrer goes fully to Wohnung 1, so 0 for the rented
-	// Wohnung 2: no amount to the Mietwohnungen, no row.
+	// Wohnung 2: no amount to the Mietwohnungen, so it stands with 0,00 under
+	// nicht umgelegt: the cost of 5 x 20 = 100 is not forgotten.
 	if z, ok := zeile(u.Umgelegt.Anteilig, "Müll"); !ok || z.Betrag != 150 || z.Gesamt != 150 {
 		t.Errorf("Müll umgelegt = %+v (ok %v), want 150 of 150", z, ok)
 	}
 	if _, ok := zeile(u.Umgelegt.Anteilig, "Kaminkehrer"); ok {
 		t.Error("Kaminkehrer ohne Betrag für die Mietwohnung steht unter umgelegt")
+	}
+	if z, ok := zeile(u.NichtUmgelegt.Anteilig, "Kaminkehrer"); !ok || z.Betrag != 0 || z.Gesamt != 100 || z.Anteil != 0 {
+		t.Errorf("Kaminkehrer nicht umgelegt = %+v (ok %v), want 0 of 100, Anteil 0", z, ok)
 	}
 	// not umlagefähig: nicht umgelegt. Versicherung 10 per month x 40 % x 5 = 20.
 	if z, ok := zeile(u.NichtUmgelegt.Anteilig, "Versicherung"); !ok || z.Betrag != 20 || z.Gesamt != 50 {
@@ -172,7 +180,7 @@ func TestBerechne_LaufendeKosten_NurVermieteteMonate(t *testing.T) {
 	e.Abschlag = map[int64]float64{1: 0, 2: 0}
 	d.Pruef.Eingaben = append(d.Pruef.Eingaben, &e)
 	d.Fixkosten = calc.NewFixkostenreihe(calc.FixkostenDaten{Eingaben: d.Pruef.Eingaben, Kostenpositionen: d.Kostenpositionen, Apartments: d.Pruef.Apartments})
-	u := Berechne(d, 2024)
+	u := Berechne(d, 2024, stichtag)
 	if len(u.Umgelegt.Anteilig)+len(u.NichtUmgelegt.Anteilig)+len(u.Umgelegt.Direkt) != 0 {
 		t.Errorf("Jahr ohne vermietete Monate hat Kosten: %+v", u)
 	}
@@ -182,7 +190,7 @@ func TestBerechne_LaufendeKosten_NurVermieteteMonate(t *testing.T) {
 // months (August to December, the months rented).
 func TestBerechne_LaufendeKosten_VerbrauchGleichJahresabrechnung(t *testing.T) {
 	d := kostenDaten()
-	u := Berechne(d, 2025)
+	u := Berechne(d, 2025, stichtag)
 	erg, err := abr.Berechne(d, 2025, abr.Monatsbereich{Von: 8, Bis: 12}, 2)
 	if err != nil || erg.Abrechnung == nil {
 		t.Fatalf("Jahresabrechnung: %v %+v", err, erg.Pruefung.Maengel)
@@ -215,5 +223,38 @@ func TestBerechne_LaufendeKosten_VerbrauchGleichJahresabrechnung(t *testing.T) {
 	}
 	if len(got) != len(want) {
 		t.Errorf("direkt = %v, want only %v", got, want)
+	}
+}
+
+// A position without any cost stays out; an umlegbare Sonderkosten entry
+// keeps its row although nothing of it is deductible after rounding.
+func TestBerechne_Nullzeilen(t *testing.T) {
+	d := kostenDaten()
+	for _, e := range d.Pruef.Eingaben {
+		e.Werte[3] = store.FixkostenPositionWert{Logik: store.LogikWohneinheit, Typ: store.TypMonatlich, Wert: 0}
+		e.Werte[4] = store.FixkostenPositionWert{Logik: store.LogikWohnung2, Typ: store.TypMonatlich, Wert: 0}
+	}
+	d.Fixkosten = calc.NewFixkostenreihe(calc.FixkostenDaten{Eingaben: d.Pruef.Eingaben, Kostenpositionen: d.Kostenpositionen, Apartments: d.Pruef.Apartments})
+	d.Sonderkosten = []store.Sonderkosten{{Art: "reparatur", Betreff: "Cent", Betrag: 0.01, Umlegbar: true, Steuer: store.ObjektHaus, Monat: "2025-08-01"}}
+
+	u := Berechne(d, 2025, stichtag)
+	for _, b := range []KostenBlock{u.Umgelegt, u.NichtUmgelegt} {
+		if z, ok := zeile(b.Anteilig, "Versicherung"); ok {
+			t.Errorf("Position ohne Kosten steht da: %+v", z)
+		}
+	}
+	for _, n := range u.NichtBeruecksichtigt {
+		if n.Bezeichnung == "PV-Wartung" {
+			t.Errorf("nicht abziehbare Position ohne Kosten steht da: %+v", n)
+		}
+	}
+	var gefunden bool
+	for _, z := range u.Umgelegt.Anteilig {
+		if strings.HasSuffix(z.Bezeichnung, ": Cent") {
+			gefunden = z.Betrag == 0 && z.Gesamt == 0.01
+		}
+	}
+	if !gefunden {
+		t.Errorf("Sonderkosten mit 0,00 abziehbar fehlen: %+v", u.Umgelegt.Anteilig)
 	}
 }

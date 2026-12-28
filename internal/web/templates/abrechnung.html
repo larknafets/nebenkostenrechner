@@ -575,6 +575,7 @@
   <ul>
     {{range $s.OhneMiete}}{{$w := .Wohnung}}{{range .Monate}}<li>{{$w}}: {{.}} sollte vermietet sein, hat aber weder Miete noch Abschlag.</li>{{end}}{{end}}
     {{range $s.VorMieterSeit}}{{$w := .Wohnung}}{{$seit := .Seit}}{{range .Monate}}<li>{{$w}}: {{.}} hat Miete oder Abschlag vor „Mieter:innen seit“ ({{$seit}}), das kann beim Nachtragen aus der Vorbelegung stammen.</li>{{end}}{{end}}
+    {{range $s.OhneEingabe}}<li>{{.}}: Fixkosteneingabe fehlt, der Monat ist nicht in den Summen.</li>{{end}}
     {{range $s.FesteHinweise}}<li>{{.}}</li>{{end}}
   </ul>
 </div>

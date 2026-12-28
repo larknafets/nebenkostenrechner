@@ -427,7 +427,7 @@ func TestPruefeAbrechnung_AbrechenbarHeisstKeineOffeneAblesung(t *testing.T) {
 			continue
 		}
 		_, ersterMonat, _ := Erfassungsbeginn(tc.d.Periods[0])
-		von := fixkostenBeginn(ersterMonat, got.Zeitraum.ErsterMonat).Format("2006-01-02")
+		von := FixkostenBeginn(ersterMonat, got.Zeitraum.ErsterMonat).Format("2006-01-02")
 		bis := got.Zeitraum.LetzterMonat.Format("2006-01-02")
 		kosten := calc.New(calc.Daten{Periods: tc.d.Periods, Eingaben: tc.d.Eingaben, Apartments: tc.d.Apartments, Haus: tc.d.Haus})
 		for _, p := range tc.d.Periods {
