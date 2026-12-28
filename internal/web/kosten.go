@@ -47,8 +47,8 @@ type kategorie struct {
 	ProzentGesamt float64
 
 	// Verbrauch2/Einheit2 is a second, optional quantity shown behind
-	// Verbrauch/Einheit in the consumption values view - only set for
-	// Heizung/Warmwasser (heating/hot water): Verbrauch there is the
+	// Verbrauch/Einheit in the consumption values view - set for the Wallbox
+	// (its PV share) and for Heizung/Warmwasser (heating/hot water): Verbrauch there is the
 	// actual (raw, without PV deduction) heat pump electricity in kWh,
 	// Verbrauch2 the raw heat meter consumption (MWh, pure space heating)
 	// for comparison. Einheit2 == "" means: no second value.
@@ -71,8 +71,12 @@ func kategorienVon(m calc.Verbrauchsmonat) []kategorie {
 	}
 	// Wallbox is always listed, also with 0 EUR (#227). The PV-Gutschrift is
 	// not a category: it is a credit without kWh, shown as its own line.
+	wallbox := kategorie{Kind: kategorieKindWallbox, Label: "Wallbox", Kosten: m.Wallbox, Verbrauch: m.WallboxKWh, Einheit: "kWh", Farbe: "wallbox"}
+	if m.WallboxPVKWh > 0 {
+		wallbox.Verbrauch2, wallbox.Einheit2 = m.WallboxPVKWh, "kWh PV-Anteil"
+	}
 	list = append(list,
-		kategorie{Kind: kategorieKindWallbox, Label: "Wallbox", Kosten: m.Wallbox, Verbrauch: m.WallboxKWh, Einheit: "kWh", Farbe: "wallbox"},
+		wallbox,
 		kategorie{Kind: kategorieKindHeizung, Label: "Heizung/Warmwasser", Kosten: m.Heizung, Verbrauch: m.HeizungWPKWh, Einheit: "kWh", Farbe: "heizung", Verbrauch2: m.HeizungMWh, Einheit2: "MWh"},
 		kategorie{Kind: kategorieKindWasser, Label: "Wasser", Kosten: m.Wasser, Verbrauch: m.WasserM3, Einheit: "m³", Farbe: "wasser"},
 	)
