@@ -31,7 +31,7 @@ func TestStammdaten_Hilfen(t *testing.T) {
 			"Bei den Wohnungen entscheidet, ob eine Mieter:in ihre eigene oder eine fremde Wohnung betrachtet. " +
 			"Miete, Sonderkosten und Einmalzahlung sehen Mieter:innen höchstens für die eigene Wohnung. " +
 			"Die Vermieter:innen dürfen immer alles. " +
-			"Nur die Vermieter:innen dürfen: Fixkosten erfassen und ändern, Abrechnung, personenbezogene Stammdaten, Stammdaten und Berechtigungen ändern, Ablesungen bearbeiten und löschen, CSV-Export und -Import.",
+			"Nur die Vermieter:innen dürfen: Fixkosten erfassen und ändern, Abrechnung, personenbezogene Stammdaten, Stammdaten und Berechtigungen ändern, vollständige Ablesungen korrigieren, Ablesungen löschen, CSV-Export und -Import.",
 	} {
 		got := hilfen(t, body, label)
 		if len(got) != 1 || got[0] != want {

@@ -54,6 +54,8 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Fehlerkorrekturen
 
+- Stammdaten: Die Erklärung zu den Berechtigungen sagt jetzt richtig, dass nur vollständige Ablesungen allein von Vermieter:innen korrigiert werden. Bisher klang es, als dürften nur sie Ablesungen bearbeiten, dabei vervollständigt einen Teilstand auch, wer Ablesungen erfassen darf (#639).
+
 ## Wartung
 
 - Beim ersten Start ergänzt die App die Datenbank (Schema 15) um das Häkchen „Schon in den Fixkosten enthalten“ der Sonderkosten. Vorhandene Einträge sind nicht angehakt, kein Betrag ändert sich, vor der Änderung entsteht eine Sicherung (#630).

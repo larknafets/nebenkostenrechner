@@ -97,7 +97,7 @@
 
   {{if .Vermieter}}
   <details class="klapp panel" id="berechtigungen">
-    {{$h := hilfe "Berechtigungen" "Was Nicht angemeldete und die Mieter:innen sehen und tun dürfen." "Bei den Wohnungen entscheidet, ob eine Mieter:in ihre eigene oder eine fremde Wohnung betrachtet." "Miete, Sonderkosten und Einmalzahlung sehen Mieter:innen höchstens für die eigene Wohnung." "Die Vermieter:innen dürfen immer alles." "Nur die Vermieter:innen dürfen: Fixkosten erfassen und ändern, Abrechnung, personenbezogene Stammdaten, Stammdaten und Berechtigungen ändern, Ablesungen bearbeiten und löschen, CSV-Export und -Import."}}
+    {{$h := hilfe "Berechtigungen" "Was Nicht angemeldete und die Mieter:innen sehen und tun dürfen." "Bei den Wohnungen entscheidet, ob eine Mieter:in ihre eigene oder eine fremde Wohnung betrachtet." "Miete, Sonderkosten und Einmalzahlung sehen Mieter:innen höchstens für die eigene Wohnung." "Die Vermieter:innen dürfen immer alles." "Nur die Vermieter:innen dürfen: Fixkosten erfassen und ändern, Abrechnung, personenbezogene Stammdaten, Stammdaten und Berechtigungen ändern, vollständige Ablesungen korrigieren, Ablesungen löschen, CSV-Export und -Import."}}
     <summary><h3>Berechtigungen</h3>{{template "hilfe-knopf" $h}}{{template "hilfe-text" $h}}</summary>
     <input type="hidden" name="berechtigung_zelle" value="nicht_angemeldet">
     <input type="hidden" name="berechtigung_zelle" value="angemeldet_eigene">
