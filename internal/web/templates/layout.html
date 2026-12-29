@@ -20,7 +20,7 @@
   (function () {
     var zu = [];
     window.addEventListener("beforeprint", function () {
-      zu = Array.from(document.querySelectorAll("details.klapp:not([open])"));
+      zu = Array.from(document.querySelectorAll("details.klapp:not([open]), details:has(> pre.formula):not([open])"));
       zu.forEach(function (d) { d.open = true; });
     });
     window.addEventListener("afterprint", function () { zu.forEach(function (d) { d.open = false; }); });

@@ -26,6 +26,10 @@ func TestBerechnungslogik_FuerMieter(t *testing.T) {
 		if !strings.Contains(body, "W1 = Round2(Betrag * Ratio_W1)") {
 			t.Errorf("%s: Formel der Sonderkosten fehlt", wer)
 		}
+		// Printing opens the Rechenweg sections, they carry no class "klapp".
+		if !strings.Contains(body, "details:has(> pre.formula):not([open])") {
+			t.Errorf("%s: Rechenwege klappen beim Drucken nicht auf", wer)
+		}
 		for _, nicht := range []string{"Steuerübersicht", "ist nur ein Beleg", "Ausreißer", "Recht \"",
 			"strom_", "waerme_", "wasser_"} {
 			if strings.Contains(body, nicht) {
