@@ -135,7 +135,12 @@
       </select>
     </div>
     <div class="field">
-      <label><input type="checkbox" name="teil" value="1" {{if .Teilzeitraum}}checked{{end}} onchange="document.getElementById('zeitraum-felder').hidden=!this.checked"> Abweichender Zeitraum (z. B. Wechsel der Mietpartei)</label>
+      {{$h := hilfe "Abweichender Zeitraum" "Grenzt die Abrechnung auf volle Monate des Jahres ein." "Ein Monat gehört ganz in den Zeitraum, in den die Ablesung seines Abrechnungsmonats fällt, auch bei einem Wechsel mitten im Monat."}}
+      <div class="hilfe-zeile">
+        <label><input type="checkbox" name="teil" value="1" {{if .Teilzeitraum}}checked{{end}} onchange="document.getElementById('zeitraum-felder').hidden=!this.checked"> Abweichender Zeitraum (z. B. Wechsel der Mietpartei)</label>
+        {{template "hilfe-knopf" $h}}
+      </div>
+      {{template "hilfe-text" $h}}
     </div>
     <div class="zeitraum-felder" id="zeitraum-felder" {{if not .Teilzeitraum}}hidden{{end}}>
       <div class="field"><label for="f-von">Von Monat</label>
@@ -529,7 +534,7 @@
     </tbody>
   </table>
 
-  <h3>Einnahmen</h3>
+  {{template "steuerTitel" (hilfe "Einnahmen" "Kaltmiete und Nebenkostenabschläge der vermieteten Monate, also der Monate mit Miete oder Abschlag größer 0." "Dazu jede Einmalzahlung des Jahres, eine Rückzahlung mit Minus.")}}
   <table>
     <tbody>
       {{range $s.Einnahmen.Kaltmiete}}<tr><td>{{.Bezeichnung}}</td><td class="r">{{deEUR .Betrag}}&nbsp;€</td></tr>{{end}}
@@ -539,7 +544,7 @@
     </tbody>
   </table>
 
-  <h3>{{$s.Reparaturen.Titel}}</h3>
+  {{template "steuerTitel" (hilfe $s.Reparaturen.Titel "Die nicht umlegbaren Sonderkosten dieses Steuerjahrs: das Jahr von „Bezahlt am“, ohne Datum das des Abrechnungsmonats." "„Ganzes Haus“ zählt mit dem Flächenanteil der vermieteten Wohnungen, „Wohnung 1“ oder „Wohnung 2“ ganz, wenn die Wohnung in diesem Jahr vermietet ist.")}}
   {{if $s.Reparaturen.Zeilen}}
   <table>
     <thead><tr><th>Zahlungsdatum</th><th>Art</th><th class="r">Betrag</th><th class="r">Anteil</th><th class="r">Abziehbarer Betrag</th></tr></thead>
@@ -552,7 +557,9 @@
   <p class="muted">Keine Kosten in diesem Block.</p>
   {{end}}
 
+  {{template "steuerTitel" (hilfe $s.Umgelegt.Titel "Direkt zugeordnet: Heizung und Warmwasser, Wasser und Abwasser, Wallbox und weiterberechneter Strom der vermieteten Wohnungen." "Anteilig: Kostenpositionen mit „In der Abrechnung“ und einem Betrag für die vermieteten Wohnungen, dazu die umlegbaren Sonderkosten. Wie viel davon zählt, bestimmt „Für die Steuer“." "Verbrauch und Kostenpositionen zählen nur in vermieteten Monaten.")}}
   {{template "steuerKostenBlock" $s.Umgelegt}}
+  {{template "steuerTitel" (hilfe $s.NichtUmgelegt.Titel "Die übrigen Kostenpositionen der vermieteten Monate: ohne „In der Abrechnung“ oder ohne Betrag für die vermieteten Wohnungen." "Wie viel davon zählt, bestimmt „Für die Steuer“ in den Stammdaten.")}}
   {{template "steuerKostenBlock" $s.NichtUmgelegt}}
 
   <table>
@@ -562,7 +569,7 @@
   </table>
 
   {{if $s.NichtBeruecksichtigt}}
-  <h3>Nicht berücksichtigt</h3>
+  {{template "steuerTitel" (hilfe "Nicht berücksichtigt" "Zählt in keiner Summe: Kostenpositionen mit „Nicht abziehbar“, Wallbox-Kosten, die keiner Wohnung zugeordnet sind, und Sonderkosten, die nicht abziehbar sind, eine nicht vermietete Wohnung betreffen oder schon in den Fixkosten enthalten sind.")}}
   <table>
     <tbody>
       {{range $s.NichtBeruecksichtigt}}<tr><td>{{.Bezeichnung}}{{if .MitBetrag}} ({{deEUR .Betrag}}&nbsp;€){{end}}</td><td>{{.Grund}}</td></tr>{{end}}
@@ -571,7 +578,7 @@
   {{end}}
   {{end}}
 
-  <h3>Hinweise</h3>
+  {{template "steuerTitel" (hilfe "Hinweise" "Monate, die du prüfen solltest: ohne Miete und Abschlag, mit Zahlung vor „Mieter:innen seit“ oder ohne Fixkosteneingabe." "Darunter steht, was die Übersicht nicht enthält.")}}
   <ul>
     {{range $s.OhneMiete}}{{$w := .Wohnung}}{{$ungewiss := .Ungewiss}}{{range .Monate}}<li>{{$w}}: {{.}} {{if $ungewiss}}hat weder Miete noch Abschlag und zählt nicht als vermietet.{{else}}sollte vermietet sein, hat aber weder Miete noch Abschlag.{{end}}</li>{{end}}{{end}}
     {{range $s.VorMieterSeit}}{{$w := .Wohnung}}{{$seit := .Seit}}{{range .Monate}}<li>{{$w}}: {{.}} hat Miete oder Abschlag vor „Mieter:innen seit“ ({{$seit}}), das kann beim Nachtragen aus der Vorbelegung stammen.</li>{{end}}{{end}}
@@ -581,9 +588,14 @@
 </div>
 {{end}}
 
+{{/* A block heading with its help "?" (#638), the label is the heading. */}}
+{{define "steuerTitel"}}
+<h3>{{.Label}} {{template "hilfe-knopf" .}}</h3>
+{{template "hilfe-text" .}}
+{{end}}
+
 {{define "steuerKostenBlock"}}
 {{$b := .}}
-<h3>{{.Titel}}</h3>
 {{if or $b.Direkt $b.Anteilig}}
 <table>
   <tbody>
