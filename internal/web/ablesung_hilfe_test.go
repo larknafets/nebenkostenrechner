@@ -92,3 +92,16 @@ func TestAblesungDetail_HilfeNurZurSichtbarenZahl(t *testing.T) {
 	body := ablesungSeite(t, newZugang("", nil), db, id-1)
 	mustNotContain(t, body, `class="hilfe-knopf"`)
 }
+
+// The warnings about meter readings are explained where they are typed (#633).
+func TestAblesungErfassen_HilfeZuDenWarnungen(t *testing.T) {
+	got := hilfen(t, wizardBody(t, openTestDB(t)), "Warnungen bei Zählerständen")
+	if len(got) != 1 {
+		t.Fatalf("Fragezeichen: %d, want 1", len(got))
+	}
+	for _, want := range []string{"speichern kannst du trotzdem", "Negativer Verbrauch", "mehr als 50 %", "4 frühere Ablesungen", "Verbrauch über X Monate"} {
+		if !strings.Contains(got[0], want) {
+			t.Errorf("Hilfe ohne %q: %q", want, got[0])
+		}
+	}
+}

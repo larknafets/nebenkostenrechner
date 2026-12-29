@@ -68,7 +68,7 @@ Alle Bilder stammen aus dem [Demo-Modus](#demo-modus), die Daten sind erfunden.
 ## Berechnung
 
 Alle Kosten werden bei jedem Aufruf live aus den Rohdaten berechnet und nicht gespeichert.
-Die Formeln stehen in der App auf der Seite "Wie wird gerechnet?".
+Die App erklärt die Rechnung Mieter:innen auf der Seite "Wie wird gerechnet?", die Formeln stehen dort unter "Rechenweg".
 
 - **Strom:** Wer die PV zuerst bekommt, legt die PV-Reihenfolge des Monats fest.
   Der Netzbezug wird in umgekehrter Reihenfolge zugeteilt, der Rest geht an Wohnung 1.
@@ -84,7 +84,7 @@ Die Formeln stehen in der App auf der Seite "Wie wird gerechnet?".
 - **Saldo:** Abschläge minus Fixkosten, Verbrauch und umlegbare Sonderkosten, fortlaufend seit Erfassungsbeginn.
 
 Preise und Personenzahl werden je Monat bei den Fixkosten erfasst.
-Die Zählerverschachtelung, die PV-Verrechnung und die Aufteilung der Wallboxen zeigt [docs/pv-verrechnung.md](docs/pv-verrechnung.md).
+Die Zählerverschachtelung, die PV-Verrechnung, die Aufteilung der Wallboxen und die Sonderfälle stehen in [docs/berechnung.md](docs/berechnung.md).
 
 ## Tech-Stack
 
