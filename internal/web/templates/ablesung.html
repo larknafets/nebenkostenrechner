@@ -83,7 +83,12 @@
   <p class="muted">{{.KostenNote}}</p>
   {{else if .Strom}}
   <details class="klapp block">
-  <summary><h3>Stromkosten <span class="klapp-ergebnis">{{if .SiehtW1}}<span>Wohnung 1: {{deEUR .Strom.KostenW1}}&nbsp;EUR</span>{{end}}{{if and .SiehtW1 .SiehtW2}} · {{end}}{{if .SiehtW2}}<span>Wohnung 2: {{deEUR .Strom.KostenW2}}&nbsp;EUR</span>{{end}}{{if not (or .SiehtW1 .SiehtW2)}}<span>Wärmepumpe: {{deEUR .Strom.KostenWPGesamtUnrounded}}&nbsp;EUR</span>{{end}}</span></h3></summary>
+  {{/* A line about a section or row the viewer does not see stays empty and is left out. */}}
+  {{$zuteilung := ""}}{{if .Kaskade}}{{$zuteilung = "Wie viel Netzstrom auf wen entfällt, zeigt „Stromverbrauch und PV-Zuteilung“."}}{{end}}
+  {{$heizung := ""}}{{if or .SiehtW1 .SiehtW2}}{{$heizung = "Die Kosten der Wärmepumpe werden über die Heizungskosten auf die Wohnungen verteilt."}}{{end}}
+  {{$wallboxen := ""}}{{if .SiehtWallboxen}}{{$wallboxen = "Wer die Wallboxen zahlt, legt die Vermieter:in je Monat fest."}}{{end}}
+  {{$h := hilfe "Stromkosten" "Bezahlt wird nur Strom aus dem Netz: Menge mal Strompreis des Monats. Strom aus der PV kostet nichts." $zuteilung $heizung $wallboxen}}
+  <summary><h3>Stromkosten <span class="klapp-ergebnis">{{if .SiehtW1}}<span>Wohnung 1: {{deEUR .Strom.KostenW1}}&nbsp;EUR</span>{{end}}{{if and .SiehtW1 .SiehtW2}} · {{end}}{{if .SiehtW2}}<span>Wohnung 2: {{deEUR .Strom.KostenW2}}&nbsp;EUR</span>{{end}}{{if not (or .SiehtW1 .SiehtW2)}}<span>Wärmepumpe: {{deEUR .Strom.KostenWPGesamtUnrounded}}&nbsp;EUR</span>{{end}}</span></h3>{{template "hilfe-knopf" $h}}{{template "hilfe-text" $h}}</summary>
   <table class="letzte">
     <thead><tr><th>Position</th><th>Menge</th><th>Kosten</th></tr></thead>
     <tbody>
@@ -153,7 +158,8 @@
   <p class="muted">{{.KostenNote}}</p>
   {{else if .Einspeisung}}
   <details class="klapp block">
-  <summary><h3>Einspeisevergütung (PV) <span class="klapp-ergebnis"><span>{{deEUR .Einspeisung.Ertrag}}&nbsp;EUR</span></span></h3></summary>
+  {{$h := hilfe "Einspeisevergütung (PV)" "Ertrag: ins Netz eingespeiste kWh seit der letzten Ablesung mal Vergütung je kWh des Monats." "Er gilt für das ganze Haus. Ob Wohnung 1 ihn als Gutschrift bekommt, legt die Vermieter:in je Monat fest, sonst wird er nur angezeigt."}}
+  <summary><h3>Einspeisevergütung (PV) <span class="klapp-ergebnis"><span>{{deEUR .Einspeisung.Ertrag}}&nbsp;EUR</span></span></h3>{{template "hilfe-knopf" $h}}{{template "hilfe-text" $h}}</summary>
   <table class="letzte">
     <tbody>
       <tr><td>Einspeisung</td><td>{{de2 .Einspeisung.EinspeisungKWh}}&nbsp;kWh</td></tr>
