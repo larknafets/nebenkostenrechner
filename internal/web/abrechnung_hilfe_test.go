@@ -47,7 +47,7 @@ var steuerHilfen = map[string]string{
 		"und Sonderkosten, die nicht abziehbar sind, eine nicht vermietete Wohnung betreffen oder schon in den Fixkosten enthalten sind. " +
 		"„Schon in den Fixkosten enthalten“ gilt, was auch immer bei „Für die Steuer“ gewählt ist. Wallbox-Kosten ohne Zuordnung stehen hier für die Monate mit mindestens einer vermieteten Wohnung.",
 	"Hinweise": "Monate, die du prüfen solltest: ohne Miete und Abschlag, mit Zahlung vor „Mieter:innen seit“ oder ohne Fixkosteneingabe. " +
-		"Ohne Fixkosteneingabe zählt jeder vergangene Monat, in dem eine Mietwohnung vermietet sein müsste: Seine Miete und Kosten fehlen in den Summen. " +
+		"Ein vergangener Monat ohne Fixkosteneingabe steht hier, wenn in ihm eine Mietwohnung vermietet sein müsste: Seine Miete und Kosten fehlen in den Summen. " +
 		"Darunter steht, was die Übersicht nicht enthält.",
 }
 

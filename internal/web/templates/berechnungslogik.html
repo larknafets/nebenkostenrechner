@@ -6,7 +6,7 @@
 <div class="panel">
   <h2>Strom und PV</h2>
   <p>Für den Strom aus der PV-Anlage gibt es keinen eigenen Zähler je Verbraucher. Die App verteilt deshalb den Strom, der aus dem Netz kam. Was ein Zähler darüber hinaus gezählt hat, kam aus der PV und kostet nichts.</p>
-  <p>Die Vermieter:in legt je Monat fest, wer den PV-Strom zuerst bekommt. Ohne andere Wahl sind das erst die Wallboxen, dann die Wärmepumpe, dann Wohnung 2. Den Netzstrom verteilt die App in umgekehrter Reihenfolge: Wer die PV zuletzt bekommt, ist mit dem Netzstrom zuerst dran, höchstens mit dem, was er verbraucht hat. Was am Ende übrig bleibt, zahlt Wohnung 1.</p>
+  <p>Die Vermieter:in legt je Monat fest, wer den PV-Strom zuerst bekommt. Ohne andere Wahl sind das erst die Wallboxen, dann die Wärmepumpe, dann Wohnung 2. Vor allen dreien steht immer Wohnung 1. Den Netzstrom verteilt die App in umgekehrter Reihenfolge: Wer die PV zuletzt bekommt, ist mit dem Netzstrom zuerst dran, höchstens mit dem, was er verbraucht hat. Was am Ende übrig bleibt, zahlt Wohnung 1.</p>
   <p>Wer hat einen eigenen Zähler?</p>
   <ul>
     <li><strong>Wohnung 2:</strong> ja</li>
@@ -44,20 +44,24 @@ Kosten     = Anteil * Strompreis</pre>
   <p><strong>Beispiel:</strong> Die Wallboxen verbrauchen 115 kWh, davon 43 kWh aus dem Netz. Der Zähler von Wallbox 2 zeigt 46 kWh, und Wallbox 1 bekommt die PV zuerst. Dann hat Wallbox 2 43 kWh Netzstrom und 3 kWh PV, Wallbox 1 nur PV. Bei 0,30 € je kWh und "Je Wohnung eine" zahlt Wohnung 2 12,90 €.</p>
   <details>
     <summary>Rechenweg</summary>
-    <pre class="formula">Verbrauch Wallbox 2 = ihr Zähler, mindestens 0,
-                      höchstens der gemeinsame Zähler
-Verbrauch Wallbox 1 = gemeinsamer Zähler - Wallbox 2
+    <pre class="formula">Netzbezug-Anteil = Netzstrom beider Wallboxen
+                   (siehe Strom und PV)
+Verbrauch Wallbox 2 = ihr Zähler, mindestens 0,
+  höchstens der Zwischenzähler "Wallboxen"
+Verbrauch Wallbox 1 = Zwischenzähler - Wallbox 2
 
 Wallbox 1 bekommt die PV zuerst:
-  Netz Wallbox 2 = kleinerer Wert aus Verbrauch 2 und Netzanteil
-  Netz Wallbox 1 = Netzanteil - Netz Wallbox 2
+  Netz Wallbox 2 = kleinerer Wert aus Verbrauch 2 und Netzbezug-Anteil
+  Netz Wallbox 1 = Netzbezug-Anteil - Netz Wallbox 2
 
 Wallbox 2 bekommt die PV zuerst:
-  Netz Wallbox 1 = kleinerer Wert aus Verbrauch 1 und Netzanteil
-  Netz Wallbox 2 = Netzanteil - Netz Wallbox 1
+  Netz Wallbox 1 = kleinerer Wert aus Verbrauch 1 und Netzbezug-Anteil
+  Netz Wallbox 2 = Netzbezug-Anteil - Netz Wallbox 1
 
-Kosten Wallbox 2 = Netz Wallbox 2 * Strompreis
-Kosten Wallbox 1 = Kosten beider - Kosten Wallbox 2</pre>
+PV je Wallbox     = Verbrauch - Netz
+Kosten beider     = Netzbezug-Anteil * Strompreis
+Kosten Wallbox 2  = Netz Wallbox 2 * Strompreis
+Kosten Wallbox 1  = Kosten beider - Kosten Wallbox 2</pre>
   </details>
 </div>
 
@@ -67,18 +71,18 @@ Kosten Wallbox 1 = Kosten beider - Kosten Wallbox 2</pre>
   <p><strong>Beispiel:</strong> Der Strom der Wärmepumpe kostet 100 €, verteilt wird 70/30. Wohnung 1 hat 3 MWh Wärme verbraucht, Wohnung 2 1 MWh, beide sind gleich groß. Dann zahlt Wohnung 1 67,50 € und Wohnung 2 32,50 €.</p>
   <details>
     <summary>Rechenweg</summary>
-    <pre class="formula">Wärmeanteil  = eigene Wärme / Wärme beider Wohnungen
-Flächenteil  = eigene Wohnungsgröße / Größe beider Wohnungen
+    <pre class="formula">Wärmeanteil   = eigene Wärme / Wärme beider Wohnungen
+Flächenanteil = eigene Wohnungsgröße / Größe beider Wohnungen
 
 Kosten = Stromkosten Wärmepumpe
          * (Gewicht Wärme  * Wärmeanteil
-          + Gewicht Fläche * Flächenteil)</pre>
+          + Gewicht Fläche * Flächenanteil)</pre>
   </details>
 </div>
 
 <div class="panel" style="margin-top:1rem">
   <h2>Wasser</h2>
-  <p>Wohnung 2 hat einen eigenen Wasserzähler, Wohnung 1 bekommt den Rest. Das Wasser für die Warmwasserbereitung wird nach der Zahl der Personen aufgeteilt. Abwasser wird in gleicher Menge berechnet wie Frischwasser.</p>
+  <p>Wohnung 2 hat einen eigenen Wasserzähler, Wohnung 1 bekommt den Rest. Das Wasser für die Warmwasseraufbereitung wird nach der Zahl der Personen aufgeteilt. Abwasser wird in gleicher Menge berechnet wie Frischwasser.</p>
   <p><strong>Beispiel:</strong> Das Haus verbraucht 20 m³, davon zeigt der Zähler von Wohnung 2 8 m³ und der für Warmwasser 4 m³. In Wohnung 1 leben 3 Personen, in Wohnung 2 eine. Dann bekommt Wohnung 1 11 m³ und Wohnung 2 9 m³.</p>
   <details>
     <summary>Rechenweg</summary>
@@ -110,8 +114,8 @@ Kosten   = Frischwasser * Frischwasserpreis
   <p><strong>Beispiel:</strong> Die Grundsteuer beträgt 600 € im Jahr, verteilt nach Wohnungsgröße auf 120 m² und 80 m². Je Monat sind das 50 €: 30 € für Wohnung 1 und 20 € für Wohnung 2.</p>
   <details>
     <summary>Rechenweg</summary>
-    <pre class="formula">Monatswert bei Jahresbetrag  = Jahresbetrag / 12
-Monatswert bei Monatsbetrag  = Monatsbetrag
+    <pre class="formula">Monatswert bei "jährlich"  = Jahreswert / 12
+Monatswert bei "monatlich" = Wert des Monats
 
 Je Wohneinheit             : je die Hälfte
 Je anteiliges Flurstück    : eigene Fläche / beide Flächen
@@ -134,19 +138,20 @@ Ganzes Haus              : W1 = Round2(Betrag * Ratio_W1)
                            W2 = Betrag - W1
 
 Round2  = auf Cent gerundet
-Ratio_W1 = Anteil von Wohnung 1, verteilt wie bei den Fixkosten</pre>
+Ratio_W1 = Anteil von Wohnung 1 nach der beim Eintrag
+           gewählten Berechnungslogik</pre>
   </details>
 </div>
 
 <div class="panel" style="margin-top:1rem">
   <h2>Preise und Personenzahl</h2>
   <p>Die Vermieter:in trägt Preise und Personenzahl je Monat ein. Ein neuer Preis ändert frühere Monate deshalb nicht. Wohnungsgröße und Flurstück stehen in den Stammdaten: Eine Änderung dort gilt sofort für alle Monate, auch rückwirkend.</p>
-  <p><strong>Beispiel:</strong> Ab März kostet der Strom mehr. Januar und Februar rechnen weiter mit dem alten Preis.</p>
+  <p><strong>Beispiel:</strong> Im Februar kostet die kWh 0,30 €, ab März 0,35 €. 100 kWh im Februar kosten weiter 30,00 €, 100 kWh im März 35,00 €.</p>
 </div>
 
 <div class="panel" style="margin-top:1rem">
   <h2>Rundung</h2>
-  <p>Jede Kostenposition wird je Wohnung einzeln auf Cent gerundet, ein halber Cent immer nach oben. Eine Summe kann deshalb um 1 bis 2 Cent vom exakten Wert abweichen.</p>
+  <p>Jede Kostenposition wird je Wohnung einzeln auf Cent gerundet, ein halber Cent immer nach oben. Summen können deshalb um ein paar Cent vom exakten Wert abweichen.</p>
   <p><strong>Beispiel:</strong> 100 € im Jahr sind 8,33 € im Monat. Je zur Hälfte verteilt ergibt das 4,17 € je Wohnung, zusammen 8,34 €.</p>
   <p>Zählerstände gehen mit allen Nachkommastellen in die Rechnung ein, gerundet wird nur für die Anzeige.</p>
 </div>
