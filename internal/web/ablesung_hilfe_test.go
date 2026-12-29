@@ -12,7 +12,7 @@ import (
 
 // The Fragezeichen of the Ablesung detail view (#637).
 
-var ablesungHilfen = []string{"Stromverbrauch und PV-Zuteilung", "Heizungskosten", "Wasserkosten"}
+var ablesungHilfen = []string{"Stromverbrauch und PV-Zuteilung", "Stromkosten", "Heizungskosten", "Wasserkosten", "Einspeisevergütung (PV)"}
 
 var reSummary = regexp.MustCompile(`(?s)<summary>.*?</summary>`)
 
@@ -39,6 +39,12 @@ func TestAblesungDetail_Hilfen(t *testing.T) {
 			"Frischwasser: bei Wohnung 2 ihr Zähler, bei Wohnung 1 der Gesamtzähler ohne Wohnung 2 und Warmwasseraufbereitung, jeweils plus Warmwasser-Anteil. " +
 			"Abwasser ist dieselbe Menge. Kosten: Menge mal Preis des Monats.",
 	}
+	texte["Stromkosten"] = "Bezahlt wird nur Strom aus dem Netz: Menge mal Strompreis des Monats. Strom aus der PV kostet nichts. " +
+		"Wie viel Netzstrom auf wen entfällt, zeigt „Stromverbrauch und PV-Zuteilung“. " +
+		"Die Kosten der Wärmepumpe werden über die Heizungskosten auf die Wohnungen verteilt. " +
+		"Wer die Wallboxen zahlt, legt die Vermieter:in je Monat fest."
+	texte["Einspeisevergütung (PV)"] = "Ertrag: ins Netz eingespeiste kWh seit der letzten Ablesung mal Vergütung je kWh des Monats. " +
+		"Er gilt für das ganze Haus. Ob Wohnung 1 ihn als Gutschrift bekommt, legt die Vermieter:in je Monat fest, sonst wird er nur angezeigt."
 	for label, want := range texte {
 		if got := hilfen(t, body, label); len(got) != 1 || got[0] != want {
 			t.Errorf("Hilfe %q = %q, want %q", label, got, want)
@@ -74,13 +80,15 @@ func TestAblesungDetail_HilfeNurZurSichtbarenZahl(t *testing.T) {
 	rechte := func(mehr ...store.Recht) []store.Recht {
 		return append([]store.Recht{store.RechtAblesungenAnsehen}, mehr...)
 	}
-	kosten := []string{"Heizungskosten", "Wasserkosten"}
+	// Stromkosten and Einspeisung stand on the page for everyone who sees it.
+	haus := []string{"Stromkosten", "Einspeisevergütung (PV)"}
+	kosten := append([]string{"Heizungskosten", "Wasserkosten"}, haus...)
 	for _, f := range []struct {
 		fall string
 		z    *Zugang
 		da   []string
 	}{
-		{"nicht angemeldet ohne Wohnung", zugangBeziehung(store.RolleNichtAngemeldet, 0, rechte(), nil), nil},
+		{"nicht angemeldet ohne Wohnung", zugangBeziehung(store.RolleNichtAngemeldet, 0, rechte(), nil), haus},
 		{"nur eigene Wohnung", zugangBeziehung(store.RolleMieter, 2, rechte(store.RechtWohnung2, store.RechtWallboxen), nil), kosten},
 		{"beide Wohnungen ohne Wallboxen", zugangBeziehung(store.RolleMieter, 1, rechte(store.RechtWohnung1), []store.Recht{store.RechtWohnung2}), kosten},
 		{"beide Wohnungen mit Wallboxen", zugangBeziehung(store.RolleMieter, 1, rechte(store.RechtWohnung1, store.RechtWallboxen), []store.Recht{store.RechtWohnung2}), ablesungHilfen},

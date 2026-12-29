@@ -52,6 +52,8 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Verbesserungen
 
+- Ablesung: „Stromkosten“ und „Einspeisevergütung (PV)“ haben jetzt auch ein Fragezeichen.
+- Die Fragezeichen sind ein Drittel kleiner gezeichnet, die Fläche zum Antippen bleibt gleich.
 - Fixkosten und Stammdaten: Kostenpositionen ohne das Häkchen „In der Abrechnung“ stehen jetzt in einem eigenen Block „Nicht im Mietvertrag vereinbart“ unter den übrigen, in der Fixkosteneingabe, in der Fixkosten-Ansicht und in den Stammdaten. Sortiert wird je Block. Berechnet wird nichts anders (#641).
 - Wie wird gerechnet?: Die Seite richtet sich jetzt an Mieter:innen, mit kurzen Erklärungen, Beispielen und den Formeln eingeklappt unter „Rechenweg“. Die Regeln der Steuerübersicht stehen hinter den Fragezeichen der Steuerübersicht, die Warnungen zu Zählerständen bei der Ablesungs-Erfassung. Berechnet wird nichts anders (#633).
 
