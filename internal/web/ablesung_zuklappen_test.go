@@ -13,7 +13,9 @@ import (
 func blockKoepfe(body string) string {
 	var out []string
 	for _, m := range regexp.MustCompile(`(?s)<details class="klapp block">\s*<summary>(.*?)</summary>`).FindAllStringSubmatch(body, -1) {
-		out = append(out, regexp.MustCompile(`<[^>]*>|\s+`).ReplaceAllString(m[1], " "))
+		// The help of the heading (#637) is not part of it.
+		kopf := regexp.MustCompile(`(?s)<span class="hilfe-text".*?</span>|<button.*?</button>`).ReplaceAllString(m[1], "")
+		out = append(out, regexp.MustCompile(`<[^>]*>|\s+`).ReplaceAllString(kopf, " "))
 	}
 	return regexp.MustCompile(` +`).ReplaceAllString(strings.Join(out, "|"), " ")
 }

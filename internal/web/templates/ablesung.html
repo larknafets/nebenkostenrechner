@@ -59,9 +59,9 @@
 
   {{if .Kaskade}}
   <details class="klapp block">
-  <summary><h3>Stromverbrauch und PV-Zuteilung <span class="klapp-ergebnis"><span>PV gedeckt: {{de2 .PVSumme}}&nbsp;kWh</span></span></h3></summary>
+  {{$h := hilfe "Stromverbrauch und PV-Zuteilung" "Der Netzbezug wird von oben nach unten verteilt, in umgekehrter PV-Reihenfolge des Monats. Jede Stufe nimmt höchstens so viel, wie noch übrig ist." "Was ein Zähler mehr verbraucht hat, als ihm vom Netzbezug zugeteilt wurde, deckte die PV: Verbrauch = davon aus Netzbezug + davon aus PV." "Wohnung 1 hat keinen Zähler: Ihr Verbrauch ist nicht gemessen, sie bekommt nur den Rest des Netzbezugs. Ist dieser Rest 0, hat die PV ihren ganzen Verbrauch gedeckt, wie viel das war, ist nicht messbar."}}
+  <summary><h3>Stromverbrauch und PV-Zuteilung <span class="klapp-ergebnis"><span>PV gedeckt: {{de2 .PVSumme}}&nbsp;kWh</span></span></h3>{{template "hilfe-knopf" $h}}{{template "hilfe-text" $h}}</summary>
   {{if .PVVorlaeufig}}<p class="text-warning">Vorläufig: Für diesen Monat fehlt die Fixkosteneingabe, die Zuteilung zeigt die Standardreihenfolge.</p>{{end}}
-  <p class="muted">Der Netzbezug wird von oben nach unten verteilt. Jede Stufe nimmt höchstens so viel, wie noch übrig ist. Was ein Zähler mehr verbraucht hat, als ihm vom Netzbezug zugeteilt wurde, deckte die PV.</p>
   <table class="letzte kaskade" role="table">
     <thead role="rowgroup"><tr role="row"><th role="columnheader">Stufe</th><th role="columnheader">Verbrauch laut Zähler</th><th role="columnheader">davon aus Netzbezug</th><th role="columnheader" title="Nicht dem Netzbezug zugeordnet (PV)">davon aus PV</th><th role="columnheader">Netzbezug übrig</th></tr></thead>
     <tbody role="rowgroup">
@@ -71,7 +71,6 @@
       <tr role="row"><td role="cell"><strong>PV gedeckt, Summe</strong></td><td role="cell"></td><td role="cell"></td><td role="cell" data-l="davon aus PV"><strong>{{de2 .PVSumme}}&nbsp;kWh</strong></td><td role="cell"></td></tr>
     </tbody>
   </table>
-  <p class="muted">Verbrauch = davon aus Netzbezug + davon aus PV. Die PV deckt, was die Zähler von Wohnung 2, Wärmepumpe und Wallboxen mehr verbrauchten, als der Netzbezug hergab. Wohnung 1 hat keinen Zähler: Ihr Verbrauch ist nicht gemessen, sie bekommt nur den Rest des Netzbezugs. Ist dieser Rest 0, hat die PV ihren ganzen Verbrauch gedeckt, wie viel das war, ist nicht messbar.</p>
   </details>
   {{end}}
 
@@ -111,7 +110,8 @@
   <p class="muted">{{.KostenNote}}</p>
   {{else if .Wasser}}
   <details class="klapp block">
-  <summary><h3>Wasserkosten <span class="klapp-ergebnis">{{if .SiehtW1}}<span>Wohnung 1: {{deEUR .WasserW1}}&nbsp;EUR</span>{{end}}{{if and .SiehtW1 .SiehtW2}} · {{end}}{{if .SiehtW2}}<span>Wohnung 2: {{deEUR .WasserW2}}&nbsp;EUR</span>{{end}}</span></h3></summary>
+  {{$h := hilfe "Wasserkosten" "Der Verbrauch der Warmwasseraufbereitung wird nach den Personen der Fixkosteneingabe des Monats auf die beiden Wohnungen aufgeteilt, ohne Personen je zur Hälfte." "Frischwasser: bei Wohnung 2 ihr Zähler, bei Wohnung 1 der Gesamtzähler ohne Wohnung 2 und Warmwasseraufbereitung, jeweils plus Warmwasser-Anteil." "Abwasser ist dieselbe Menge. Kosten: Menge mal Preis des Monats."}}
+  <summary><h3>Wasserkosten <span class="klapp-ergebnis">{{if .SiehtW1}}<span>Wohnung 1: {{deEUR .WasserW1}}&nbsp;EUR</span>{{end}}{{if and .SiehtW1 .SiehtW2}} · {{end}}{{if .SiehtW2}}<span>Wohnung 2: {{deEUR .WasserW2}}&nbsp;EUR</span>{{end}}</span></h3>{{template "hilfe-knopf" $h}}{{template "hilfe-text" $h}}</summary>
   <table class="letzte">
     <thead><tr><th></th>{{if .SiehtW1}}<th>Wohnung 1</th>{{end}}{{if .SiehtW2}}<th>Wohnung 2</th>{{end}}</tr></thead>
     <tbody>
@@ -129,11 +129,12 @@
 
   {{if or .SiehtW1 .SiehtW2}}
   {{if .KostenNote}}
-  <h3 style="margin-top:1.25rem">Heizungskosten (70/30-Split)</h3>
+  <h3 style="margin-top:1.25rem">Heizungskosten ({{.WaermeProzent}}/{{.FlaecheProzent}}-Split)</h3>
   <p class="muted">{{.KostenNote}}</p>
   {{else if .Heizung}}
   <details class="klapp block">
-  <summary><h3>Heizungskosten (70/30-Split) <span class="klapp-ergebnis">{{if .SiehtW1}}<span>Wohnung 1: {{deEUR .Heizung.KostenHeizungW1}}&nbsp;EUR</span>{{end}}{{if and .SiehtW1 .SiehtW2}} · {{end}}{{if .SiehtW2}}<span>Wohnung 2: {{deEUR .Heizung.KostenHeizungW2}}&nbsp;EUR</span>{{end}}</span></h3></summary>
+  {{$h := hilfe "Heizungskosten" "Der Netzbezug der Wärmepumpe (Heizung und Warmwasser) mal Strompreis des Monats wird auf die beiden Wohnungen aufgeteilt, Strom aus der PV kostet nichts." (printf "%d %% nach dem Wärmeverbrauch laut Wärmemengenzählern, %d %% nach der Wohnungsgröße." .WaermeProzent .FlaecheProzent) "Ohne gemessenen Wärmeverbrauch zählt der erste Teil je zur Hälfte."}}
+  <summary><h3>Heizungskosten ({{.WaermeProzent}}/{{.FlaecheProzent}}-Split) <span class="klapp-ergebnis">{{if .SiehtW1}}<span>Wohnung 1: {{deEUR .Heizung.KostenHeizungW1}}&nbsp;EUR</span>{{end}}{{if and .SiehtW1 .SiehtW2}} · {{end}}{{if .SiehtW2}}<span>Wohnung 2: {{deEUR .Heizung.KostenHeizungW2}}&nbsp;EUR</span>{{end}}</span></h3>{{template "hilfe-knopf" $h}}{{template "hilfe-text" $h}}</summary>
   <table class="letzte">
     <thead><tr><th></th>{{if .SiehtW1}}<th>Wohnung 1</th>{{end}}{{if .SiehtW2}}<th>Wohnung 2</th>{{end}}</tr></thead>
     <tbody>

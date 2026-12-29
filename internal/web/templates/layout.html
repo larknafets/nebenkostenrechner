@@ -708,6 +708,9 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   /* In a collapsible heading the text takes its own line below title and chevron. */
   details.klapp > summary:has(> .hilfe-text) { flex-wrap: wrap; }
   summary > .hilfe-text { order: 1; flex-basis: 100%; }
+  /* The terms of the Dashboard in one row, an opened text below all of them. */
+  .hilfe-reihe { display: flex; flex-wrap: wrap; column-gap: 1.25rem; }
+  .hilfe-reihe > .hilfe-text { order: 1; flex-basis: 100%; }
   @media print { .hilfe-knopf, .hilfe-text { display: none !important; } }
 
   /* Nebenkostenabschlag - Formular-/Stammdaten-Abstandshalter (zeigt: Abschlag zaehlt nicht zu den Fixkosten) */

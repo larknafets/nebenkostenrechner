@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -18,7 +19,8 @@ func dashboardBody(t *testing.T, db *sql.DB, query string) string {
 	if w.Code != http.StatusOK {
 		t.Fatalf("GET /%s: status %d", query, w.Code)
 	}
-	return w.Body.String()
+	// Every request counts the ids of the help "?" on (#637).
+	return regexp.MustCompile(`hilfe-\d+`).ReplaceAllString(w.Body.String(), "hilfe-N")
 }
 
 func demoDB(t *testing.T) *sql.DB {

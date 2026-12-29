@@ -32,6 +32,25 @@
   </div>
 </nav>
 {{end}}
+{{/* Help once per term at the heading, not on every card (#637): only for a
+     number the viewer sees. */}}
+{{$saldo := false}}{{$gutschrift := false}}{{$wallbox := false}}{{$pv := false}}
+{{range .Cards}}{{if .Saldo}}{{$saldo = true}}{{end}}{{if .HatPVGutschrift}}{{$gutschrift = true}}{{end}}{{if .Wallboxen}}{{$wallbox = true}}{{$pv = true}}{{end}}{{if .HatPVAnteil}}{{$pv = true}}{{end}}{{end}}
+{{range .Haus}}{{if not .Card.Leer}}{{range .Card.Segmente}}{{if eq .Label "PV-Anteil"}}{{$pv = true}}{{end}}{{end}}{{end}}{{end}}
+{{if or .Cards $pv}}
+<div class="hilfe-reihe no-print">
+  {{if $saldo}}{{$hSaldo := hilfe "Saldo" "Guthaben oder Nachzahlung: die Nebenkostenabschläge und Einmalzahlungen seit Beginn der Erfassung minus Fixkosten und verbrauchsabhängige Kosten, bis zum neuesten oder gewählten Monat." (or (and $gutschrift "Die PV-Gutschrift von Wohnung 1 zählt dazu, in den Monaten mit dem Häkchen in der Fixkosteneingabe.") "") "Monate ohne Fixkosteneingabe zählen noch nicht, nur umgelegte Sonderkosten daraus." "Die Jahresabrechnung zählt nur, was in ihr steht, und kann deshalb abweichen."}}
+  <div class="hilfe-zeile"><span>Saldo</span>{{template "hilfe-knopf" $hSaldo}}</div>{{template "hilfe-text" $hSaldo}}{{end}}
+  {{if .Cards}}
+  {{$hFix := hilfe "Fixkosten" "Die Kostenpositionen aus den Fixkosteneingaben des Jahres bis zum gewählten Monat, samt umgelegter Sonderkosten." "Jede Position wird nach ihrer Berechnungslogik auf die beiden Wohnungen aufgeteilt, bei „Jährlich“ zählt je Monat ein Zwölftel."}}
+  <div class="hilfe-zeile"><span>Fixkosten</span>{{template "hilfe-knopf" $hFix}}</div>{{template "hilfe-text" $hFix}}
+  {{$hVerbrauch := hilfe "Verbrauchsabhängige Kosten" "Strom, Heizung/Warmwasser und Wasser mit Abwasser: aus den Zählerständen und den Preisen des jeweiligen Monats, bis zum gewählten Monat." (or (and $wallbox "Zugeordnete Wallbox-Kosten gehören dazu.") "") "Die große Zahl der Karte ist diese Summe plus Fixkosten." (or (and $gutschrift "Die PV-Gutschrift geht davon ab.") "")}}
+  <div class="hilfe-zeile"><span>Verbrauchsabhängige Kosten</span>{{template "hilfe-knopf" $hVerbrauch}}</div>{{template "hilfe-text" $hVerbrauch}}
+  {{end}}
+  {{if $pv}}{{$hPV := hilfe "PV-Anteil" "Verbrauch, den ein Zähler gemessen hat, der aber nicht dem Netzbezug zugeordnet wurde: Diesen Teil deckte die PV." "Er kostet nichts und zählt in keine Summe."}}
+  <div class="hilfe-zeile"><span>PV-Anteil</span>{{template "hilfe-knopf" $hPV}}</div>{{template "hilfe-text" $hPV}}{{end}}
+</div>
+{{end}}
 <div class="grid dash-wohnungen">
   {{range .Cards}}
   <div class="panel stat-card">
