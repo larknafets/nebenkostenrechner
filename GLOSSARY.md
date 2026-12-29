@@ -320,7 +320,7 @@ _Avoid_: Beleg-Eintrag, doppelt erfasst
 **Zuordnung (Sonderkosten)**:
 Wer einen Sonderkosten-Eintrag trägt: die Vermieter:in (nicht umlegbar), Wohnung 1, Wohnung 2 oder beide Wohnungen nach der **Berechnungslogik** des Eintrags (Objekt Ganzes Haus, umlegbar). Zur Zuordnung gehört, ob der Eintrag **berechenbar** ist, ein nicht berechenbarer Eintrag zählt nirgends. Die Zuordnung sagt, wer zahlt, das **Objekt** sagt, worauf sich die Rechnung bezieht.
 Im Code bestimmt `calc.SonderkostenMonate` je Wohnung, welche Einträge zählen und unter welchem Schlüssel.
-Seine Liste aus `MonatsSonderkosten` (samt dem Eintrag) lesen Dashboard und Anlage 9, es gibt keine zweite Herleitung.
+Seine Liste aus `MonatsSonderkosten` (samt dem Eintrag) lesen Dashboard und die Anlage Sonderkosten, es gibt keine zweite Herleitung.
 _Avoid_: Umsetzung, Träger, Verteilung
 
 **Typ (jährlich/monatlich)**:
@@ -402,8 +402,8 @@ Im Code `abrechnung.Berechne` (`internal/abrechnung/berechnung.go`): Übertrag u
 _Avoid_: Vortrag, Saldovortrag
 
 **Anlage**:
-Ein nummerierter Teil des Anhangs der Jahresabrechnung (1 Verteilung des PV-Stroms mit der PV-Reihenfolge des Zeitraums, 2 Verteilerschlüssel bis 8 Zählerstände, 9 Sonderkosten nur mit umlegbaren Sonderkosten), aufgelistet auf Seite 1 und im Druck nicht umbrechend.
-Anlage 8 steht allein im Querformat, Anlage 9 folgt dahinter.
+Ein nummerierter Teil des Anhangs der Jahresabrechnung (1 Verteilung des PV-Stroms mit der PV-Reihenfolge des Zeitraums, 2 Verteilerschlüssel bis 7 Verbrauchsübersicht, dann Sonderkosten nur mit umlegbaren Sonderkosten, zuletzt Zählerstände, ohne Lücke nummeriert), aufgelistet auf Seite 1 und im Druck nicht umbrechend.
+Die Zählerstände stehen als letzte Anlage allein im Querformat.
 
 **Jahressaldo**:
 Der Saldo des Abrechnungszeitraums allein, ohne Übertrag: Vorauszahlungen (Nebenkostenabschläge des Zeitraums, ein fehlender zählt als 0) plus die **Einmalzahlung** des Zeitraums minus die Betriebskosten der Jahresabrechnung minus den Strom der Wohnung minus die Wallbox plus die PV-Gutschrift, jeweils nur, wenn der Posten laut Tabelle unter **Wohnungsstatus** in der Abrechnung steht.

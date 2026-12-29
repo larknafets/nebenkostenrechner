@@ -50,7 +50,7 @@ Alle Bilder stammen aus dem [Demo-Modus](#demo-modus), die Daten sind erfunden.
   Ein Eintrag mit "Schon in den Fixkosten enthalten" ist nur ein Beleg und zählt allein in der Liste und den Summen der Sonderkosten-Seite.
   Das Rechnungsdatum ändert den Abrechnungsmonat nicht.
 - **Jahresabrechnung:** Nebenkostenabrechnung je Wohnung und Jahr (auch für einen Teilzeitraum), druckbar als PDF mit Anlagen.
-  Umlegbare Sonderkosten stehen als Zeile "Sonderkosten" in der Kostenübersicht und als eigene Anlage 9 mit allen Einträgen der Wohnung.
+  Umlegbare Sonderkosten stehen als Zeile "Sonderkosten" in der Kostenübersicht und als eigene Anlage mit allen Einträgen der Wohnung.
 - **Steuerübersicht:** Unter "Abrechnung" je Jahr, nur für Vermieter:innen: eine Arbeitshilfe zum Abtippen der Anlage V mit Einnahmen, abziehbaren Kosten und Hinweisen zu Lücken, druckbar als PDF. Sie ist keine Steuerberatung.
   Was zählt, legt "Für die Steuer" fest: je Kostenposition in den Stammdaten (mit einem Vorschlag vorbelegt, bitte prüfen) und je Sonderkosten-Eintrag (Vorgabe "Nicht abziehbar").
 - **Stammdaten:** Wohnungsgrößen, Wohnungsstatus (Vermietung oder Eigennutzung), Namen und Anschriften, Heizungsgewichtung, Reihenfolge, Umlagefähigkeit und "Für die Steuer" der Kostenpositionen.
