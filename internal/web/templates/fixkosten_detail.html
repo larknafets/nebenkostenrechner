@@ -52,7 +52,7 @@
       {{end}}
     </tbody>
     <tbody>
-      <tr><td><strong>Summe</strong></td>{{range .Summen}}<td><strong>{{deEUR .}}&nbsp;€</strong></td>{{end}}</tr>
+      <tr><td><strong>Summe{{if lt .TrennerAb (len .Positionen)}} aller Positionen{{end}}</strong></td>{{range .Summen}}<td><strong>{{deEUR .}}&nbsp;€</strong></td>{{end}}</tr>
     </tbody>
   </table>
 </div>

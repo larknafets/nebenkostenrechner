@@ -74,6 +74,9 @@ func TestVereinbart_TrennerAufAllenSeiten(t *testing.T) {
 	if block, _, ok := strings.Cut(nach, "</tbody>"); !ok || strings.Contains(block, "Summe") {
 		t.Error("Ansicht: Summe steht im Block unter dem Trenner")
 	}
+	if !strings.Contains(nach, "<strong>Summe aller Positionen</strong>") {
+		t.Error("Ansicht: die Summe sagt nicht, dass sie alle Positionen meint")
+	}
 
 	// Without a position outside the lease there is no divider.
 	if _, err := db.Exec(`UPDATE kostenpositionen SET umlagefaehig = 1`); err != nil {
@@ -82,6 +85,9 @@ func TestVereinbart_TrennerAufAllenSeiten(t *testing.T) {
 	for name, body := range seiten() {
 		if strings.Contains(body, trennerText) {
 			t.Errorf("%s: Trenner ohne Position ohne Häkchen", name)
+		}
+		if name == "Ansicht" && !strings.Contains(body, "<strong>Summe</strong>") {
+			t.Error("Ansicht: ohne Trenner heißt die Zeile Summe")
 		}
 	}
 }
