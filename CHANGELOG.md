@@ -1,5 +1,35 @@
 # Changelog
 
+## v0.29.0 - 2026-12-29
+
+### Die größten Neuerungen
+
+- **Hilfe zum Antippen:** Fragezeichen erklären Auswahlen und Zahlen direkt an Ort und Stelle
+- **„Wie wird gerechnet?“** neu geschrieben für Mieter:innen
+
+### Neue Funktionen
+
+- Sonderkosten: Das neue Häkchen „Schon in den Fixkosten enthalten“ macht aus einem Eintrag einen reinen Beleg, etwa bei der Rechnung einer Wartung, die schon als Kostenposition auf die Monate verteilt ist. Er bleibt in der Liste und in den Summen der Seite Sonderkosten, zählt aber nicht in Abrechnung, Monatsübersicht, Jahreskarte und Steuerübersicht. Die CSV hat dafür am Ende die Spalte `in_fixkosten` (#630).
+- Hilfe: Ein Fragezeichen an Auswahlen, Häkchen und berechneten Zahlen klappt beim Antippen eine kurze Erklärung auf, was sie bewirken oder wie die Zahl zustande kommt, in Fixkosteneingabe, Stammdaten, Sonderkosten, Dashboard, Ablesung und Abrechnung. Die langen Erklärtexte unter den Feldern stehen jetzt dahinter. Berechnet wird nichts anders, im Ausdruck erscheint keine Hilfe (#634, #635, #636, #637, #638).
+
+### Verbesserungen
+
+- Abrechnung: Die Anlage „Sonderkosten“ steht jetzt vor den „Zählerständen“, das spart im Druck meist eine Seite. Mit Sonderkosten sind sie Anlage 8 und die Zählerstände Anlage 9.
+- Abrechnung: Der Satz „Rundungsdifferenzen von wenigen Cent sind möglich.“ steht nicht mehr darauf. Bei Eigennutzung entfällt damit der Abschnitt „Hinweise“.
+- Fixkosten und Stammdaten: Kostenpositionen ohne das Häkchen „In der Abrechnung“ stehen jetzt in einem eigenen Block „Nicht im Mietvertrag vereinbart“ unter den übrigen, in der Fixkosteneingabe, in der Fixkosten-Ansicht und in den Stammdaten. Sortiert wird je Block. Berechnet wird nichts anders (#641).
+- Wie wird gerechnet?: Die Seite richtet sich jetzt an Mieter:innen, mit kurzen Erklärungen, Beispielen und den Formeln eingeklappt unter „Rechenweg“. Die Regeln der Steuerübersicht stehen hinter den Fragezeichen der Steuerübersicht, die Warnungen zu Zählerständen bei der Ablesungs-Erfassung. Berechnet wird nichts anders (#633).
+
+### Fehlerkorrekturen
+
+- Stammdaten: Die Erklärung zu den Berechtigungen stimmt jetzt. Sie sagt, dass die Seite Sonderkosten Mieter:innen mit dem Recht für die andere Wohnung auch deren Einträge zeigt, dass einen Teilstand vervollständigt, wer Ablesungen erfassen darf, und dass nur Vermieter:innen Sonderkosten korrigieren und löschen. Bisher waren die ersten beiden Punkte falsch beschrieben und der dritte fehlte (#639).
+
+### Wartung
+
+- Beim ersten Start ergänzt die App die Datenbank (Schema 15) um das Häkchen „Schon in den Fixkosten enthalten“ der Sonderkosten. Vorhandene Einträge sind nicht angehakt, kein Betrag ändert sich, vor der Änderung entsteht eine Sicherung (#630).
+- Interne Aufräumarbeiten am Code ohne sichtbare Änderung
+
+Alle Änderungen im Vergleich: [v0.28.0...v0.29.0](https://github.com/larknafets/nebenkostenrechner/compare/v0.28.0...v0.29.0)
+
 ## v0.28.0 - 2026-12-28
 
 ### Die größten Neuerungen
