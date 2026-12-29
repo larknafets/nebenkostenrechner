@@ -253,6 +253,10 @@ func AllSonderkosten(db *sql.DB) ([]Sonderkosten, error) {
 		if err := rows.Scan(&s.ID, &s.Monat, &s.Betreff, &s.Beschreibung, &s.Art, &s.Firma, &s.Rechnungsnummer, &s.Rechnungsdatum, &s.Betrag, &s.Objekt, &s.Umlegbar, &s.Logik, &s.BezahltAm, &s.Steuer, &s.InFixkosten); err != nil {
 			return nil, fmt.Errorf("scan sonderkosten: %w", err)
 		}
+		if s.InFixkosten {
+			// A version before #630 can set both after a rollback: the receipt wins.
+			s.Umlegbar, s.Logik = false, ""
+		}
 		out = append(out, s)
 	}
 	return out, rows.Err()

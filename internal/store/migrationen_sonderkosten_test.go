@@ -180,3 +180,23 @@ func TestOpen_Schema14BekommtInFixkostenOhneDatenverlust(t *testing.T) {
 		db.Close()
 	}
 }
+
+// A version before #630 can tick "Umlegbar" on a receipt after a rollback: it
+// keeps in_fixkosten. The entry stays a receipt and is billed nowhere.
+func TestAllSonderkosten_BelegBleibtNichtUmlegbar(t *testing.T) {
+	db, err := Open(filepath.Join(t.TempDir(), "nk.db"))
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	defer db.Close()
+	if _, err := CreateSonderkosten(db, Sonderkosten{Monat: "2026-10-01", Betreff: "Beleg", Art: ArtWartung, Betrag: 50, Objekt: ObjektHaus, InFixkosten: true}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`UPDATE sonderkosten SET umlegbar = 1, logik = ?`, LogikQM); err != nil {
+		t.Fatal(err)
+	}
+	alle, err := AllSonderkosten(db)
+	if err != nil || len(alle) != 1 || !alle[0].InFixkosten || alle[0].Umlegbar || alle[0].Logik != "" {
+		t.Errorf("%+v, %v, want InFixkosten, not umlegbar, no Logik", alle, err)
+	}
+}
