@@ -96,6 +96,12 @@ func TestAblesungDetail_HilfeNurZurSichtbarenZahl(t *testing.T) {
 		pruefeHilfen(t, f.fall, ablesungSeite(t, f.z, db, id), ablesungHilfen, f.da...)
 	}
 
+	// Without a Wohnung the page has no Heizungskosten to point to.
+	gast := ablesungSeite(t, zugangBeziehung(store.RolleNichtAngemeldet, 0, rechte(), nil), db, id)
+	if got := hilfen(t, gast, "Stromkosten"); len(got) != 1 || strings.Contains(got[0], "Heizungskosten") {
+		t.Errorf("Hilfe Stromkosten ohne Wohnung = %q", got)
+	}
+
 	// The first Ablesung has no result, so no number to explain.
 	body := ablesungSeite(t, newZugang("", nil), db, id-1)
 	mustNotContain(t, body, `class="hilfe-knopf"`)
