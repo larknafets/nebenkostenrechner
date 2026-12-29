@@ -23,7 +23,7 @@ Zähler
    └─ Warmwasseraufbereitung (wasser_warmwasseraufbereitung)
 ```
 
-Wohnung 1 hat beim Strom **keinen eigenen Zähler**, ihr Verbrauch ergibt sich als Rest der Kaskade.
+Wohnung 1 hat beim Strom **keinen eigenen Zähler**, ihr Verbrauch ergibt sich als Rest der Zuteilungskaskade.
 
 ## PV-Verrechnungskaskade
 
@@ -46,10 +46,10 @@ Netzbezug Gesamt (netto)
         │  Rest3 = Rest2 − Anteil
         ▼
    Wohnung 1 = Rest3
-   (der verbleibende Netzbezug, kein eigener Zähler und kein sichtbarer PV-Anteil)
+   (der verbleibende Netzbezug, kein eigener Zähler, ihre PV-Menge ist nicht sichtbar)
 ```
 
-**Kernidee:** Jede Stufe bekommt ihren vollen Verbrauch abgerechnet, solange Netzbezug da ist. Reicht er nicht, deckt die PV die Lücke (angezeigt als "davon aus PV", kostet nichts). Was nach allen Stufen übrig bleibt, ist die Strom-Kostenposition von Wohnung 1. Ihr PV-Anteil ist nicht messbar, ihr Wallbox-Anteil steht in der Wallbox-Position. Die PV-Reihenfolge gilt für alle Ablesungen des Monats.
+**Kernidee:** Jede Stufe bekommt ihren vollen Verbrauch abgerechnet, solange Netzbezug da ist. Reicht er nicht, deckt die PV die Lücke (angezeigt als "davon aus PV", kostet nichts). Was nach allen Stufen übrig bleibt, ist die Strom-Kostenposition von Wohnung 1. Wie viel PV sie bekommt, ist nicht messbar, ihr Wallbox-Anteil steht in der Wallbox-Position. Die PV-Reihenfolge gilt für alle Ablesungen des Monats.
 
 ## Wallboxen je Wohnung
 
@@ -81,7 +81,7 @@ Beispiel: 115 kWh an den Wallboxen, davon 43 kWh aus dem Netz, Wallbox 2 zeigt 4
 
 **Strom**
 
-- Kein Netzbezug (PV-Überschuss): Alle Stromkosten sind 0.
+- Kein Netzbezug (PV-Überschuss): Alle Stromkosten sind 0, solange kein Unterzähler rückwärts läuft.
 - Läuft ein Unterzähler rückwärts, ist sein Anteil negativ. Die App warnt bei der Eingabe, rechnet aber weiter.
 
 **Wallboxen**
