@@ -34,8 +34,9 @@ import (
 // ensureSonderkostenSteuerColumns). Version 13: fixkosten_eingaben gets
 // wallbox_zuordnung instead of wallbox_komplett_w1 (#611,
 // wandleWallboxZuordnungUm). Version 14: fixkosten_eingaben.pv_reihenfolge and
-// pv_wallbox_zuerst (#619, ensurePVReihenfolgeColumns).
-const schemaVersion = 14
+// pv_wallbox_zuerst (#619, ensurePVReihenfolgeColumns). Version 15:
+// sonderkosten.in_fixkosten (#630, ensureSonderkostenInFixkostenColumn).
+const schemaVersion = 15
 
 // sicherungenBehalten is how many saves made before a migration are kept.
 const sicherungenBehalten = 3
@@ -82,6 +83,7 @@ var migrationen = []migration{
 	{"ensureSonderkostenRechnungsdatumColumn", ensureSonderkostenRechnungsdatumColumn},
 	{"ensureKostenpositionenSteuerColumn", ensureKostenpositionenSteuerColumn},
 	{"ensureSonderkostenSteuerColumns", ensureSonderkostenSteuerColumns},
+	{"ensureSonderkostenInFixkostenColumn", ensureSonderkostenInFixkostenColumn},
 	{"seed", seed},
 	// Reads the schema version, so it runs once (#549).
 	{"migrateMieterRechteInZellen", migrateMieterRechteInZellen},

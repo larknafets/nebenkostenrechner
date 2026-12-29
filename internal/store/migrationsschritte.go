@@ -1080,6 +1080,16 @@ func ensureSonderkostenSteuerColumns(db *sql.DB) error {
 	return nil
 }
 
+// ensureSonderkostenInFixkostenColumn adds sonderkosten.in_fixkosten (#630),
+// off for every existing entry, so no amount changes.
+func ensureSonderkostenInFixkostenColumn(db *sql.DB) error {
+	has, err := hasColumn(db, "sonderkosten", "in_fixkosten")
+	if err != nil || has {
+		return err
+	}
+	return alterSonderkosten(db, `ALTER TABLE sonderkosten ADD COLUMN in_fixkosten INTEGER NOT NULL DEFAULT 0 CHECK (in_fixkosten IN (0, 1))`, "in_fixkosten", "")
+}
+
 // ensurePVReihenfolgeColumns adds fixkosten_eingaben.pv_reihenfolge and
 // pv_wallbox_zuerst (#619), as in schema.sql. The column defaults give every
 // existing Eingabe the order that was fixed until then, so no amount changes.

@@ -21,6 +21,7 @@ type sonderkostenKarte struct {
 	Rechnungsdatum string
 	Betrag         float64
 	Umlegbar       bool
+	InFixkosten    bool
 	// Zuordnung says who carries the bill (GLOSSARY.md, Sonderkosten).
 	Zuordnung string
 	// Maske is the prefilled form for Korrigieren.
@@ -167,17 +168,22 @@ func sonderkostenSichtbareAus(z Zugriff, alle []store.Sonderkosten) []store.Sond
 	})
 }
 
-// sonderkostenSteuerAusForm sets BezahltAm and Steuer of s (#594). Only the
-// Vermieter may send them, and a field missing in the form (an old tab) keeps
-// the value of bisher. Anybody else's new entry is "nicht abziehbar" and has no
-// date. bisher is nil for a new entry.
+// sonderkostenSteuerAusForm sets the fields only the Vermieter may send:
+// BezahltAm and Steuer of s (#594) and the checkbox InFixkosten (#630), which
+// also makes s not umlegbar. A date or Steuer missing in the form (an old tab)
+// keeps the value of bisher. Anybody else's new entry is "nicht abziehbar", has
+// no date and no checkbox. bisher is nil for a new entry.
 func sonderkostenSteuerAusForm(s *store.Sonderkosten, f url.Values, vermieter bool, bisher *store.Sonderkosten) {
 	s.BezahltAm, s.Steuer = "", store.SonderkostenSteuerNichtAbziehbar
 	if bisher != nil {
-		s.BezahltAm, s.Steuer = bisher.BezahltAm, bisher.Steuer
+		s.BezahltAm, s.Steuer, s.InFixkosten = bisher.BezahltAm, bisher.Steuer, bisher.InFixkosten
 	}
 	if !vermieter {
 		return
+	}
+	s.InFixkosten = f.Get("in_fixkosten") != ""
+	if s.InFixkosten {
+		s.Umlegbar = false // the hidden checkbox is still sent
 	}
 	if f.Has("bezahlt_am") {
 		s.BezahltAm = strings.TrimSpace(f.Get("bezahlt_am"))

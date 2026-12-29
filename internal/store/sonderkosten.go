@@ -66,6 +66,9 @@ type Sonderkosten struct {
 	// Steuer is the Auswahl "Für die Steuer", one of SonderkostenSteuerOptionen;
 	// empty counts as SonderkostenSteuerNichtAbziehbar (#594).
 	Steuer string
+	// InFixkosten is "Schon in den Fixkosten enthalten" (#630): the entry is
+	// only a receipt and never umlegbar.
+	InFixkosten bool
 }
 
 // SonderkostenSteuerNichtAbziehbar is the Vorgabe of "Für die Steuer" (#594),
@@ -128,9 +131,9 @@ func insertSonderkosten(e sonderkostenDB, s Sonderkosten) (int64, error) {
 		return 0, err
 	}
 	res, err := e.Exec(
-		`INSERT INTO sonderkosten (monat, betreff, beschreibung, art, firma, rechnungsnummer, rechnungsdatum, betrag, objekt, umlegbar, logik, bezahlt_am, steuer)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		s.Monat, s.Betreff, s.Beschreibung, s.Art, s.Firma, s.Rechnungsnummer, s.Rechnungsdatum, s.Betrag, s.Objekt, s.Umlegbar, s.Logik, s.BezahltAm, s.steuerOderVorgabe(),
+		`INSERT INTO sonderkosten (monat, betreff, beschreibung, art, firma, rechnungsnummer, rechnungsdatum, betrag, objekt, umlegbar, logik, bezahlt_am, steuer, in_fixkosten)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		s.Monat, s.Betreff, s.Beschreibung, s.Art, s.Firma, s.Rechnungsnummer, s.Rechnungsdatum, s.Betrag, s.Objekt, s.Umlegbar, s.Logik, s.BezahltAm, s.steuerOderVorgabe(), s.InFixkosten,
 	)
 	if err != nil {
 		return 0, fmt.Errorf("insert sonderkosten: %w", err)
@@ -161,8 +164,8 @@ func UpdateSonderkosten(db *sql.DB, s Sonderkosten) error {
 		return err
 	}
 	res, err := db.Exec(
-		`UPDATE sonderkosten SET monat=?, betreff=?, beschreibung=?, art=?, firma=?, rechnungsnummer=?, rechnungsdatum=?, betrag=?, objekt=?, umlegbar=?, logik=?, bezahlt_am=?, steuer=? WHERE id=?`,
-		s.Monat, s.Betreff, s.Beschreibung, s.Art, s.Firma, s.Rechnungsnummer, s.Rechnungsdatum, s.Betrag, s.Objekt, s.Umlegbar, s.Logik, s.BezahltAm, s.steuerOderVorgabe(), s.ID,
+		`UPDATE sonderkosten SET monat=?, betreff=?, beschreibung=?, art=?, firma=?, rechnungsnummer=?, rechnungsdatum=?, betrag=?, objekt=?, umlegbar=?, logik=?, bezahlt_am=?, steuer=?, in_fixkosten=? WHERE id=?`,
+		s.Monat, s.Betreff, s.Beschreibung, s.Art, s.Firma, s.Rechnungsnummer, s.Rechnungsdatum, s.Betrag, s.Objekt, s.Umlegbar, s.Logik, s.BezahltAm, s.steuerOderVorgabe(), s.InFixkosten, s.ID,
 	)
 	return sonderkostenGeaendert(res, err, "update")
 }
@@ -218,6 +221,9 @@ func validiereSonderkosten(s Sonderkosten, hatFixkosteneingabe bool) []string {
 	if !(s.Betrag > 0) || math.IsInf(s.Betrag, 0) || s.Betrag != math.Round(s.Betrag*100)/100 {
 		fehler = append(fehler, "Der Betrag muss größer als 0 sein und höchstens zwei Nachkommastellen haben.")
 	}
+	if s.InFixkosten && s.Umlegbar {
+		fehler = append(fehler, "Schon in den Fixkosten enthalten und umlegbar geht nicht.")
+	}
 	switch {
 	case s.Objekt == ObjektHaus && s.Umlegbar:
 		switch {
@@ -235,7 +241,7 @@ func validiereSonderkosten(s Sonderkosten, hatFixkosteneingabe bool) []string {
 // AllSonderkosten reads every entry, oldest Abrechnungsmonat first, then id.
 func AllSonderkosten(db *sql.DB) ([]Sonderkosten, error) {
 	rows, err := db.Query(
-		`SELECT id, monat, betreff, beschreibung, art, firma, rechnungsnummer, rechnungsdatum, betrag, objekt, umlegbar, logik, bezahlt_am, steuer
+		`SELECT id, monat, betreff, beschreibung, art, firma, rechnungsnummer, rechnungsdatum, betrag, objekt, umlegbar, logik, bezahlt_am, steuer, in_fixkosten
 		 FROM sonderkosten ORDER BY monat, id`)
 	if err != nil {
 		return nil, fmt.Errorf("query sonderkosten: %w", err)
@@ -244,7 +250,7 @@ func AllSonderkosten(db *sql.DB) ([]Sonderkosten, error) {
 	var out []Sonderkosten
 	for rows.Next() {
 		var s Sonderkosten
-		if err := rows.Scan(&s.ID, &s.Monat, &s.Betreff, &s.Beschreibung, &s.Art, &s.Firma, &s.Rechnungsnummer, &s.Rechnungsdatum, &s.Betrag, &s.Objekt, &s.Umlegbar, &s.Logik, &s.BezahltAm, &s.Steuer); err != nil {
+		if err := rows.Scan(&s.ID, &s.Monat, &s.Betreff, &s.Beschreibung, &s.Art, &s.Firma, &s.Rechnungsnummer, &s.Rechnungsdatum, &s.Betrag, &s.Objekt, &s.Umlegbar, &s.Logik, &s.BezahltAm, &s.Steuer, &s.InFixkosten); err != nil {
 			return nil, fmt.Errorf("scan sonderkosten: %w", err)
 		}
 		out = append(out, s)

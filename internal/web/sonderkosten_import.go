@@ -92,6 +92,15 @@ func parseSonderkostenImportRow(db *sql.DB, record []string, colIdx map[string]i
 	default:
 		return fehler(fmt.Sprintf("Umlegbar muss 0 oder 1 sein: %q", cell("umlegbar")))
 	}
+	if i, has := colIdx["in_fixkosten"]; has && i < len(record) { // optional column
+		switch v := strings.TrimSpace(record[i]); v {
+		case "1":
+			s.InFixkosten = true
+		case "0", "":
+		default:
+			return fehler(fmt.Sprintf("in_fixkosten muss 0 oder 1 sein: %q", v))
+		}
+	}
 	var err error
 	if s.Betrag, err = parseCSVZahl(cell("betrag")); err != nil {
 		return fehler(fmt.Sprintf("Der Betrag ist ungültig: %q", cell("betrag")))

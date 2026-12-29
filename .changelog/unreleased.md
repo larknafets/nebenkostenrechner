@@ -47,8 +47,12 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Neue Funktionen
 
+- Sonderkosten: Das neue Häkchen „Schon in den Fixkosten enthalten“ macht aus einem Eintrag einen reinen Beleg, etwa bei der Rechnung einer Wartung, die schon als Kostenposition auf die Monate verteilt ist. Er bleibt in der Liste und in den Summen der Seite Sonderkosten, zählt aber nicht in Abrechnung, Monatsübersicht, Jahreskarte und Steuerübersicht. Die CSV hat dafür am Ende die Spalte `in_fixkosten` (#630).
+
 ## Verbesserungen
 
 ## Fehlerkorrekturen
 
 ## Wartung
+
+- Beim ersten Start ergänzt die App die Datenbank (Schema 15) um das Häkchen „Schon in den Fixkosten enthalten“ der Sonderkosten. Vorhandene Einträge sind nicht angehakt, kein Betrag ändert sich, vor der Änderung entsteht eine Sicherung (#630).

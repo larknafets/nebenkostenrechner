@@ -91,7 +91,7 @@
   <div class="sk-badges"><span class="badge">{{.Objekt}}</span><span class="badge">{{.Art}}</span></div>
   <div class="sk-zeile1"><strong>{{.Betreff}}</strong><span class="sk-betrag">{{deEUR .Betrag}}&nbsp;€</span></div>
   <div class="muted">{{.Firma}}{{if .Rechnungsnummer}} · Nr. {{.Rechnungsnummer}}{{end}}{{if .Rechnungsdatum}} · {{deDatum .Rechnungsdatum}}{{end}}</div>
-  <div class="muted">{{if .Umlegbar}}umlegbar{{else}}nicht umlegbar{{end}} · {{.Zuordnung}}{{if .NichtBerechenbar}} <span class="badge badge-warning">nicht berechenbar, Fixkosteneingabe fehlt</span>{{end}}</div>
+  <div class="muted">{{if and .InFixkosten $.Vermieter}}schon in den Fixkosten{{else}}{{if .Umlegbar}}umlegbar{{else}}nicht umlegbar{{end}} · {{.Zuordnung}}{{end}}{{if .NichtBerechenbar}} <span class="badge badge-warning">nicht berechenbar, Fixkosteneingabe fehlt</span>{{end}}</div>
   {{/* One section per entry: the description, below it "Korrigieren" and "Löschen" (#604). */}}
   {{if or $.Vermieter .Beschreibung}}<details class="klapp sk-eintrag">
   <summary class="muted">{{if .Beschreibung}}Beschreibung{{if $.Vermieter}} / {{end}}{{end}}{{if $.Vermieter}}Aktionen{{end}}</summary>
@@ -116,7 +116,12 @@
 // Shows the Logik select and the Hinweis of a Sonderkosten form as its fields demand.
 var skFixMonate = {{.FixMonate}};
 function skAktualisiere(f) {
-  var art = f.elements.art.value, ul = f.elements.umlegbar.checked;
+  // "Schon in den Fixkosten enthalten" hides what does not apply to a receipt.
+  var beleg = !!f.elements.in_fixkosten && f.elements.in_fixkosten.checked;
+  f.querySelector(".sk-umlegbar-feld").hidden = beleg;
+  var steuer = f.querySelector(".sk-steuer");
+  if (steuer) steuer.hidden = beleg;
+  var art = f.elements.art.value, ul = f.elements.umlegbar.checked && !beleg;
   // "Je Anzahl Personen" needs the Fixkosteneingabe of the month.
   var logik = f.elements.logik, personen = logik.querySelector('option[value="personen"]');
   personen.disabled = skFixMonate.indexOf(f.elements.monat.value) < 0;
@@ -126,7 +131,7 @@ function skAktualisiere(f) {
 }
 document.addEventListener("DOMContentLoaded", function () {
   document.querySelectorAll("form.sk-maske").forEach(function (f) {
-    ["monat", "art", "umlegbar", "objekt"].forEach(function (n) { f.elements[n].addEventListener("change", function () { skAktualisiere(f); }); });
+    ["monat", "art", "umlegbar", "objekt", "in_fixkosten"].forEach(function (n) { if (f.elements[n]) f.elements[n].addEventListener("change", function () { skAktualisiere(f); }); });
     skAktualisiere(f);
   });
   document.querySelectorAll("[data-sk-korrigieren]").forEach(function (b) {
@@ -163,13 +168,14 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="field"><label for="{{.P}}-rechnungsdatum">Rechnungsdatum <span class="badge">optional</span></label><input id="{{.P}}-rechnungsdatum" type="date" name="rechnungsdatum" value="{{.S.Rechnungsdatum}}"></div>
     {{if .Steuerfelder}}<div class="field"><label for="{{.P}}-bezahlt-am">Bezahlt am <span class="badge">optional</span></label><input id="{{.P}}-bezahlt-am" type="date" name="bezahlt_am" value="{{.S.BezahltAm}}"></div>{{end}}
   </div>
+  {{if .Steuerfelder}}<div class="field"><label><input type="checkbox" id="{{.P}}-in-fixkosten" name="in_fixkosten" value="1"{{if .S.InFixkosten}} checked{{end}}> Schon in den Fixkosten enthalten</label><span class="muted">Nur ein Beleg: zählt nicht in Abrechnung und Steuer.</span></div>{{end}}
   <h4>Nebenkostenabrechnung (Mieter:innen)</h4>
   <div class="grid grid-2">
     <div class="field"><label for="{{.P}}-objekt">Objekt</label><select id="{{.P}}-objekt" name="objekt">{{range .Objekte}}<option value="{{.Wert}}"{{if eq .Wert $.S.Objekt}} selected{{end}}>{{.Label}}</option>{{end}}</select></div>
-    <div class="field" style="align-self:end"><label><input type="checkbox" id="{{.P}}-umlegbar" name="umlegbar" value="1"{{if .S.Umlegbar}} checked{{end}}> Umlegbar</label></div>
+    <div class="field sk-umlegbar-feld" style="align-self:end"><label><input type="checkbox" id="{{.P}}-umlegbar" name="umlegbar" value="1"{{if .S.Umlegbar}} checked{{end}}> Umlegbar</label></div>
   </div>
   <div class="field sk-logik-feld" hidden><label for="{{.P}}-logik">Berechnungslogik</label><select id="{{.P}}-logik" name="logik">{{range .Logiken}}<option value="{{.Wert}}"{{if eq .Wert $.S.Logik}} selected{{end}}>{{.Label}}</option>{{end}}</select></div>
   {{range .Hinweise}}<p class="muted sk-hinweis" data-art="{{.Wert}}" hidden>{{.Label}}</p>{{end}}
-  {{if .Steuerfelder}}<h4>Steuer (Vermieter:innen)</h4>
-  <div class="field"><label for="{{.P}}-steuer">Für die Steuer</label><select id="{{.P}}-steuer" name="steuer">{{range .Steuern}}<option value="{{.Wert}}"{{if eq .Wert $.S.Steuer}} selected{{end}}>{{.Label}}</option>{{end}}</select></div>{{end}}
+  {{if .Steuerfelder}}<div class="sk-steuer"><h4>Steuer (Vermieter:innen)</h4>
+  <div class="field"><label for="{{.P}}-steuer">Für die Steuer</label><select id="{{.P}}-steuer" name="steuer">{{range .Steuern}}<option value="{{.Wert}}"{{if eq .Wert $.S.Steuer}} selected{{end}}>{{.Label}}</option>{{end}}</select></div></div>{{end}}
 {{end}}
