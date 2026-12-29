@@ -34,7 +34,8 @@ var steuerHilfen = map[string]string{
 	"Einnahmen": "Kaltmiete und Nebenkostenabschläge der vermieteten Monate, also der Monate mit Miete oder Abschlag größer 0. " +
 		"Dazu jede Einmalzahlung des Jahres, eine Rückzahlung mit Minus.",
 	"Reparaturen und Instandhaltung": "Die nicht umlegbaren Sonderkosten dieses Steuerjahrs: das Jahr von „Bezahlt am“, ohne Datum das des Abrechnungsmonats. " +
-		"„Ganzes Haus“ zählt mit dem Flächenanteil der vermieteten Wohnungen, „Wohnung 1“ oder „Wohnung 2“ ganz, wenn die Wohnung in diesem Jahr vermietet ist.",
+		"Was nicht abziehbar ist oder schon in den Fixkosten steht, fehlt in diesem Block. " +
+		"„Ganzes Haus“ zählt mit dem Flächenanteil der vermieteten Wohnungen, „Wohnung 1“ oder „Wohnung 2“ ganz, wenn die Wohnung in diesem Jahr vermietet ist. Gibt es im Steuerjahr keinen vermieteten Monat, zählen die heute vermieteten Wohnungen.",
 	"Umgelegte Kosten": "Direkt zugeordnet: Heizung und Warmwasser, Wasser und Abwasser, Wallbox und weiterberechneter Strom der vermieteten Wohnungen. " +
 		"Anteilig: Kostenpositionen mit „In der Abrechnung“ und einem Betrag für die vermieteten Wohnungen, dazu die umlegbaren Sonderkosten. Wie viel davon zählt, bestimmt „Für die Steuer“. " +
 		"Verbrauch und Kostenpositionen zählen nur in vermieteten Monaten.",

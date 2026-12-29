@@ -56,6 +56,7 @@ func TestSonderkosten_Hilfen(t *testing.T) {
 		"Für die Steuer": "Legt fest, wie der Eintrag in der Steuerübersicht zählt, unabhängig vom Objekt. Die Abrechnung ändert sich nicht. " +
 			"Ganzes Haus: mit dem Flächenanteil der vermieteten Wohnungen. " +
 			"Wohnung 1 oder Wohnung 2: ganz, wenn die Wohnung in diesem Jahr vermietet ist. " +
+			"Gibt es im Steuerjahr keinen vermieteten Monat, zählen die heute vermieteten Wohnungen. " +
 			"Nicht abziehbar: zählt nicht.",
 		"Bezahlt am": "Wann die Rechnung bezahlt wurde. Das Jahr dieses Datums ist das Steuerjahr des Eintrags, ohne Datum zählt das Jahr des Abrechnungsmonats. " +
 			"Abrechnung, Dashboard und Saldo bleiben beim Abrechnungsmonat.",

@@ -84,7 +84,8 @@ func TestFixkostenFormular_HilfeZuDenAuswahlen(t *testing.T) {
 		}
 	}
 	// The short sentence against a wrong order stays visible.
-	mustContain(t, body, `<p class="muted">Wohnung 1 steht fest ganz oben.</p>`)
+	mustContain(t, body, `<p class="muted">Wohnung 1 steht fest ganz oben.</p>`,
+		`<p class="muted">Alle Kostenpositionen sind vorbelegt (letzte erfasste Eingabe bzw. Standardwerte bei der allerersten), aber jeden Monat frei überschreibbar.</p>`)
 	mustNotContain(t, body, "Jahresgesamtbetrag")
 }
 

@@ -54,7 +54,7 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Fehlerkorrekturen
 
-- Stammdaten: Die Erklärung zu den Berechtigungen sagt jetzt richtig, dass nur vollständige Ablesungen allein von Vermieter:innen korrigiert werden. Bisher klang es, als dürften nur sie Ablesungen bearbeiten, dabei vervollständigt einen Teilstand auch, wer Ablesungen erfassen darf (#639).
+- Stammdaten: Die Erklärung zu den Berechtigungen stimmt jetzt. Sie sagt, dass die Seite Sonderkosten Mieter:innen mit dem Recht für die andere Wohnung auch deren Einträge zeigt, dass einen Teilstand vervollständigt, wer Ablesungen erfassen darf, und dass nur Vermieter:innen Sonderkosten korrigieren und löschen. Bisher waren die ersten beiden Punkte falsch beschrieben und der dritte fehlte (#639).
 
 ## Wartung
 

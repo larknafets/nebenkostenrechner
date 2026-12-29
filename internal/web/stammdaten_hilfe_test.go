@@ -29,9 +29,10 @@ func TestStammdaten_Hilfen(t *testing.T) {
 			"Nicht abziehbar: zählt nicht.",
 		"Berechtigungen": "Was Nicht angemeldete und die Mieter:innen sehen und tun dürfen. " +
 			"Bei den Wohnungen entscheidet, ob eine Mieter:in ihre eigene oder eine fremde Wohnung betrachtet. " +
-			"Miete, Sonderkosten und Einmalzahlung sehen Mieter:innen höchstens für die eigene Wohnung. " +
+			"Miete, Einmalzahlung und die Zeile Sonderkosten der Jahreskarte sehen Mieter:innen höchstens für die eigene Wohnung. " +
+			"Auf der Seite Sonderkosten zählt für die Einträge einer Wohnung dagegen ihr Recht „Wohnung 1“ oder „Wohnung 2“, auch als fremde Wohnung. " +
 			"Die Vermieter:innen dürfen immer alles. " +
-			"Nur die Vermieter:innen dürfen: Fixkosten erfassen und ändern, Abrechnung, personenbezogene Stammdaten, Stammdaten und Berechtigungen ändern, vollständige Ablesungen korrigieren, Ablesungen löschen, CSV-Export und -Import.",
+			"Nur die Vermieter:innen dürfen: Fixkosten erfassen, ändern und löschen, Sonderkosten korrigieren und löschen, Abrechnung, personenbezogene Stammdaten, Stammdaten und Berechtigungen ändern, vollständige Ablesungen korrigieren, Ablesungen löschen, CSV-Export und -Import.",
 	} {
 		got := hilfen(t, body, label)
 		if len(got) != 1 || got[0] != want {

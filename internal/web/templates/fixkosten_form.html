@@ -100,7 +100,7 @@
   {{$logik := hilfe "Berechnungslogik" "Legt fest, wie eine Position auf die beiden Wohnungen aufgeteilt wird." "Je Wohneinheit: je zur Hälfte." "Je anteiliges Flurstück und Je anteilige Wohnungsgröße: nach den Flächen aus den Stammdaten." "Je Anzahl Personen: nach den Personen dieser Eingabe." "Wohnung 1 oder Wohnung 2: Diese Wohnung trägt alles."}}
   <div class="hilfe-zeile"><span>Berechnungslogik</span>{{template "hilfe-knopf" $logik}}</div>
   {{template "hilfe-text" $logik}}
-  <p class="muted">Alle Kostenpositionen sind vorbelegt, aber jeden Monat frei überschreibbar.</p>
+  <p class="muted">Alle Kostenpositionen sind vorbelegt (letzte erfasste Eingabe bzw. Standardwerte bei der allerersten), aber jeden Monat frei überschreibbar.</p>
   {{/* One row per position (#604): closed fields are submitted all the same */}}
   {{range .Positionen}}
   {{$posLogik := .Logik}}

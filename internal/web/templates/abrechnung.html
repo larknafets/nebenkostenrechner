@@ -544,7 +544,7 @@
     </tbody>
   </table>
 
-  {{template "steuerTitel" (hilfe $s.Reparaturen.Titel "Die nicht umlegbaren Sonderkosten dieses Steuerjahrs: das Jahr von „Bezahlt am“, ohne Datum das des Abrechnungsmonats." "„Ganzes Haus“ zählt mit dem Flächenanteil der vermieteten Wohnungen, „Wohnung 1“ oder „Wohnung 2“ ganz, wenn die Wohnung in diesem Jahr vermietet ist.")}}
+  {{template "steuerTitel" (hilfe $s.Reparaturen.Titel "Die nicht umlegbaren Sonderkosten dieses Steuerjahrs: das Jahr von „Bezahlt am“, ohne Datum das des Abrechnungsmonats." "Was nicht abziehbar ist oder schon in den Fixkosten steht, fehlt in diesem Block." "„Ganzes Haus“ zählt mit dem Flächenanteil der vermieteten Wohnungen, „Wohnung 1“ oder „Wohnung 2“ ganz, wenn die Wohnung in diesem Jahr vermietet ist. Gibt es im Steuerjahr keinen vermieteten Monat, zählen die heute vermieteten Wohnungen.")}}
   {{if $s.Reparaturen.Zeilen}}
   <table>
     <thead><tr><th>Zahlungsdatum</th><th>Art</th><th class="r">Betrag</th><th class="r">Anteil</th><th class="r">Abziehbarer Betrag</th></tr></thead>
