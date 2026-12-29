@@ -52,6 +52,8 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Verbesserungen
 
+- Wie wird gerechnet?: Die Seite richtet sich jetzt an Mieter:innen, mit kurzen Erklärungen, Beispielen und den Formeln eingeklappt unter „Rechenweg“. Die Regeln der Steuerübersicht stehen hinter den Fragezeichen der Steuerübersicht, die Warnungen zu Zählerständen bei der Ablesungs-Erfassung. Berechnet wird nichts anders (#633).
+
 ## Fehlerkorrekturen
 
 - Stammdaten: Die Erklärung zu den Berechtigungen stimmt jetzt. Sie sagt, dass die Seite Sonderkosten Mieter:innen mit dem Recht für die andere Wohnung auch deren Einträge zeigt, dass einen Teilstand vervollständigt, wer Ablesungen erfassen darf, und dass nur Vermieter:innen Sonderkosten korrigieren und löschen. Bisher waren die ersten beiden Punkte falsch beschrieben und der dritte fehlte (#639).

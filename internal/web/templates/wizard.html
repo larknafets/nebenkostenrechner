@@ -1,6 +1,9 @@
 {{define "content"}}
 <div class="liste-schmal">
 <h1>{{if .IsEdit}}Ablesung korrigieren{{else}}Ablesung erfassen{{end}}</h1>
+{{$h := hilfe "Warnungen bei Zählerständen" "Die App warnt nur, speichern kannst du trotzdem." "Negativer Verbrauch: Der neue Stand ist niedriger als der letzte." "Ausreißer: Der Verbrauch weicht um mehr als 50 % vom Schnitt der letzten 3 Ablesungen ab. Dafür braucht es 4 frühere Ablesungen." "Fehlende Ablesung: Liegt mehr als ein Monat seit der letzten, steht beim Ablesedatum „Verbrauch über X Monate“. Derselbe Tag im Folgemonat ist noch keine Lücke. Gerechnet wird über den ganzen Zeitraum."}}
+<div class="hilfe-zeile"><span class="muted">Warnungen bei Zählerständen</span>{{template "hilfe-knopf" $h}}</div>
+{{template "hilfe-text" $h}}
 
 {{if .NoPeriods}}
 <form method="post" action="{{.Base}}/ablesungen/import" enctype="multipart/form-data" data-fehler-overlay class="panel" style="margin-bottom:1rem">

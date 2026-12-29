@@ -534,7 +534,7 @@
     </tbody>
   </table>
 
-  {{template "steuerTitel" (hilfe "Einnahmen" "Kaltmiete und Nebenkostenabschläge der vermieteten Monate, also der Monate mit Miete oder Abschlag größer 0." "Dazu jede Einmalzahlung des Jahres, eine Rückzahlung mit Minus.")}}
+  {{template "steuerTitel" (hilfe "Einnahmen" "Kaltmiete und Nebenkostenabschläge der vermieteten Monate, also der Monate mit Miete oder Abschlag größer 0." "Dazu jede Einmalzahlung des Jahres, eine Rückzahlung mit Minus." "Die Übersicht ändert nichts an Abrechnung und Saldo.")}}
   <table>
     <tbody>
       {{range $s.Einnahmen.Kaltmiete}}<tr><td>{{.Bezeichnung}}</td><td class="r">{{deEUR .Betrag}}&nbsp;€</td></tr>{{end}}
@@ -544,7 +544,7 @@
     </tbody>
   </table>
 
-  {{template "steuerTitel" (hilfe $s.Reparaturen.Titel "Die nicht umlegbaren Sonderkosten dieses Steuerjahrs: das Jahr von „Bezahlt am“, ohne Datum das des Abrechnungsmonats." "Was nicht abziehbar ist oder schon in den Fixkosten steht, fehlt in diesem Block." "„Ganzes Haus“ zählt mit dem Flächenanteil der vermieteten Wohnungen, „Wohnung 1“ oder „Wohnung 2“ ganz, wenn die Wohnung in diesem Jahr vermietet ist. Gibt es im Steuerjahr keinen vermieteten Monat, zählen die heute vermieteten Wohnungen.")}}
+  {{template "steuerTitel" (hilfe $s.Reparaturen.Titel "Die nicht umlegbaren Sonderkosten dieses Steuerjahrs. Jede Sonderkosten-Rechnung zählt im Jahr von „Bezahlt am“, ohne Datum im Jahr ihres Abrechnungsmonats." "Ob und wie sie zählt, bestimmt die Auswahl „Für die Steuer“ am Eintrag, nicht die Berechnungslogik. Vorgabe ist „Nicht abziehbar“. Was nicht abziehbar ist oder schon in den Fixkosten steht, fehlt in diesem Block." "Flächenanteil = Wohnfläche der vermieteten Wohnungen / gesamte Wohnfläche." "„Ganzes Haus“ zählt mit dem Flächenanteil der im Jahr vermieteten Wohnungen, „Wohnung 1“ oder „Wohnung 2“ ganz, wenn die Wohnung in diesem Jahr vermietet ist. Gibt es im Steuerjahr keinen vermieteten Monat, zählen die heute vermieteten Wohnungen.")}}
   {{if $s.Reparaturen.Zeilen}}
   <table>
     <thead><tr><th>Zahlungsdatum</th><th>Art</th><th class="r">Betrag</th><th class="r">Anteil</th><th class="r">Abziehbarer Betrag</th></tr></thead>
@@ -557,7 +557,7 @@
   <p class="muted">Keine Kosten in diesem Block.</p>
   {{end}}
 
-  {{template "steuerTitel" (hilfe $s.Umgelegt.Titel "Direkt zugeordnet: Heizung und Warmwasser, Wasser und Abwasser, Wallbox und weiterberechneter Strom der vermieteten Wohnungen." "Anteilig: Kostenpositionen mit „In der Abrechnung“ und einem Betrag für die vermieteten Wohnungen, dazu die umlegbaren Sonderkosten. Wie viel davon zählt, bestimmt „Für die Steuer“." "Verbrauch und Kostenpositionen zählen nur in vermieteten Monaten.")}}
+  {{template "steuerTitel" (hilfe $s.Umgelegt.Titel "Direkt zugeordnet: Heizung und Warmwasser, Wasser und Abwasser, Wallbox und weiterberechneter Strom der vermieteten Wohnungen." "Anteilig: Kostenpositionen mit „In der Abrechnung“ und einem Betrag für die vermieteten Wohnungen, dazu die umlegbaren Sonderkosten. Wie viel davon zählt, bestimmt „Für die Steuer“." "Verbrauch und Kostenpositionen zählen nur in vermieteten Monaten." "„Für die Steuer“ bei Kostenpositionen: „Nach Wohnfläche“ ist Monatswert mal Flächenanteil der in diesem Monat vermieteten Wohnungen, „Wie in der Abrechnung“ das, was die vermieteten Wohnungen in der Abrechnung tragen, „Nicht abziehbar“ zählt nicht.")}}
   {{template "steuerKostenBlock" $s.Umgelegt}}
   {{template "steuerTitel" (hilfe $s.NichtUmgelegt.Titel "Die übrigen Kostenpositionen der vermieteten Monate: ohne „In der Abrechnung“ oder ohne Betrag für die vermieteten Wohnungen." "Wie viel davon zählt, bestimmt „Für die Steuer“ in den Stammdaten.")}}
   {{template "steuerKostenBlock" $s.NichtUmgelegt}}
@@ -569,7 +569,7 @@
   </table>
 
   {{if $s.NichtBeruecksichtigt}}
-  {{template "steuerTitel" (hilfe "Nicht berücksichtigt" "Zählt in keiner Summe: Kostenpositionen mit „Nicht abziehbar“, Wallbox-Kosten, die keiner Wohnung zugeordnet sind, und Sonderkosten, die nicht abziehbar sind, eine nicht vermietete Wohnung betreffen oder schon in den Fixkosten enthalten sind.")}}
+  {{template "steuerTitel" (hilfe "Nicht berücksichtigt" "Zählt in keiner Summe: Kostenpositionen mit „Nicht abziehbar“, Wallbox-Kosten, die keiner Wohnung zugeordnet sind, und Sonderkosten, die nicht abziehbar sind, eine nicht vermietete Wohnung betreffen oder schon in den Fixkosten enthalten sind." "„Schon in den Fixkosten enthalten“ gilt, was auch immer bei „Für die Steuer“ gewählt ist. Wallbox-Kosten ohne Zuordnung stehen hier für die Monate mit mindestens einer vermieteten Wohnung.")}}
   <table>
     <tbody>
       {{range $s.NichtBeruecksichtigt}}<tr><td>{{.Bezeichnung}}{{if .MitBetrag}} ({{deEUR .Betrag}}&nbsp;€){{end}}</td><td>{{.Grund}}</td></tr>{{end}}
@@ -578,7 +578,7 @@
   {{end}}
   {{end}}
 
-  {{template "steuerTitel" (hilfe "Hinweise" "Monate, die du prüfen solltest: ohne Miete und Abschlag, mit Zahlung vor „Mieter:innen seit“ oder ohne Fixkosteneingabe." "Darunter steht, was die Übersicht nicht enthält.")}}
+  {{template "steuerTitel" (hilfe "Hinweise" "Monate, die du prüfen solltest: ohne Miete und Abschlag, mit Zahlung vor „Mieter:innen seit“ oder ohne Fixkosteneingabe." "Ohne Fixkosteneingabe zählt jeder vergangene Monat, in dem eine Mietwohnung vermietet sein müsste: Seine Miete und Kosten fehlen in den Summen." "Darunter steht, was die Übersicht nicht enthält.")}}
   <ul>
     {{range $s.OhneMiete}}{{$w := .Wohnung}}{{$ungewiss := .Ungewiss}}{{range .Monate}}<li>{{$w}}: {{.}} {{if $ungewiss}}hat weder Miete noch Abschlag und zählt nicht als vermietet.{{else}}sollte vermietet sein, hat aber weder Miete noch Abschlag.{{end}}</li>{{end}}{{end}}
     {{range $s.VorMieterSeit}}{{$w := .Wohnung}}{{$seit := .Seit}}{{range .Monate}}<li>{{$w}}: {{.}} hat Miete oder Abschlag vor „Mieter:innen seit“ ({{$seit}}), das kann beim Nachtragen aus der Vorbelegung stammen.</li>{{end}}{{end}}
