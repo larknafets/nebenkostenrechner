@@ -1,213 +1,165 @@
 {{define "content"}}
 <div class="liste-schmal">
 <h1>Berechnungslogik</h1>
+<p>So kommt dein Anteil zustande, Thema für Thema. Die Zahlen in den Beispielen sind ausgedacht. Wer nachrechnen will, klappt den "Rechenweg" auf.</p>
 
 <div class="panel">
-  <h2>Strom (PV-Netzbezug-Zuteilung)</h2>
-  <p>Das Haus hat keinen Zähler dafür, wer wie viel PV-Strom verbraucht hat. Die App teilt deshalb den Netzbezug zu, und was ein Zähler darüber hinaus verbraucht hat, deckte die PV. Wer die PV zuerst bekommt, legt die "PV-Reihenfolge" der <a href="{{.Base}}/fixkosten">Fixkosteneingabe</a> je Monat fest, unter "Wer bekommt den PV-Strom zuerst?": eine Reihenfolge von Wallboxen, Wärmepumpe und Wohnung 2. Sie gilt für alle Ablesungen des Monats. Vorgabe ist Wallboxen, Wärmepumpe, Wohnung 2, eine neue Eingabe übernimmt die Reihenfolge der letzten.</p>
-  <p>Wohnung 1 steht fest ganz oben und ist nicht wählbar: Sie hat keinen Zähler und bekommt immer den Rest des Netzbezugs. Er ist ihre Strom-Kostenposition (ihr Wallbox-Anteil bleibt in der Wallbox-Position).</p>
-  <p>Der Netzbezug wird in umgekehrter PV-Reihenfolge zugeteilt: Wer die PV zuletzt bekommt, erhält zuerst Netzstrom, höchstens so viel, wie er verbraucht hat. Dann folgt der Vorletzte mit dem, was noch übrig ist, und so weiter. Die Wallboxen sind dabei ein Block mit dem Zwischenzähler "Wallboxen". Wie ihr Betrag auf die Wohnungen verteilt wird, steht unter "Wallboxen je Wohnung".</p>
-  <pre class="formula">Netzbezug_Gesamt = Verbrauch(strom_gesamt)
-P1, P2, P3       = PV-Reihenfolge des Monats (P1 bekommt die PV zuerst)
-
-P3_Anteil_kWh    = min(Netzbezug_Gesamt, Verbrauch(P3))
-Rest1            = Netzbezug_Gesamt - P3_Anteil_kWh
-P2_Anteil_kWh    = min(Rest1, Verbrauch(P2))
-Rest2            = Rest1 - P2_Anteil_kWh
-P1_Anteil_kWh    = min(Rest2, Verbrauch(P1))
-Rest_W1_kWh      = Rest2 - P1_Anteil_kWh
-
-Kosten_Strom_W2  = W2_Anteil_kWh * Strompreis
-Kosten_Strom_W1  = Round2(Rest_W1_kWh * Strompreis)
-Kosten_WP_gesamt = WP_Anteil_kWh * Strompreis        (Basis für Heizungskosten, siehe unten)
-Kosten_Wallbox   = Wallbox_Anteil_kWh * Strompreis</pre>
-  <p>Beispiel: 400 kWh Netzbezug, die Zähler zeigen für die Wallboxen 115 kWh, für die Wärmepumpe 250 kWh und für Wohnung 2 190 kWh.</p>
+  <h2>Strom und PV</h2>
+  <p>Für den Strom aus der PV-Anlage gibt es keinen eigenen Zähler je Verbraucher. Die App verteilt deshalb den Strom, der aus dem Netz kam. Was ein Zähler darüber hinaus gezählt hat, kam aus der PV und kostet nichts.</p>
+  <p>Die Vermieter:in legt je Monat fest, wer den PV-Strom zuerst bekommt. Ohne andere Wahl sind das erst die Wallboxen, dann die Wärmepumpe, dann Wohnung 2. Vor allen dreien steht immer Wohnung 1. Den Netzstrom verteilt die App in umgekehrter Reihenfolge: Wer die PV zuletzt bekommt, ist mit dem Netzstrom zuerst dran, höchstens mit dem, was er verbraucht hat. Was am Ende übrig bleibt, zahlt Wohnung 1.</p>
+  <p>Wer hat einen eigenen Zähler?</p>
   <ul>
-    <li><strong>Wallboxen, Wärmepumpe, Wohnung 2:</strong> Wohnung 2 bekommt 190 kWh aus dem Netz, die Wärmepumpe 210 kWh (40 kWh aus PV), die Wallboxen 0 kWh (115 kWh aus PV).</li>
-    <li><strong>Wärmepumpe, Wohnung 2, Wallboxen:</strong> Die Wallboxen bekommen 115 kWh aus dem Netz, Wohnung 2 190 kWh, die Wärmepumpe 95 kWh (155 kWh aus PV).</li>
+    <li><strong>Wohnung 2:</strong> ja</li>
+    <li><strong>Wärmepumpe:</strong> ja</li>
+    <li><strong>Wallboxen:</strong> ja, beide zusammen</li>
+    <li><strong>Wohnung 1:</strong> nein, sie bekommt nur den Rest</li>
   </ul>
-  <p>In beiden Fällen bleibt für Wohnung 1 kein Netzbezug übrig.</p>
-  <p class="muted">Bei PV-Überschuss (Netzbezug_Gesamt = 0) sind alle Kosten oben 0. Alle Anteile über min() gedeckelt, nie negativ.</p>
+  <p><strong>Beispiel:</strong> Aus dem Netz kommen 400 kWh Netzbezug. Die Wallboxen haben 115 kWh verbraucht, die Wärmepumpe 250 kWh, Wohnung 2 190 kWh. In der üblichen Reihenfolge bekommt Wohnung 2 zuerst ihre 190 kWh aus dem Netz, danach die Wärmepumpe die übrigen 210 kWh. Ihre fehlenden 40 kWh und die 115 kWh der Wallboxen kamen aus der PV. Für Wohnung 1 bleibt kein Netzstrom übrig. Bei 0,30 € je kWh zahlt Wohnung 2 57,00 €.</p>
+  {{if .KannAblesungenAnsehen}}<p>Die echten Zahlen jedes Monats stehen bei den <a href="{{.Base}}/ablesungen">Ablesungen</a>.</p>{{end}}
+  <details>
+    <summary>Rechenweg</summary>
+    <pre class="formula">Reihenfolge des Monats: 1., 2., 3. (der 1. bekommt die PV zuerst)
 
-  <h3 style="margin-top:1.25rem">Zähler-Verschachtelung</h3>
-  <pre class="formula">Zähler
-├─ Strom
-│  ├─ Netzbezug Gesamt (strom_gesamt)       ← vom Netz bezogen, NETTO nach PV-Eigenverbrauch
-│  ├─ Wohnung 2 (strom_wohnung2)            ← Unterzähler, ROHER Verbrauch (vor PV-Abzug)
-│  ├─ Wärmepumpe (strom_waermepumpe)        ← Unterzähler, ROHER Verbrauch (vor PV-Abzug)
-│  ├─ Wallboxen (strom_wallbox)             ← Unterzähler, ROHER Verbrauch (vor PV-Abzug)
-│  │  ├─ Wallbox Wohnung 1                  ← optional, nur zur Kontrolle
-│  │  └─ Wallbox Wohnung 2                  ← optional, bestimmt bei "Je Wohnung eine" den Anteil von Wohnung 2
-│  └─ Einspeisung (strom_einspeisung)       ← PV-Überschuss ins Netz
-├─ Wärme
-│  ├─ Wohnung 1 (waerme_wohnung1)           ← Wärmemengenzähler
-│  └─ Wohnung 2 (waerme_wohnung2)           ← Wärmemengenzähler
-└─ Wasser
-   ├─ Gesamt (wasser_gesamt)
-   ├─ Wohnung 2 (wasser_wohnung2)
-   └─ Warmwasseraufbereitung (wasser_warmwasseraufbereitung)</pre>
-  <p class="muted">Wohnung 1's Strom hat keinen eigenen Zähler - er ergibt sich implizit als Rest der Kaskade unten.</p>
+Anteil 3.  = kleinerer Wert aus Netzbezug und Verbrauch 3.
+Rest A     = Netzbezug - Anteil 3.
+Anteil 2.  = kleinerer Wert aus Rest A und Verbrauch 2.
+Rest B     = Rest A - Anteil 2.
+Anteil 1.  = kleinerer Wert aus Rest B und Verbrauch 1.
+Wohnung 1  = Rest B - Anteil 1.
 
-  <h3 style="margin-top:1.25rem">PV-Verrechnungskaskade</h3>
-  <pre class="formula">Netzbezug Gesamt (netto)
-        │
-        ▼
-   Stufe 1: P3 (bekommt die PV zuletzt)
-   Anteil = min(Netzbezug, Verbrauch P3)        aus PV = Verbrauch P3 − Anteil
-        │  Rest1 = Netzbezug − Anteil
-        ▼
-   Stufe 2: P2
-   Anteil = min(Rest1, Verbrauch P2)            aus PV = Verbrauch P2 − Anteil
-        │  Rest2 = Rest1 − Anteil
-        ▼
-   Stufe 3: P1 (bekommt die PV nach Wohnung 1 zuerst)
-   Anteil = min(Rest2, Verbrauch P1)            aus PV = Verbrauch P1 − Anteil
-        │  Rest3 = Rest2 − Anteil
-        ▼
-   Wohnung 1 = Rest3
-   (kompletter verbleibender Netzbezug, kein eigener Zähler/PV-Anteil)</pre>
+Aus PV     = Verbrauch - Anteil
+Kosten     = Anteil * Strompreis</pre>
+  </details>
+</div>
 
-  <h3 style="margin-top:1.25rem">Wallboxen je Wohnung</h3>
-  <p>Wer die Wallboxen zahlt, legt die "Zuordnung der Wallbox-Kosten" der <a href="{{.Base}}/fixkosten">Fixkosteneingabe</a> je Monat fest, für Dashboard und Jahresabrechnung, egal ob die Wohnung vermietet ist:</p>
+<div class="panel" style="margin-top:1rem">
+  <h2>Wallboxen</h2>
+  <p>Beide Wallboxen hängen zusammen an einem Zähler, jede kann zusätzlich einen eigenen haben. Die Vermieter:in legt je Monat fest, wer die Wallboxen zahlt:</p>
   <ul>
-    <li><strong>Alle zu Wohnung 1:</strong> Wohnung 1 zahlt alles, die Einzelzähler bestimmen die Kosten nicht.</li>
-    <li><strong>Je Wohnung eine:</strong> Wohnung 2 zahlt Wallbox 2, Wohnung 1 den Rest. Das ist die Vorgabe, wenn es keine frühere Fixkosteneingabe gibt.</li>
-    <li><strong>Keiner Wohnung:</strong> Kosten und kWh werden berechnet, aber keiner Wohnung zugeordnet.</li>
+    <li><strong>Alle zu Wohnung 1:</strong> Wohnung 1 zahlt alles.</li>
+    <li><strong>Je Wohnung eine:</strong> Wohnung 2 zahlt Wallbox 2 laut deren Zähler, Wohnung 1 den Rest.</li>
+    <li><strong>Keiner Wohnung:</strong> Die Kosten werden angezeigt, aber niemandem berechnet.</li>
   </ul>
-  <p>Verbrauch Wallbox 2 ist, was ihr Zähler zeigt, mindestens 0 und höchstens der Zwischenzähler "Wallboxen", Wallbox 1 ist der Rest. Unter "Welche Wallbox zuerst?" legt die Fixkosteneingabe je Monat fest, welche der beiden die PV zuerst bekommt (Vorgabe Wallbox 1). Die andere bekommt den Netzstrom der Wallboxen zuerst, höchstens so viel, wie sie verbraucht hat. Läuft der Zwischenzähler rückwärts, geht sein negativer Netzbezug-Anteil an die Box, die den Netzstrom zuerst bekommt.</p>
-  <pre class="formula">PV_Wallboxen       = Verbrauch(strom_wallbox) - Wallbox_Anteil_kWh
+  <p>Außerdem legt die Vermieter:in je Monat fest, welche der beiden Wallboxen den PV-Strom zuerst bekommt, ohne andere Wahl Wallbox 1. Die andere bekommt den Netzstrom zuerst.</p>
+  <p><strong>Beispiel:</strong> Die Wallboxen verbrauchen 115 kWh, davon 43 kWh aus dem Netz. Der Zähler von Wallbox 2 zeigt 46 kWh, und Wallbox 1 bekommt die PV zuerst. Dann hat Wallbox 2 43 kWh Netzstrom und 3 kWh PV, Wallbox 1 nur PV. Bei 0,30 € je kWh und "Je Wohnung eine" zahlt Wohnung 2 12,90 €.</p>
+  <details>
+    <summary>Rechenweg</summary>
+    <pre class="formula">Netzbezug-Anteil = Netzstrom beider Wallboxen
+                   (siehe Strom und PV)
+Verbrauch Wallbox 2 = ihr Zähler, mindestens 0,
+  höchstens der Zwischenzähler "Wallboxen"
+Verbrauch Wallbox 1 = Zwischenzähler - Wallbox 2
 
-Wallbox 1 zuerst:
-W2_Netz_kWh        = min(max(Verbrauch(Wallbox 2), 0), Wallbox_Anteil_kWh)
-W2_PV_kWh          = min(PV_Wallboxen, max(Verbrauch(Wallbox 2) - W2_Netz_kWh, 0))
-W1_Netz_kWh        = Wallbox_Anteil_kWh - W2_Netz_kWh
-W1_PV_kWh          = PV_Wallboxen - W2_PV_kWh
+Wallbox 1 bekommt die PV zuerst:
+  Netz Wallbox 2 = kleinerer Wert aus Verbrauch 2 und Netzbezug-Anteil
+  Netz Wallbox 1 = Netzbezug-Anteil - Netz Wallbox 2
 
-Wallbox 2 zuerst:
-W2_Verbrauch       = min(max(Verbrauch(Wallbox 2), 0), max(Verbrauch(strom_wallbox), 0))
-W1_Verbrauch       = Verbrauch(strom_wallbox) - W2_Verbrauch
-W1_Netz_kWh        = min(W1_Verbrauch, Wallbox_Anteil_kWh)
-W1_PV_kWh          = max(W1_Verbrauch - W1_Netz_kWh, 0)
-W2_Netz_kWh        = Wallbox_Anteil_kWh - W1_Netz_kWh
-W2_PV_kWh          = PV_Wallboxen - W1_PV_kWh
+Wallbox 2 bekommt die PV zuerst:
+  Netz Wallbox 1 = kleinerer Wert aus Verbrauch 1 und Netzbezug-Anteil
+  Netz Wallbox 2 = Netzbezug-Anteil - Netz Wallbox 1
 
-Kosten_Wallbox_W2  = Round2(W2_Netz_kWh * Strompreis)
-Kosten_Wallbox_W1  = Kosten_Wallbox - Kosten_Wallbox_W2</pre>
-  <p>Beispiel: Die Wallboxen verbrauchen 115 kWh, davon 43 kWh aus dem Netz, und der Zähler von Wallbox 2 zeigt 46 kWh. Mit "Wallbox 1 zuerst" hat Wallbox 2 43 kWh Netzstrom und 3 kWh PV, Wallbox 1 0 kWh Netzstrom und 69 kWh PV. Mit "Wallbox 2 zuerst" hat Wallbox 1 43 kWh Netzstrom und 26 kWh PV, Wallbox 2 0 kWh Netzstrom und 46 kWh PV.</p>
-  <ul>
-    <li>Die PV kostet nichts.</li>
-    <li>Für Wallbox 2 braucht es den Zählerstand in dieser und in der vorherigen Ablesung. Fehlt er bei "Je Wohnung eine", wird der Betrag dieser Ablesung keiner Wohnung berechnet, und die Vermieter:innen sehen die Warnung "Zählerwert Wallbox 2 fehlt". Fehlt er nur in einzelnen Monaten einer Jahresabrechnung, nennt die Warnung über der Abrechnung diese Monate bei jeder Zuordnung, denn dort wirkt die Wahl, welche Wallbox die PV zuerst bekommt, nicht.</li>
-    <li>Kosten ohne Zuordnung stehen im Dashboard nur auf der Karte "Wallboxen", die das Recht "Wallboxen" verlangt. Wallbox 1 und Wallbox 2 einzeln zeigt sie nur, wenn man beide Wohnungen sehen darf.</li>
-    <li>Bei "Alle zu Wohnung 1" zeigt die Karte von Wohnung 1 trotzdem beide Ladepunkte, wenn der Zählerstand von Wallbox 2 da ist, ohne das Recht für Wohnung 2 nur gemeinsam als "Wallboxen".</li>
-    <li>Weicht die Summe beider Einzelzähler vom Zwischenzähler ab, gilt der Zwischenzähler, die Abweichung landet bei Wallbox 1. Ab mehr als 5 % oder 2 kWh (der größere Wert zählt) gibt es einen Hinweis.</li>
-  </ul>
+PV je Wallbox     = Verbrauch - Netz
+Kosten beider     = Netzbezug-Anteil * Strompreis
+Kosten Wallbox 2  = Netz Wallbox 2 * Strompreis
+Kosten Wallbox 1  = Kosten beider - Kosten Wallbox 2</pre>
+  </details>
 </div>
 
 <div class="panel" style="margin-top:1rem">
-  <h2>Heizung/Warmwasser (konfigurierbarer Split, Default 70/30)</h2>
-  <p>Die Wärmepumpen-Stromkosten (siehe oben) werden nach Wärmemengenzähler-Verhältnis und Wohnungsgrößen-Verhältnis auf beide Wohnungen verteilt. Die Gewichtung - 70/30, 60/40 oder 50/50 - ist ein einzelner Wert auf der Stammdaten-Seite und gilt für alle Monate, auch rückwirkend.</p>
-  <pre class="formula">Ratio_Waerme_W1  = Verbrauch(waerme_wohnung1) / (Verbrauch(waerme_wohnung1) + Verbrauch(waerme_wohnung2))
-Ratio_Waerme_W2  = Verbrauch(waerme_wohnung2) / (Verbrauch(waerme_wohnung1) + Verbrauch(waerme_wohnung2))
-Ratio_Flaeche_W1 = qm_W1 / (qm_W1 + qm_W2)
-Ratio_Flaeche_W2 = qm_W2 / (qm_W1 + qm_W2)
+  <h2>Heizung und Warmwasser</h2>
+  <p>Gezahlt wird der Netzstrom der Wärmepumpe. Ein Teil davon wird nach der gemessenen Wärme verteilt, der Rest nach der Wohnungsgröße. Die Vermieter:in legt in den Stammdaten fest, ob das 70/30, 60/40 oder 50/50 ist. Die Wahl gilt für alle Monate, auch rückwirkend.</p>
+  <p><strong>Beispiel:</strong> Der Strom der Wärmepumpe kostet 100 €, verteilt wird 70/30. Wohnung 1 hat 3 MWh Wärme verbraucht, Wohnung 2 1 MWh, beide sind gleich groß. Dann zahlt Wohnung 1 67,50 € und Wohnung 2 32,50 €.</p>
+  <details>
+    <summary>Rechenweg</summary>
+    <pre class="formula">Wärmeanteil   = eigene Wärme / Wärme beider Wohnungen
+Flächenanteil = eigene Wohnungsgröße / Größe beider Wohnungen
 
-Kosten_Heizung_W1 = Kosten_WP_gesamt * (Gewichtung_Waerme * Ratio_Waerme_W1 + Gewichtung_Flaeche * Ratio_Flaeche_W1)
-Kosten_Heizung_W2 = Kosten_WP_gesamt * (Gewichtung_Waerme * Ratio_Waerme_W2 + Gewichtung_Flaeche * Ratio_Flaeche_W2)</pre>
-  <p class="muted">Sind in einer Periode beide Wärmeverbräuche 0 (z.B. Sommer, Wärmepumpe lief nur für Warmwasser), fällt die Wärme-Ratio auf eine hälftige Verteilung zurück statt den Kostenanteil verschwinden zu lassen. qm_W1/qm_W2 kommen von der <a href="{{.Base}}/stammdaten">Stammdaten-Seite</a> - aktuelle Einzelwerte, nicht pro Ablesung eingefroren (anders als Strompreis/Personen unten).</p>
+Kosten = Stromkosten Wärmepumpe
+         * (Gewicht Wärme  * Wärmeanteil
+          + Gewicht Fläche * Flächenanteil)
+
+Ist die Wärme beider Wohnungen 0, ist der Wärmeanteil
+je die Hälfte.</pre>
+  </details>
 </div>
 
 <div class="panel" style="margin-top:1rem">
-  <h2>Wasser (Frischwasser + Abwasser)</h2>
-  <p>Der Verbrauch für die Warmwasseraufbereitung wird nach dem Personenverhältnis der jeweiligen Ablesung auf beide Wohnungen umgelegt, bevor die Frischwasserkosten berechnet werden. Abwasser wird in gleicher Menge wie Frischwasser angenommen - es gibt keinen separaten Abwasserzähler.</p>
-  <pre class="formula">WW_Anteil_W1 = Verbrauch(wasser_warmwasseraufbereitung) * Personen_W1 / (Personen_W1 + Personen_W2)
-WW_Anteil_W2 = Verbrauch(wasser_warmwasseraufbereitung) * Personen_W2 / (Personen_W1 + Personen_W2)
+  <h2>Wasser</h2>
+  <p>Wohnung 2 hat einen eigenen Wasserzähler, Wohnung 1 bekommt den Rest. Das Wasser für die Warmwasseraufbereitung wird nach der Zahl der Personen aufgeteilt. Abwasser wird in gleicher Menge berechnet wie Frischwasser.</p>
+  <p><strong>Beispiel:</strong> Das Haus verbraucht 20 m³, davon zeigt der Zähler von Wohnung 2 8 m³ und der für Warmwasser 4 m³. In Wohnung 1 leben 3 Personen, in Wohnung 2 eine. Dann bekommt Wohnung 1 11 m³ und Wohnung 2 9 m³.</p>
+  <details>
+    <summary>Rechenweg</summary>
+    <pre class="formula">Warmwasser-Anteil = Warmwasser * eigene Personen / alle Personen
 
-Frischwasser_W2 = Verbrauch(wasser_wohnung2) + WW_Anteil_W2
-Frischwasser_W1 = (Verbrauch(wasser_gesamt) - Verbrauch(wasser_wohnung2) - Verbrauch(wasser_warmwasseraufbereitung)) + WW_Anteil_W1
+Frischwasser Wohnung 2 = Zähler Wohnung 2 + Warmwasser-Anteil
+Frischwasser Wohnung 1 = Gesamt - Zähler Wohnung 2 - Warmwasser
+                         + Warmwasser-Anteil
 
-Abwasser_W1 = Frischwasser_W1
-Abwasser_W2 = Frischwasser_W2
+Leben in beiden Wohnungen 0 Personen, ist der
+Warmwasser-Anteil je die Hälfte.
 
-Kosten_Frischwasser_X = Frischwasser_X * Frischwasserpreis
-Kosten_Abwasser_X     = Abwasser_X * Abwasserpreis</pre>
-  <p class="muted">Sind in einer Periode beide Personenzahlen 0 (z.B. leere Felder, Leerstand), fällt der Warmwasseraufbereitung-Anteil auf eine hälftige Verteilung zurück statt zu verschwinden.</p>
+Abwasser = Frischwasser
+Kosten   = Frischwasser * Frischwasserpreis
+         + Abwasser * Abwasserpreis</pre>
+  </details>
 </div>
 
 <div class="panel" style="margin-top:1rem">
-  <h2>Einspeisevergütung (PV)</h2>
-  <p>Der Einspeisezähler misst haus-weit, die Vergütung gehört nicht zur Kostenverteilung oben. Ist in der Fixkosteneingabe des Monats „Einspeisevergütung an Wohnung 1 gutschreiben“ angekreuzt, erhält Wohnung 1 sie als Gutschrift im Dashboard und in der Jahresabrechnung, auch bei Vermietung. Sonst ist sie rein informativ.</p>
-  <pre class="formula">Einspeisevergütung = Verbrauch(strom_einspeisung) * Einspeisung_Preis</pre>
+  <h2>Einspeisevergütung</h2>
+  <p>Für PV-Strom, der ins öffentliche Netz geht, gibt es eine Vergütung für das ganze Haus. Die Vermieter:in legt je Monat fest, ob Wohnung 1 sie als Gutschrift bekommt, auch wenn die Wohnung vermietet ist. Sonst wird sie nur angezeigt.</p>
+  <p><strong>Beispiel:</strong> 300 kWh werden eingespeist, je kWh gibt es 0,08 €. Das sind 24,00 €.</p>
+  <details>
+    <summary>Rechenweg</summary>
+    <pre class="formula">Einspeisevergütung = eingespeiste kWh * Preis je kWh</pre>
+  </details>
 </div>
 
 <div class="panel" style="margin-top:1rem">
-  <h2>Fixkosten/Grundgebühren</h2>
-  <p>Die festen <a href="{{.Base}}/stammdaten">Kostenpositionen</a> (Grundsteuer, Wohngebäudeversicherung, Deichbeiträge, Abfallwirtschaft, Grundpreise Strom/Wasser/Abwasser/Internet, Wärmepumpen-Wartung, PV-Anlagen-Wartung, Streaming-Dienste, Sonstige Kosten) werden getrennt von Strom/Heizung/Wasser berechnet, auf der monatlichen <a href="{{.Base}}/fixkosten">Fixkosteneingabe</a>. Jede Position hat pro Jahr einen Typ:</p>
-  <pre class="formula">Monatswert("Jährlich")  = Jahreswert / 12                       (aus den Stammdaten, im Formular nicht editierbar)
-Monatswert("Monatlich") = expliziter Wert der Fixkosteneingabe  (fehlt er, z.B. nach Typwechsel:
-                                                                   letzter_bekannter_Jahreswert / 12, sonst 0)</pre>
-  <p>Die Aufteilung auf Wohnung 1/2 hängt von der je Position/Jahr gewählten Berechnungslogik ab:</p>
-  <pre class="formula">Je Wohneinheit          : 50 / 50
-Je anteiliges Flurstück : flurstueck_W1 / (flurstueck_W1 + flurstueck_W2)   (Stammdaten)
-Je anteilige Wohnungsgröße : qm_W1 / (qm_W1 + qm_W2)                        (Stammdaten)
-Je Anzahl Personen      : Personen_W1 / (Personen_W1 + Personen_W2)         (aus der Fixkosteneingabe)
-Wohnung 1               : 100 / 0
-Wohnung 2               : 0 / 100</pre>
-  <p class="muted">Sind bei "Je anteiliges Flurstück"/"Je anteilige Wohnungsgröße"/"Je Anzahl Personen" beide Werte 0, fällt die Aufteilung auf hälftig zurück statt zu verschwinden - gleiche Regel wie bei der Heizungs-Wärme-Ratio oben. "Wohnung 1"/"Wohnung 2" rechnen die Position immer vollständig einer Seite zu, ohne Ratio. Jede Position wird einzeln je Wohnung kaufmännisch gerundet, siehe Rundung unten.</p>
+  <h2>Fixkosten</h2>
+  <p>Fixkosten hängen nicht vom Verbrauch ab, zum Beispiel Grundsteuer, Gebäudeversicherung, Abfallgebühren oder Grundpreise. Die Vermieter:in legt je Monat fest, ob ein Betrag für ein Jahr oder für den Monat gilt und wie er auf die Wohnungen verteilt wird: je zur Hälfte, nach Flurstück, nach Wohnungsgröße, nach Personen oder ganz auf eine Wohnung.</p>
+  <p><strong>Beispiel:</strong> Die Grundsteuer beträgt 600 € im Jahr, verteilt nach Wohnungsgröße auf 120 m² und 80 m². Je Monat sind das 50 €: 30 € für Wohnung 1 und 20 € für Wohnung 2.</p>
+  <details>
+    <summary>Rechenweg</summary>
+    <pre class="formula">Monatswert bei "jährlich"  = Jahreswert / 12
+Monatswert bei "monatlich" = Wert des Monats
+
+Je Wohneinheit             : je die Hälfte
+Je anteiliges Flurstück    : eigene Fläche / beide Flächen
+Je anteilige Wohnungsgröße : eigene m² / beide m²
+Je Anzahl Personen         : eigene Personen / alle Personen
+Wohnung 1 oder Wohnung 2   : ganz auf diese Wohnung
+
+Sind beide Werte 0, zahlt jede Wohnung die Hälfte.</pre>
+  </details>
 </div>
 
 <div class="panel" style="margin-top:1rem">
   <h2>Sonderkosten</h2>
-  <p>Eine Rechnung der Seite <a href="{{.Base}}/sonderkosten">Sonderkosten</a> fällt voll in ihren Abrechnungsmonat, sie wird nicht durch 12 geteilt. Nur umlegbare Einträge zählen in Dashboard, Saldo und Jahresabrechnung, alle anderen trägt die Vermieter:in.</p>
-  <p>Ein Eintrag mit "Schon in den Fixkosten enthalten" ist nur ein Beleg, etwa die Rechnung einer Wartung, die als Kostenposition auf die Monate verteilt ist. Er zählt in den Summen der Seite Sonderkosten, aber nicht in Abrechnung, Monatsübersicht, Jahreskarte und Steuerübersicht.</p>
-  <pre class="formula">Wohnung 1 oder Wohnung 2 : ganz auf diese Wohnung
+  <p>Das sind einzelne Rechnungen, etwa für eine Reparatur oder Wartung. Eine umlegbare Rechnung zählt voll in ihrem Abrechnungsmonat und wird nicht auf zwölf Monate verteilt. Nicht umlegbare Rechnungen trägt die Vermieter:in.</p>
+  <p><strong>Beispiel:</strong> Eine Wartung für das ganze Haus kostet 300 €, verteilt nach Wohnungsgröße auf 120 m² und 80 m². Wohnung 1 zahlt 180 €, Wohnung 2 120 €.</p>
+  <details>
+    <summary>Rechenweg</summary>
+    <pre class="formula">Wohnung 1 oder Wohnung 2 : ganz auf diese Wohnung
 Ganzes Haus              : W1 = Round2(Betrag * Ratio_W1)
-                           W2 = Betrag - W1</pre>
-  <p class="muted">Das Verhältnis folgt der beim Eintrag gewählten Berechnungslogik, wie bei den Fixkosten. "Je Anzahl Personen" braucht die Fixkosteneingabe des Abrechnungsmonats, ohne sie zählt der Eintrag nirgends. Die Jahreskarte zeigt mit dem Recht "Sonderkosten (Jahreskarte)" auch, was die Vermieter:in trägt, bei "Ganzes Haus" je Wohnung die Hälfte.</p>
+                           W2 = Betrag - W1
+
+Round2  = auf Cent gerundet
+Ratio_W1 = Anteil von Wohnung 1 nach der beim Eintrag
+           gewählten Berechnungslogik</pre>
+  </details>
 </div>
 
-{{if .Vermieter}}
 <div class="panel" style="margin-top:1rem">
-  <h2>Steuerübersicht</h2>
-  <p>Unter <a href="{{.Base}}/abrechnung?art=steuer">Abrechnung</a>, je Jahr: eine Arbeitshilfe zum Abtippen der Anlage V, keine Steuerberatung. Sie ändert nichts an Abrechnung und Saldo.</p>
-  <pre class="formula">Vermieteter Monat = Miete oder Nebenkostenabschlag größer 0 gespeichert
-Anteil            = Wohnfläche der vermieteten Wohnungen / gesamte Wohnfläche
-Einnahmen         = Kaltmiete + Nebenkostenabschläge der vermieteten Monate
-                    + Einmalzahlungen des Jahres</pre>
-  <p>Unter "Hinweise" steht auch jeder vergangene Monat ohne Fixkosteneingabe, in dem eine Mietwohnung vermietet sein müsste: Miete und Kosten dieses Monats fehlen in den Summen.</p>
-  <p>Heizung, Warmwasser, Wasser, Wallbox und weiterberechneter Strom zählen mit dem Betrag der Mietwohnungen in ihren vermieteten Monaten. Wallbox-Kosten, die keiner Wohnung zugeordnet sind, zählen nicht: Sie stehen für die Monate mit mindestens einer vermieteten Wohnung unter "Nicht berücksichtigt". Bei den Fixkosten entscheidet je Kostenposition "Für die Steuer" in den Stammdaten:</p>
-  <pre class="formula">Nach Wohnfläche       : Monatswert * Anteil des Monats
-Wie in der Abrechnung : was die Mietwohnungen in der Abrechnung tragen
-Nicht abziehbar       : zählt nicht</pre>
-  <p>Bei Sonderkosten entscheidet die Auswahl des Eintrags. Die Berechnungslogik spielt dabei keine Rolle:</p>
-  <pre class="formula">Ganzes Haus           : Betrag * Anteil des Jahres
-Wohnung 1 / Wohnung 2 : ganzer Betrag, wenn die Wohnung im Jahr vermietet ist
-Nicht abziehbar       : zählt nicht (Vorgabe)</pre>
-  <p class="muted">Ein Eintrag mit "Schon in den Fixkosten enthalten" steht unter "Nicht berücksichtigt", was auch immer bei "Für die Steuer" gewählt ist.</p>
-  <p class="muted">Ist im ganzen Jahr keine Miete erfasst, gelten für die Sonderkosten die Wohnungen mit dem heutigen Status "Vermietung" als vermietet, die Übersicht warnt dann.</p>
-  <p class="muted">Ein Eintrag zählt im Jahr von "Bezahlt am", ohne Datum im Jahr seines Abrechnungsmonats. Abschreibung, Verteilung über mehrere Jahre, Zuschüsse und Schuldzinsen sind nicht enthalten.</p>
+  <h2>Preise und Personenzahl</h2>
+  <p>Die Vermieter:in trägt Preise und Personenzahl je Monat ein. Ein neuer Preis ändert frühere Monate deshalb nicht. Wohnungsgröße und Flurstück stehen in den Stammdaten: Eine Änderung dort gilt sofort für alle Monate, auch rückwirkend.</p>
+  <p><strong>Beispiel:</strong> Im Februar kostet die kWh 0,30 €, ab März 0,35 €. 100 kWh im Februar kosten weiter 30,00 €, 100 kWh im März 35,00 €.</p>
 </div>
-{{end}}
 
 <div class="panel" style="margin-top:1rem">
   <h2>Rundung</h2>
-  <p>Jede Kostenposition (Strom, Heizung/Warmwasser, Frischwasser, Abwasser, jede Fixkosten-Position) wird einzeln je Wohnung kaufmännisch auf Cent gerundet (0,5 Cent immer aufgerundet), erst nach der vollständigen Berechnung mit float-Genauigkeit. Die angezeigte Gesamtsumme je Wohnung kann dadurch um 1-2 Cent von der rechnerisch exakten Summe abweichen - das ist akzeptiert, es gibt keinen Korrekturmechanismus.</p>
-  <p>Zählerstände gehen mit allen eingetragenen Nachkommastellen in die Rechnung ein, gerundet wird nur für die Anzeige (Zählerstände mit höchstens 3 Stellen, Mengen je nach Stelle mit 0, 2 oder 3). Der CSV-Export schreibt alle Nachkommastellen.</p>
-</div>
-
-<div class="panel" style="margin-top:1rem">
-  <h2>Preise &amp; Personenzahl</h2>
-  <p>Es gibt kein zentrales Preishistorie-Konzept: Strompreis, Einspeise-, Frischwasser- und Abwasserpreis sowie Personenzahl je Wohnung werden direkt bei der monatlichen Fixkosteneingabe erfasst (nicht separat versioniert). Ein einmal berechneter Monat bleibt dadurch automatisch eingefroren, auch wenn sich diese Werte später ändern. Die Ablesung enthält nur noch die Zählerstände.</p>
-  <p>Wohnungsgröße und Flurstücksgröße sind keine monatlichen Werte mehr: sie werden auf der <a href="{{.Base}}/stammdaten">Stammdaten-Seite</a> gepflegt und wirken als aktuelle Einzelwerte sofort auf alle Monate - nicht eingefroren.</p>
-</div>
-
-<div class="panel" style="margin-top:1rem">
-  <h2>Fehlerbehandlung bei Zähleranomalien</h2>
-  <p>Reine Warnhinweise, kein hartes Blockieren:</p>
-  <ul>
-    <li><strong>Negativer Verbrauch</strong> (neuer Stand kleiner als Vorstand): Warnung, Speichern bleibt möglich.</li>
-    <li><strong>Ausreißer</strong>: Warnung, wenn der Verbrauch eines Zählers um mehr als ±50% vom Durchschnitt seiner letzten 3 Ablesungen abweicht (bei weniger als 3 Vorwerten kein Check).</li>
-    <li><strong>Fehlende Ablesung</strong> (Lücke über 1 Monat, gleicher Tag im Folgemonat ist noch keine Lücke): Hinweis "Verbrauch über X Monate", Berechnung läuft automatisch über den längeren Zeitraum.</li>
-  </ul>
+  <p>Jede Kostenposition wird je Wohnung einzeln auf Cent gerundet, ein halber Cent immer nach oben. Summen können deshalb um ein paar Cent vom exakten Wert abweichen.</p>
+  <p><strong>Beispiel:</strong> 100 € im Jahr sind 8,33 € im Monat. Je zur Hälfte verteilt ergibt das 4,17 € je Wohnung, zusammen 8,34 €.</p>
+  <p>Zählerstände gehen mit allen Nachkommastellen in die Rechnung ein, gerundet wird nur für die Anzeige.</p>
 </div>
 </div>
 {{end}}

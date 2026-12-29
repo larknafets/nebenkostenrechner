@@ -20,7 +20,7 @@
   (function () {
     var zu = [];
     window.addEventListener("beforeprint", function () {
-      zu = Array.from(document.querySelectorAll("details.klapp:not([open])"));
+      zu = Array.from(document.querySelectorAll("details.klapp:not([open]), details:has(> pre.formula):not([open])"));
       zu.forEach(function (d) { d.open = true; });
     });
     window.addEventListener("afterprint", function () { zu.forEach(function (d) { d.open = false; }); });
@@ -562,7 +562,7 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .schmal .c-step-dot { flex: none; padding: 0; border-radius: 0; background: none; }
   .schmal .c-step-dot.active { background: none; color: var(--accent); text-decoration: underline; text-underline-offset: .3em; }
   .schmal .c-step-dot + .c-step-dot::before { content: "·"; content: "·" / ""; display: inline-block; margin-right: .5rem; }
-  .formula { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: .75rem 1rem; font-size: .85rem; overflow-x: auto; white-space: pre; }
+  .formula { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: .75rem 1rem; font-size: .85rem; overflow-x: auto; white-space: pre-wrap; }
   .badge { display: inline-block; background: var(--accent-soft); color: var(--accent); font-size: .75rem; padding: .15rem .5rem; border-radius: 999px; }
   .badge-icon { display: inline-flex; align-items: center; gap: .25rem; }
   .badge-icon svg { width: 12px; height: 12px; fill: currentColor; flex-shrink: 0; }
