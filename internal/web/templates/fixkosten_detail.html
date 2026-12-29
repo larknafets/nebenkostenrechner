@@ -50,6 +50,8 @@
       {{if eq $i $.TrennerAb}}<tr><th colspan="{{inc (len $.Spalten)}}" scope="rowgroup">{{template "nichtVereinbart"}}</th></tr>{{end}}
       <tr><td>{{.Label}}<small class="muted unterzeile">{{.LogikLabel}}</small></td>{{range .Kosten}}<td>{{deEUR .}}&nbsp;€</td>{{end}}</tr>
       {{end}}
+    </tbody>
+    <tbody>
       <tr><td><strong>Summe</strong></td>{{range .Summen}}<td><strong>{{deEUR .}}&nbsp;€</strong></td>{{end}}</tr>
     </tbody>
   </table>

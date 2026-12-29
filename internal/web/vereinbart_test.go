@@ -69,6 +69,12 @@ func TestVereinbart_TrennerAufAllenSeiten(t *testing.T) {
 		obenUnten(t, name, body, "Wartungskosten Wärmepumpe", "Grundgebühr Internet")
 	}
 
+	// The sum of all positions is no part of the second block.
+	_, nach, _ := strings.Cut(seiten()["Ansicht"], trennerText)
+	if block, _, ok := strings.Cut(nach, "</tbody>"); !ok || strings.Contains(block, "Summe") {
+		t.Error("Ansicht: Summe steht im Block unter dem Trenner")
+	}
+
 	// Without a position outside the lease there is no divider.
 	if _, err := db.Exec(`UPDATE kostenpositionen SET umlagefaehig = 1`); err != nil {
 		t.Fatal(err)
