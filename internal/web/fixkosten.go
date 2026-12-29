@@ -78,11 +78,13 @@ type fixkostenFormData struct {
 	Pflichtfelder []fixkostenPflichtfeld // the required Wohnungsfelder (Personen), one input per apartment
 	Vermietet     []fixkostenMieteRow    // Abschlag and Miete fields, one per apartment with Status Vermietung only
 	Positionen    []fixkostenPositionRow
-	Preise        []fixkostenPreisFeld // the four prices of the month
-	Wallbox       []wallboxZuordnungOption
-	PVPlaetze     []pvPlatz               // the PV order of the month (#619)
-	PVWallboxen   []pvOption              // the box that gets the PV first (#620)
-	Haekchen      []fixkostenHaekchenFeld // the switches of the month
+	// TrennerAb is the index of the first Position below the divider (#641).
+	TrennerAb   int
+	Preise      []fixkostenPreisFeld // the four prices of the month
+	Wallbox     []wallboxZuordnungOption
+	PVPlaetze   []pvPlatz               // the PV order of the month (#619)
+	PVWallboxen []pvOption              // the box that gets the PV first (#620)
+	Haekchen    []fixkostenHaekchenFeld // the switches of the month
 }
 
 // fixkostenMieteRow is the Abschlag, Miete and Einmalzahlung input of one
@@ -192,14 +194,15 @@ func wohnungsfeldVorlage(get func(store.Wohnungsfeld) map[int64]float64, skip ..
 // position with no entry in values (the very first fixed-costs entry ever
 // created) falls back to KostenpositionDefaults - the same starting
 // values a freshly created Kostenpositionen-Jahre row used to get.
-func buildFixkostenPositionRows(kostenpositionen []store.Kostenposition, values map[int64]store.FixkostenPositionWert) []fixkostenPositionRow {
+func buildFixkostenPositionRows(kostenpositionen []store.Kostenposition, values map[int64]store.FixkostenPositionWert) (rows []fixkostenPositionRow, trennerAb int) {
 	defaultByID := map[int64]store.KostenpositionDefault{}
 	for _, kd := range store.KostenpositionDefaults {
 		defaultByID[kd.ID] = kd
 	}
 
-	rows := make([]fixkostenPositionRow, 0, len(kostenpositionen))
-	for _, kp := range kostenpositionen {
+	rows = make([]fixkostenPositionRow, 0, len(kostenpositionen))
+	sortiert, trennerAb := vereinbartZuerst(kostenpositionen, inAbrechnung)
+	for _, kp := range sortiert {
 		row := fixkostenPositionRow{ID: kp.ID, Label: kp.Label}
 		if w, ok := values[kp.ID]; ok {
 			row.Logik, row.Typ, row.Wert = w.Logik, w.Typ, w.Wert
@@ -208,7 +211,7 @@ func buildFixkostenPositionRows(kostenpositionen []store.Kostenposition, values 
 		}
 		rows = append(rows, row)
 	}
-	return rows
+	return rows, trennerAb
 }
 
 // handleFixkostenForm serves the "neu" (new) fixed-costs form, prefilled
@@ -255,7 +258,7 @@ func handleFixkostenForm(z *Zugang) http.HandlerFunc {
 			data.Pflichtfelder = buildFixkostenPflichtfelder(apartments, nil)
 			data.Vermietet = buildFixkostenMieteRows(apartments, nil, false)
 		}
-		data.Positionen = buildFixkostenPositionRows(kostenpositionen, werte)
+		data.Positionen, data.TrennerAb = buildFixkostenPositionRows(kostenpositionen, werte)
 		data.Preise, data.Haekchen = buildFixkostenPreisFelder(latest)
 		data.Wallbox = buildWallboxZuordnungOptionen(latest)
 		data.PVPlaetze = buildPVPlaetze(latest)
@@ -306,7 +309,7 @@ func handleFixkostenEditForm(z *Zugang) http.HandlerFunc {
 			return
 		}
 
-		positionen := buildFixkostenPositionRows(kostenpositionen, target.Werte)
+		positionen, trennerAb := buildFixkostenPositionRows(kostenpositionen, target.Werte)
 		vorlage := wohnungsfeldVorlage(func(f store.Wohnungsfeld) map[int64]float64 { return f.FixkostenDetail(target) })
 
 		data := fixkostenFormData{
@@ -319,6 +322,7 @@ func handleFixkostenEditForm(z *Zugang) http.HandlerFunc {
 			Pflichtfelder: buildFixkostenPflichtfelder(apartments, vorlage),
 			Vermietet:     buildFixkostenMieteRows(apartments, vorlage, true),
 			Positionen:    positionen,
+			TrennerAb:     trennerAb,
 		}
 		data.Preise, data.Haekchen = buildFixkostenPreisFelder(target)
 		data.Wallbox = buildWallboxZuordnungOptionen(target)
@@ -754,6 +758,15 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 			allItems[i] = fixkostenListItem{ID: m.Eingabe.ID, Label: store.MonatLabel(m.Eingabe.Monat)}
 		}
 
+		// The two blocks of the divider (#641), on a copy of the result.
+		vereinbart := map[string]bool{}
+		for _, kp := range ds.Kostenpositionen {
+			vereinbart[kp.Key] = kp.Umlagefaehig
+		}
+		erg := *fixkosten.Ergebnis
+		var trennerAb int
+		erg.Positionen, trennerAb = vereinbartZuerst(erg.Positionen, func(p calc.FixkostenPosition) bool { return vereinbart[p.Key] })
+		fixkosten.Ergebnis = &erg
 		detail := sichtFuer(z.Zugriff(r), apartments).FixkostenDetail(fixkosten)
 
 		v := calc.KostenAus(ds)
@@ -774,6 +787,8 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 			AllEingaben   []fixkostenListItem
 			// The visible part of the Eingabe, already trimmed (sicht).
 			fixkostenDetailSicht
+			// TrennerAb is the index of the first Position below the divider (#641).
+			TrennerAb int
 		}{
 			navData:       z.NavData(r),
 			Aktuell:       "fixkosten-detail",
@@ -784,6 +799,7 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 			AllEingaben:   allItems,
 
 			fixkostenDetailSicht: detail,
+			TrennerAb:            trennerAb,
 		}
 
 		if err := fixkostenDetailTemplate.ExecuteTemplate(w, "layout", data); err != nil {

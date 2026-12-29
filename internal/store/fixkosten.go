@@ -118,8 +118,9 @@ var ErrKostenpositionNotFound = errors.New("kostenposition not found")
 
 // MoveKostenposition moves one Kostenposition a step up (earlier) or down
 // (later) in the display order, which Fixkosteneingabe, Stammdaten and
-// Abrechnung share. At the first or last place it changes nothing. The whole
-// order is renumbered, so it stays gap- and tie-free.
+// Abrechnung share. It swaps with the next one of the same "In der Abrechnung"
+// block (#641), at the edge of that block it changes nothing. The whole order
+// is renumbered, so it stays gap- and tie-free.
 func MoveKostenposition(db *sql.DB, id int64, up bool) error {
 	tx, err := db.Begin()
 	if err != nil {
@@ -127,18 +128,21 @@ func MoveKostenposition(db *sql.DB, id int64, up bool) error {
 	}
 	defer tx.Rollback()
 
-	rows, err := tx.Query(`SELECT id FROM kostenpositionen ORDER BY sort, id`)
+	rows, err := tx.Query(`SELECT id, umlagefaehig FROM kostenpositionen ORDER BY sort, id`)
 	if err != nil {
 		return fmt.Errorf("query kostenpositionen: %w", err)
 	}
 	var ids []int64
+	var block []bool
 	for rows.Next() {
 		var kpID int64
-		if err := rows.Scan(&kpID); err != nil {
+		var umlagefaehig bool
+		if err := rows.Scan(&kpID, &umlagefaehig); err != nil {
 			rows.Close()
 			return fmt.Errorf("scan kostenposition: %w", err)
 		}
 		ids = append(ids, kpID)
+		block = append(block, umlagefaehig)
 	}
 	if err := rows.Err(); err != nil {
 		rows.Close()
@@ -150,9 +154,15 @@ func MoveKostenposition(db *sql.DB, id int64, up bool) error {
 	if pos < 0 {
 		return ErrKostenpositionNotFound
 	}
-	other := pos + 1
+	step := 1
 	if up {
-		other = pos - 1
+		step = -1
+	}
+	// The pages show the two blocks of "In der Abrechnung" apart (#641), so the
+	// neighbor is the next one of the same block.
+	other := pos + step
+	for other >= 0 && other < len(ids) && block[other] != block[pos] {
+		other += step
 	}
 	if other < 0 || other >= len(ids) {
 		return nil
