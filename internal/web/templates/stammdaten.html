@@ -9,6 +9,12 @@
   .stammdaten-form .grid { align-items: start; }</style>
 <form method="post" action="{{.Base}}/stammdaten" class="dirty-form stammdaten-form" data-fehler-overlay autocomplete="off">
   <input type="hidden" name="stand" value="{{.Stand}}">
+  {{/* Wohnungsstatus once here, not in both Wohnungen */}}
+  <div>
+    {{$h := hilfe "Wohnungsstatus" "Vermietung: Die Fixkosteneingabe fragt Nebenkostenabschlag und Miete ab, Einmalzahlungen zählen, und die Jahreskarte zeigt Guthaben oder Nachzahlung." "Eigennutzung: Diese Felder entfallen, und statt der Nebenkostenabrechnung gibt es eine interne Übersicht." "Der Strom der Wohnung steht bei Eigennutzung immer in der Abrechnung, bei Vermietung nur mit „Stromverbrauch weiterberechnen“." "Wie die Kosten aufgeteilt werden, ändert sich nicht."}}
+    <div class="hilfe-zeile"><span>Wohnungsstatus</span>{{template "hilfe-knopf" $h}}</div>
+    {{template "hilfe-text" $h}}
+  </div>
   <div class="grid grid-2">
     {{range .Apartments}}
     <details class="klapp panel">
@@ -46,7 +52,9 @@
     <summary><h3>Heizung und Warmwasser</h3></summary>
     <p class="muted">Der Mietvertrag legt die Verteilung für das ganze Jahr fest. Der Wert gilt für alle Monate, auch rückwirkend, und wirkt auf Dashboard, Verlauf und Abrechnung.</p>
     <div class="field">
-      <label id="gewichtung-titel">Heizung/Warmwasser-Gewichtung (Wärmeverbrauch / Wohnungsgröße)</label>
+      {{$h := hilfe "Heizung/Warmwasser-Gewichtung" "Teilt die Stromkosten der Wärmepumpe (Heizung und Warmwasser) auf die beiden Wohnungen auf." "Die erste Zahl ist der Anteil, der nach den Wärmemengenzählern verteilt wird, die zweite der Anteil nach der Wohnungsgröße."}}
+      <div class="hilfe-zeile"><label id="gewichtung-titel">Heizung/Warmwasser-Gewichtung (Wärmeverbrauch / Wohnungsgröße)</label>{{template "hilfe-knopf" $h}}</div>
+      {{template "hilfe-text" $h}}
       <div class="radio-options" role="radiogroup" aria-labelledby="gewichtung-titel">
         {{range .GewichtungOpts}}
         <label class="radio-option"><input type="radio" name="heizung_gewichtung" value="{{.Value}}" {{if .Selected}}checked{{end}} {{if not $.Vermieter}}disabled{{end}}> {{.Label}}</label>
@@ -59,13 +67,19 @@
     <summary><h3>Jahresabrechnung</h3></summary>
     <p class="muted">Gilt für alle Monate und Jahre. Dashboard und Verlauf zeigen weiterhin alle Positionen.</p>
     <div class="field">
-      <label><input type="checkbox" name="strom_weiterberechnen" value="1" {{if .Haus.StromWeiterberechnen}}checked{{end}} {{if not .Vermieter}}disabled{{end}}> Stromverbrauch weiterberechnen (ohne Wallbox)</label>
-      <p class="muted klein">Gilt für eine vermietete Wohnung: ohne Haken steht ihr Strom nicht in der Abrechnung. Bei Eigennutzung steht der Strom immer in der Abrechnung.</p>
+      {{$h := hilfe "Stromverbrauch weiterberechnen" "Gilt für eine vermietete Wohnung: ohne Häkchen steht ihr Strom nicht in der Abrechnung." "Bei Eigennutzung steht der Strom immer in der Abrechnung."}}
+      <div class="hilfe-zeile"><label><input type="checkbox" name="strom_weiterberechnen" value="1" {{if .Haus.StromWeiterberechnen}}checked{{end}} {{if not .Vermieter}}disabled{{end}}> Stromverbrauch weiterberechnen (ohne Wallbox)</label>{{template "hilfe-knopf" $h}}</div>
+      {{template "hilfe-text" $h}}
     </div>
     <h3>Kostenpositionen</h3>
+    {{/* Once per column at its header, the text above the table */}}
+    {{$abrechnung := hilfe "In der Abrechnung" "Nur angehakte Kostenpositionen stehen in der Jahresabrechnung und zählen in ihrem Ergebnis."}}
+    {{$steuer := hilfe "Für die Steuer" "Legt fest, wie eine Kostenposition in der Steuerübersicht zählt, die Abrechnung ändert sich nicht." "Nach Wohnfläche: mit dem Flächenanteil der vermieteten Wohnungen." "Wie in der Abrechnung: mit dem, was nach der Berechnungslogik auf die vermieteten Wohnungen entfällt." "Nicht abziehbar: zählt nicht."}}
+    {{template "hilfe-text" $abrechnung}}
+    {{if .Vermieter}}{{template "hilfe-text" $steuer}}{{end}}
     <table class="kostenpositionen" role="table">
       <thead role="rowgroup">
-        <tr role="row"><th role="columnheader">Kostenposition</th><th role="columnheader">In der Abrechnung</th>{{if .Vermieter}}<th role="columnheader">Für die Steuer</th>{{end}}</tr>
+        <tr role="row"><th role="columnheader">Kostenposition</th><th role="columnheader">In der Abrechnung {{template "hilfe-knopf" $abrechnung}}</th>{{if .Vermieter}}<th role="columnheader">Für die Steuer {{template "hilfe-knopf" $steuer}}</th>{{end}}</tr>
       </thead>
       <tbody role="rowgroup">
         {{range .Kostenpositionen}}
@@ -83,8 +97,8 @@
 
   {{if .Vermieter}}
   <details class="klapp panel" id="berechtigungen">
-    <summary><h3>Berechtigungen</h3></summary>
-    <p class="muted">Was Nicht angemeldete und die Mieter:innen sehen und tun dürfen. Bei den Wohnungen entscheidet, ob eine Mieter:in ihre eigene oder eine fremde Wohnung betrachtet. Miete, Sonderkosten und Einmalzahlung sehen Mieter:innen höchstens für die eigene Wohnung. Die Vermieter:innen dürfen immer alles.</p>
+    {{$h := hilfe "Berechtigungen" "Was Nicht angemeldete und die Mieter:innen sehen und tun dürfen." "Bei den Wohnungen entscheidet, ob eine Mieter:in ihre eigene oder eine fremde Wohnung betrachtet." "Miete, Sonderkosten und Einmalzahlung sehen Mieter:innen höchstens für die eigene Wohnung." "Die Vermieter:innen dürfen immer alles." "Nur die Vermieter:innen dürfen: Fixkosten erfassen und ändern, Abrechnung, personenbezogene Stammdaten, Stammdaten und Berechtigungen ändern, Ablesungen bearbeiten und löschen, CSV-Export und -Import."}}
+    <summary><h3>Berechtigungen</h3>{{template "hilfe-knopf" $h}}{{template "hilfe-text" $h}}</summary>
     <input type="hidden" name="berechtigung_zelle" value="nicht_angemeldet">
     <input type="hidden" name="berechtigung_zelle" value="angemeldet_eigene">
     <input type="hidden" name="berechtigung_zelle" value="angemeldet_fremde">
@@ -114,7 +128,6 @@
         {{end}}
       </tbody>
     </table>
-    <p class="muted klein">Nur die Vermieter:innen dürfen: Fixkosten erfassen und ändern, Abrechnung, personenbezogene Stammdaten, Stammdaten und Berechtigungen ändern, Ablesungen bearbeiten und löschen, CSV-Export und -Import.</p>
   </details>
 
   <div class="btn-row speichern-leiste">
