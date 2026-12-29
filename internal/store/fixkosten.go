@@ -118,8 +118,9 @@ var ErrKostenpositionNotFound = errors.New("kostenposition not found")
 
 // MoveKostenposition moves one Kostenposition a step up (earlier) or down
 // (later) in the display order, which Fixkosteneingabe, Stammdaten and
-// Abrechnung share. At the first or last place it changes nothing. The whole
-// order is renumbered, so it stays gap- and tie-free.
+// Abrechnung share. It swaps with the next one of the same "In der Abrechnung"
+// block (#641), at the edge of that block it changes nothing. The whole order
+// is renumbered, so it stays gap- and tie-free.
 func MoveKostenposition(db *sql.DB, id int64, up bool) error {
 	tx, err := db.Begin()
 	if err != nil {

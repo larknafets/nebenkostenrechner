@@ -85,7 +85,7 @@
       </thead>
       <tbody role="rowgroup">
         {{range $i, $kp := .Kostenpositionen}}
-        {{if eq $i $.TrennerAb}}<tr role="row"><th role="columnheader" class="nicht-vereinbart" colspan="{{if $.Vermieter}}3{{else}}2{{end}}" scope="colgroup">{{template "nichtVereinbart"}}</th></tr>{{end}}
+        {{if eq $i $.TrennerAb}}<tr role="row"><th role="rowheader" class="nicht-vereinbart" colspan="{{if $.Vermieter}}3{{else}}2{{end}}" scope="colgroup">{{template "nichtVereinbart"}}</th></tr>{{end}}
         <tr role="row">
           <td role="cell">{{.Label}}</td>
           <td role="cell"><input type="checkbox" name="umlagefaehig_{{.ID}}" value="1" {{if .Umlagefaehig}}checked{{end}} {{if not $.Vermieter}}disabled{{end}} aria-label="{{.Label}}: In der Abrechnung"></td>

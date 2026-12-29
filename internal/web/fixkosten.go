@@ -194,14 +194,14 @@ func wohnungsfeldVorlage(get func(store.Wohnungsfeld) map[int64]float64, skip ..
 // position with no entry in values (the very first fixed-costs entry ever
 // created) falls back to KostenpositionDefaults - the same starting
 // values a freshly created Kostenpositionen-Jahre row used to get.
-func buildFixkostenPositionRows(kostenpositionen []store.Kostenposition, values map[int64]store.FixkostenPositionWert) []fixkostenPositionRow {
+func buildFixkostenPositionRows(kostenpositionen []store.Kostenposition, values map[int64]store.FixkostenPositionWert) (rows []fixkostenPositionRow, trennerAb int) {
 	defaultByID := map[int64]store.KostenpositionDefault{}
 	for _, kd := range store.KostenpositionDefaults {
 		defaultByID[kd.ID] = kd
 	}
 
-	rows := make([]fixkostenPositionRow, 0, len(kostenpositionen))
-	sortiert, _ := vereinbartZuerst(kostenpositionen, inAbrechnung)
+	rows = make([]fixkostenPositionRow, 0, len(kostenpositionen))
+	sortiert, trennerAb := vereinbartZuerst(kostenpositionen, inAbrechnung)
 	for _, kp := range sortiert {
 		row := fixkostenPositionRow{ID: kp.ID, Label: kp.Label}
 		if w, ok := values[kp.ID]; ok {
@@ -211,7 +211,7 @@ func buildFixkostenPositionRows(kostenpositionen []store.Kostenposition, values 
 		}
 		rows = append(rows, row)
 	}
-	return rows
+	return rows, trennerAb
 }
 
 // handleFixkostenForm serves the "neu" (new) fixed-costs form, prefilled
@@ -258,8 +258,7 @@ func handleFixkostenForm(z *Zugang) http.HandlerFunc {
 			data.Pflichtfelder = buildFixkostenPflichtfelder(apartments, nil)
 			data.Vermietet = buildFixkostenMieteRows(apartments, nil, false)
 		}
-		data.Positionen = buildFixkostenPositionRows(kostenpositionen, werte)
-		_, data.TrennerAb = vereinbartZuerst(kostenpositionen, inAbrechnung)
+		data.Positionen, data.TrennerAb = buildFixkostenPositionRows(kostenpositionen, werte)
 		data.Preise, data.Haekchen = buildFixkostenPreisFelder(latest)
 		data.Wallbox = buildWallboxZuordnungOptionen(latest)
 		data.PVPlaetze = buildPVPlaetze(latest)
@@ -310,7 +309,7 @@ func handleFixkostenEditForm(z *Zugang) http.HandlerFunc {
 			return
 		}
 
-		positionen := buildFixkostenPositionRows(kostenpositionen, target.Werte)
+		positionen, trennerAb := buildFixkostenPositionRows(kostenpositionen, target.Werte)
 		vorlage := wohnungsfeldVorlage(func(f store.Wohnungsfeld) map[int64]float64 { return f.FixkostenDetail(target) })
 
 		data := fixkostenFormData{
@@ -323,8 +322,8 @@ func handleFixkostenEditForm(z *Zugang) http.HandlerFunc {
 			Pflichtfelder: buildFixkostenPflichtfelder(apartments, vorlage),
 			Vermietet:     buildFixkostenMieteRows(apartments, vorlage, true),
 			Positionen:    positionen,
+			TrennerAb:     trennerAb,
 		}
-		_, data.TrennerAb = vereinbartZuerst(kostenpositionen, inAbrechnung)
 		data.Preise, data.Haekchen = buildFixkostenPreisFelder(target)
 		data.Wallbox = buildWallboxZuordnungOptionen(target)
 		data.PVPlaetze = buildPVPlaetze(target)

@@ -265,12 +265,13 @@ document.addEventListener("click", function (e) {
 </html>
 {{end}}
 
+{{/* The divider above the positions not agreed in the lease (#641). */}}
+{{define "nichtVereinbart"}}<strong>Nicht im Mietvertrag vereinbart</strong><small class="muted unterzeile">Diese Positionen stehen nicht in der Jahresabrechnung.</small>{{end}}
+
 {{/* A help "?" with its text (#632), for every page. Both take one value of the
      func hilfe: {{$h := hilfe "Beschriftung" "Zeile" ...}}. The button goes right
      behind the label (never inside a <label>, a tap would reach the field), the
      text where it unfolds: below the field, the heading or the legend. */}}
-{{/* The divider above the positions not agreed in the lease (#641). */}}
-{{define "nichtVereinbart"}}<strong>Nicht im Mietvertrag vereinbart</strong><small class="muted unterzeile">Diese Positionen stehen nicht in der Jahresabrechnung.</small>{{end}}
 {{define "hilfe-knopf"}}<button type="button" class="hilfe-knopf" aria-label="Hilfe: {{.Label}}" aria-expanded="false" aria-controls="{{.ID}}"><span aria-hidden="true">?</span></button>{{end}}
 {{define "hilfe-text"}}<span class="hilfe-text" id="{{.ID}}" hidden>{{range $i, $z := .Zeilen}}{{if $i}}<br>{{end}}{{$z}}{{end}}</span>{{end}}
 

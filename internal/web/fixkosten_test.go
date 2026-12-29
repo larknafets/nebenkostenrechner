@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -59,7 +60,7 @@ func TestBuildFixkostenPositionRows(t *testing.T) {
 		10: {Logik: store.LogikWohneinheit, Typ: store.TypMonatlich, Wert: 39.90},
 	}
 
-	rows := buildFixkostenPositionRows(kostenpositionen, values)
+	rows, _ := buildFixkostenPositionRows(kostenpositionen, values)
 
 	if len(rows) != 2 {
 		t.Fatalf("len(rows) = %d, want 2", len(rows))
@@ -83,7 +84,7 @@ func TestBuildFixkostenPositionRows_OhneVorherigeEingabe(t *testing.T) {
 		{ID: 13, Key: "internet", Label: "Grundgebühr Internet"},
 	}
 
-	rows := buildFixkostenPositionRows(kostenpositionen, nil)
+	rows, _ := buildFixkostenPositionRows(kostenpositionen, nil)
 
 	if len(rows) != 2 {
 		t.Fatalf("len(rows) = %d, want 2", len(rows))
@@ -501,6 +502,14 @@ func TestStammdaten_KostenpositionVerschieben(t *testing.T) {
 		t.Errorf("Hoch-Buttons = %d, want 17", got)
 	}
 	reihenfolgeOK("Stammdaten", handleStammdatenForm(a), "/stammdaten", `id="reihenfolge"`)
+
+	// Internet leads the block below the divider (#641): up changes nothing.
+	move("17", "runter")
+	vorher, _ := store.Kostenpositionen(db)
+	move("13", "hoch")
+	if nachher, _ := store.Kostenpositionen(db); !slices.Equal(nachher, vorher) {
+		t.Errorf("hoch am Blockrand: %v, want %v", nachher, vorher)
+	}
 
 	if w := move("17", "seitwaerts"); w.Code != http.StatusBadRequest {
 		t.Errorf("ungültige Richtung: status = %d, want %d", w.Code, http.StatusBadRequest)
