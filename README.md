@@ -43,7 +43,12 @@ Alle Bilder stammen aus dem [Demo-Modus](#demo-modus), die Daten sind erfunden.
   Die "Zuordnung der Wallbox-Kosten" legt je Monat fest, wer die Wallboxen zahlt: "Alle zu Wohnung 1", "Je Wohnung eine" oder "Keiner Wohnung".
   Die Einmalzahlung ist ein Betrag je vermieteter Wohnung für den Monat, in dem sie gezahlt wurde (positiv eine Einzahlung der Mieter:in, negativ eine Auszahlung, leer oder 0 löscht sie), z. B. um einen Saldo aus dem Vorjahr auszugleichen.
 - **Dashboard:** Jahreskarten je Wohnung (mit Wohnungsstatus, Guthaben oder Nachzahlung nur bei Vermietung, mit dem Wallbox-Anteil der Wohnung je Ladepunkt (ohne Recht für Wohnung 2 auf der Karte von Wohnung 1 als gemeinsamer Block) und, mit dem Recht "Sonderkosten (Jahreskarte)", der Zeile "Sonderkosten"), Karten für Wärmepumpe, Wallboxen (nur Kosten, die keiner Wohnung zugeordnet sind) und PV-Anlage, Monatsverlauf mit Saldo.
-- **Sonderkosten:** Einzelne Rechnungen, die in keine Kostenposition passen (Reparatur, Neuanschaffung, Wartung u. a.), mit Abrechnungsmonat, Art, Betreff, Betrag und Objekt (Ganzes Haus, Wohnung 1 oder Wohnung 2), optional mit Firma, Kurzbeschreibung, Rechnungsnummer und Rechnungsdatum. Vermieter:innen tragen dazu "Bezahlt am" und "Für die Steuer" ein. Die Seite lässt sich nach Jahr, Art und Objekt filtern, ein einklappbarer Block "Summen" (zuerst eingeklappt) zeigt die Summenkarten und eine Tabelle der Rechnungsbeträge nach Art und Objekt. Umlegbare Einträge gehen voll in den Abrechnungsmonat ein, in Monatssumme, Jahreskarten, Saldo und Jahresabrechnung, die übrigen trägt die Vermieter:in und sie stehen nur in der Übersicht. Das Rechnungsdatum ändert den Abrechnungsmonat nicht.
+- **Sonderkosten:** Einzelne Rechnungen, die in keine Kostenposition passen (Reparatur, Neuanschaffung, Wartung u. a.), mit Abrechnungsmonat, Art, Betreff, Betrag und Objekt (Ganzes Haus, Wohnung 1 oder Wohnung 2), optional mit Firma, Kurzbeschreibung, Rechnungsnummer und Rechnungsdatum.
+  Vermieter:innen tragen dazu "Bezahlt am" und "Für die Steuer" ein.
+  Die Seite lässt sich nach Jahr, Art und Objekt filtern, ein einklappbarer Block "Summen" (zuerst eingeklappt) zeigt die Summenkarten und eine Tabelle der Rechnungsbeträge nach Art und Objekt.
+  Umlegbare Einträge gehen voll in den Abrechnungsmonat ein, in Monatssumme, Jahreskarten, Saldo und Jahresabrechnung, die übrigen trägt die Vermieter:in und sie stehen nur in der Übersicht.
+  Ein Eintrag mit "Schon in den Fixkosten enthalten" ist nur ein Beleg und zählt allein in der Liste und den Summen der Sonderkosten-Seite.
+  Das Rechnungsdatum ändert den Abrechnungsmonat nicht.
 - **Jahresabrechnung:** Nebenkostenabrechnung je Wohnung und Jahr (auch für einen Teilzeitraum), druckbar als PDF mit Anlagen.
   Umlegbare Sonderkosten stehen als Zeile "Sonderkosten" in der Kostenübersicht und als eigene Anlage 9 mit allen Einträgen der Wohnung.
 - **Steuerübersicht:** Unter "Abrechnung" je Jahr, nur für Vermieter:innen: eine Arbeitshilfe zum Abtippen der Anlage V mit Einnahmen, abziehbaren Kosten und Hinweisen zu Lücken, druckbar als PDF. Sie ist keine Steuerberatung.
@@ -51,7 +56,7 @@ Alle Bilder stammen aus dem [Demo-Modus](#demo-modus), die Daten sind erfunden.
 - **Stammdaten:** Wohnungsgrößen, Wohnungsstatus (Vermietung oder Eigennutzung), Namen und Anschriften, Heizungsgewichtung, Reihenfolge, Umlagefähigkeit und "Für die Steuer" der Kostenpositionen.
 - **CSV:** Export und Import von Ablesungen, Fixkosten und Sonderkosten (Sonderkosten nur für Vermieter:innen, der Import nur, solange noch keine Sonderkosten existieren).
   Zahlen im CSV haben keinen Tausenderpunkt: Der Export schreibt sie mit Komma und allen Nachkommastellen (`2345,4321`), der Import liest Punkt oder Komma als Dezimaltrenner (`12,50` und `12.50` ergeben 12,5).
-  Der Fixkosten-CSV hat am Ende die Spalten `einmalzahlung_1` und `einmalzahlung_2`, der Sonderkosten-CSV die Spalten `rechnungsdatum`, `bezahlt_am` und `steuer`.
+  Der Fixkosten-CSV hat am Ende die Spalten `einmalzahlung_1` und `einmalzahlung_2`, der Sonderkosten-CSV die Spalten `rechnungsdatum`, `bezahlt_am`, `steuer` und `in_fixkosten`.
   Eine ältere Datei ohne sie lässt sich weiter importieren (gespeicherte Werte bleiben), eine leere Zelle oder 0 löscht einen Wert, für eine eigengenutzte Wohnung lehnt der Import einen Wert ungleich 0 ab (Stammdaten zuerst wiederherstellen).
   Zahlen mit Tausenderpunkt (`1.234,50`), mehreren Trennern, Exponent (`1e3`), `NaN`, `Inf` oder Leerzeichen in der Zahl werden mit Zeile, Feld und Wert abgelehnt, dann wird nichts importiert.
   Alte Dateien mit Tausenderpunkt ohne Komma (`1.200`) werden als 1,2 gelesen und sind vor dem Import zu prüfen.
@@ -71,7 +76,10 @@ Die Formeln stehen in der App auf der Seite "Wie wird gerechnet?".
 - **Wasser:** Frisch- und Abwasser nach Zählern, das Warmwasser nach Personenzahl.
 - **PV:** Die Einspeisevergütung kann Wohnung 1 gutgeschrieben werden.
 - **Fixkosten:** Verteilung je Position nach Wohneinheit, Flurstück, Wohnungsgröße, Personenzahl oder fest auf eine Wohnung.
-- **Saldo:** Abschläge minus Fixkosten und Verbrauch, fortlaufend seit Erfassungsbeginn.
+- **Sonderkosten:** Eine umlegbare Rechnung fällt voll in ihren Abrechnungsmonat, bei "Ganzes Haus" verteilt nach der Berechnungslogik des Eintrags.
+  Ein Eintrag mit "Schon in den Fixkosten enthalten" ist nur ein Beleg, etwa die Rechnung einer Wartung, die als Kostenposition auf die Monate verteilt ist.
+  Er zählt in den Summen der Seite Sonderkosten, aber nicht in Abrechnung, Monatsübersicht, Jahreskarte und Steuerübersicht.
+- **Saldo:** Abschläge minus Fixkosten, Verbrauch und umlegbare Sonderkosten, fortlaufend seit Erfassungsbeginn.
 
 Preise und Personenzahl werden je Monat bei den Fixkosten erfasst.
 Die Zählerverschachtelung, die PV-Verrechnung und die Aufteilung der Wallboxen zeigt [docs/pv-verrechnung.md](docs/pv-verrechnung.md).

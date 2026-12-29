@@ -37,6 +37,10 @@ type ReparaturBlock struct {
 // "nicht abziehbar" (entries of a Mieter:in are stored so).
 const GrundSonderkostenNichtAbziehbar = "Sonderkosten: für die Steuer nicht abziehbar"
 
+// GrundSonderkostenInFixkosten is the Grund of an entry that is only a receipt
+// (#630): its cost counts in the Fixkosten.
+const GrundSonderkostenInFixkosten = "Sonderkosten: schon in den Fixkosten enthalten"
+
 // nichtAbziehbar reports whether an entry is left out of the deduction: it is
 // neither set to "Ganzes Haus" nor to a Mietwohnung of the year.
 func nichtAbziehbar(s store.Sonderkosten, mieten map[int64]bool) bool {
@@ -62,7 +66,7 @@ func sonderkostenAnteil(s store.Sonderkosten, u *Uebersicht) float64 {
 }
 
 // sonderkosten fills Reparaturen, the umlegbare rows of Umgelegt and the
-// "nicht abziehbar" entries of NichtBeruecksichtigt from the entries of the
+// entries of NichtBeruecksichtigt from the entries of the
 // year (by Steuerjahr). It runs before Umgelegt.addiere.
 func (u *Uebersicht) sonderkosten(d abr.BerechnungsDaten) {
 	mieten := map[int64]bool{}
@@ -85,9 +89,16 @@ func (u *Uebersicht) sonderkosten(d abr.BerechnungsDaten) {
 
 	u.Reparaturen.Titel = "Reparaturen und Instandhaltung"
 	for _, s := range eintraege {
-		if nichtAbziehbar(s, mieten) {
+		grund := ""
+		switch {
+		case s.InFixkosten:
+			grund = GrundSonderkostenInFixkosten
+		case nichtAbziehbar(s, mieten):
+			grund = GrundSonderkostenNichtAbziehbar
+		}
+		if grund != "" {
 			u.NichtBeruecksichtigt = append(u.NichtBeruecksichtigt, NichtBeruecksichtigt{
-				Bezeichnung: artLabel(s.Art) + ": " + s.Betreff, Grund: GrundSonderkostenNichtAbziehbar, Betrag: calc.Round2(s.Betrag)})
+				Bezeichnung: artLabel(s.Art) + ": " + s.Betreff, Grund: grund, Betrag: calc.Round2(s.Betrag)})
 			continue
 		}
 		anteil := sonderkostenAnteil(s, u)

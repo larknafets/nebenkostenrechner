@@ -11,15 +11,15 @@ import (
 // sonderkostenCsvHeader is the column order of the Sonderkosten CSV, shared by
 // the export (#408) and the import (#409). art and objekt carry the German
 // label, logik the technical key like the Fixkosten CSV.
-// rechnungsdatum comes last and is optional on import (#454), so the import
-// requires only sonderkostenCsvImportHeader. bezahlt_am and steuer (#594) are
-// optional on import as well, steuer carries the German label.
+// The columns after sonderkostenCsvImportHeader are optional on import:
+// rechnungsdatum (#454), bezahlt_am and steuer (#594, steuer carries the German
+// label) and in_fixkosten (#630, 0 or 1, empty counts as 0).
 var sonderkostenCsvImportHeader = []string{
 	"monat", "betreff", "beschreibung", "art", "firma", "rechnungsnummer",
 	"betrag", "objekt", "umlegbar", "logik",
 }
 
-var sonderkostenCsvHeader = append(slices.Clone(sonderkostenCsvImportHeader), "rechnungsdatum", "bezahlt_am", "steuer")
+var sonderkostenCsvHeader = append(slices.Clone(sonderkostenCsvImportHeader), "rechnungsdatum", "bezahlt_am", "steuer", "in_fixkosten")
 
 // auswahlLabel returns the German label of key, the key itself when unknown.
 func auswahlLabel(liste []store.Auswahl, key string) string {
@@ -84,14 +84,11 @@ func csvTextLesen(s string) string {
 
 // formatSonderkostenCSVRow renders one entry in sonderkostenCsvHeader order.
 func formatSonderkostenCSVRow(s store.Sonderkosten) []string {
-	umlegbar := "0"
-	if s.Umlegbar {
-		umlegbar = "1"
-	}
+	bit := map[bool]string{false: "0", true: "1"}
 	return []string{
 		s.Monat, csvText(s.Betreff), csvText(s.Beschreibung), sonderkostenArtLabel(s.Art), csvText(s.Firma), csvText(s.Rechnungsnummer),
-		formatCSVZahl(s.Betrag), sonderkostenObjektLabel(s.Objekt), umlegbar, s.Logik, s.Rechnungsdatum,
-		s.BezahltAm, sonderkostenSteuerLabel(s.Steuer),
+		formatCSVZahl(s.Betrag), sonderkostenObjektLabel(s.Objekt), bit[s.Umlegbar], s.Logik, s.Rechnungsdatum,
+		s.BezahltAm, sonderkostenSteuerLabel(s.Steuer), bit[s.InFixkosten],
 	}
 }
 

@@ -16,6 +16,9 @@ func TestBerechnungslogik_SonderkostenUndSteuer(t *testing.T) {
 		if !strings.Contains(body, "W1 = Round2(Betrag * Ratio_W1)") {
 			t.Errorf("%s: Formel der Sonderkosten fehlt", wer)
 		}
+		if !strings.Contains(body, "ist nur ein Beleg") {
+			t.Errorf("%s: Hinweis zum Beleg fehlt", wer)
+		}
 		if got := strings.Contains(body, "Betrag * Anteil des Jahres"); got != vermieter {
 			t.Errorf("%s: Formel der Steuerübersicht = %v, want %v", wer, got, vermieter)
 		}

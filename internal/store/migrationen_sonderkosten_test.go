@@ -145,3 +145,58 @@ func TestOpen_FrischeDatenbankHatRechnungsdatumSpalte(t *testing.T) {
 		t.Errorf("sonderkosten.rechnungsdatum vorhanden = %v, %v, want true", has, err)
 	}
 }
+
+// A database of schema 14 has no in_fixkosten: the update keeps every entry,
+// none is "schon in den Fixkosten" (#630).
+func TestOpen_Schema14BekommtInFixkostenOhneDatenverlust(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "nk.db")
+	db, err := Open(path)
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	vorher := Sonderkosten{Monat: "2026-10-01", Betreff: "Pumpe", Art: ArtReparatur, Firma: "Meier", Betrag: 100, Objekt: ObjektHaus, Umlegbar: true, Logik: LogikQM, BezahltAm: "2026-10-02", Steuer: ObjektHaus}
+	if vorher.ID, err = CreateSonderkosten(db, vorher); err != nil {
+		t.Fatal(err)
+	}
+	for _, stmt := range []string{`ALTER TABLE sonderkosten DROP COLUMN in_fixkosten`, `PRAGMA user_version = 14`} {
+		if _, err := db.Exec(stmt); err != nil {
+			t.Fatalf("Schema 14 %q: %v", stmt, err)
+		}
+	}
+	db.Close()
+
+	for lauf := 1; lauf <= 2; lauf++ {
+		db, err := Open(path)
+		if err != nil {
+			t.Fatalf("Open %d: %v", lauf, err)
+		}
+		alle, err := AllSonderkosten(db)
+		if err != nil || len(alle) != 1 || alle[0] != vorher {
+			t.Errorf("Lauf %d: %+v, %v, want %+v", lauf, alle, err, vorher)
+		}
+		if v := userVersion(t, db); v != schemaVersion || schemaVersion < 15 {
+			t.Errorf("Lauf %d: user_version = %d, want %d (>= 15)", lauf, v, schemaVersion)
+		}
+		db.Close()
+	}
+}
+
+// A version before #630 can tick "Umlegbar" on a receipt after a rollback: it
+// keeps in_fixkosten. The entry stays a receipt and is billed nowhere.
+func TestAllSonderkosten_BelegBleibtNichtUmlegbar(t *testing.T) {
+	db, err := Open(filepath.Join(t.TempDir(), "nk.db"))
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	defer db.Close()
+	if _, err := CreateSonderkosten(db, Sonderkosten{Monat: "2026-10-01", Betreff: "Beleg", Art: ArtWartung, Betrag: 50, Objekt: ObjektHaus, InFixkosten: true}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`UPDATE sonderkosten SET umlegbar = 1, logik = ?`, LogikQM); err != nil {
+		t.Fatal(err)
+	}
+	alle, err := AllSonderkosten(db)
+	if err != nil || len(alle) != 1 || !alle[0].InFixkosten || alle[0].Umlegbar || alle[0].Logik != "" {
+		t.Errorf("%+v, %v, want InFixkosten, not umlegbar, no Logik", alle, err)
+	}
+}

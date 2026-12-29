@@ -153,10 +153,10 @@ func TestSonderkostenSteuer_CsvRundlauf(t *testing.T) {
 	c := loginCookies(t, mux, "vermieter", "geheim")
 	exp := getMitCookies(t, mux, "/sonderkosten/export.csv", c).Body.String()
 	lines := strings.Split(strings.TrimSpace(strings.TrimPrefix(exp, "\uFEFF")), "\n")
-	if !strings.HasSuffix(strings.TrimSpace(lines[0]), ";rechnungsdatum;bezahlt_am;steuer") {
+	if !strings.HasSuffix(strings.TrimSpace(lines[0]), ";rechnungsdatum;bezahlt_am;steuer;in_fixkosten") {
 		t.Errorf("Kopfzeile = %q", lines[0])
 	}
-	for i, want := range []string{";;2025-12-30;Wohnung 2", ";;;Nicht abziehbar", ";;;Nicht abziehbar"} {
+	for i, want := range []string{";;2025-12-30;Wohnung 2;0", ";;;Nicht abziehbar;0", ";;;Nicht abziehbar;0"} {
 		if !strings.HasSuffix(strings.TrimSpace(lines[i+1]), want) {
 			t.Errorf("Zeile %d = %q, want Ende %q", i+1, lines[i+1], want)
 		}

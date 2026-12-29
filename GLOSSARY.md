@@ -228,7 +228,7 @@ Es bestimmt später das Steuerjahr des Eintrags, ohne Datum zählt das Jahr des 
 Abrechnung, Dashboard und Saldo bleiben beim Abrechnungsmonat.
 Nur Vermieter:innen sehen und setzen es, wie die Auswahl "Für die Steuer" des Eintrags (Nicht abziehbar als Vorgabe, Ganzes Haus, Wohnung 1, Wohnung 2; an jeder Wohnung steht der heutige Wohnungsstatus).
 Legt jemand anderes einen Eintrag an, wird er mit "Nicht abziehbar" gespeichert.
-Beide Angaben stehen in der Sonderkosten-CSV als letzte Spalten `bezahlt_am` und `steuer`.
+Beide Angaben stehen in der Sonderkosten-CSV in den Spalten `bezahlt_am` und `steuer`.
 _Avoid_: Zahlungsdatum, Rechnungsdatum (das ist das Datum auf der Rechnung)
 
 **Für die Steuer**:
@@ -250,6 +250,7 @@ Die laufenden Kosten zählen nur vermietete Monate: **Umgelegte Kosten** sind Po
 Positionen mit "Nicht abziehbar" stehen mit dem Grund unter **Nicht berücksichtigt**.
 Dort stehen auch die Wallbox-Kosten ohne Zuordnung (getrennte Monate und fehlender Wert für Wallbox 2) aus Monaten mit mindestens einer vermieteten Wohnung, mit dem vollen Betrag und dem Grund "keiner Wohnung zugeordnet" (#615).
 Sonderkosten zählen im **Steuerjahr** ihres Eintrags (Jahr von **Bezahlt am**, sonst des Abrechnungsmonats) und mit dem Anteil der Mietwohnungen des Jahres, auch wenn sie vor dem ersten vermieteten Monat liegen: Die Auswahl "Für die Steuer" des Eintrags entscheidet, unabhängig vom **Objekt**: "Ganzes Haus" (mit dem Anteil) oder "Wohnung 1" bzw. "Wohnung 2" (ganz, wenn sie Mietwohnung ist); "Nicht abziehbar" und eine Wohnung, die keine Mietwohnung ist, stehen unter **Nicht berücksichtigt**.
+Einträge **Schon in den Fixkosten enthalten** stehen mit diesem Grund unter **Nicht berücksichtigt**, gleich was bei "Für die Steuer" gewählt ist.
 Nicht umlegbare Einträge stehen einzeln (Zahlungsdatum, Art, Betrag, Anteil, abziehbarer Betrag) im Block **Reparaturen und Instandhaltung**, umlegbare einzeln unter **Umgelegte Kosten**.
 Die Zeile **abziehbare Kosten gesamt** addiert die gerundeten Summen der drei Kostenblöcke.
 Am Ende stehen die **Hinweise**: je Wohnung, die heute Status Vermietung hat oder im Jahr vermietet war, die Monate des Jahres ab "Mieter:innen seit" (ohne Einzugsmonat alle erfassten, ebenso in einem Jahr mit Vermietung, wenn er erst nach dem Jahr liegt und damit zu späteren Mieter:innen gehört), die weder Miete noch Abschlag haben (als "sollte vermietet sein" nur, wenn die Wohnung heute vermietet ist und keine späteren Mieter:innen hat), und die Monate mit Miete oder Abschlag vor "Mieter:innen seit" (kann beim Nachtragen aus der Vorbelegung stammen), jeder vergangene Monat ohne Fixkosteneingabe (ab dem frühesten "Mieter:innen seit" der im Jahr oder heute vermieteten Wohnungen, bei früher erfasster Miete ohne diese Grenze, nie vor dem Monat nach der ersten Ablesung), danach feste Hinweise (Verbrauch aus Zählerständen, nicht enthaltene Kosten, Reparaturen voll im Zahlungsjahr, keine Steuerberatung).
@@ -291,20 +292,29 @@ _Avoid_: Verteilungsschlüssel, Split (das ist die Heizungs-Gewichtung, ein ande
 **Sonderkosten**:
 Eine Rechnung, die in keine **Kostenposition** und keine **Ablesung** passt (defekte Heizungspumpe, neue Spülmaschine, Zaun), als Eintrag auf der Seite "Sonderkosten": Abrechnungsmonat, Betreff, optionale Kurzbeschreibung, Art, optionale Firma, optionale Rechnungsnummer, optionales Rechnungsdatum, Betrag (brutto), **Objekt** und das Häkchen **umlegbar**, dazu für Vermieter:innen **Bezahlt am** und die Auswahl "Für die Steuer". Der Betrag fällt voll in den Abrechnungsmonat, er wird nicht durch 12 geteilt. Das Rechnungsdatum ist nur eine Angabe zur Rechnung und bestimmt den Abrechnungsmonat nicht. Sonderkosten sind ein eigener Posten statt einer Pseudo-Kostenposition: Die Kostenpositionen bleiben die feste Liste, siehe ADR 0005.
 Umlegbar: Nur Einträge mit Häkchen wirken wie eine weitere Zeile bei den Fixkosten ihres Abrechnungsmonats (Monatssumme, Jahreskarten, Saldo, Jahresabrechnung).
-Die Vermieter:in trägt alle anderen.
+Die Vermieter:in trägt alle anderen, außer den Einträgen **Schon in den Fixkosten enthalten**.
 Sie stehen in der Sonderkosten-Übersicht und, mit dem Recht "Sonderkosten (Jahreskarte)", als Betrag "trägt Vermieter:in" in der Zeile "Sonderkosten" der Jahreskarte (ohne Einfluss auf Summe, Saldo und Abrechnung).
 Das Häkchen entscheidet allein, der **Wohnungsstatus** nicht (wie bei **Umlagefähig**), und es ist je Eintrag gesetzt, nicht je Art.
 Objekt: Ganzes Haus, Wohnung 1 oder Wohnung 2. Wohnung 1 und Wohnung 2 legen den ganzen Betrag auf diese Wohnung. Ganzes Haus teilt ihn nach einer **Berechnungslogik** (Je Wohneinheit, Je anteiliges Flurstück, Je anteilige Wohnungsgröße oder Je Anzahl Personen), je Anzahl Personen nur, wenn der Abrechnungsmonat eine **Fixkosteneingabe** hat, sonst ist der Eintrag noch nicht berechenbar und zählt nirgends.
 Jahreskarte: Je Wohnung steht unter "Miete" (bei Eigennutzung nach dem Saldo) die Zeile "X € bereits umgelegt · Y € trägt Vermieter:in" für das Anzeigejahr bis zum gewählten Monat.
 Sie steht nur, wenn es für die Wohnung einen Eintrag gibt, mit beiden Werten und nur mit dem Recht "Sonderkosten (Jahreskarte)".
 X ist der umgelegte Anteil der Wohnung wie in den Fixkosten.
-Y sind die nicht umlegbaren Einträge: Objekt Wohnung 1 oder 2 ganz bei dieser Wohnung, Objekt Ganzes Haus je zur Hälfte (Wohnung 1 auf den Cent gerundet, Wohnung 2 der Rest, zusammen genau der Rechnungsbetrag).
+Y sind die nicht umlegbaren Einträge ohne die, die **Schon in den Fixkosten enthalten** sind (eine Wohnung nur mit solchen Einträgen hat die Zeile nicht): Objekt Wohnung 1 oder 2 ganz bei dieser Wohnung, Objekt Ganzes Haus je zur Hälfte (Wohnung 1 auf den Cent gerundet, Wohnung 2 der Rest, zusammen genau der Rechnungsbetrag).
 Ein nicht umlegbarer Eintrag legt keinen Abrechnungsmonat und kein Jahr an und zählt, sobald sein Monat im Dashboard wählbar ist.
 Ein umlegbarer Eintrag mit Objekt Ganzes Haus und Logik Je Anzahl Personen braucht die Fixkosteneingabe seines Abrechnungsmonats, ohne sie ist er nicht berechenbar und zählt nirgends.
 In der Jahresabrechnung steht eine Zeile "Sonderkosten" in der Kostenübersicht und die **Anlage** 9 mit allen Einträgen der abgerechneten Wohnung.
 "Gesamt" der Zeile ist die Summe der Rechnungsbeträge genau dieser Einträge, nicht aller Sonderkosten des Hauses.
 Zugriff über die zwei **Rechte** "Sonderkosten ansehen" und "Sonderkosten erfassen" (neu anlegen), beide standardmäßig aus. Korrigieren, Löschen und der CSV-Export und -Import (Import nur, solange noch keine Sonderkosten existieren) sind den Vermieter:innen fest vorbehalten.
 _Avoid_: Umsetzung (heißt jetzt **Objekt**), Sonderposten, Einmalkosten, Sonder-Kostenposition (Sonderkosten sind keine **Kostenposition**: keine feste Struktur, kein Typ, kein Jahreswert, kein Umlagefähig-Flag in den Stammdaten)
+
+**Schon in den Fixkosten enthalten**:
+Ein Häkchen je **Sonderkosten**-Eintrag (Vorgabe aus) für eine Rechnung, deren Betrag schon als **Kostenposition** in der **Fixkosteneingabe** steht, etwa eine jährliche Wartung.
+Der Eintrag ist dann nur ein Beleg: Er bleibt in der Liste und in den Summen der Seite Sonderkosten ("Gesamt" und "trägt Vermieter:in"), zählt aber nicht in Abrechnung, Monatsübersicht, Jahreskarte und Steuerübersicht.
+Die Fixkosten ändern sich nicht, die App ordnet den Eintrag keiner Kostenposition zu.
+Er ist nie umlegbar, "Umlegbar", Berechnungslogik und "Für die Steuer" sind in der Maske ausgeblendet, die gespeicherte Auswahl "Für die Steuer" gilt wieder, wenn das Häkchen entfernt wird.
+Nur Vermieter:innen sehen und setzen es, in der Liste steht für sie "schon in den Fixkosten" statt der Zuordnung.
+In der CSV steht es als letzte Spalte `in_fixkosten` (0 oder 1, beim Import darf sie fehlen oder leer sein).
+_Avoid_: Beleg-Eintrag, doppelt erfasst
 
 **Zuordnung (Sonderkosten)**:
 Wer einen Sonderkosten-Eintrag trägt: die Vermieter:in (nicht umlegbar), Wohnung 1, Wohnung 2 oder beide Wohnungen nach der **Berechnungslogik** des Eintrags (Objekt Ganzes Haus, umlegbar). Zur Zuordnung gehört, ob der Eintrag **berechenbar** ist, ein nicht berechenbarer Eintrag zählt nirgends. Die Zuordnung sagt, wer zahlt, das **Objekt** sagt, worauf sich die Rechnung bezieht.

@@ -145,5 +145,6 @@ CREATE TABLE IF NOT EXISTS sonderkosten (
     betrag          REAL NOT NULL CHECK (betrag > 0),
     objekt          TEXT NOT NULL CHECK (objekt IN ('haus', 'wohnung1', 'wohnung2')),
     umlegbar        INTEGER NOT NULL CHECK (umlegbar IN (0, 1)),
-    logik           TEXT NOT NULL DEFAULT ''
+    logik           TEXT NOT NULL DEFAULT '',
+    in_fixkosten    INTEGER NOT NULL DEFAULT 0 CHECK (in_fixkosten IN (0, 1))
 );
