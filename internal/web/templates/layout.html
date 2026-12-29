@@ -489,6 +489,13 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .grid-2 { grid-template-columns: 1fr 1fr; }
   .grid-3 { grid-template-columns: repeat(3, 1fr); }
   .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  /* Sonderkosten "Umlegbar": on the line of the "Objekt" select beside it. An
+     empty label and the input height instead of align-self:end, which moved the
+     checkbox up when its help opened. */
+  @media (min-width: 481px) {
+    .sk-umlegbar-feld::before { content: "\00a0"; display: block; margin-bottom: calc(var(--pico-spacing) * .375); }
+    .sk-umlegbar-feld > .hilfe-zeile { height: calc(1rem * var(--pico-line-height) + var(--pico-form-element-spacing-vertical) * 2 + var(--pico-border-width) * 2); margin-bottom: 0; }
+  }
   /* Dashboard: Wohnungen as large cards, house cards below, more compact. */
   .dash-wohnungen { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
   .dash-haus { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); margin-top: 1rem; }
