@@ -64,8 +64,8 @@
     </div>
   </fieldset>
   {{range .Haekchen}}
-  {{$h := hilfe .Label .Hinweis}}
-  <div class="field"><div class="hilfe-zeile"><label><input type="checkbox" name="{{.Name}}" value="1" {{if .An}}checked{{end}}> {{.Label}}</label>{{if .Hinweis}}{{template "hilfe-knopf" $h}}{{end}}</div>{{if .Hinweis}}{{template "hilfe-text" $h}}{{end}}</div>
+  {{$h := hilfe .Label .Hilfe}}
+  <div class="field"><div class="hilfe-zeile"><label><input type="checkbox" name="{{.Name}}" value="1" {{if .An}}checked{{end}}> {{.Label}}</label>{{if .Hilfe}}{{template "hilfe-knopf" $h}}{{end}}</div>{{if .Hilfe}}{{template "hilfe-text" $h}}{{end}}</div>
   {{end}}
   <div class="abschlag-divider"></div>
 

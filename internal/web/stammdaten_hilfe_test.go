@@ -42,12 +42,7 @@ func TestStammdaten_Hilfen(t *testing.T) {
 			t.Errorf("Hilfe %q: der Erklärtext steht mehrfach auf der Seite", label)
 		}
 	}
-	// A tap must not reach a checkbox through its label.
-	for _, stueck := range strings.Split(body, "</label>") {
-		if i := strings.LastIndex(stueck, "<label"); i >= 0 && strings.Contains(stueck[i:], "hilfe-knopf") {
-			t.Errorf("Fragezeichen in einem <label>: %s", stueck[i:])
-		}
-	}
+	keineHilfeImLabel(t, "Stammdaten", body)
 	// Warnings that prevent a mistake stay visible.
 	mustContain(t, body,
 		`<p class="muted">Der Mietvertrag legt die Verteilung für das ganze Jahr fest. Der Wert gilt für alle Monate, auch rückwirkend, und wirkt auf Dashboard, Verlauf und Abrechnung.</p>`,

@@ -103,12 +103,7 @@ func TestSonderkosten_Hilfen(t *testing.T) {
 		if n := strings.Count(body, "Nur ein Beleg: zählt nicht"); rolle == "vermieter" && n != wantMasken {
 			t.Errorf("%s: Beleg-Text %d-mal, want %d", rolle, n, wantMasken)
 		}
-		// A tap must not reach a checkbox through its label.
-		for _, stueck := range strings.Split(body, "</label>") {
-			if i := strings.LastIndex(stueck, "<label"); i >= 0 && strings.Contains(stueck[i:], "hilfe-knopf") {
-				t.Errorf("%s: Fragezeichen in einem <label>: %s", rolle, stueck[i:])
-			}
-		}
+		keineHilfeImLabel(t, rolle, body)
 		// The warnings about the Art stay visible.
 		mustContain(t, body, `<p class="muted sk-hinweis" data-art="reparatur" hidden>Hinweis: Reparaturen sind in der Regel keine umlegbaren Betriebskosten. Bitte vor dem Umlegen prüfen.</p>`)
 	}

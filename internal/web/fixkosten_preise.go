@@ -10,8 +10,8 @@ import (
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
-// fixkostenSwitchHinweis is the help text of a switch in the form, by Switch.Name.
-var fixkostenSwitchHinweis = map[string]string{
+// fixkostenSwitchHilfe is the help text of a switch in the form, by Switch.Name.
+var fixkostenSwitchHilfe = map[string]string{
 	"PVGutschriftW1": "Die Vergütung für den eingespeisten PV-Strom dieses Monats erhöht das Guthaben von Wohnung 1. Ohne Häkchen wird sie keiner Wohnung gutgeschrieben.",
 }
 
@@ -22,8 +22,8 @@ type fixkostenPreisFeld struct {
 
 // fixkostenHaekchenFeld is a switch checkbox of the form.
 type fixkostenHaekchenFeld struct {
-	Name, Label, Hinweis string
-	An                   bool
+	Name, Label, Hilfe string
+	An                 bool
 }
 
 // The choice "Wallbox-Zuordnung" of a month (#611): the form field, the CSV
@@ -138,7 +138,7 @@ func buildFixkostenPreisFelder(vorlage *store.FixkostenEingabeDetails) ([]fixkos
 	}
 	haekchen := make([]fixkostenHaekchenFeld, 0, len(store.Switches))
 	for _, s := range store.Switches {
-		h := fixkostenHaekchenFeld{Name: s.FormName, Label: s.Label, Hinweis: fixkostenSwitchHinweis[s.Name]}
+		h := fixkostenHaekchenFeld{Name: s.FormName, Label: s.Label, Hilfe: fixkostenSwitchHilfe[s.Name]}
 		if vorlage != nil {
 			h.An = *s.FixkostenDetail(vorlage)
 		}

@@ -42,6 +42,17 @@ func hilfen(t *testing.T, body, label string) []string {
 	return texte
 }
 
+// keineHilfeImLabel fails on a Fragezeichen inside a <label>: a tap on it
+// would reach the field.
+func keineHilfeImLabel(t *testing.T, fall, body string) {
+	t.Helper()
+	for _, stueck := range strings.Split(body, "</label>") {
+		if i := strings.LastIndex(stueck, "<label"); i >= 0 && strings.Contains(stueck[i:], "hilfe-knopf") {
+			t.Errorf("%s: Fragezeichen in einem <label>: %s", fall, stueck[i:])
+		}
+	}
+}
+
 func TestFixkostenFormular_HilfeZuDenAuswahlen(t *testing.T) {
 	db := openTestDB(t)
 	body := getFixkostenForm(t, db, "")

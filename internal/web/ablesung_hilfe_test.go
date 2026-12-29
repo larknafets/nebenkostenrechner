@@ -3,7 +3,6 @@ package web
 import (
 	"database/sql"
 	"regexp"
-	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -86,16 +85,7 @@ func TestAblesungDetail_HilfeNurZurSichtbarenZahl(t *testing.T) {
 		{"beide Wohnungen ohne Wallboxen", zugangBeziehung(store.RolleMieter, 1, rechte(store.RechtWohnung1), []store.Recht{store.RechtWohnung2}), kosten},
 		{"beide Wohnungen mit Wallboxen", zugangBeziehung(store.RolleMieter, 1, rechte(store.RechtWohnung1, store.RechtWallboxen), []store.Recht{store.RechtWohnung2}), ablesungHilfen},
 	} {
-		body := ablesungSeite(t, f.z, db, id)
-		for _, label := range ablesungHilfen {
-			want := 0
-			if slices.Contains(f.da, label) {
-				want = 1
-			}
-			if got := hilfen(t, body, label); len(got) != want {
-				t.Errorf("%s: %d Hilfen %q, want %d", f.fall, len(got), label, want)
-			}
-		}
+		pruefeHilfen(t, f.fall, ablesungSeite(t, f.z, db, id), ablesungHilfen, f.da...)
 	}
 
 	// The first Ablesung has no result, so no number to explain.
