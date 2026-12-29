@@ -490,7 +490,7 @@ func TestStammdaten_BerechtigungenInDreiGruppen(t *testing.T) {
 	if n := strings.Count(body, `class="gruppe"`); n != 3 {
 		t.Errorf("%d Zwischenüberschriften, want 3", n)
 	}
-	if !strings.Contains(body, "Miete, Sonderkosten und Einmalzahlung") {
+	if !strings.Contains(body, "Miete, Einmalzahlung und die Zeile Sonderkosten der Jahreskarte") {
 		t.Error("Erklärtext nennt Sonderkosten nicht neben Miete und Einmalzahlung")
 	}
 	// Sonderkosten (Jahreskarte): own apartment only, off at the start.

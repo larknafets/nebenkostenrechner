@@ -24,6 +24,7 @@ var (
 	reAttr    = regexp.MustCompile(`([a-zA-Z_-]+)(?:="([^"]*)")?`)
 	reOption  = regexp.MustCompile(`<option\b([^>]*)>`)
 	reTags    = regexp.MustCompile(`<[^>]*>`)
+	reHilfe   = regexp.MustCompile(`(?s)<button[^>]*class="hilfe-knopf".*?</button>|<span class="hilfe-text".*?</span>`)
 	reLeer    = regexp.MustCompile(`\s+`)
 	reDetails = regexp.MustCompile(`<details class="([^"]*)"[^>]*>\s*<summary>`)
 )
@@ -153,11 +154,12 @@ func seite(t *testing.T, mux *http.ServeMux, cookies []*http.Cookie, pfad string
 }
 
 // koepfe returns the summary text of every <details> with the given classes.
-// A section that starts open does not match.
+// A section that starts open does not match. A Fragezeichen (#632) and its
+// text are not part of the summary text.
 func koepfe(body, klassen string) []string {
 	var out []string
 	for _, m := range regexp.MustCompile(`(?s)<details class="`+klassen+`"(?: id="[^"]*")?(?: style="[^"]*")?>\s*<summary>(.*?)</summary>`).FindAllStringSubmatch(body, -1) {
-		out = append(out, strings.TrimSpace(reLeer.ReplaceAllString(reTags.ReplaceAllString(m[1], " "), " ")))
+		out = append(out, strings.TrimSpace(reLeer.ReplaceAllString(reTags.ReplaceAllString(reHilfe.ReplaceAllString(m[1], " "), " "), " ")))
 	}
 	return out
 }

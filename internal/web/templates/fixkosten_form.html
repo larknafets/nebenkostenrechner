@@ -27,17 +27,20 @@
     {{end}}
   </div>
   <div class="field">
-    <label for="f-wallbox_zuordnung">Zuordnung der Wallbox-Kosten</label>
+    {{$h := hilfe "Zuordnung der Wallbox-Kosten" "Alle zu Wohnung 1: Wohnung 1 zahlt beide Wallboxen, die Einzelzähler ändern daran nichts." "Je Wohnung eine: Wohnung 2 zahlt Wallbox 2, Wohnung 1 den Rest. Dafür ist der Zählerstand von Wallbox 2 in dieser und in der vorherigen Ablesung nötig, sonst zahlt keine Wohnung." "Keiner Wohnung: Die Kosten stehen nur auf der Karte „Wallboxen“."}}
+    <div class="hilfe-zeile"><label for="f-wallbox_zuordnung">Zuordnung der Wallbox-Kosten</label>{{template "hilfe-knopf" $h}}</div>
     <select id="f-wallbox_zuordnung" name="wallbox_zuordnung" style="max-width:220px" required>
       {{range .Wallbox}}
       <option value="{{.Wert}}" {{if .Gewaehlt}}selected{{end}}>{{.Label}}</option>
       {{end}}
     </select>
-    <div class="muted">Alle zu Wohnung 1: Wohnung 1 zahlt beide Wallboxen, die Einzelzähler ändern daran nichts.<br>Je Wohnung eine: Wohnung 2 zahlt Wallbox 2, Wohnung 1 den Rest. Dafür ist der Zählerstand von Wallbox 2 nötig.<br>Keiner Wohnung: Die Kosten stehen nur auf der Karte „Wallboxen“.</div>
+    {{template "hilfe-text" $h}}
   </div>
   <fieldset>
-    <legend><strong>Wer bekommt den PV-Strom zuerst?</strong></legend>
-    <p class="muted">Wohnung 1 steht fest ganz oben: Sie hat keinen Zähler und bekommt immer den Rest des Netzbezugs. Danach gilt diese Reihenfolge, jeder Verbraucher genau einmal.</p>
+    {{$h := hilfe "Wer bekommt den PV-Strom zuerst?" "Wohnung 1 hat keinen Zähler: Sie bekommt immer den Rest des Netzbezugs." "Netzstrom bekommt zuerst der letzte Platz, höchstens so viel, wie er verbraucht hat, dann der zweite, dann der erste." "Je weiter vorn ein Verbraucher steht, desto eher deckt die PV seinen Verbrauch. Jeder Verbraucher kommt genau einmal vor."}}
+    <legend><strong>Wer bekommt den PV-Strom zuerst?</strong> {{template "hilfe-knopf" $h}}</legend>
+    {{template "hilfe-text" $h}}
+    <p class="muted">Wohnung 1 steht fest ganz oben.</p>
     <div class="grid grid-3">
       {{range .PVPlaetze}}
       <div class="field"><label for="f-{{.Name}}">{{.Label}}</label>
@@ -50,16 +53,19 @@
       {{end}}
     </div>
     <div class="field">
-      <label for="f-pv_wallbox_zuerst">Welche Wallbox zuerst?</label>
+      {{$h := hilfe "Welche Wallbox zuerst?" "Diese Wallbox bekommt den PV-Strom der Wallboxen zuerst. Die andere bekommt den Netzstrom zuerst, höchstens so viel, wie sie verbraucht hat." "Bei „Je Wohnung eine“ verschiebt das Kosten zwischen den Wohnungen."}}
+      <div class="hilfe-zeile"><label for="f-pv_wallbox_zuerst">Welche Wallbox zuerst?</label>{{template "hilfe-knopf" $h}}</div>
       <select id="f-pv_wallbox_zuerst" name="pv_wallbox_zuerst" style="max-width:220px" required>
         {{range .PVWallboxen}}
         <option value="{{.Wert}}" {{if .Gewaehlt}}selected{{end}}>{{.Label}}</option>
         {{end}}
       </select>
+      {{template "hilfe-text" $h}}
     </div>
   </fieldset>
   {{range .Haekchen}}
-  <div class="field"><label><input type="checkbox" name="{{.Name}}" value="1" {{if .An}}checked{{end}}> {{.Label}}</label><div class="muted">{{.Hinweis}}</div></div>
+  {{$h := hilfe .Label .Hilfe}}
+  <div class="field"><div class="hilfe-zeile"><label><input type="checkbox" name="{{.Name}}" value="1" {{if .An}}checked{{end}}> {{.Label}}</label>{{if .Hilfe}}{{template "hilfe-knopf" $h}}{{end}}</div>{{if .Hilfe}}{{template "hilfe-text" $h}}{{end}}</div>
   {{end}}
   <div class="abschlag-divider"></div>
 
@@ -87,7 +93,14 @@
   <div class="abschlag-divider"></div>
 
   <h3>Fixkosten</h3>
-  <p class="muted">Bei Typ "Jährlich" ist der Wert ein Jahresgesamtbetrag (wird für die Berechnung durch 12 geteilt), bei "Monatlich" ein direkter Monatsbetrag. Alle Felder sind vorbelegt (letzte erfasste Eingabe bzw. Standardwerte bei der allerersten), aber jeden Monat frei überschreibbar.</p>
+  {{/* Typ and Berechnungslogik once here, not in every position */}}
+  {{$typ := hilfe "Typ (jährlich/monatlich)" "Jährlich: Der Wert gilt für ein ganzes Jahr, jeder Monat zählt ein Zwölftel davon." "Monatlich: Der Wert ist direkt der Betrag dieses Monats."}}
+  <div class="hilfe-zeile"><span>Typ (jährlich/monatlich)</span>{{template "hilfe-knopf" $typ}}</div>
+  {{template "hilfe-text" $typ}}
+  {{$logik := hilfe "Berechnungslogik" "Legt fest, wie eine Position auf die beiden Wohnungen aufgeteilt wird." "Je Wohneinheit: je zur Hälfte." "Je anteiliges Flurstück und Je anteilige Wohnungsgröße: nach den Flächen aus den Stammdaten." "Je Anzahl Personen: nach den Personen dieser Eingabe." "Wohnung 1 oder Wohnung 2: Diese Wohnung trägt alles."}}
+  <div class="hilfe-zeile"><span>Berechnungslogik</span>{{template "hilfe-knopf" $logik}}</div>
+  {{template "hilfe-text" $logik}}
+  <p class="muted">Alle Kostenpositionen sind vorbelegt (letzte erfasste Eingabe bzw. Standardwerte bei der allerersten), aber jeden Monat frei überschreibbar.</p>
   {{/* One row per position (#604): closed fields are submitted all the same */}}
   {{range .Positionen}}
   {{$posLogik := .Logik}}

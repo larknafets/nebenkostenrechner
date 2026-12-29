@@ -2,6 +2,7 @@ package web
 
 import (
 	"fmt"
+	"math"
 	"net/http"
 	"strconv"
 
@@ -190,8 +191,11 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			Wasser             *calc.WasserErgebnis
 			Heizung            *calc.HeizungErgebnis
 			Einspeisung        *calc.EinspeisungErgebnis
-			KostenNote         string
-			MonatLabel         string
+			// WaermeProzent/FlaecheProzent are the Heizungs-Gewichtung of the
+			// Stammdaten, as the Heizung block names it.
+			WaermeProzent, FlaecheProzent int
+			KostenNote                    string
+			MonatLabel                    string
 			// FixkostenBanner is set right after saving an Ablesung whose
 			// Abrechnungsmonat lacks its Fixkosten (#366).
 			FixkostenBanner *fixkostenHinweis
@@ -232,6 +236,8 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			Fix:                    fix,
 			FixkostenHinweis:       hinweis,
 		}
+		data.WaermeProzent = int(math.Round(ds.Haus.HeizungWaermeGewichtung * 100))
+		data.FlaecheProzent = 100 - data.WaermeProzent
 		if a.Wallbox2Fehlt {
 			data.WallboxWarnung = wallboxWarnung(data.MonatLabel)
 		}
