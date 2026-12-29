@@ -261,6 +261,7 @@ _Avoid_: Steuerbescheinigung, Anlage V (die Übersicht füllt sie nicht aus)
 Ein Ja/Nein-Flag je Kostenposition in der Tabelle "Kostenpositionen" der Stammdaten, Spalte "In der Abrechnung": Nur umlagefähige Positionen erscheinen in der Jahresabrechnung.
 Ein einzelner aktueller Wert ohne Jahresbezug, wirkt rückwirkend auf alle Jahre.
 Dashboard, Monatsverlauf und Jahreskarten ignorieren das Flag und zeigen weiterhin alle Positionen.
+Fixkosteneingabe, Fixkosten-Ansicht und Stammdaten zeigen die Positionen ohne das Häkchen in einem eigenen Block "Nicht im Mietvertrag vereinbart" unter den übrigen, die Reihenfolge wird je Block geändert.
 Es ersetzt nicht die Berechnungslogik: Eine teilweise umlagefähige Position teilen die Vermieter:innen über die Logik der Fixkosteneingabe auf.
 Keine Abweichung von ADR 0001, der nur einen jahresweisen Stammdaten-Block für Logik/Typ/Wert verworfen hat.
 _Avoid_: umlegbar, abrechenbar (das ist die Vollständigkeit eines Abrechnungsjahres)
