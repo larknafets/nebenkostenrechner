@@ -76,7 +76,10 @@ Die Formeln stehen in der App auf der Seite "Wie wird gerechnet?".
 - **Wasser:** Frisch- und Abwasser nach Zählern, das Warmwasser nach Personenzahl.
 - **PV:** Die Einspeisevergütung kann Wohnung 1 gutgeschrieben werden.
 - **Fixkosten:** Verteilung je Position nach Wohneinheit, Flurstück, Wohnungsgröße, Personenzahl oder fest auf eine Wohnung.
-- **Saldo:** Abschläge minus Fixkosten und Verbrauch, fortlaufend seit Erfassungsbeginn.
+- **Sonderkosten:** Eine umlegbare Rechnung fällt voll in ihren Abrechnungsmonat, bei "Ganzes Haus" verteilt nach der Berechnungslogik des Eintrags.
+  Ein Eintrag mit "Schon in den Fixkosten enthalten" ist nur ein Beleg, etwa die Rechnung einer Wartung, die als Kostenposition auf die Monate verteilt ist.
+  Er zählt in den Summen der Seite Sonderkosten, aber nicht in Abrechnung, Monatsübersicht, Jahreskarte und Steuerübersicht.
+- **Saldo:** Abschläge minus Fixkosten, Verbrauch und umlegbare Sonderkosten, fortlaufend seit Erfassungsbeginn.
 
 Preise und Personenzahl werden je Monat bei den Fixkosten erfasst.
 Die Zählerverschachtelung, die PV-Verrechnung und die Aufteilung der Wallboxen zeigt [docs/pv-verrechnung.md](docs/pv-verrechnung.md).
