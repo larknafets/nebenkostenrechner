@@ -296,13 +296,12 @@
         </tbody>
       </table>
 
-      <h3>Hinweise</h3>
       {{if not .Eigennutzung}}
+      <h3>Hinweise</h3>
       <p class="klein">Belege können auf Verlangen eingesehen werden (§ 556 Abs. 4 BGB). Einwendungen gegen diese Abrechnung sind spätestens zwölf Monate nach Zugang zu erheben (§ 556 Abs. 3 BGB).</p>
-      {{end}}
-      <p class="klein">Rundungsdifferenzen von wenigen Cent sind möglich.</p>
-      {{if and (not .Eigennutzung) $ab.Saldo .Haus.IBAN $ab.Saldo.Nachzahlung}}
+      {{if and $ab.Saldo .Haus.IBAN $ab.Saldo.Nachzahlung}}
       <p class="klein">Bankverbindung: {{if .Haus.Kontoinhaber}}{{.Haus.Kontoinhaber}}{{else}}{{.Haus.VermieterName}}{{end}}, IBAN {{.Haus.IBAN}}</p>
+      {{end}}
       {{end}}
       <h3>Anlagen</h3>
       <ol class="klein anlagen-liste">

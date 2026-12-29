@@ -52,6 +52,7 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Verbesserungen
 
+- Abrechnung: Der Satz „Rundungsdifferenzen von wenigen Cent sind möglich.“ steht nicht mehr darauf. Bei Eigennutzung entfällt damit der Abschnitt „Hinweise“.
 - Ablesung: „Stromkosten“ und „Einspeisevergütung (PV)“ haben jetzt auch ein Fragezeichen.
 - Die Fragezeichen sind ein Drittel kleiner gezeichnet, die Fläche zum Antippen bleibt gleich.
 - Fixkosten und Stammdaten: Kostenpositionen ohne das Häkchen „In der Abrechnung“ stehen jetzt in einem eigenen Block „Nicht im Mietvertrag vereinbart“ unter den übrigen, in der Fixkosteneingabe, in der Fixkosten-Ansicht und in den Stammdaten. Sortiert wird je Block. Berechnet wird nichts anders (#641).

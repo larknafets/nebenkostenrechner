@@ -192,9 +192,9 @@ func TestAbrechnungSeite_FixkostenUnvollstaendig(t *testing.T) {
 func TestAbrechnungSeite_Eigennutzung(t *testing.T) {
 	mux := demoMux(t)
 	_, body := getAbrechnung(t, mux, "?jahr=2024&wohnung=1", nil)
-	mustContain(t, body, "Interne Übersicht, keine Nebenkostenabrechnung", "(Eigennutzung)", "Rundungsdifferenzen")
+	mustContain(t, body, "Interne Übersicht, keine Nebenkostenabrechnung", "(Eigennutzung)")
 	// No tenant block, no legal notes, no screen notes for the own use.
-	mustNotContain(t, body, "<strong>Mieter:innen</strong>", "Belege können auf Verlangen", "Einwendungen", "Hinweise zur Abrechnung", "Bankverbindung")
+	mustNotContain(t, body, "<strong>Mieter:innen</strong>", "Belege können auf Verlangen", "Einwendungen", "Hinweise zur Abrechnung", "<h3>Hinweise</h3>", "Bankverbindung", "Rundungsdifferenzen")
 }
 
 func TestAbrechnungSeite_Hinweise(t *testing.T) {
@@ -282,7 +282,8 @@ func TestAbrechnungSeite_Layout(t *testing.T) {
 			"<h3>Fixkosten</h3>", "<h3>Verbrauchsabhängig</h3>", "<h3>Saldoberechnung</h3>",
 			`<div class="anhang">`, "<h3>Anlage 7: Verbrauchsübersicht</h3>", "<h3>Anlage 3: Bezugsgrößen der Verteilerschlüssel</h3>", "<h3>Anlage 4: Personenzahl je Monat</h3>")
 		// The sidebar carries the calculation and the notes, the notes name the legal basis.
-		mustContain(t, body, "Belege können auf Verlangen eingesehen werden", "Rundungsdifferenzen")
+		mustContain(t, body, "<h3>Hinweise</h3>", "Belege können auf Verlangen eingesehen werden")
+		mustNotContain(t, body, "Rundungsdifferenzen")
 		// The month table of the heating has no weighting and no Personen column.
 		mustNotContain(t, body, "Gewichtung</th>")
 	})
