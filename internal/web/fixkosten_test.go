@@ -485,9 +485,9 @@ func TestStammdaten_KostenpositionVerschieben(t *testing.T) {
 		if !ok {
 			t.Fatalf("%s: Marker %q nicht gefunden", name, ab)
 		}
-		pv, wp := strings.Index(body, "Wartungskosten PV-Anlage"), strings.Index(body, "Wartungskosten Wärmepumpe")
-		if pv < 0 || wp < 0 || pv > wp {
-			t.Errorf("%s: PV-Anlage bei %d, Wärmepumpe bei %d, want PV-Anlage zuerst", name, pv, wp)
+		pv, internet := strings.Index(body, "Wartungskosten PV-Anlage"), strings.Index(body, "Grundgebühr Internet")
+		if pv < 0 || internet < 0 || pv > internet {
+			t.Errorf("%s: PV-Anlage bei %d, Internet bei %d, want PV-Anlage zuerst", name, pv, internet)
 		}
 	}
 
@@ -512,7 +512,8 @@ func TestStammdaten_KostenpositionVerschieben(t *testing.T) {
 
 // TestStammdaten_ReihenfolgeDarstellung verifies the order list (Issue #255):
 // every position is numbered, the buttons carry an accessible name, and only
-// the first "nach oben" and the last "nach unten" button are disabled.
+// the first "nach oben" and the last "nach unten" button of each block (#641)
+// are disabled.
 func TestStammdaten_ReihenfolgeDarstellung(t *testing.T) {
 	db := openTestDB(t)
 	a := newZugang("", nil)
@@ -534,10 +535,10 @@ func TestStammdaten_ReihenfolgeDarstellung(t *testing.T) {
 			t.Errorf("Block enthält %s nicht", want)
 		}
 	}
-	if got := len(regexp.MustCompile(`value="hoch"[^>]*disabled`).FindAllString(panel, -1)); got != 1 {
-		t.Errorf("gesperrte Hoch-Buttons = %d, want 1 (nur die erste Position)", got)
+	if got := len(regexp.MustCompile(`value="hoch"[^>]*disabled`).FindAllString(panel, -1)); got != 2 {
+		t.Errorf("gesperrte Hoch-Buttons = %d, want 2 (die erste je Block)", got)
 	}
-	if got := len(regexp.MustCompile(`value="runter"[^>]*disabled`).FindAllString(panel, -1)); got != 1 {
-		t.Errorf("gesperrte Runter-Buttons = %d, want 1 (nur die letzte Position)", got)
+	if got := len(regexp.MustCompile(`value="runter"[^>]*disabled`).FindAllString(panel, -1)); got != 2 {
+		t.Errorf("gesperrte Runter-Buttons = %d, want 2 (die letzte je Block)", got)
 	}
 }

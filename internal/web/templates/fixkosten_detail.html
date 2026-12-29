@@ -46,7 +46,8 @@
   <table class="letzte" style="margin-top:1.25rem">
     <thead><tr><th style="width:40%">Position</th>{{range .Spalten}}<th>{{.}}</th>{{end}}</tr></thead>
     <tbody>
-      {{range .Positionen}}
+      {{range $i, $p := .Positionen}}
+      {{if eq $i $.TrennerAb}}<tr><th colspan="{{inc (len $.Spalten)}}" scope="colgroup">{{template "nichtVereinbart"}}</th></tr>{{end}}
       <tr><td>{{.Label}}<small class="muted unterzeile">{{.LogikLabel}}</small></td>{{range .Kosten}}<td>{{deEUR .}}&nbsp;€</td>{{end}}</tr>
       {{end}}
       <tr><td><strong>Summe</strong></td>{{range .Summen}}<td><strong>{{deEUR .}}&nbsp;€</strong></td>{{end}}</tr>

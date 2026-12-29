@@ -52,6 +52,8 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Verbesserungen
 
+- Fixkosten und Stammdaten: Kostenpositionen ohne das Häkchen „In der Abrechnung“ stehen jetzt in einem eigenen Block „Nicht im Mietvertrag vereinbart“ unter den übrigen, in der Fixkosteneingabe, in der Fixkosten-Ansicht und in den Stammdaten. Sortiert wird je Block. Berechnet wird nichts anders (#641).
+
 ## Fehlerkorrekturen
 
 - Stammdaten: Die Erklärung zu den Berechtigungen stimmt jetzt. Sie sagt, dass die Seite Sonderkosten Mieter:innen mit dem Recht für die andere Wohnung auch deren Einträge zeigt, dass einen Teilstand vervollständigt, wer Ablesungen erfassen darf, und dass nur Vermieter:innen Sonderkosten korrigieren und löschen. Bisher waren die ersten beiden Punkte falsch beschrieben und der dritte fehlte (#639).

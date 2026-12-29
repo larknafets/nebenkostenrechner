@@ -179,6 +179,7 @@ func TestFixkostenForm_PositionenZugeklappt(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	kps, _ = vereinbartZuerst(kps, inAbrechnung) // the order of the form (#641)
 	for _, pfad := range []string{"/fixkosten/neu", "/fixkosten/" + neuesteFixkostenID(t, db) + "/bearbeiten"} {
 		body := seite(t, mux, cookies, pfad)
 		zeilen := koepfe(body, "klapp block position")

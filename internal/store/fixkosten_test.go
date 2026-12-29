@@ -542,14 +542,14 @@ func TestMoveKostenposition(t *testing.T) {
 	}
 	t.Cleanup(func() { db.Close() })
 
-	// pv_wartung (id 17) sits right below wp_wartung (id 14) and moves up
-	// past it.
+	// pv_wartung (id 17) sits below wp_wartung (id 14), which is in the other
+	// block: it moves up past internet (id 13), its neighbor in the block.
 	if err := MoveKostenposition(db, 17, true); err != nil {
 		t.Fatalf("MoveKostenposition hoch: %v", err)
 	}
 	keys := kostenpositionKeys(t, db)
-	if keys[12] != "internet" || keys[13] != "pv_wartung" || keys[14] != "wp_wartung" {
-		t.Errorf("nach hoch = %v, want internet, pv_wartung, wp_wartung an Stelle 13 bis 15", keys[12:15])
+	if keys[12] != "pv_wartung" || keys[13] != "wp_wartung" || keys[14] != "internet" {
+		t.Errorf("nach hoch = %v, want pv_wartung, wp_wartung, internet an Stelle 13 bis 15", keys[12:15])
 	}
 
 	// ...and back down again.
@@ -616,5 +616,42 @@ func TestUpdateFixkostenEingabe_LaesstAbschlagAusserhalbDesInputsStehen(t *testi
 	}
 	if d.Abschlag[1] != 90 || d.Abschlag[2] != 120 {
 		t.Errorf("Abschlag = %v, want 1:90 (untouched) 2:120", d.Abschlag)
+	}
+}
+
+// An arrow never moves a position over the divider of "In der Abrechnung" (#641):
+// it swaps with the next one of the same block.
+func TestMoveKostenposition_JeBlock(t *testing.T) {
+	db := openTestDB(t)
+	vorher, err := Kostenpositionen(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reihe := func() (ids []int64) {
+		kps, err := Kostenpositionen(db)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, kp := range kps {
+			ids = append(ids, kp.ID)
+		}
+		return ids
+	}
+	// Internet (13, without the flag) stands between 12 and 14.
+	i := slices.IndexFunc(vorher, func(kp Kostenposition) bool { return kp.ID == 14 })
+	want := reihe()
+	want[i], want[i-2] = want[i-2], want[i]
+	if err := MoveKostenposition(db, 14, true); err != nil {
+		t.Fatal(err)
+	}
+	if got := reihe(); !slices.Equal(got, want) {
+		t.Errorf("14 hoch: %v, want %v", got, want)
+	}
+	// First of its block: nothing happens.
+	if err := MoveKostenposition(db, 13, true); err != nil {
+		t.Fatal(err)
+	}
+	if got := reihe(); !slices.Equal(got, want) {
+		t.Errorf("13 hoch: %v, want %v", got, want)
 	}
 }

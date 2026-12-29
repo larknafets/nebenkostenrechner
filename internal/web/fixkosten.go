@@ -78,11 +78,13 @@ type fixkostenFormData struct {
 	Pflichtfelder []fixkostenPflichtfeld // the required Wohnungsfelder (Personen), one input per apartment
 	Vermietet     []fixkostenMieteRow    // Abschlag and Miete fields, one per apartment with Status Vermietung only
 	Positionen    []fixkostenPositionRow
-	Preise        []fixkostenPreisFeld // the four prices of the month
-	Wallbox       []wallboxZuordnungOption
-	PVPlaetze     []pvPlatz               // the PV order of the month (#619)
-	PVWallboxen   []pvOption              // the box that gets the PV first (#620)
-	Haekchen      []fixkostenHaekchenFeld // the switches of the month
+	// TrennerAb is the index of the first Position below the divider (#641).
+	TrennerAb   int
+	Preise      []fixkostenPreisFeld // the four prices of the month
+	Wallbox     []wallboxZuordnungOption
+	PVPlaetze   []pvPlatz               // the PV order of the month (#619)
+	PVWallboxen []pvOption              // the box that gets the PV first (#620)
+	Haekchen    []fixkostenHaekchenFeld // the switches of the month
 }
 
 // fixkostenMieteRow is the Abschlag, Miete and Einmalzahlung input of one
@@ -199,7 +201,8 @@ func buildFixkostenPositionRows(kostenpositionen []store.Kostenposition, values 
 	}
 
 	rows := make([]fixkostenPositionRow, 0, len(kostenpositionen))
-	for _, kp := range kostenpositionen {
+	sortiert, _ := vereinbartZuerst(kostenpositionen, inAbrechnung)
+	for _, kp := range sortiert {
 		row := fixkostenPositionRow{ID: kp.ID, Label: kp.Label}
 		if w, ok := values[kp.ID]; ok {
 			row.Logik, row.Typ, row.Wert = w.Logik, w.Typ, w.Wert
@@ -256,6 +259,7 @@ func handleFixkostenForm(z *Zugang) http.HandlerFunc {
 			data.Vermietet = buildFixkostenMieteRows(apartments, nil, false)
 		}
 		data.Positionen = buildFixkostenPositionRows(kostenpositionen, werte)
+		_, data.TrennerAb = vereinbartZuerst(kostenpositionen, inAbrechnung)
 		data.Preise, data.Haekchen = buildFixkostenPreisFelder(latest)
 		data.Wallbox = buildWallboxZuordnungOptionen(latest)
 		data.PVPlaetze = buildPVPlaetze(latest)
@@ -320,6 +324,7 @@ func handleFixkostenEditForm(z *Zugang) http.HandlerFunc {
 			Vermietet:     buildFixkostenMieteRows(apartments, vorlage, true),
 			Positionen:    positionen,
 		}
+		_, data.TrennerAb = vereinbartZuerst(kostenpositionen, inAbrechnung)
 		data.Preise, data.Haekchen = buildFixkostenPreisFelder(target)
 		data.Wallbox = buildWallboxZuordnungOptionen(target)
 		data.PVPlaetze = buildPVPlaetze(target)
@@ -754,6 +759,15 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 			allItems[i] = fixkostenListItem{ID: m.Eingabe.ID, Label: store.MonatLabel(m.Eingabe.Monat)}
 		}
 
+		// The two blocks of the divider (#641), on a copy of the result.
+		vereinbart := map[string]bool{}
+		for _, kp := range ds.Kostenpositionen {
+			vereinbart[kp.Key] = kp.Umlagefaehig
+		}
+		erg := *fixkosten.Ergebnis
+		var trennerAb int
+		erg.Positionen, trennerAb = vereinbartZuerst(erg.Positionen, func(p calc.FixkostenPosition) bool { return vereinbart[p.Key] })
+		fixkosten.Ergebnis = &erg
 		detail := sichtFuer(z.Zugriff(r), apartments).FixkostenDetail(fixkosten)
 
 		v := calc.KostenAus(ds)
@@ -774,6 +788,8 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 			AllEingaben   []fixkostenListItem
 			// The visible part of the Eingabe, already trimmed (sicht).
 			fixkostenDetailSicht
+			// TrennerAb is the index of the first Position below the divider (#641).
+			TrennerAb int
 		}{
 			navData:       z.NavData(r),
 			Aktuell:       "fixkosten-detail",
@@ -784,6 +800,7 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 			AllEingaben:   allItems,
 
 			fixkostenDetailSicht: detail,
+			TrennerAb:            trennerAb,
 		}
 
 		if err := fixkostenDetailTemplate.ExecuteTemplate(w, "layout", data); err != nil {

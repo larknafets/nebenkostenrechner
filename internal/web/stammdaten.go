@@ -319,24 +319,29 @@ func handleStammdatenForm(z *Zugang) http.HandlerFunc {
 			return
 		}
 
+		sortiert, trennerAb := vereinbartZuerst(kostenpositionen, inAbrechnung)
+
 		data := struct {
 			navData
 			Aktuell          string
 			Berechtigungen   []berechtigungZeile
 			Apartments       []store.Apartment
 			Kostenpositionen []store.Kostenposition
-			LetzterIndex     int // Index der letzten Kostenposition, sperrt "nach unten"
-			Haus             store.Haus
-			GewichtungOpts   []heizungGewichtungOption
-			SteuerOptionen   []store.Auswahl
-			Stand            string // marker of the shown Stammdaten (#625)
+			// TrennerAb is the index of the first one below the divider (#641).
+			TrennerAb      int
+			LetzterIndex   int // Index der letzten Kostenposition, sperrt "nach unten"
+			Haus           store.Haus
+			GewichtungOpts []heizungGewichtungOption
+			SteuerOptionen []store.Auswahl
+			Stand          string // marker of the shown Stammdaten (#625)
 		}{
 			navData:          nav,
 			Stand:            marke,
 			Aktuell:          "stammdaten",
 			Berechtigungen:   berechtigungZeilen(berechtigungen),
 			Apartments:       apartments,
-			Kostenpositionen: kostenpositionen,
+			Kostenpositionen: sortiert,
+			TrennerAb:        trennerAb,
 			LetzterIndex:     len(kostenpositionen) - 1,
 			Haus:             haus,
 			GewichtungOpts:   heizungGewichtungOptionsFor(haus.HeizungWaermeGewichtung),
