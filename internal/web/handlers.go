@@ -90,6 +90,7 @@ var templateFuncs = template.FuncMap{
 	"deDatumZeit":         formatDatumZeitDE,
 	"kategorieIcon":       kategorieIcon,
 	"hilfe":               neueHilfe,
+	"saldoHilfe":          saldoHilfe,
 	// hasReading (Ticket #131): whether the wizard may prefill a meter value
 	// from the completing EditReadings - "index" alone silently returns the
 	// zero value for a missing key, which couldn't distinguish "not

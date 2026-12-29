@@ -32,26 +32,6 @@
   </div>
 </nav>
 {{end}}
-{{/* Help once per term at the heading, not on every card (#637): only for a
-     number the viewer sees. */}}
-{{$saldo := false}}{{$gutschrift := false}}{{$wallbox := false}}{{$pv := false}}
-{{range .Cards}}{{if .Saldo}}{{$saldo = true}}{{end}}{{if .HatPVGutschrift}}{{$gutschrift = true}}{{end}}{{if .Wallboxen}}{{$wallbox = true}}{{$pv = true}}{{end}}{{if .HatPVAnteil}}{{$pv = true}}{{end}}{{end}}
-{{range .VerlaufSpalten}}{{if .LatestSaldo}}{{$saldo = true}}{{end}}{{end}}
-{{range .Haus}}{{if not .Card.Leer}}{{range .Card.Segmente}}{{if eq .Label "PV-Anteil"}}{{$pv = true}}{{end}}{{end}}{{end}}{{end}}
-{{if or .Cards $pv}}
-<div class="hilfe-reihe no-print">
-  {{if $saldo}}{{$hSaldo := hilfe "Saldo" "Guthaben oder Nachzahlung: die Nebenkostenabschläge und Einmalzahlungen seit Beginn der Erfassung minus Fixkosten und verbrauchsabhängige Kosten, bis zum neuesten oder gewählten Monat." (or (and $gutschrift "Die PV-Gutschrift von Wohnung 1 zählt dazu, in den Monaten mit dem Häkchen in der Fixkosteneingabe.") "") "Monate ohne Fixkosteneingabe zählen noch nicht, nur umgelegte Sonderkosten daraus." "Die Jahresabrechnung zählt nur, was in ihr steht, und kann deshalb abweichen."}}
-  <div class="hilfe-zeile"><span>Saldo</span>{{template "hilfe-knopf" $hSaldo}}</div>{{template "hilfe-text" $hSaldo}}{{end}}
-  {{if .Cards}}
-  {{$hFix := hilfe "Fixkosten" "Die Kostenpositionen aus den Fixkosteneingaben des Jahres bis zum gewählten Monat, samt umgelegter Sonderkosten." "Jede Position wird nach ihrer Berechnungslogik auf die beiden Wohnungen aufgeteilt, bei „Jährlich“ zählt je Monat ein Zwölftel."}}
-  <div class="hilfe-zeile"><span>Fixkosten</span>{{template "hilfe-knopf" $hFix}}</div>{{template "hilfe-text" $hFix}}
-  {{$hVerbrauch := hilfe "Verbrauchsabhängige Kosten" "Strom, Heizung/Warmwasser und Wasser mit Abwasser: aus den Zählerständen und den Preisen des jeweiligen Monats, bis zum gewählten Monat." (or (and $wallbox "Zugeordnete Wallbox-Kosten gehören dazu.") "") "Die große Zahl der Karte ist diese Summe plus Fixkosten." (or (and $gutschrift "Die PV-Gutschrift geht davon ab.") "")}}
-  <div class="hilfe-zeile"><span>Verbrauchsabhängige Kosten</span>{{template "hilfe-knopf" $hVerbrauch}}</div>{{template "hilfe-text" $hVerbrauch}}
-  {{end}}
-  {{if $pv}}{{$hPV := hilfe "PV-Anteil" "Verbrauch, den ein Zähler gemessen hat, der aber nicht dem Netzbezug zugeordnet wurde: Diesen Teil deckte die PV." "Er kostet nichts und zählt in keine Summe."}}
-  <div class="hilfe-zeile"><span>PV-Anteil</span>{{template "hilfe-knopf" $hPV}}</div>{{template "hilfe-text" $hPV}}{{end}}
-</div>
-{{end}}
 <div class="grid dash-wohnungen">
   {{range .Cards}}
   <div class="panel stat-card">
@@ -61,7 +41,9 @@
       <span class="badge badge-icon" title="Personen-Schnitt"><svg viewBox="0 0 24 24"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z" /></svg>{{de .PersonenSchnitt}}</span>
       <span class="badge badge-icon" title="Wohnungsstatus"><svg viewBox="0 0 24 24">{{if .Vermietet}}<path d="M22,18V22H18V19H15V16H12L9.74,13.74C9.19,13.91 8.61,14 8,14A6,6 0 0,1 2,8A6,6 0 0,1 8,2A6,6 0 0,1 14,8C14,8.61 13.91,9.19 13.74,9.74L22,18M7,5A2,2 0 0,0 5,7A2,2 0 0,0 7,9A2,2 0 0,0 9,7A2,2 0 0,0 7,5Z" /></svg>Vermietet{{else}}<path d="M12.5 7C12.5 5.89 13.39 5 14.5 5H18C19.1 5 20 5.9 20 7V9.16C18.84 9.57 18 10.67 18 11.97V14H12.5V7M6 11.96V14H11.5V7C11.5 5.89 10.61 5 9.5 5H6C4.9 5 4 5.9 4 7V9.15C5.16 9.56 6 10.67 6 11.96M20.66 10.03C19.68 10.19 19 11.12 19 12.12V15H5V12C5 10.9 4.11 10 3 10S1 10.9 1 12V17C1 18.1 1.9 19 3 19V21H5V19H19V21H21V19C22.1 19 23 18.1 23 17V12C23 10.79 21.91 9.82 20.66 10.03Z" /></svg>Eigennutzung{{end}}</span>
     </div>
-    <div class="stat-value">{{deEUR .GesamtEUR}}&nbsp;€</div>
+    {{/* The help stands at its number (#637). */}}
+    {{$summe := hilfe (printf "Summe %s" .ApartmentName) "Fixkosten (lila): die Kostenpositionen aus den Fixkosteneingaben des Jahres bis zum gewählten Monat, samt umgelegter Sonderkosten." "Jede Position wird nach ihrer Berechnungslogik auf die beiden Wohnungen aufgeteilt, bei „Jährlich“ zählt je Monat ein Zwölftel." "Dazu Strom (orange), Heizung und Warmwasser (rot) und Wasser mit Abwasser (blau): aus den Zählerständen und den Preisen des jeweiligen Monats." (or (and .Wallboxen "Zugeordnete Wallbox-Kosten gehören dazu.") "") (or (and .HatPVGutschrift "Die PV-Gutschrift (grün) geht davon ab.") "") (or (and (or .HatPVAnteil .Wallboxen) "PV-Anteil (grüne kWh): gemessener Verbrauch, der nicht dem Netzbezug zugeordnet wurde. Diesen Teil deckte die PV, er kostet nichts.") "")}}
+    <div class="hilfe-zeile"><div class="stat-value">{{deEUR .GesamtEUR}}&nbsp;€</div>{{template "hilfe-knopf" $summe}}</div>{{template "hilfe-text" $summe}}
     {{if .Vorlaeufig}}<div class="muted vorlaeufig">{{.Vorlaeufig}}</div>{{end}}
     <div class="stat-bar-track">
       {{range .Segmente}}{{if ne .Farbe "fix"}}
@@ -78,7 +60,10 @@
     </div>
     {{range .Wallboxen}}{{template "wallbox-block" .}}{{end}}
     {{with .WallboxHinweis}}<div class="muted vorlaeufig">ⓘ {{.}}</div>{{end}}
-    {{with .Saldo}}{{template "abschlag-value" .}}{{end}}
+    {{if .Saldo}}{{$saldo := saldoHilfe .ApartmentName .HatPVGutschrift}}<div class="abschlag-value {{.Saldo.CSSClass}}">
+      <div class="hilfe-zeile"><span class="label">{{.Saldo.Label}}</span>{{template "hilfe-knopf" $saldo}}</div>{{template "hilfe-text" $saldo}}
+      <div class="amount">{{deEUR .Saldo.Betrag}}&nbsp;€</div>
+    </div>{{end}}
     {{if and .Saldo .Vorlaeufig}}<div class="muted vorlaeufig">{{.Vorlaeufig}}</div>{{end}}
     {{with .Mieteinnahmen}}<div class="abschlag-value">
       <div class="label">Miete</div>
@@ -92,7 +77,10 @@
   {{range .Haus}}{{if not .Card.Leer}}
   <div class="panel stat-card dash-kompakt">
     <div class="muted"><strong>{{.Card.Name}}</strong></div>
-    <div class="stat-value"{{if .Card.IstErtrag}} style="color:var(--success)"{{end}}>{{if .Card.IstErtrag}}+{{end}}{{deEUR .Card.GesamtEUR}}&nbsp;€</div>
+    {{/* Without apartment cards nothing else explains the PV-Anteil. */}}
+    {{$pv := false}}{{if not $.Cards}}{{range .Card.Segmente}}{{if eq .Label "PV-Anteil"}}{{$pv = true}}{{end}}{{end}}{{end}}
+    {{$anteil := hilfe "PV-Anteil" "Grün: gemessener Verbrauch, der nicht dem Netzbezug zugeordnet wurde. Diesen Teil deckte die PV, er kostet nichts."}}
+    <div class="hilfe-zeile"><div class="stat-value"{{if .Card.IstErtrag}} style="color:var(--success)"{{end}}>{{if .Card.IstErtrag}}+{{end}}{{deEUR .Card.GesamtEUR}}&nbsp;€</div>{{if $pv}}{{template "hilfe-knopf" $anteil}}{{end}}</div>{{if $pv}}{{template "hilfe-text" $anteil}}{{end}}
     <div class="stat-bar-track">
       {{range .Card.Segmente}}
       <div class="stat-bar-seg cat-{{.Farbe}}" style="width:{{.ProzentNeuestesGesamt}}%"></div>
@@ -125,6 +113,9 @@
 {{range $i, $card := .Cards}}
 {{$spalte := index $.VerlaufSpalten $i}}
 <div class="wohnung-panel" data-wohnung="{{$card.ApartmentID}}">
+  {{/* Without a Saldo on the card the view "Abschlag" still shows one. */}}
+  {{if and (not $card.Saldo) $spalte.LatestSaldo}}{{$saldo := saldoHilfe $card.ApartmentName $card.HatPVGutschrift}}
+  <div class="no-print" data-modus="abschlag"><div class="hilfe-zeile"><span>Saldo</span>{{template "hilfe-knopf" $saldo}}</div>{{template "hilfe-text" $saldo}}</div>{{end}}
   {{template "monatsverlauf-wohnung-body" $spalte}}
 </div>
 {{end}}
