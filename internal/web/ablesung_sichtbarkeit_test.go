@@ -190,7 +190,7 @@ func TestAblesungDetail_OhneWallboxenKeineAngabeZuWohnung1(t *testing.T) {
 	id := sichtbarkeitAblesungen(t, db)
 	body := ablesungGet(t, z, db, "/ablesungen/"+strconv.FormatInt(id, 10), strconv.FormatInt(id, 10), handleAblesungDetail)
 	for _, m := range []string{
-		"Wallboxen", "Zwischenzähler", "keiner Wohnung zugeordnet", "Plausibilität", "Einzelzähler",
+		"Wallboxen", "Zwischenzähler", "keiner Wohnung zugeordnet", "PV-Zuteilung", "Plausibilität", "Einzelzähler",
 		"Wallbox Wohnung 1", "davon Wohnung 1", "Zuordnung der Wallbox-Kosten", "Haushalt Wohnung 1", "Wohnung 1 (Rest)", "<td>Wohnung 1</td>",
 	} {
 		if strings.Contains(body, m) {
