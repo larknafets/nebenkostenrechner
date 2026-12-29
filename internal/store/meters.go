@@ -21,7 +21,7 @@ type Meter struct {
 	// Label is the full name, also the label stored in the meters table.
 	Label string
 	// Kurzname is the short column heading of the Zählerstände table
-	// (Anlage 8), 10 columns plus the dates have to fit on a landscape page.
+	// (Zählerstände), 10 columns plus the dates have to fit on a landscape page.
 	Kurzname string
 	// AblesungLabel is the label on the Ablesung detail view.
 	AblesungLabel string

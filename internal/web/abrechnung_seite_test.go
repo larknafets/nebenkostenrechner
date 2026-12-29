@@ -512,7 +512,7 @@ func TestAbrechnungSeite_Monatsverlauf(t *testing.T) {
 	}
 }
 
-// TestAbrechnungSeite_Zaehlerstaende checks Anlage 8: all meters as columns,
+// TestAbrechnungSeite_Zaehlerstaende checks the Zählerstände: all meters as columns,
 // the Ausgangsstand, the landscape page rule in the right order and the
 // Anlage as the last block of the Anhang.
 func TestAbrechnungSeite_Zaehlerstaende(t *testing.T) {
@@ -532,12 +532,12 @@ func TestAbrechnungSeite_Zaehlerstaende(t *testing.T) {
 	}
 	mustContain(t, body, ".anlage-quer { page: quer; break-before: page; }")
 
-	// Anlage 8 is the last block of the Anhang: after it only closing tags.
+	// Zählerstände is the last block of the Anhang: after it only closing tags.
 	rest := body[strings.Index(body, `id="anlage-zaehlerstaende"`):]
 	rest = rest[strings.Index(rest, "</section>")+len("</section>"):]
 	nach := regexp.MustCompile(`(?s)^(\s|</div>)*`).FindString(rest)
 	if after := strings.TrimPrefix(rest, nach); strings.Contains(after[:min(len(after), 400)], "<section") || strings.Contains(after[:min(len(after), 400)], "<h3") {
-		t.Errorf("there is more content after Anlage 8: %q", after[:min(len(after), 120)])
+		t.Errorf("there is more content after the Zählerstände: %q", after[:min(len(after), 120)])
 	}
 
 	// Not in the card layout: the mobile rules keep it a table.

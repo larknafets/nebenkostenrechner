@@ -136,7 +136,7 @@ type Zaehlerstand struct {
 	Fehlt bool
 }
 
-// Zaehlerstaende is the Zählerstände table (Anlage 8).
+// Zaehlerstaende is the Zählerstände table of the Anhang.
 type Zaehlerstaende struct {
 	Spalten []ZaehlerSpalte
 	Zeilen  []ZaehlerstandZeile
@@ -705,7 +705,7 @@ func ablesungenMitVorperiode(periods []*store.LatestPeriod, imZeitraum map[strin
 }
 
 // zaehlerstaende lists the Zählerstände of every complete Ablesung of the
-// period (Anlage 8), one row per Ablesung with its date and Abrechnungsmonat.
+// period (Zählerstände), one row per Ablesung with its date and Abrechnungsmonat.
 // The first row is the Ausgangsstand: the Ablesung before the period's first
 // one, or in the first Erfassungsjahr that first Ablesung itself, the same
 // start the Verbrauchsübersicht uses. Several Ablesungen of one month are

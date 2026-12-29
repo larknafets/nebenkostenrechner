@@ -9,8 +9,8 @@ import (
 )
 
 // TestAbrechnungSeite_Sonderkosten: the line in the Kostenübersicht and the
-// Anlage 8 behind the other Anlagen, only with umlegbar entries in the period
-// (#407). Without them the page has no trace of Sonderkosten.
+// The Anlage Sonderkosten stands before the Zählerstände, only with umlegbar
+// entries in the period (#407). Without them the page has no trace of it.
 func TestAbrechnungSeite_Sonderkosten(t *testing.T) {
 	db := openTestDB(t)
 	if err := store.SeedDemoData(db, time.Date(2026, time.October, 15, 0, 0, 0, 0, time.UTC)); err != nil {
@@ -30,13 +30,14 @@ func TestAbrechnungSeite_Sonderkosten(t *testing.T) {
 	}
 	_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
 	mustContain(t, body,
-		"Nach Eintrag", "<h3>Anlage 9: Sonderkosten</h3>", `<li value="9">Sonderkosten</li>`,
+		"Nach Eintrag", "<h3>Anlage 8: Sonderkosten</h3>", `<li value="8">Sonderkosten</li>`,
+		"<h3>Anlage 9: Zählerstände</h3>", `<li value="9">Zählerstände</li>`,
 		"Pumpe", "Reparatur", "Fa. Müller", "R-17", "Haus", "Je Wohneinheit", `data-l="Rechnungsbetrag"`, `data-l="Anteil"`,
 		"<th>Objekt</th>", `data-l="Objekt"`)
 	mustNotContain(t, body, "nur intern", "Privat", "Umsetzung")
-	if strings.Index(body, "Anlage 8: Zählerstände") > strings.Index(body, "Anlage 9: Sonderkosten") {
-		t.Error("Anlage 9 steht nicht hinter Anlage 8")
+	if strings.Index(body, `id="anlage-sonderkosten"`) > strings.Index(body, `id="anlage-zaehlerstaende"`) {
+		t.Error("Sonderkosten steht nicht vor den Zählerständen")
 	}
 	_, w1 := getAbrechnung(t, mux, "?jahr=2025&wohnung=1", nil)
-	mustContain(t, w1, "Anlage 9: Sonderkosten")
+	mustContain(t, w1, "Anlage 8: Sonderkosten")
 }

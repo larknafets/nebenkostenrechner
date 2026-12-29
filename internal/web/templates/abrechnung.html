@@ -45,7 +45,7 @@
 
   /* Druck und PDF: immer DIN A4, hell, ohne Bedienelemente. */
   @page { size: A4; margin: 14mm 15mm; }
-  /* Benannte Seite für Anlage 8: Querformat. Muss NACH der Regel oben stehen,
+  /* Benannte Seite für die Zählerstände: Querformat. Muss NACH der Regel oben stehen,
      sonst überschreibt Chrome sie und alles bleibt Hochformat. */
   @page quer { size: A4 landscape; margin: 14mm 12mm; }
   .anlage-quer { page: quer; break-before: page; }
@@ -96,7 +96,7 @@
     .abrechnung td { border: 0; padding: .1rem 0; text-align: left !important; }
     .abrechnung td[data-l]::before { content: attr(data-l) ": "; color: var(--muted); font-size: .75rem; }
     .abrechnung tr.summe { border-color: var(--text); }
-    /* Anlage 8 hat 12 Spalten: kein Karten-Layout, sondern waagerecht scrollen. */
+    /* Die Zählerstände haben 12 Spalten: kein Karten-Layout, sondern waagerecht scrollen. */
     .anlage-quer table { display: table; width: auto; min-width: 100%; }
     .anlage-quer thead { display: table-header-group; }
     .anlage-quer tbody { display: table-row-group; }
@@ -314,12 +314,12 @@
   <div class="anhang">
     <h2>Anhang</h2>
     <section class="anlage" id="anlage-pv">
-    <h3>{{anlage "pv"}}</h3>
+    <h3>{{anlage $ab "pv"}}</h3>
     {{range .PVSaetze}}<p class="muted klein">{{.}}</p>
     {{end}}
     </section>
     <section class="anlage" id="anlage-schluessel">
-    <h3>{{anlage "schluessel"}}</h3>
+    <h3>{{anlage $ab "schluessel"}}</h3>
     <p class="muted klein"><strong>Je Wohneinheit:</strong> beide Wohnungen zu gleichen Teilen.</p>
     <p class="muted klein"><strong>Wohnfläche:</strong> Anteil an der Gesamtwohnfläche laut Tabelle.</p>
     <p class="muted klein"><strong>Flurstück:</strong> Anteil am Grundstück laut Tabelle.</p>
@@ -328,7 +328,7 @@
   
     </section>
     <section class="anlage" id="anlage-bezug">
-    <h3>{{anlage "bezug"}}</h3>
+    <h3>{{anlage $ab "bezug"}}</h3>
     <table>
       <thead><tr>
         <th>Schlüssel</th>
@@ -349,7 +349,7 @@
     </table>
     </section>
     <section class="anlage" id="anlage-personen">
-    <h3>{{anlage "personen"}}</h3>
+    <h3>{{anlage $ab "personen"}}</h3>
     <table>
       <thead>
         <tr><th rowspan="2">Monat</th><th colspan="2" class="r">Fixkosteneingabe (Schlüssel Personen)</th></tr>
@@ -370,7 +370,7 @@
     <p class="muted klein">Die Personenzahl der Fixkosteneingabe bestimmt den Schlüssel "Personen" und verteilt den Verbrauch der Warmwasseraufbereitung auf beide Wohnungen.</p>
     </section>
     <section class="anlage" id="anlage-monatsverlauf">
-    <h3>{{anlage "monatsverlauf"}}</h3>
+    <h3>{{anlage $ab "monatsverlauf"}}</h3>
     <table>
       <thead><tr><th>Monat</th><th class="r">Fixkosten</th><th class="r">Verbrauchskosten<sup>1</sup></th><th class="r">Abschlag</th>{{if $ab.Monatsverlauf.HatEinmalzahlung}}<th class="r">Einmalzahlung</th>{{end}}{{if $ab.PVGutschrift}}<th class="r">PV-Gutschrift</th>{{end}}<th class="r">Saldo kumuliert</th></tr></thead>
       <tbody>
@@ -407,7 +407,7 @@
     {{with $ab.Monatsverlauf.Uebertrag.Hinweis}}<p class="klein"><strong>{{.}}</strong></p>{{end}}
     </section>
     <section class="anlage" id="anlage-heizung">
-    <h3>{{anlage "heizung"}}</h3>
+    <h3>{{anlage $ab "heizung"}}</h3>
     <table>
       <thead><tr>
         <th>Monat</th><th class="r">WP-Strom (kWh)</th>
@@ -429,7 +429,7 @@
     </table>
     </section>
     <section class="anlage" id="anlage-verbrauch">
-    <h3>{{anlage "verbrauch"}}</h3>
+    <h3>{{anlage $ab "verbrauch"}}</h3>
     <table>
       <thead><tr><th>Zähler</th><th class="r">Stand Beginn</th><th class="r">Stand Ende</th><th class="r">Verbrauch</th></tr></thead>
       <tbody>
@@ -444,32 +444,9 @@
       </tbody>
     </table>
     </section>
-    {{/* Anlage 8 steht allein auf einer Querseite. Anlage 9 (Sonderkosten) folgt
-         nur bei umlegbaren Einträgen und steht im Hochformat dahinter; ohne sie
-         ist Anlage 8 das letzte Element im Fluss (sonst eine leere Seite). */}}
-    <section class="anlage anlage-quer" id="anlage-zaehlerstaende">
-      <h3>{{anlage "zaehlerstaende"}}</h3>
-      <div class="tabwrap">
-        <table>
-          <thead><tr>
-            <th>Ablesedatum</th><th>Abrechnungsmonat</th>
-            {{range $ab.Zaehlerstaende.Spalten}}<th class="r{{if .Eigen}} sel{{end}}">{{.Zaehler}}<br><span class="einheit">{{.Einheit}}</span></th>{{end}}
-          </tr></thead>
-          <tbody>
-            {{range $ab.Zaehlerstaende.Zeilen}}
-            <tr>
-              <td>{{deDatum .Ablesedatum}}</td>
-              <td>{{monat .Monat}}{{if .Ausgangsstand}}<br><span class="muted klein">Ausgangsstand</span>{{end}}</td>
-              {{range .Staende}}<td class="r{{if .Eigen}} b{{end}}">{{if .Fehlt}}-{{else}}{{de3 .Wert}}{{end}}</td>{{end}}
-            </tr>
-            {{end}}
-          </tbody>
-        </table>
-      </div>
-    </section>
     {{if $ab.SonderkostenAnlage}}
     <section class="anlage" id="anlage-sonderkosten">
-      <h3>{{anlage "sonderkosten"}}</h3>
+      <h3>{{anlage $ab "sonderkosten"}}</h3>
       <table>
         <thead><tr><th>Abrechnungsmonat</th><th>Betreff</th><th>Art</th><th>Firma</th><th>Rechnungsnummer</th><th>Objekt</th><th class="r">Rechnungsbetrag</th><th>Schlüssel</th><th class="r">Anteil Wohnung {{$.ApartmentID}}</th></tr></thead>
         <tbody>
@@ -490,6 +467,28 @@
       </table>
     </section>
     {{end}}
+    {{/* Die Zählerstände stehen allein auf einer Querseite und bleiben das
+         letzte Element im Fluss: dahinter entstünde eine leere Seite. */}}
+    <section class="anlage anlage-quer" id="anlage-zaehlerstaende">
+      <h3>{{anlage $ab "zaehlerstaende"}}</h3>
+      <div class="tabwrap">
+        <table>
+          <thead><tr>
+            <th>Ablesedatum</th><th>Abrechnungsmonat</th>
+            {{range $ab.Zaehlerstaende.Spalten}}<th class="r{{if .Eigen}} sel{{end}}">{{.Zaehler}}<br><span class="einheit">{{.Einheit}}</span></th>{{end}}
+          </tr></thead>
+          <tbody>
+            {{range $ab.Zaehlerstaende.Zeilen}}
+            <tr>
+              <td>{{deDatum .Ablesedatum}}</td>
+              <td>{{monat .Monat}}{{if .Ausgangsstand}}<br><span class="muted klein">Ausgangsstand</span>{{end}}</td>
+              {{range .Staende}}<td class="r{{if .Eigen}} b{{end}}">{{if .Fehlt}}-{{else}}{{de3 .Wert}}{{end}}</td>{{end}}
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </section>
   </div>
 </div>
 
