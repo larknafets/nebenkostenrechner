@@ -36,6 +36,7 @@
      number the viewer sees. */}}
 {{$saldo := false}}{{$gutschrift := false}}{{$wallbox := false}}{{$pv := false}}
 {{range .Cards}}{{if .Saldo}}{{$saldo = true}}{{end}}{{if .HatPVGutschrift}}{{$gutschrift = true}}{{end}}{{if .Wallboxen}}{{$wallbox = true}}{{$pv = true}}{{end}}{{if .HatPVAnteil}}{{$pv = true}}{{end}}{{end}}
+{{range .VerlaufSpalten}}{{if .LatestSaldo}}{{$saldo = true}}{{end}}{{end}}
 {{range .Haus}}{{if not .Card.Leer}}{{range .Card.Segmente}}{{if eq .Label "PV-Anteil"}}{{$pv = true}}{{end}}{{end}}{{end}}{{end}}
 {{if or .Cards $pv}}
 <div class="hilfe-reihe no-print">

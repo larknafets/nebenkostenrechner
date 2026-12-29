@@ -85,9 +85,9 @@ func TestDashboard_HilfeNurZurSichtbarenZahl(t *testing.T) {
 		}
 	}
 
-	// Eigennutzung has no Saldo, so no help for it either.
+	// Eigennutzung has no Saldo on its card, the view "Abschlag" of the
+	// Monatsübersicht still shows one.
 	setStatus(t, db, 1, store.StatusEigennutzung)
 	setStatus(t, db, 2, store.StatusEigennutzung)
-	pruefeHilfen(t, "Eigennutzung", dashboardSeite(t, newZugang("", nil), db), dashboardHilfen,
-		"Fixkosten", "Verbrauchsabhängige Kosten", "PV-Anteil")
+	pruefeHilfen(t, "Eigennutzung", dashboardSeite(t, newZugang("", nil), db), dashboardHilfen, dashboardHilfen...)
 }
