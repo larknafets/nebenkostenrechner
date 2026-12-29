@@ -60,6 +60,8 @@ Alle Bilder stammen aus dem [Demo-Modus](#demo-modus), die Daten sind erfunden.
   Eine ältere Datei ohne sie lässt sich weiter importieren (gespeicherte Werte bleiben), eine leere Zelle oder 0 löscht einen Wert, für eine eigengenutzte Wohnung lehnt der Import einen Wert ungleich 0 ab (Stammdaten zuerst wiederherstellen).
   Zahlen mit Tausenderpunkt (`1.234,50`), mehreren Trennern, Exponent (`1e3`), `NaN`, `Inf` oder Leerzeichen in der Zahl werden mit Zeile, Feld und Wert abgelehnt, dann wird nichts importiert.
   Alte Dateien mit Tausenderpunkt ohne Komma (`1.200`) werden als 1,2 gelesen und sind vor dem Import zu prüfen.
+- **Hilfe:** Ein Fragezeichen an Auswahlen, Häkchen und berechneten Zahlen klappt beim Antippen eine kurze Erklärung auf, was sie bewirken oder wie die Zahl zustande kommt.
+  Im Ausdruck erscheint keine Hilfe.
 - **Rollen:** Vermieter:in, Mieter:in und nicht angemeldet mit einstellbaren Berechtigungen.
 - **Demo-Modus:** Eigene Datenbank mit erfundenen Daten zum Ausprobieren.
 
