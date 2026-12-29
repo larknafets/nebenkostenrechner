@@ -10,9 +10,9 @@ import (
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
-// fixkostenSwitchHinweis explains a switch in the form, by Switch.Name.
+// fixkostenSwitchHinweis is the help text of a switch in the form, by Switch.Name.
 var fixkostenSwitchHinweis = map[string]string{
-	"PVGutschriftW1": "Die Vergütung für den eingespeisten PV-Strom dieses Monats erhöht das Guthaben von Wohnung 1.",
+	"PVGutschriftW1": "Die Vergütung für den eingespeisten PV-Strom dieses Monats erhöht das Guthaben von Wohnung 1. Ohne Häkchen wird sie keiner Wohnung gutgeschrieben.",
 }
 
 // fixkostenPreisFeld is a price input of the form, Wert ready for value=.
