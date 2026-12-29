@@ -42,7 +42,8 @@ type sonderkostenMaske struct {
 	S                 store.Sonderkosten
 	Arten, Objekte    []store.Auswahl
 	Logiken, Hinweise []store.Auswahl
-	// Steuerfelder shows "bezahlt am" and "Für die Steuer", for the Vermieter only (#594).
+	// Steuerfelder shows the fields of the Vermieter only: "bezahlt am", "Für die
+	// Steuer" (#594) and "Schon in den Fixkosten enthalten" (#630).
 	Steuerfelder bool
 	Steuern      []store.Auswahl
 }
@@ -168,12 +169,12 @@ func sonderkostenSichtbareAus(z Zugriff, alle []store.Sonderkosten) []store.Sond
 	})
 }
 
-// sonderkostenSteuerAusForm sets the fields only the Vermieter may send:
+// sonderkostenVermieterAusForm sets the fields only the Vermieter may send:
 // BezahltAm and Steuer of s (#594) and the checkbox InFixkosten (#630), which
 // also makes s not umlegbar. A date or Steuer missing in the form (an old tab)
 // keeps the value of bisher. Anybody else's new entry is "nicht abziehbar", has
 // no date and no checkbox. bisher is nil for a new entry.
-func sonderkostenSteuerAusForm(s *store.Sonderkosten, f url.Values, vermieter bool, bisher *store.Sonderkosten) {
+func sonderkostenVermieterAusForm(s *store.Sonderkosten, f url.Values, vermieter bool, bisher *store.Sonderkosten) {
 	s.BezahltAm, s.Steuer = "", store.SonderkostenSteuerNichtAbziehbar
 	if bisher != nil {
 		s.BezahltAm, s.Steuer, s.InFixkosten = bisher.BezahltAm, bisher.Steuer, bisher.InFixkosten
@@ -210,7 +211,7 @@ func sonderkostenAusForm(w http.ResponseWriter, r *http.Request, vermieter bool,
 		Rechnungsdatum: strings.TrimSpace(f.Get("rechnungsdatum")),
 		Objekt:         f.Get("objekt"), Umlegbar: f.Get("umlegbar") != "", Logik: f.Get("logik"),
 	}
-	sonderkostenSteuerAusForm(&s, f, vermieter, bisher)
+	sonderkostenVermieterAusForm(&s, f, vermieter, bisher)
 	// An unparsable month or amount stays empty/0, the validation reports it.
 	s.Monat, _ = parseFixkostenMonat(f.Get("monat"))
 	s.Betrag, _ = parseDecimalDE(f.Get("betrag"))
