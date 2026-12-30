@@ -13,7 +13,7 @@ func TestBerechnungslogik_FuerMieter(t *testing.T) {
 	for _, wer := range []string{"gast", "mieter1", "vermieter"} {
 		body := getMitCookies(t, mux, "/berechnungslogik", c[wer]).Body.String()
 		for _, thema := range []string{"Strom und PV", "Wallboxen", "Heizung und Warmwasser", "Wasser",
-			"Einspeisevergütung", "Fixkosten", "Sonderkosten", "Preise und Personenzahl", "Rundung"} {
+			"Einspeisevergütung", "Fixkosten", "Sonderkosten", "Guthaben und Nachzahlung", "Preise und Personenzahl", "Rundung"} {
 			_, abschnitt, ok := strings.Cut(body, "<h2>"+thema+"</h2>")
 			abschnitt, _, _ = strings.Cut(abschnitt, "<h2>")
 			if !ok || !strings.Contains(abschnitt, "<strong>Beispiel:</strong>") {
@@ -23,15 +23,18 @@ func TestBerechnungslogik_FuerMieter(t *testing.T) {
 		if n := strings.Count(body, "<summary>Rechenweg</summary>"); n != 7 {
 			t.Errorf("%s: %d-mal Rechenweg, want 7", wer, n)
 		}
-		if !strings.Contains(body, "W1 = Round2(Betrag * Ratio_W1)") {
+		if !strings.Contains(body, "Wohnung 2 = Betrag - Wohnung 1") {
 			t.Errorf("%s: Formel der Sonderkosten fehlt", wer)
 		}
 		// Printing opens the Rechenweg sections, they carry no class "klapp".
 		if !strings.Contains(body, "details:has(> pre.formula):not([open])") {
 			t.Errorf("%s: Rechenwege klappen beim Drucken nicht auf", wer)
 		}
+		if !strings.Contains(body, "<h1>Wie wird gerechnet?</h1>") {
+			t.Errorf("%s: Überschrift passt nicht zum Menüpunkt", wer)
+		}
 		for _, nicht := range []string{"Steuerübersicht", "ist nur ein Beleg", "Ausreißer", "Recht \"",
-			"strom_", "waerme_", "wasser_"} {
+			"strom_", "waerme_", "wasser_", "Round2", "Ratio_"} {
 			if strings.Contains(body, nicht) {
 				t.Errorf("%s: %q steht auf der Seite", wer, nicht)
 			}

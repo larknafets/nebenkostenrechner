@@ -49,6 +49,8 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Verbesserungen
 
+- Wie wird gerechnet?: Die Seite erklärt jetzt Guthaben und Nachzahlung. Überschrift und Menüpunkt heißen gleich, der Rechenweg der Sonderkosten steht in Worten statt in Kürzeln aus dem Code, und die Erklärung zur Rundung nennt, wo die Summe auf den Cent stimmt. Berechnet wird nichts anders.
+
 ## Fehlerkorrekturen
 
 ## Wartung

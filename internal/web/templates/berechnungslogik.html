@@ -1,6 +1,6 @@
 {{define "content"}}
 <div class="liste-schmal">
-<h1>Berechnungslogik</h1>
+<h1>Wie wird gerechnet?</h1>
 <p>So kommt dein Anteil zustande, Thema für Thema. Die Zahlen in den Beispielen sind ausgedacht. Wer nachrechnen will, klappt den "Rechenweg" auf.</p>
 
 <div class="panel">
@@ -14,7 +14,7 @@
     <li><strong>Wallboxen:</strong> ja, beide zusammen</li>
     <li><strong>Wohnung 1:</strong> nein, sie bekommt nur den Rest</li>
   </ul>
-  <p><strong>Beispiel:</strong> Aus dem Netz kommen 400 kWh Netzbezug. Die Wallboxen haben 115 kWh verbraucht, die Wärmepumpe 250 kWh, Wohnung 2 190 kWh. In der üblichen Reihenfolge bekommt Wohnung 2 zuerst ihre 190 kWh aus dem Netz, danach die Wärmepumpe die übrigen 210 kWh. Ihre fehlenden 40 kWh und die 115 kWh der Wallboxen kamen aus der PV. Für Wohnung 1 bleibt kein Netzstrom übrig. Bei 0,30 € je kWh zahlt Wohnung 2 57,00 €.</p>
+  <p><strong>Beispiel:</strong> Aus dem Netz kommen 400 kWh. Die Wallboxen haben 115 kWh verbraucht, die Wärmepumpe 250 kWh, Wohnung 2 190 kWh. In der üblichen Reihenfolge bekommt Wohnung 2 zuerst ihre 190 kWh aus dem Netz, danach die Wärmepumpe die übrigen 210 kWh. Ihre fehlenden 40 kWh und die 115 kWh der Wallboxen kamen aus der PV. Für Wohnung 1 bleibt kein Netzstrom übrig. Bei 0,30 € je kWh zahlt Wohnung 2 57,00 €.</p>
   {{if .KannAblesungenAnsehen}}<p>Die echten Zahlen jedes Monats stehen bei den <a href="{{.Base}}/ablesungen">Ablesungen</a>.</p>{{end}}
   <details>
     <summary>Rechenweg</summary>
@@ -140,13 +140,19 @@ Sind beide Werte 0, zahlt jede Wohnung die Hälfte.</pre>
   <details>
     <summary>Rechenweg</summary>
     <pre class="formula">Wohnung 1 oder Wohnung 2 : ganz auf diese Wohnung
-Ganzes Haus              : W1 = Round2(Betrag * Ratio_W1)
-                           W2 = Betrag - W1
+Ganzes Haus:
+  Wohnung 1 = Betrag * Anteil Wohnung 1, auf Cent gerundet
+  Wohnung 2 = Betrag - Wohnung 1
 
-Round2  = auf Cent gerundet
-Ratio_W1 = Anteil von Wohnung 1 nach der beim Eintrag
-           gewählten Berechnungslogik</pre>
+Der Anteil richtet sich nach der beim Eintrag gewählten
+Berechnungslogik, wie bei den Fixkosten.</pre>
   </details>
+</div>
+
+<div class="panel" style="margin-top:1rem">
+  <h2>Guthaben und Nachzahlung</h2>
+  <p>Deine Abschläge werden gegen die Kosten deiner Wohnung gerechnet, laufend seit Beginn der Erfassung. Bleibt etwas übrig, ist das dein Guthaben, fehlt etwas, ist es eine Nachzahlung. Abschlag und Verbrauch eines Monats zählen erst, wenn die Vermieter:in dessen Fixkosten eingetragen hat. Eine Einmalzahlung zählt mit: Zahlst du sie, verbessert sie den Stand, bekommst du sie ausgezahlt, verringert sie ihn. Auch eine Gutschrift der Einspeisevergütung zählt für Wohnung 1 mit. Die Jahresabrechnung kann abweichen: Sie rechnet nur mit dem, was in ihr steht, und übernimmt Guthaben oder Nachzahlung aus Vorjahren erst ab deinem Einzug.</p>
+  <p><strong>Beispiel:</strong> In drei Monaten zahlst du je 200 € Abschlag, zusammen 600 €. Deine Kosten betragen 650 €. Das sind 50,00 € Nachzahlung.</p>
 </div>
 
 <div class="panel" style="margin-top:1rem">
@@ -157,7 +163,7 @@ Ratio_W1 = Anteil von Wohnung 1 nach der beim Eintrag
 
 <div class="panel" style="margin-top:1rem">
   <h2>Rundung</h2>
-  <p>Jede Kostenposition wird je Wohnung einzeln auf Cent gerundet, ein halber Cent immer nach oben. Summen können deshalb um ein paar Cent vom exakten Wert abweichen.</p>
+  <p>Jede Kostenposition wird je Wohnung einzeln auf Cent gerundet, ein halber Cent immer nach oben. Summen können deshalb um ein paar Cent vom exakten Wert abweichen. Nur bei den Wallboxen und bei Sonderkosten für das ganze Haus bekommt eine Wohnung den Rest, dort stimmt die Summe auf den Cent.</p>
   <p><strong>Beispiel:</strong> 100 € im Jahr sind 8,33 € im Monat. Je zur Hälfte verteilt ergibt das 4,17 € je Wohnung, zusammen 8,34 €.</p>
   <p>Zählerstände gehen mit allen Nachkommastellen in die Rechnung ein, gerundet wird nur für die Anzeige.</p>
 </div>

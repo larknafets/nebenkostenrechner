@@ -191,7 +191,7 @@ func TestNav_Kopf(t *testing.T) {
 	for _, p := range []struct{ pfad, h1 string }{
 		{"/dashboard", "<h1>Dashboard</h1>"},
 		{"/ablesungen", "<h1>Ablesungen</h1>"},
-		{"/berechnungslogik", "<h1>Berechnungslogik</h1>"},
+		{"/berechnungslogik", "<h1>Wie wird gerechnet?</h1>"},
 	} {
 		body := getMitCookies(t, mux, p.pfad, nil).Body.String()
 		for _, s := range []string{`<header class="no-print">`, `<details class="dropdown">`, `<a href="` + p.pfad + `" aria-current="page">`, p.h1} {
