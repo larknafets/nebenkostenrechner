@@ -69,12 +69,12 @@ func alleFixkostenKosten(reihe *calc.Fixkostenreihe, apartments []store.Apartmen
 // fixkostenGruppen groups one fixed-costs result's 14 positions by Logik
 // (allocation logic) into the 4 fixed buckets the "Fixkosten" mode bar
 // shows (always all 4, even at 0 - same "show every category" convention
-// as kategorien()). zaehlt says which positions count, nil counts all.
-func fixkostenGruppen(apartmentID int64, erg *calc.FixkostenErgebnis, zaehlt func(key string) bool, sonderkosten []calc.MonatsSonderkosten) []dashboardSegment {
+// as kategorien()). posten says which positions count.
+func fixkostenGruppen(apartmentID int64, erg *calc.FixkostenErgebnis, posten calc.Posten, sonderkosten []calc.MonatsSonderkosten) []dashboardSegment {
 	sums := map[string]float64{}
 	if erg != nil {
 		for _, p := range erg.Positionen {
-			if zaehlt == nil || zaehlt(p.Key) {
+			if posten.ZaehltFix(p.Key) {
 				sums[p.Logik] += p.KostenFor(apartmentID)
 			}
 		}

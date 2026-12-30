@@ -742,7 +742,7 @@ func jahressaldoGegenDashboard(t *testing.T, db *sql.DB) []string {
 	}
 	var diffs []string
 	for _, apt := range dd.Apartments {
-		verlauf := buildDashboardVerlauf(apt.ID, apt.Name, dd.PeriodenKosten, dd.FixkostenListe, nil, dashboardPosten(dd, apt))
+		_, verlauf := buildEntityView(dd, nil, apt.ID)
 		endstand := map[int]float64{}
 		for _, e := range verlauf.Eintraege {
 			if e.Jahreszeile != nil && e.Jahreszeile.Endstand != nil {

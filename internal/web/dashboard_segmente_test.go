@@ -10,7 +10,7 @@ import (
 // All Sonderkosten of a month are one segment of their own, whatever their
 // Logik: a large invoice must not inflate the bar of a Logik group.
 func TestFixkostenGruppen_SonderkostenEinSegment(t *testing.T) {
-	segs := fixkostenGruppen(1, nil, nil, []calc.MonatsSonderkosten{
+	segs := fixkostenGruppen(1, nil, calc.Posten{}, []calc.MonatsSonderkosten{
 		{Monat: "2026-10-01", Logik: store.LogikWohneinheit, Betrag: 714.25},
 		{Monat: "2026-10-01", Logik: store.LogikWohnung1, Betrag: 184.30},
 	})

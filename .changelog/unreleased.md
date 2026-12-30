@@ -45,8 +45,7 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Vor dem Update
 
-- Bei einer vermieteten Wohnung ist „Mieter:innen seit“ jetzt ein Pflichtfeld: Trag in den Stammdaten den Einzugsmonat ein, sonst lassen sie sich nicht speichern. (#653)
-- Das Dashboard zeigt auch für vergangene Monate andere Werte: Es zählt nur noch, was in der Jahresabrechnung steht. (#653)
+**Vor dem Update:** Das Dashboard zeigt auch für vergangene Monate andere Werte: Es zählt nur noch, was in der Jahresabrechnung steht, bei Vermietung erst ab „Mieter:innen seit“. Auch die Abrechnung eines Einzugsjahres ändert sich. (#653)
 
 ## Neue Funktionen
 
@@ -65,5 +64,9 @@ Keep every section, an empty one included. Do not change the headings.
 ## Fehlerkorrekturen
 
 - Jahresabrechnung: Im Einzugsjahr zählten auch die Monate vor dem Einzug mit. Sie beginnt jetzt im Monat von „Mieter:innen seit“. (#653)
+- Dashboard: Einträge mit einem Monat vor der ersten Ablesung zählten in Kosten und Saldo mit, in der Jahresabrechnung nicht. Sie zählen jetzt nirgends. (#653)
 
 ## Wartung
+
+- Werte vergangener Jahre ändern sich rückwirkend: auf dem Dashboard alle Positionen ohne „In der Abrechnung“ und nicht weiterberechneter Strom, auf Dashboard und Abrechnung die Monate vor dem Einzug. Die Datenbank bleibt unverändert. (#653)
+- Stammdaten: Bei Vermietung ist „Mieter:innen seit“ ein Pflichtfeld, ohne Eintrag lässt sich nicht speichern. (#653)

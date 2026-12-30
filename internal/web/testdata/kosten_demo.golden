@@ -15044,6 +15044,7 @@ Dashboard:
           BezahltAm: ""
           Steuer: "haus"
           InFixkosten: false
+  Erfassungsbeginn: "2023-08-01"
   sonderkostenAlle: [4]
     [0]:
       ID: 4

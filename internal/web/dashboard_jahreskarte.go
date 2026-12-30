@@ -3,7 +3,6 @@ package web
 import (
 	"github.com/larknafets/nebenkostenrechner/internal/calc"
 	"github.com/larknafets/nebenkostenrechner/internal/store"
-	"slices"
 )
 
 // dashboardJahresCard is one apartment's yearly-totals card (Issue #60
@@ -121,7 +120,7 @@ func buildJahresCard(apartmentID int64, apartmentName string, apartmentQM, apart
 		}
 		fix += fk.Erg.KostenFor(apartmentID)
 		for _, pos := range fk.Erg.Positionen {
-			if posten.Fixkosten != nil && !posten.Fixkosten(pos.Key) {
+			if !posten.ZaehltFix(pos.Key) {
 				fix -= pos.KostenFor(apartmentID)
 				nichtVereinbart += pos.KostenFor(apartmentID)
 			}
@@ -136,7 +135,8 @@ func buildJahresCard(apartmentID int64, apartmentName string, apartmentQM, apart
 		personenSchnitt = personenSumme / float64(personenAnzahl)
 	}
 	fix = calc.Round2(fix)
-	// The Verbrauchskosten of the year come from calc, nothing is summed here.
+	// The Verbrauchskosten of the year come from calc. Only a card without
+	// Strom sums the rest itself.
 	kosten := make([]calc.MonatsKosten, len(periodenKosten))
 	for i, pk := range periodenKosten {
 		kosten[i] = calc.MonatsKosten{Monat: pk.Monat, Kosten: pk.K}
@@ -154,15 +154,14 @@ func buildJahresCard(apartmentID int64, apartmentName string, apartmentQM, apart
 	brutto := calc.Round2(verbrauch + fix)
 	gesamt := calc.Round2(brutto - gutschrift)
 
-	segs := []dashboardSegment{
-		{Farbe: "fix", Label: "Fixkosten", Kosten: fix},
-		{Farbe: "strom", Label: "Strom", Kosten: strom},
-		{Farbe: "heizung", Label: "Heizung/Ww", Kosten: heizung},
-		{Farbe: "wasser", Label: "Wasser", Kosten: wasser},
+	segs := []dashboardSegment{{Farbe: "fix", Label: "Fixkosten", Kosten: fix}}
+	if posten.Strom {
+		segs = append(segs, dashboardSegment{Farbe: "strom", Label: "Strom", Kosten: strom})
 	}
-	if !posten.Strom {
-		segs = slices.Delete(segs, 1, 2)
-	}
+	segs = append(segs,
+		dashboardSegment{Farbe: "heizung", Label: "Heizung/Ww", Kosten: heizung},
+		dashboardSegment{Farbe: "wasser", Label: "Wasser", Kosten: wasser},
+	)
 	// The bar shows the consumption categories only: the Fixkosten grow too
 	// fast and crowd out the consumption (they stay a chip and in the total).
 	// The Wallbox has its own block (#304), so it is no segment either. The

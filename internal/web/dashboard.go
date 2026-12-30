@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"time"
 
+	abr "github.com/larknafets/nebenkostenrechner/internal/abrechnung"
 	"github.com/larknafets/nebenkostenrechner/internal/calc"
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
@@ -23,6 +24,8 @@ type dashboardData struct {
 	Kostenpositionen []store.Kostenposition
 	// Sonderkosten are the entries that count per apartment id (calc.SonderkostenMonate).
 	Sonderkosten map[int64][]calc.MonatsSonderkosten
+	// Erfassungsbeginn is the month of the first Ablesung, "" without one.
+	Erfassungsbeginn string
 	// sonderkostenAlle are all entries as stored. Only addWohnung reads them,
 	// and only for a viewer with the right Sonderkosten (Jahreskarte): the
 	// amount that is not umlegbar is computed from them then and not before.
@@ -111,6 +114,14 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 		}
 	}
 
+	var beginn string
+	if len(ds.Periods) > 0 {
+		// An invalid date leaves it empty, the Abrechnung reports it.
+		if _, m, err := abr.Erfassungsbeginn(ds.Periods[0]); err == nil {
+			beginn = m.Format("2006-01-02")
+		}
+	}
+
 	if len(allPeriods) == 0 && len(fixkostenEingaben) == 0 && len(skMonate) == 0 {
 		return dashboardData{Apartments: apartments, Haus: ds.Haus, Kostenpositionen: ds.Kostenpositionen}, miete, nil, nil
 	}
@@ -141,6 +152,7 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 
 	return dashboardData{
 		HasAnyData:       true,
+		Erfassungsbeginn: beginn,
 		Apartments:       apartments,
 		PeriodenKosten:   periodenKosten,
 		FixkostenListe:   fixkostenListe,

@@ -235,7 +235,7 @@ func buildDashboardVerlauf(apartmentID int64, apartmentName string, periodenKost
 
 		if b.fixErg != nil || len(b.sonderkosten) > 0 {
 			dm.HasFixkosten = true
-			dm.FixkostenSegmente = fixkostenGruppen(apartmentID, b.fixErg, posten.Fixkosten, b.sonderkosten)
+			dm.FixkostenSegmente = fixkostenGruppen(apartmentID, b.fixErg, posten, b.sonderkosten)
 			for _, seg := range dm.FixkostenSegmente {
 				dm.FixkostenGesamt += seg.Kosten
 			}

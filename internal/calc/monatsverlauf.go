@@ -46,6 +46,9 @@ type Posten struct {
 	Sonderkosten []MonatsSonderkosten
 }
 
+// ZaehltFix reports whether the Kostenposition with the given key counts.
+func (p Posten) ZaehltFix(key string) bool { return p.Fixkosten == nil || p.Fixkosten(key) }
+
 // Monatswert is the value of one Abrechnungsmonat. The sums are not rounded.
 type Monatswert struct {
 	Monat string
@@ -106,7 +109,7 @@ func Monatswerte(apartmentID int64, kosten []MonatsKosten, fixkosten []MonatsFix
 		if f.Ergebnis != nil {
 			jeLogik := map[string]float64{}
 			for _, pos := range f.Ergebnis.Positionen {
-				if p.Fixkosten == nil || p.Fixkosten(pos.Key) {
+				if p.ZaehltFix(pos.Key) {
 					w.Fixkosten += pos.KostenFor(apartmentID)
 					jeLogik[pos.Logik] += pos.KostenFor(apartmentID)
 				}

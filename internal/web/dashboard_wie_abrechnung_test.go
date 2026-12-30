@@ -1,6 +1,7 @@
 package web
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -18,6 +19,16 @@ func TestDashboard_WieAbrechnung(t *testing.T) {
 		// The demo data credits no PV feed-in to Wohnung 1 on its own.
 		if _, err := db.Exec(`UPDATE fixkosten_eingaben SET pv_gutschrift_w1 = 1`); err != nil {
 			t.Fatal(err)
+		}
+		// An entry from before the start of recording counts in neither, also
+		// with a move-in from before it.
+		if _, err := db.Exec(`UPDATE apartments SET mieter_seit = '2019-01-01'`); err != nil {
+			t.Fatal(err)
+		}
+		for _, objekt := range []string{store.ObjektWohnung1, store.ObjektWohnung2} {
+			if _, err := store.CreateSonderkosten(db, store.Sonderkosten{Monat: "2019-05-01", Betreff: "Alt", Art: store.ArtReparatur, Betrag: 100, Objekt: objekt, Umlegbar: true}); err != nil {
+				t.Fatal(err)
+			}
 		}
 		kps, err := store.Kostenpositionen(db)
 		if err != nil {
@@ -52,7 +63,11 @@ func TestDashboard_WieAbrechnung(t *testing.T) {
 				if jahr == 2025 && (ab.Wallbox == nil || (apt.ID == 1) != (ab.PVGutschrift != nil)) {
 					t.Fatalf("%s: Wallbox %v, PV-Gutschrift %v", apt.Name, ab.Wallbox, ab.PVGutschrift)
 				}
-				card := buildJahresCard(apt.ID, apt.Name, apt.QM, apt.FlurstueckGroesse, jahr, dd.PeriodenKosten, dd.FixkostenListe, dashboardPosten(dd, apt))
+				ddJahr, _, _, err := loadDashboardData(db, wunsch{jahr: jahr, bis: fmt.Sprintf("%d-12-01", jahr)}, 2026)
+				if err != nil {
+					t.Fatal(err)
+				}
+				card, _ := buildEntityView(ddJahr, nil, apt.ID)
 				if calc.Round2(want) != card.GesamtEUR {
 					t.Errorf("weiterberechnen=%v %s %d: Abrechnung %.2f, Karte %.2f", weiterberechnen, apt.Name, jahr, want, card.GesamtEUR)
 				}

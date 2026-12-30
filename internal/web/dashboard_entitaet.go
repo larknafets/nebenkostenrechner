@@ -27,10 +27,16 @@ func dashboardPosten(dd dashboardData, a store.Apartment) calc.Posten {
 	return p
 }
 
-// abEinzug keeps the months from the move-in on: before it a rented apartment
-// counts nowhere on the Dashboard, as in its Abrechnung (#653).
-func (dd dashboardData) abEinzug(a store.Apartment) dashboardData {
-	von := a.Einzug()
+// abrechnungsBeginn is the first month that counts for the apartment, as in its
+// Jahresabrechnung: the start of recording, for a rented apartment the move-in
+// if that is later.
+func (dd dashboardData) abrechnungsBeginn(a store.Apartment) string {
+	return max(dd.Erfassungsbeginn, a.Einzug())
+}
+
+// abBeginn keeps the months from abrechnungsBeginn on.
+func (dd dashboardData) abBeginn(a store.Apartment) dashboardData {
+	von := dd.abrechnungsBeginn(a)
 	dd.PeriodenKosten = abMonat(dd.PeriodenKosten, von, pkMonat)
 	dd.FixkostenListe = abMonat(dd.FixkostenListe, von, fkMonat)
 	dd.Sonderkosten = map[int64][]calc.MonatsSonderkosten{a.ID: abMonat(dd.Sonderkosten[a.ID], von, skMonat)}
@@ -47,8 +53,8 @@ func (dd dashboardData) abEinzug(a store.Apartment) dashboardData {
 // buildSimpleVerlauf.
 func buildEntityView(dd dashboardData, offen []calc.OffenerMonat, apartmentID int64) (dashboardJahresCard, dashboardVerlaufSpalte) {
 	a := findApartment(dd.Apartments, apartmentID)
-	dd = dd.abEinzug(a)
-	offen = abMonat(offen, a.Einzug(), offenMonat)
+	dd = dd.abBeginn(a)
+	offen = abMonat(offen, dd.abrechnungsBeginn(a), offenMonat)
 	posten := dashboardPosten(dd, a)
 	verlauf := buildDashboardVerlauf(a.ID, a.Name, dd.PeriodenKosten, dd.FixkostenListe, offen, posten)
 	// The yearly card runs up to the chosen month (dd.Bis), the Verlauf keeps

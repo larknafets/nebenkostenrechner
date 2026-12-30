@@ -139,7 +139,7 @@ func sichtbareAnsicht(z Zugriff, dd dashboardData, miete []mieteMonat, offen []c
 // addWohnung builds card and Verlauf of one visible apartment.
 func (v *ansicht) addWohnung(z Zugriff, dd dashboardData, a store.Apartment, miete []mieteMonat, offen []calc.OffenerMonat) {
 	dd.zugriff = z
-	dd = dd.abEinzug(a)
+	dd = dd.abBeginn(a)
 	card, verlauf := buildEntityView(dd, offen, a.ID)
 	// The amount that does not count is information for the Vermieter only.
 	if !z.Vermieter {

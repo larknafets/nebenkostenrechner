@@ -201,8 +201,8 @@ Name der Mieter:innen bzw. Bewohner:innen, Zustellanschrift, Vermieter:innen, Ob
 
 **Wohnungsstatus**:
 Je Wohnung "Vermietung" oder "Eigennutzung" (Stammdaten, Startwert Wohnung 1 Eigennutzung, Wohnung 2 Vermietung).
-Steuert die Jahresabrechnung (Block der Mieter:innen, Rechtshinweise, Pflichtfelder und welche Posten darin stehen) und auf dem Dashboard nur die Jahreskarte: ihre Bubble "Vermietet" oder "Eigennutzung" und **Guthaben / Nachzahlung** (nur bei Vermietung).
-Welche Posten das Dashboard zählt, folgt derselben Tabelle wie die Abrechnung. Nie die Kostenberechnung oder die Heizungs-Gewichtung.
+Steuert die Jahresabrechnung (Block der Mieter:innen, Rechtshinweise, Pflichtfelder und welche Posten darin stehen) und auf dem Dashboard die Bubble "Vermietet" oder "Eigennutzung", **Guthaben / Nachzahlung** der Jahreskarte (nur bei Vermietung) und wie in der Abrechnung, welche Posten zählen.
+Nie die Kostenberechnung oder die Heizungs-Gewichtung.
 Welche Posten in der Abrechnung einer Wohnung stehen und auf dem Dashboard zählen:
 
 | Status der Wohnung | Block "Strom" (ihr Strom) | Block "Wallbox" (ihr Anteil) | Block "PV-Gutschrift" (nur Wohnung 1, wenn der Schalter der Ablesung an ist) |
