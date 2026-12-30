@@ -259,7 +259,7 @@ func TestFixkostenDetail_LogikUnterDemNamen(t *testing.T) {
 func TestStammdaten_AbschnitteZugeklappt(t *testing.T) {
 	mux, _, cookies := vermieterDemo(t)
 	body := seite(t, mux, cookies, "/stammdaten")
-	want := []string{"Wohnung 1", "Wohnung 2", "Vermieter:innen und Objekt", "Heizung und Warmwasser", "Jahresabrechnung", "Berechtigungen", "Reihenfolge der Kostenpositionen"}
+	want := []string{"Wohnung 1", "Wohnung 2", "Vermieter:innen und Objekt", "Heizung und Warmwasser", "Jahresabrechnung", "Berechtigungen", "Mietverhältnisse", "Reihenfolge der Kostenpositionen"}
 	if got := koepfe(body, "klapp panel"); !slices.Equal(got, want) {
 		t.Errorf("zugeklappte Abschnitte = %q, want %q", got, want)
 	}
@@ -282,7 +282,7 @@ func TestStammdatenSpeichern_UnveraendertAendertNichts(t *testing.T) {
 	if _, err := db.Exec(`UPDATE haus SET vermieter_name = 'A & B "C"', vermieter_anschrift = 'Weg 1' || char(10) || '<12345> Ort', iban = 'DE00'`); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := db.Exec(`UPDATE apartments SET mieter_name = 'M', mieter_seit = '2024-03-01' WHERE status = 'vermietet'`); err != nil {
+	if _, err := db.Exec(`UPDATE apartments SET mieter_name = 'M' WHERE status = 'vermietet'`); err != nil {
 		t.Fatal(err)
 	}
 	form := formularWerte(t, seite(t, mux, cookies, "/stammdaten"), `stammdaten-form" data-fehler-overlay autocomplete="off">`)
@@ -304,7 +304,7 @@ func TestStammdatenSpeichern_FehlerNenntDasFeld(t *testing.T) {
 	mux, _, cookies := vermieterDemo(t)
 	form := formularWerte(t, seite(t, mux, cookies, "/stammdaten"), `stammdaten-form" data-fehler-overlay autocomplete="off">`)
 	for feld, wert := range map[string]string{
-		"qm_2": "x", "flurstueck_groesse_1": "", "status_1": "leer", "mieter_seit_2": "gestern",
+		"qm_2": "x", "flurstueck_groesse_1": "", "status_1": "leer",
 		"heizung_gewichtung": "0.8", "steuer_3": "egal",
 	} {
 		f := url.Values{}

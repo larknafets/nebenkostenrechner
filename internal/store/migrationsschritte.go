@@ -1113,3 +1113,36 @@ func ensurePVReihenfolgeColumns(db *sql.DB) error {
 	}
 	return nil
 }
+
+// migrationVersionMietverhaeltnisse is the schema version from which on the
+// tenants live in mietverhaeltnisse (#655).
+const migrationVersionMietverhaeltnisse = 16
+
+// uebernehmeMietverhaeltnisse makes the tenant of each rented apartment with a
+// name, address or "Mieter seit" the first Mietverhaeltnis, without an end.
+// Without "Mieter seit" it starts with the recording (the month of the first
+// Ablesung, today's month without one). The old values are emptied, so deleting
+// the Mietverhaeltnis deletes the tenant's data. It runs once: in Eigennutzung
+// and back these columns hold residents later.
+func uebernehmeMietverhaeltnisse(db *sql.DB) error {
+	version, err := schemaVersionOf(db)
+	if err != nil {
+		return err
+	}
+	if version >= migrationVersionMietverhaeltnisse {
+		return nil
+	}
+	return inTx(db, func(tx *sql.Tx) error {
+		if _, err := tx.Exec(`INSERT INTO mietverhaeltnisse (apartment_id, name, anschrift, einzug)
+			SELECT id, mieter_name, mieter_anschrift, COALESCE(NULLIF(mieter_seit, ''),
+				(SELECT COALESCE(NULLIF(monat, ''), substr(reading_date, 1, 7) || '-01') FROM periods ORDER BY reading_date, id LIMIT 1), ?)
+			FROM apartments WHERE status = ? AND (mieter_name != '' OR mieter_anschrift != '' OR mieter_seit != '')`,
+			heutigerMonat(), StatusVermietet); err != nil {
+			return fmt.Errorf("insert mietverhaeltnisse: %w", err)
+		}
+		if _, err := tx.Exec(`UPDATE apartments SET mieter_name = '', mieter_anschrift = '', mieter_seit = '' WHERE status = ?`, StatusVermietet); err != nil {
+			return fmt.Errorf("empty the old tenant columns: %w", err)
+		}
+		return nil
+	})
+}

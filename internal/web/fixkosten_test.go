@@ -125,7 +125,7 @@ func TestStammdaten_FlagsAnzeigenUndSpeichern(t *testing.T) {
 	form := url.Values{
 		"qm_1": {"100"}, "flurstueck_groesse_1": {"600"},
 		"qm_2": {"50"}, "flurstueck_groesse_2": {"400"},
-		"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "mieter_seit_2": {"2000-01"}, "heizung_gewichtung": {"0.7"},
+		"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "heizung_gewichtung": {"0.7"},
 		"umlagefaehig_15": {"1"},
 	}
 	post := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(mitStand(t, db, store.EintragStammdaten, 0, form).Encode()))
@@ -166,9 +166,7 @@ func TestStammdaten_MieterUndVermieterNurAngemeldet(t *testing.T) {
 	form := url.Values{
 		"qm_1": {"100"}, "flurstueck_groesse_1": {"600"},
 		"qm_2": {"50"}, "flurstueck_groesse_2": {"400"},
-		"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "mieter_seit_2": {"2000-01"}, "heizung_gewichtung": {"0.7"},
-		"mieter_name_2":         {"  Erika Beispiel \n"},
-		"mieter_anschrift_2":    {"Beispielweg 1\r\nWohnung 2\r\n12345 Musterstadt"},
+		"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "heizung_gewichtung": {"0.7"},
 		"vermieter_name":        {"Max Mustermann"},
 		"vermieter_anschrift":   {"Hauptstraße 5"},
 		"objekt_anschrift":      {"Beispielweg 1, 12345 Musterstadt"},
@@ -183,6 +181,10 @@ func TestStammdaten_MieterUndVermieterNurAngemeldet(t *testing.T) {
 	if pw.Code != http.StatusFound {
 		t.Fatalf("POST status = %d, want %d (body: %s)", pw.Code, http.StatusFound, pw.Body.String())
 	}
+
+	form = mvForm("2", "  Erika Beispiel \n", "2025-01", "")
+	form.Set("anschrift", "Beispielweg 1\r\nWohnung 2\r\n12345 Musterstadt")
+	mvAnlegen(t, NewMux(db, openTestDB(t), "", ""), nil, form)
 
 	apartments, err := store.Apartments(db)
 	if err != nil {
@@ -240,7 +242,7 @@ func TestStammdaten_UngueltigerStatusWird400(t *testing.T) {
 	form := url.Values{
 		"qm_1": {"100"}, "flurstueck_groesse_1": {"600"},
 		"qm_2": {"50"}, "flurstueck_groesse_2": {"400"},
-		"status_1": {"leerstand"}, "status_2": {"vermietet"}, "mieter_seit_2": {"2000-01"}, "heizung_gewichtung": {"0.7"},
+		"status_1": {"leerstand"}, "status_2": {"vermietet"}, "heizung_gewichtung": {"0.7"},
 	}
 	post := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(mitStand(t, db, store.EintragStammdaten, 0, form).Encode()))
 	post.Header.Set("Content-Type", "application/x-www-form-urlencoded")
@@ -261,7 +263,7 @@ func TestStammdaten_HeizungGewichtung(t *testing.T) {
 		return url.Values{
 			"qm_1": {"100"}, "flurstueck_groesse_1": {"600"},
 			"qm_2": {"50"}, "flurstueck_groesse_2": {"400"},
-			"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "mieter_seit_2": {"2000-01"},
+			"status_1": {"eigennutzung"}, "status_2": {"vermietet"},
 			"heizung_gewichtung": {gewichtung},
 		}
 	}
@@ -386,80 +388,6 @@ func TestValidateFixkostenMonateEindeutig(t *testing.T) {
 	err := validateFixkostenMonateEindeutig([]store.FixkostenInput{in("2026-01-01"), in("2026-02-01"), in("2026-01-01")})
 	if err == nil || !strings.Contains(err.Error(), "Januar 2026") {
 		t.Errorf("duplicate month: err = %v, want an error naming Januar 2026", err)
-	}
-}
-
-// TestStammdaten_MieterSeit verifies "Mieter seit": saved from the form as
-// an Abrechnungsmonat, shown only to logged-in users and only for a rented
-// apartment, and an invalid value is rejected.
-func TestStammdaten_MieterSeit(t *testing.T) {
-	db := openTestDB(t)
-	basis := func() url.Values {
-		return url.Values{
-			"qm_1": {"100"}, "flurstueck_groesse_1": {"600"},
-			"qm_2": {"50"}, "flurstueck_groesse_2": {"400"},
-			"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "mieter_seit_2": {"2000-01"}, "heizung_gewichtung": {"0.7"},
-		}
-	}
-	post := func(form url.Values) int {
-		req := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(mitStand(t, db, store.EintragStammdaten, 0, form).Encode()))
-		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-		w := httptest.NewRecorder()
-		handleUpdateStammdaten()(w, requestWithDB(req, db))
-		return w.Code
-	}
-	get := func(a *Zugang) string {
-		req := httptest.NewRequest(http.MethodGet, "/stammdaten", nil)
-		w := httptest.NewRecorder()
-		handleStammdatenForm(a)(w, requestWithDB(req, db))
-		if w.Code != http.StatusOK {
-			t.Fatalf("GET status = %d", w.Code)
-		}
-		return w.Body.String()
-	}
-
-	form := basis()
-	form.Set("mieter_seit_2", "2025-07")
-	if code := post(form); code != http.StatusFound {
-		t.Fatalf("POST status = %d, want %d", code, http.StatusFound)
-	}
-	apartments, err := store.Apartments(db)
-	if err != nil {
-		t.Fatalf("Apartments: %v", err)
-	}
-	if got := apartments[1].MieterSeit; got != "2025-07-01" {
-		t.Errorf("MieterSeit = %q, want 2025-07-01", got)
-	}
-
-	// Logged in: the field shows the month, hidden for the Eigennutzung apartment.
-	body := get(newZugang("", nil))
-	if !strings.Contains(body, `name="mieter_seit_2" aria-required="true" value="2025-07"`) {
-		t.Error("logged in: the field of Wohnung 2 does not show 2025-07")
-	}
-	if !strings.Contains(body, `<div class="field mieter-seit" hidden>`) {
-		t.Error("logged in: the field of the Eigennutzung apartment is not hidden")
-	}
-
-	// Not logged in: no field, no value.
-	body = get(newZugang("geheim", nil))
-	if strings.Contains(body, `name="mieter_seit_`) || strings.Contains(body, "2025-07") {
-		t.Error("not logged in: Mieter seit is visible")
-	}
-
-	bad := basis()
-	bad.Set("mieter_seit_2", "kein-monat")
-	if code := post(bad); code != http.StatusBadRequest {
-		t.Errorf("invalid Mieter seit: POST status = %d, want %d", code, http.StatusBadRequest)
-	}
-	// Required for a rented apartment (#653): clearing is rejected.
-	leer := basis()
-	leer.Del("mieter_seit_2")
-	if code := post(leer); code != http.StatusBadRequest {
-		t.Errorf("clearing Mieter seit: POST status = %d, want %d", code, http.StatusBadRequest)
-	}
-	apartments, _ = store.Apartments(db)
-	if got := apartments[1].MieterSeit; got != "2025-07-01" {
-		t.Errorf("MieterSeit after the rejected clearing = %q, want 2025-07-01", got)
 	}
 }
 

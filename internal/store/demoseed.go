@@ -43,9 +43,7 @@ func SeedDemoData(db *sql.DB, now time.Time) error {
 // database is always fresh, so the flags keep their starting values: only
 // the Strom flag is written explicitly, SaveStammdaten always writes it.
 func seedDemoStammdaten(db *sql.DB, now time.Time) error {
-	// The tenants moved in with the first month of the demo data.
-	seit := demoMonth(now, 0).Format("2006-01") + "-01"
-	return SaveStammdaten(db, StammdatenSave{
+	if err := SaveStammdaten(db, StammdatenSave{
 		Apartments: map[int64]StammdatenInput{
 			1: {QM: 116.23, FlurstueckGroesse: 460},
 			2: {QM: 86, FlurstueckGroesse: 340},
@@ -53,8 +51,8 @@ func seedDemoStammdaten(db *sql.DB, now time.Time) error {
 		Flags:                   StammdatenFlags{StromWeiterberechnen: true},
 		HeizungWaermeGewichtung: 0.7,
 		Wohnungen: map[int64]WohnungDetails{
-			1: {MieterName: "Max Mustermann", MieterAnschrift: "Beispielweg 1\n12345 Musterstadt", Status: StatusVermietet, MieterSeit: seit},
-			2: {MieterName: "Erika Beispiel", MieterAnschrift: "Beispielweg 1, Wohnung 2\n12345 Musterstadt", Status: StatusVermietet, MieterSeit: seit},
+			1: {Status: StatusVermietet},
+			2: {Status: StatusVermietet},
 		},
 		Haus: HausDetails{
 			VermieterName:      "Max Mustermann",
@@ -63,7 +61,20 @@ func seedDemoStammdaten(db *sql.DB, now time.Time) error {
 			IBAN:               "DE00 0000 0000 0000 0000 00",
 			Kontoinhaber:       "Max Mustermann",
 		},
-	})
+	}); err != nil {
+		return err
+	}
+	// The tenants moved in with the first month of the demo data.
+	einzug := demoMonth(now, 0).Format("2006-01") + "-01"
+	for _, m := range []Mietverhaeltnis{
+		{ApartmentID: 1, Name: "Max Mustermann", Anschrift: "Beispielweg 1\n12345 Musterstadt", Einzug: einzug},
+		{ApartmentID: 2, Name: "Erika Beispiel", Anschrift: "Beispielweg 1, Wohnung 2\n12345 Musterstadt", Einzug: einzug},
+	} {
+		if _, err := SaveMietverhaeltnis(db, m); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // demoMonth is month i of 39 (0 = oldest, 38 = current), first-of-month,
@@ -224,6 +235,7 @@ func ResetDemoData(db *sql.DB, now time.Time) error {
 		`DELETE FROM mieten`,
 		`DELETE FROM einmalzahlungen`,
 		`DELETE FROM sonderkosten`,
+		`DELETE FROM mietverhaeltnisse`,
 		// The Berechtigungen: no row means the Standard-Matrix (#549).
 		`DELETE FROM berechtigungen`,
 		`DELETE FROM periods`,

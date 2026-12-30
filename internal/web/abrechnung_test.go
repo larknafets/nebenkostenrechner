@@ -49,11 +49,17 @@ func abrechnungStammdaten(t *testing.T, db *sql.DB, stromWeiterberechnen bool) {
 		HeizungWaermeGewichtung: 0.7,
 		Wohnungen: map[int64]store.WohnungDetails{
 			1: {Status: store.StatusEigennutzung},
-			2: {MieterName: "Erika Beispiel", MieterAnschrift: "Beispielweg 1", Status: store.StatusVermietet, MieterSeit: "2000-01-01"},
+			2: {Status: store.StatusVermietet},
 		},
 		Haus: store.HausDetails{VermieterName: "Max Mustermann", VermieterAnschrift: "Hauptstraße 5", ObjektAnschrift: "Beispielweg 1"},
 	}); err != nil {
 		t.Fatalf("SaveStammdaten: %v", err)
+	}
+	if _, err := db.Exec(`DELETE FROM mietverhaeltnisse`); err != nil {
+		t.Fatalf("delete mietverhaeltnisse: %v", err)
+	}
+	if _, err := store.SaveMietverhaeltnis(db, store.Mietverhaeltnis{ApartmentID: 2, Name: "Erika Beispiel", Anschrift: "Beispielweg 1", Einzug: "2000-01-01"}); err != nil {
+		t.Fatalf("SaveMietverhaeltnis: %v", err)
 	}
 }
 
@@ -440,12 +446,6 @@ func TestBerechneAbrechnung_Uebertrag(t *testing.T) {
 		}
 		return erg.Abrechnung
 	}
-	mieterSeit := func(t *testing.T, db *sql.DB, apartmentID int64, seit string) {
-		t.Helper()
-		if _, err := db.Exec(`UPDATE apartments SET mieter_seit = ? WHERE id = ?`, seit, apartmentID); err != nil {
-			t.Fatalf("set mieter_seit: %v", err)
-		}
-	}
 	ohneSeit := rechne(t, teiljahrDB(t, true), 2)
 	u0 := ohneSeit.Monatsverlauf.Uebertrag
 	if !u0.Vorhanden || u0.Von != "2026-10-01" || u0.Bis != "2026-11-01" || u0.Hinweis != "" {
@@ -454,7 +454,7 @@ func TestBerechneAbrechnung_Uebertrag(t *testing.T) {
 
 	t.Run("Mieter seit spät: nur die Monate ab dort", func(t *testing.T) {
 		db := teiljahrDB(t, true)
-		mieterSeit(t, db, 2, "2026-11-01")
+		einzugAm(t, db, 2, "2026-11-01")
 		u := rechne(t, db, 2).Monatsverlauf.Uebertrag
 		if !u.Vorhanden || u.Von != "2026-11-01" || u.Bis != "2026-11-01" {
 			t.Fatalf("Übertrag = %+v, want November only", u)
@@ -466,7 +466,7 @@ func TestBerechneAbrechnung_Uebertrag(t *testing.T) {
 
 	t.Run("Mieter seit vor dem Erfassungsbeginn: der Erfassungsbeginn zählt", func(t *testing.T) {
 		db := teiljahrDB(t, true)
-		mieterSeit(t, db, 2, "2020-01-01")
+		einzugAm(t, db, 2, "2020-01-01")
 		u := rechne(t, db, 2).Monatsverlauf.Uebertrag
 		if !u.Vorhanden || u.Von != "2026-10-01" || !nah(u.Betrag, u0.Betrag) {
 			t.Errorf("Übertrag = %+v, want the same as without Mieter seit (%v)", u, u0.Betrag)
@@ -475,7 +475,7 @@ func TestBerechneAbrechnung_Uebertrag(t *testing.T) {
 
 	t.Run("Mieter seit gleich Von-Monat: Übertrag 0", func(t *testing.T) {
 		db := teiljahrDB(t, true)
-		mieterSeit(t, db, 2, "2026-12-01")
+		einzugAm(t, db, 2, "2026-12-01")
 		ab := rechne(t, db, 2)
 		u := ab.Monatsverlauf.Uebertrag
 		if u.Vorhanden || u.Betrag != 0 || u.Hinweis != "" {
@@ -489,7 +489,7 @@ func TestBerechneAbrechnung_Uebertrag(t *testing.T) {
 
 	t.Run("Mieter seit nach dem Zeitraum: nichts abzurechnen", func(t *testing.T) {
 		db := teiljahrDB(t, true)
-		mieterSeit(t, db, 2, "2027-02-01")
+		einzugAm(t, db, 2, "2027-02-01")
 		d, err := ladeAbrechnungDaten(db)
 		if err != nil {
 			t.Fatalf("ladeAbrechnungDaten: %v", err)
@@ -502,7 +502,7 @@ func TestBerechneAbrechnung_Uebertrag(t *testing.T) {
 
 	t.Run("Eigennutzung ignoriert Mieter seit", func(t *testing.T) {
 		db := teiljahrDB(t, true)
-		mieterSeit(t, db, 1, "2026-12-01") // Wohnung 1 is Eigennutzung
+		einzugAm(t, db, 1, "2026-12-01") // Wohnung 1 is Eigennutzung
 		u := rechne(t, db, 1).Monatsverlauf.Uebertrag
 		if !u.Vorhanden || u.Von != "2026-10-01" {
 			t.Errorf("Übertrag = %+v, want from October (Mieter seit ignored)", u)

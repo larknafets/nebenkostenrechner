@@ -27,9 +27,9 @@
         {{template "hilfe-text" $h}}
       </div>
       {{if $.Personenbezug}}
-      <div class="field"><label for="f-mieter_name_{{.ID}}">Name der Mieter:innen bzw. Bewohner:innen</label><input id="f-mieter_name_{{.ID}}" type="text" name="mieter_name_{{.ID}}" value="{{.MieterName}}"></div>
-      <div class="field"><label for="f-mieter_anschrift_{{.ID}}">Zustellanschrift</label><textarea id="f-mieter_anschrift_{{.ID}}" name="mieter_anschrift_{{.ID}}" rows="3">{{.MieterAnschrift}}</textarea></div>
-      <div class="field mieter-seit" {{if not .Vermietet}}hidden{{end}}><label for="f-mieter_seit_{{.ID}}">Mieter:innen seit (Einzugsmonat)</label><input id="f-mieter_seit_{{.ID}}" type="month" name="mieter_seit_{{.ID}}" aria-required="true" value="{{mieterSeit .MieterSeit}}"><p class="muted klein">Pflichtfeld bei Vermietung. Dashboard und Jahresabrechnung rechnen für diese Wohnung erst ab diesem Monat.</p></div>
+      <div class="field bewohner" {{if .Vermietet}}hidden{{end}}><label for="f-mieter_name_{{.ID}}">Name der Bewohner:innen</label><input id="f-mieter_name_{{.ID}}" type="text" name="mieter_name_{{.ID}}" value="{{if not .Vermietet}}{{.MieterName}}{{end}}"></div>
+      <div class="field bewohner" {{if .Vermietet}}hidden{{end}}><label for="f-mieter_anschrift_{{.ID}}">Zustellanschrift</label><textarea id="f-mieter_anschrift_{{.ID}}" name="mieter_anschrift_{{.ID}}" rows="3">{{if not .Vermietet}}{{.MieterAnschrift}}{{end}}</textarea></div>
+      <p class="muted klein mieter" {{if not .Vermietet}}hidden{{end}}>Name, Zustellanschrift und Einzugsmonat der Mieter:innen stehen unten bei den Mietverhältnissen.</p>
       {{end}}
     </details>
     {{end}}
@@ -132,6 +132,37 @@
   {{end}}
 </form>
 
+{{if .Mietverhaeltnisse}}
+<details class="klapp panel" id="mietverhaeltnisse" style="margin-top:1rem"{{if .Angelegt}} open{{end}}>
+  <summary><h3>Mietverhältnisse</h3></summary>
+  {{with .Angelegt}}<p class="dashboard-hinweis" role="status">Mietverhältnis angelegt. Ändere jetzt das Kennwort der Mieter:innen von {{.Wohnung}} und gib das neue erst ab {{.Einzug}} weiter, denn bis zum Auszugsmonat läuft das bisherige Mietverhältnis. Die App ändert keine Kennwörter.</p>{{end}}
+  {{range .Mietverhaeltnisse}}
+  <h4>{{.Wohnung}}</h4>
+  {{range .Eintraege}}
+  <details class="klapp">
+    <summary>{{if .Name}}{{.Name}}{{else}}ohne Name{{end}}, {{.Zeitraum}}</summary>
+    <form method="post" action="{{$.Base}}/stammdaten/mietverhaeltnisse/{{.ID}}" class="mietverhaeltnis-form" data-fehler-overlay autocomplete="off">
+      <input type="hidden" name="stand" value="{{.Stand}}">
+      {{template "mietverhaeltnis-felder" .}}
+      <div class="btn-row"><button type="submit" name="speichern" value="1" class="primary">Speichern</button></div>
+    </form>
+    <form method="post" action="{{$.Base}}/stammdaten/mietverhaeltnisse/{{.ID}}/loeschen" data-bestaetigen-titel="Mietverhältnis löschen?" data-bestaetigen="Mietverhältnis {{if .Name}}von {{.Name}}{{else}}ohne Name{{end}}, {{.Zeitraum}}, wirklich löschen? Tippfehler behebst du durch Ändern." data-bestaetigen-zusatz="Monate, die dadurch zu keinem Mietverhältnis mehr gehören, können für andere wieder sichtbar werden. Ohne jedes Mietverhältnis ist die ganze Vorgeschichte der Wohnung sichtbar.">
+      <div class="btn-row"><button type="submit" class="danger">Löschen</button></div>
+    </form>
+  </details>
+  {{end}}
+  <details class="klapp">
+    <summary>Neues Mietverhältnis für {{.Wohnung}}</summary>
+    <form method="post" action="{{$.Base}}/stammdaten/mietverhaeltnisse" class="mietverhaeltnis-form" data-fehler-overlay autocomplete="off">
+      <input type="hidden" name="wohnung" value="{{.Neu.ApartmentID}}">
+      {{template "mietverhaeltnis-felder" .Neu}}
+      <div class="btn-row"><button type="submit" name="speichern" value="1" class="primary">Anlegen</button></div>
+    </form>
+  </details>
+  {{end}}
+</details>
+{{end}}
+
 {{if .Vermieter}}
 <details class="klapp panel" id="reihenfolge" style="margin-top:1rem">
   <summary><h3>Reihenfolge der Kostenpositionen</h3></summary>
@@ -156,11 +187,12 @@
 {{end}}
 
 <script>
-  // "Mieter seit" gilt nur bei Vermietung.
+  // Bewohner:innen gibt es nur bei Eigennutzung, Mieter:innen stehen unten.
   document.querySelectorAll('select[name^="status_"]').forEach(function (sel) {
     sel.addEventListener("change", function () {
-      var field = sel.closest(".panel").querySelector(".mieter-seit");
-      if (field) { field.hidden = sel.value !== "vermietet"; }
+      var panel = sel.closest(".panel"), vermietet = sel.value === "vermietet";
+      panel.querySelectorAll(".bewohner").forEach(function (f) { f.hidden = vermietet; });
+      panel.querySelectorAll(".mieter").forEach(function (f) { f.hidden = !vermietet; });
     });
   });
   // A field that differs from the page as the server sent it, as after the
@@ -180,18 +212,36 @@
       document.querySelectorAll(".reihenfolge-aktionen").forEach(function (f) {
         f.setAttribute("data-bestaetigen", "Die ungespeicherten Änderungen im Formular gehen beim Verschieben verloren.");
       });
+      // Saving a Mietverhältnis reloads the page too. The button has a name, so
+      // the confirmed form still reaches the error overlay.
+      document.querySelectorAll(".mietverhaeltnis-form").forEach(function (f) {
+        f.setAttribute("data-bestaetigen", "Die ungespeicherten Änderungen im Formular oben gehen dabei verloren.");
+        f.setAttribute("data-bestaetigen-titel", "Ungespeicherte Änderungen");
+        f.setAttribute("data-bestaetigen-knopf", "Trotzdem speichern");
+      });
     }
     ["input", "change"].forEach(function (ev) { form.addEventListener(ev, merke); });
     window.addEventListener("pageshow", function () { if (geaendert(form)) merke(); });
   });
-  // After a move the page comes back with #reihenfolge: that section stays open.
-  var reihenfolge = document.getElementById("reihenfolge");
-  if (reihenfolge && location.hash === "#reihenfolge") {
-    reihenfolge.open = true;
-    reihenfolge.scrollIntoView();
+  // After a move or a Mietverhältnis the page comes back with the section in
+  // the hash: it stays open.
+  var ziel = location.hash === "#reihenfolge" || location.hash === "#mietverhaeltnisse" ? document.querySelector(location.hash) : null;
+  if (ziel) {
+    ziel.open = true;
+    ziel.scrollIntoView();
   }
 </script>
 </div>
+{{end}}
+
+{{define "mietverhaeltnis-felder"}}
+      {{$auszug := hilfe "Auszugsmonat" "Der letzte Monat des Mietverhältnisses, leer solange es läuft." "Eine Schlusszahlung wird im letzten Monat des Mietverhältnisses erfasst."}}
+      <div class="field"><label for="mv-name-{{.P}}">Name der Mieter:innen</label><input id="mv-name-{{.P}}" type="text" name="name" value="{{.Name}}"></div>
+      <div class="field"><label for="mv-anschrift-{{.P}}">Zustellanschrift</label><textarea id="mv-anschrift-{{.P}}" name="anschrift" rows="3">{{.Anschrift}}</textarea></div>
+      <div class="grid grid-2">
+        <div class="field"><label for="mv-einzug-{{.P}}">Einzugsmonat</label><input id="mv-einzug-{{.P}}" type="month" name="einzug" value="{{monatFeld .Einzug}}" required></div>
+        <div class="field"><div class="hilfe-zeile"><label for="mv-auszug-{{.P}}">Auszugsmonat</label>{{template "hilfe-knopf" $auszug}}</div><input id="mv-auszug-{{.P}}" type="month" name="auszug" value="{{monatFeld .Auszug}}">{{template "hilfe-text" $auszug}}</div>
+      </div>
 {{end}}
 
 {{define "pfeil-hoch"}}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>{{end}}

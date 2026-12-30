@@ -22,9 +22,8 @@ func TestDashboard_WieAbrechnung(t *testing.T) {
 		}
 		// An entry from before the start of recording counts in neither, also
 		// with a move-in from before it.
-		if _, err := db.Exec(`UPDATE apartments SET mieter_seit = '2019-01-01'`); err != nil {
-			t.Fatal(err)
-		}
+		einzugAm(t, db, 1, "2019-01-01")
+		einzugAm(t, db, 2, "2019-01-01")
 		for _, objekt := range []string{store.ObjektWohnung1, store.ObjektWohnung2} {
 			if _, err := store.CreateSonderkosten(db, store.Sonderkosten{Monat: "2019-05-01", Betreff: "Alt", Art: store.ArtReparatur, Betrag: 100, Objekt: objekt, Umlegbar: true}); err != nil {
 				t.Fatal(err)
@@ -125,9 +124,7 @@ func TestDashboard_NichtVereinbartZeile(t *testing.T) {
 // before it count nothing (#653).
 func TestDashboard_AbEinzug(t *testing.T) {
 	db := demoDB(t)
-	if _, err := db.Exec(`UPDATE apartments SET mieter_seit = '2025-03-01' WHERE id = 2`); err != nil {
-		t.Fatal(err)
-	}
+	einzugAm(t, db, 2, "2025-03-01")
 	dd, _, _, err := loadDashboardData(db, wunsch{jahr: 2025, bis: "2025-12-01"}, 2026)
 	if err != nil {
 		t.Fatal(err)

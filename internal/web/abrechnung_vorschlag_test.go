@@ -86,7 +86,7 @@ func TestAbrechnungAbschlagsvorschlagTexte(t *testing.T) {
 		return between(body, `id="abschlagsvorschlag"`, "\n</div>")
 	}
 
-	exec(`UPDATE apartments SET mieter_seit = '2025-10-01' WHERE id = 2`)
+	einzugAm(t, db, 2, "2025-10-01")
 	exec(`UPDATE fixkosten_personen SET personen = 0 WHERE apartment_id = 2 AND fixkosten_eingabe_id IN
 		(SELECT id FROM fixkosten_eingaben WHERE monat BETWEEN '2025-01-01' AND '2025-09-01')`)
 	mustContain(t, kasten(), "Kein Ersatzmonat seit dem Einzug", "stand damals leer", "(vor dem Einzug)")
@@ -95,6 +95,6 @@ func TestAbrechnungAbschlagsvorschlagTexte(t *testing.T) {
 		SELECT id, 2, 100000 FROM fixkosten_eingaben WHERE monat = '2025-10-01'`)
 	mustContain(t, kasten(), "Guthaben", "Bis dahin 0")
 
-	exec(`UPDATE apartments SET mieter_seit = '2027-01-01' WHERE id = 2`)
+	einzugAm(t, db, 2, "2027-01-01")
 	mustContain(t, kasten(), "lässt sich kein Vorschlag berechnen", "nach dem Jahr 2025")
 }

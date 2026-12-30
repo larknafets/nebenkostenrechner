@@ -161,7 +161,7 @@ func berechtigungenAusFormular(form url.Values, gespeichert store.Berechtigungen
 // store saves, without HTTP and database: the caller hands in the apartments,
 // the Kostenpositionen and the saved Berechtigungen. Only a form that carries
 // the Berechtigungen table touches them (nil leaves them untouched). Whether
-// a Wohnungsstatus, "Mieter seit" or Gewichtung is allowed is decided by
+// a Wohnungsstatus or Gewichtung is allowed is decided by
 // store.SaveStammdaten.
 func stammdatenAusFormular(form url.Values, wohnungen []store.Apartment, kostenpositionen []store.Kostenposition, gespeichert store.Berechtigungen) (store.StammdatenSave, error) {
 	in := make(map[int64]store.StammdatenInput, len(wohnungen))
@@ -181,7 +181,6 @@ func stammdatenAusFormular(form url.Values, wohnungen []store.Apartment, kostenp
 			MieterName:      formText(form, "mieter_name_"+idStr),
 			MieterAnschrift: formText(form, "mieter_anschrift_"+idStr),
 			Status:          form.Get("status_" + idStr),
-			MieterSeit:      monatInput(form.Get("mieter_seit_" + idStr)).toStored(),
 		}
 	}
 
@@ -244,7 +243,7 @@ func stammdatenAusFormular(form url.Values, wohnungen []store.Apartment, kostenp
 func stammdatenFehler(err error, rohGewichtung string) (status int, text, feld string) {
 	var form *formularFehler
 	var wohnungsstatus *store.InvalidStatusError
-	var mieterSeit *store.InvalidMieterSeitError
+	var mietverhaeltnisLaeuft *store.MietverhaeltnisLaeuftError
 	var ungueltigeGewichtung *store.InvalidHeizungGewichtungError
 	switch {
 	case errors.As(err, &form):
@@ -252,12 +251,9 @@ func stammdatenFehler(err error, rohGewichtung string) (status int, text, feld s
 	case errors.As(err, &wohnungsstatus):
 		id := strconv.FormatInt(wohnungsstatus.ApartmentID, 10)
 		return http.StatusBadRequest, "ungültiger Wohnungsstatus für Wohnung " + id, "status_" + id
-	case errors.As(err, &mieterSeit):
-		id := strconv.FormatInt(mieterSeit.ApartmentID, 10)
-		if mieterSeit.MieterSeit == "" {
-			return http.StatusBadRequest, "\"Mieter:innen seit\" ist bei Vermietung ein Pflichtfeld: Wohnung " + id, "mieter_seit_" + id
-		}
-		return http.StatusBadRequest, "ungültiges Datum für \"Mieter:innen seit\" bei Wohnung " + id, "mieter_seit_" + id
+	case errors.As(err, &mietverhaeltnisLaeuft):
+		id := strconv.FormatInt(mietverhaeltnisLaeuft.ApartmentID, 10)
+		return http.StatusBadRequest, "Wohnung " + id + " hat ein laufendes Mietverhältnis und kann nicht auf \"Eigennutzung\" stehen. Trag dort zuerst den Auszugsmonat ein, er muss vor dem heutigen Monat liegen.", "status_" + id
 	case errors.As(err, &ungueltigeGewichtung):
 		return http.StatusBadRequest, heizungGewichtungFehler(rohGewichtung).Error(), "heizung_gewichtung"
 	}
@@ -265,7 +261,7 @@ func stammdatenFehler(err error, rohGewichtung string) (status int, text, feld s
 }
 
 // stammdatenSicht is what the viewer of z gets to see on /stammdaten: without
-// Personenbezug the names, addresses, "Mieter seit" and bank details are
+// Personenbezug the names, addresses, Einzug and bank details are
 // blanked (Issue #164). The Wohnungsstatus is no personal data and stays.
 // The arguments are left untouched.
 func stammdatenSicht(z Zugriff, wohnungen []store.Apartment, haus store.Haus) ([]store.Apartment, store.Haus) {
@@ -324,6 +320,18 @@ func handleStammdatenForm(z *Zugang) http.HandlerFunc {
 
 		sortiert, trennerAb := vereinbartZuerst(kostenpositionen, inAbrechnung)
 
+		// Loaded for the Vermieter only: personal data.
+		var mietverhaeltnisse []mietverhaeltnisWohnung
+		var angelegt *mietverhaeltnisAngelegt
+		if nav.Personenbezug() {
+			alle, err := store.Mietverhaeltnisse(db)
+			if err != nil {
+				http.Error(w, "mietverhaeltnisse: "+err.Error(), http.StatusInternalServerError)
+				return
+			}
+			mietverhaeltnisse, angelegt = mietverhaeltnisSeite(apartments, alle, r.URL.Query().Get("angelegt"))
+		}
+
 		data := struct {
 			navData
 			Aktuell          string
@@ -337,6 +345,9 @@ func handleStammdatenForm(z *Zugang) http.HandlerFunc {
 			GewichtungOpts []heizungGewichtungOption
 			SteuerOptionen []store.Auswahl
 			Stand          string // marker of the shown Stammdaten (#625)
+			// Mietverhaeltnisse per apartment, nil without Personenbezug.
+			Mietverhaeltnisse []mietverhaeltnisWohnung
+			Angelegt          *mietverhaeltnisAngelegt
 		}{
 			navData:          nav,
 			Stand:            marke,
@@ -349,6 +360,9 @@ func handleStammdatenForm(z *Zugang) http.HandlerFunc {
 			Haus:             haus,
 			GewichtungOpts:   heizungGewichtungOptionsFor(haus.HeizungWaermeGewichtung),
 			SteuerOptionen:   store.SteuerOptionen,
+
+			Mietverhaeltnisse: mietverhaeltnisse,
+			Angelegt:          angelegt,
 		}
 
 		if err := stammdatenTemplate.ExecuteTemplate(w, "layout", data); err != nil {

@@ -54,6 +54,9 @@ func routen(z *Zugang, version, buildDate string) []route {
 		{http.MethodGet, "/stammdaten", Braucht(store.RechtStammdatenAnsehen), handleStammdatenForm(z)},
 		{http.MethodPost, "/stammdaten", NurVermieter, handleUpdateStammdaten()},
 		{http.MethodPost, "/stammdaten/sortierung", NurVermieter, handleMoveKostenposition()},
+		{http.MethodPost, "/stammdaten/mietverhaeltnisse", NurVermieter, handleMietverhaeltnisSpeichern()},
+		{http.MethodPost, "/stammdaten/mietverhaeltnisse/{id}", NurVermieter, handleMietverhaeltnisSpeichern()},
+		{http.MethodPost, "/stammdaten/mietverhaeltnisse/{id}/loeschen", NurVermieter, handleMietverhaeltnisLoeschen()},
 
 		{http.MethodGet, "/fixkosten", Braucht(store.RechtFixkostenAnsehen), handleFixkostenListe(z)},
 		{http.MethodGet, "/fixkosten/export.csv", NurVermieter, handleExportFixkostenCSV()},

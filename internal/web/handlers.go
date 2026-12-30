@@ -82,7 +82,7 @@ var templateFuncs = template.FuncMap{
 	"monat":               store.MonatLabel,
 	"monatKurz":           germanPeriodLabelShort,
 	"personen":            personenZelle,
-	"mieterSeit":          func(stored string) monatInput { return monatInputFromStored(stored) },
+	"monatFeld":           func(stored string) monatInput { return monatInputFromStored(stored) },
 	"gemessenerVerbrauch": func() string { return abr.GemessenerVerbrauch },
 	"anlage":              anlageUeberschrift,
 	"anlagen":             anlagenListe,

@@ -62,7 +62,7 @@ func TestStammdaten_SteuerauswahlNurFuerVermieterSichtbar(t *testing.T) {
 func TestStammdaten_VermieterSetztSteuerauswahlUndSieBleibt(t *testing.T) {
 	mux, db := rechteMux(t)
 	vermieter := loginCookies(t, mux, "vermieter", "geheim")
-	form := stammdatenForm(url.Values{
+	form := stammdatenForm(url.Values{"status_1": {"vermietet"},
 		"steuer_1": {store.SteuerAbrechnung},
 		"steuer_2": {store.SteuerNichtAbziehbar},
 		"steuer_3": {store.SteuerWohnflaeche},
@@ -88,12 +88,12 @@ func TestStammdaten_FehlendesFeldLaesstSteuerauswahlStehen(t *testing.T) {
 	mux, db := rechteMux(t)
 	vermieter := loginCookies(t, mux, "vermieter", "geheim")
 	before := steuerWerte(t, db)
-	if w := postPfad(t, mux, vermieter, "/stammdaten", stammdatenForm(url.Values{"steuer_1": {store.SteuerNichtAbziehbar}})); w.Code != http.StatusFound {
+	if w := postPfad(t, mux, vermieter, "/stammdaten", stammdatenForm(url.Values{"status_1": {"vermietet"}, "steuer_1": {store.SteuerNichtAbziehbar}})); w.Code != http.StatusFound {
 		t.Fatalf("POST status = %d", w.Code)
 	}
 	before[1] = store.SteuerNichtAbziehbar
 	// The next form carries no steuer_ field at all (e.g. an old page).
-	if w := postPfad(t, mux, vermieter, "/stammdaten", stammdatenForm(nil)); w.Code != http.StatusFound {
+	if w := postPfad(t, mux, vermieter, "/stammdaten", stammdatenForm(url.Values{"status_1": {"vermietet"}})); w.Code != http.StatusFound {
 		t.Fatalf("POST status = %d", w.Code)
 	}
 	if got := steuerWerte(t, db); !reflect.DeepEqual(got, before) {
@@ -104,7 +104,7 @@ func TestStammdaten_FehlendesFeldLaesstSteuerauswahlStehen(t *testing.T) {
 func TestStammdaten_MitgeschickteSteuerauswahlAnderer(t *testing.T) {
 	mux, db := rechteMux(t)
 	before := steuerWerte(t, db)
-	form := stammdatenForm(url.Values{"steuer_1": {store.SteuerNichtAbziehbar}})
+	form := stammdatenForm(url.Values{"status_1": {"vermietet"}, "steuer_1": {store.SteuerNichtAbziehbar}})
 	mieter := loginCookies(t, mux, "mieter_wohnung1", "mieter")
 	for name, cookies := range map[string][]*http.Cookie{"Mieter": mieter, "nicht angemeldet": nil} {
 		if w := postPfad(t, mux, cookies, "/stammdaten", form); w.Code == http.StatusFound && !strings.Contains(w.Header().Get("Location"), "login") {

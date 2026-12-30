@@ -273,9 +273,7 @@ func TestSteuerUebersicht_Hinweise(t *testing.T) {
 	steuerMonat(t, db, "2025-03-01", 500, 100, 0)
 	steuerMonat(t, db, "2025-04-01", 0, 0, 0)
 	setStatus(t, db, 1, store.StatusEigennutzung)
-	if _, err := db.Exec(`UPDATE apartments SET mieter_seit = '2025-03-01' WHERE id = 2`); err != nil {
-		t.Fatal(err)
-	}
+	einzugAm(t, db, 2, "2025-03-01")
 	body := steuerSeite(t, db, "2025")
 	seite := text(between(body, `<div class="panel abrechnung"`, "</html>"))
 

@@ -1,0 +1,177 @@
+package web
+
+import (
+	"errors"
+	"fmt"
+	"net/http"
+	"strconv"
+
+	"github.com/larknafets/nebenkostenrechner/internal/store"
+)
+
+// mietverhaeltnisMaske is one form of the section "Mietverhältnisse".
+type mietverhaeltnisMaske struct {
+	store.Mietverhaeltnis
+	P     string // id prefix of the fields, unique on the page
+	Stand string // marker of the shown values (#625), "" for a new one
+}
+
+// mietverhaeltnisWohnung is one apartment of the section.
+type mietverhaeltnisWohnung struct {
+	Wohnung   string
+	Eintraege []mietverhaeltnisMaske
+	Neu       mietverhaeltnisMaske
+}
+
+// mietverhaeltnisAngelegt feeds the notice after a Mietverhältnis was created.
+type mietverhaeltnisAngelegt struct {
+	Wohnung string
+	Einzug  string // "Juli 2025"
+}
+
+func mietverhaeltnisStand(m store.Mietverhaeltnis) string {
+	return marke("mietverhaeltnis", m.ID, fmt.Appendf(nil, "%#v", m))
+}
+
+// mietverhaeltnisSeite builds the section per apartment. angelegt is the query
+// parameter with the id of a just created one.
+func mietverhaeltnisSeite(apartments []store.Apartment, alle []store.Mietverhaeltnis, angelegt string) ([]mietverhaeltnisWohnung, *mietverhaeltnisAngelegt) {
+	var out []mietverhaeltnisWohnung
+	var hinweis *mietverhaeltnisAngelegt
+	for _, a := range apartments {
+		w := mietverhaeltnisWohnung{Wohnung: a.Name, Neu: mietverhaeltnisMaske{
+			Mietverhaeltnis: store.Mietverhaeltnis{ApartmentID: a.ID},
+			P:               "neu" + strconv.FormatInt(a.ID, 10),
+		}}
+		for _, m := range alle {
+			if m.ApartmentID != a.ID {
+				continue
+			}
+			id := strconv.FormatInt(m.ID, 10)
+			w.Eintraege = append(w.Eintraege, mietverhaeltnisMaske{Mietverhaeltnis: m, P: id, Stand: mietverhaeltnisStand(m)})
+			if id == angelegt {
+				hinweis = &mietverhaeltnisAngelegt{Wohnung: a.Name, Einzug: store.MonatLabel(m.Einzug)}
+			}
+		}
+		out = append(out, w)
+	}
+	return out, hinweis
+}
+
+// mietverhaeltnisFehler maps an error of saving or deleting to the HTTP status,
+// the German text and the form field.
+func mietverhaeltnisFehler(err error) (status int, text, feld string) {
+	var e *store.MietverhaeltnisError
+	switch {
+	case errors.Is(err, store.ErrMietverhaeltnisNotFound):
+		return http.StatusNotFound, "Mietverhältnis nicht gefunden", ""
+	case !errors.As(err, &e):
+		return http.StatusInternalServerError, "mietverhaeltnis: " + err.Error(), ""
+	}
+	anderes := func() string {
+		name := e.Anderes.Name
+		if name == "" {
+			name = "ohne Name"
+		}
+		return name + ", " + e.Anderes.Zeitraum() + "."
+	}
+	switch e.Grund {
+	case store.MietverhaeltnisEinzugFehlt:
+		return http.StatusBadRequest, "Der Einzugsmonat ist ein Pflichtfeld.", "einzug"
+	case store.MietverhaeltnisEinzugUngueltig:
+		return http.StatusBadRequest, "Ungültiger Einzugsmonat.", "einzug"
+	case store.MietverhaeltnisAuszugUngueltig:
+		return http.StatusBadRequest, "Ungültiger Auszugsmonat.", "auszug"
+	case store.MietverhaeltnisAuszugVorEinzug:
+		return http.StatusBadRequest, "Der Auszugsmonat liegt vor dem Einzugsmonat.", "auszug"
+	case store.MietverhaeltnisZweitesOhneEnde:
+		return http.StatusBadRequest, "Es läuft schon ein Mietverhältnis: " + anderes() + " Trag dort zuerst den Auszugsmonat ein.", "auszug"
+	case store.MietverhaeltnisUeberschneidung:
+		return http.StatusBadRequest, "Überschneidet sich mit einem anderen Mietverhältnis: " + anderes() + " Jeder Monat gehört höchstens zu einem.", "einzug"
+	case store.MietverhaeltnisBeiEigennutzung:
+		return http.StatusBadRequest, "Die Wohnung steht auf Eigennutzung. Stell zuerst den Wohnungsstatus auf Vermietung und speichere.", "einzug"
+	}
+	return http.StatusBadRequest, "ungültige Wohnung", ""
+}
+
+func mietverhaeltnisAntwort(w http.ResponseWriter, err error) {
+	status, text, feld := mietverhaeltnisFehler(err)
+	if feld != "" {
+		w.Header().Set(fehlerFeldHeader, feld)
+	}
+	http.Error(w, text, status)
+}
+
+// handleMietverhaeltnisSpeichern creates a Mietverhältnis, or changes the one
+// named by {id}. After creating, the page reminds of the password.
+func handleMietverhaeltnisSpeichern() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		db := dbFromContext(r.Context())
+		if err := r.ParseForm(); err != nil {
+			http.Error(w, "invalid form: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		m := store.Mietverhaeltnis{
+			Name:      formText(r.Form, "name"),
+			Anschrift: formText(r.Form, "anschrift"),
+			Einzug:    monatInput(r.Form.Get("einzug")).toStored(),
+			Auszug:    monatInput(r.Form.Get("auszug")).toStored(),
+		}
+		speicherSperre.Lock()
+		defer speicherSperre.Unlock()
+		if roh := r.PathValue("id"); roh != "" {
+			id, err := strconv.ParseInt(roh, 10, 64)
+			if err != nil || id <= 0 {
+				http.Error(w, "ungültiges Mietverhältnis", http.StatusBadRequest)
+				return
+			}
+			alle, err := store.Mietverhaeltnisse(db)
+			if err != nil {
+				mietverhaeltnisAntwort(w, err)
+				return
+			}
+			var aktuell string
+			for _, alt := range alle {
+				if alt.ID == id {
+					aktuell = mietverhaeltnisStand(alt)
+				}
+			}
+			if aktuell == "" {
+				mietverhaeltnisAntwort(w, store.ErrMietverhaeltnisNotFound)
+				return
+			}
+			if !passtStand(w, r, aktuell, nil) {
+				return
+			}
+			m.ID = id
+		} else {
+			// An unparsable id stays 0, which the store refuses.
+			m.ApartmentID, _ = strconv.ParseInt(r.Form.Get("wohnung"), 10, 64)
+		}
+		id, err := store.SaveMietverhaeltnis(db, m)
+		if err != nil {
+			mietverhaeltnisAntwort(w, err)
+			return
+		}
+		ziel := requestBase(r) + "/stammdaten"
+		if m.ID == 0 {
+			ziel += "?angelegt=" + strconv.FormatInt(id, 10)
+		}
+		http.Redirect(w, r, ziel+"#mietverhaeltnisse", http.StatusFound)
+	}
+}
+
+func handleMietverhaeltnisLoeschen() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+		if err != nil {
+			http.Error(w, "ungültiges Mietverhältnis", http.StatusBadRequest)
+			return
+		}
+		if err := store.DeleteMietverhaeltnis(dbFromContext(r.Context()), id); err != nil {
+			mietverhaeltnisAntwort(w, err)
+			return
+		}
+		http.Redirect(w, r, requestBase(r)+"/stammdaten#mietverhaeltnisse", http.StatusFound)
+	}
+}

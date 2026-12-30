@@ -16,7 +16,7 @@ import (
 func gueltigesFormular(extra url.Values) url.Values {
 	f := url.Values{
 		"qm_1": {"100"}, "flurstueck_groesse_1": {"600"}, "qm_2": {"50.5"}, "flurstueck_groesse_2": {"400"},
-		"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "mieter_seit_2": {"2000-01"}, "heizung_gewichtung": {"0.6"},
+		"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "heizung_gewichtung": {"0.6"},
 	}
 	for k, v := range extra {
 		f[k] = v
@@ -33,7 +33,6 @@ func TestStammdatenAusFormular_Felder(t *testing.T) {
 	form := gueltigesFormular(url.Values{
 		"mieter_name_2":         {"  Erika Muster \r\n"},
 		"mieter_anschrift_2":    {"Weg 1\r\n12345 Ort"},
-		"mieter_seit_2":         {"2026-03"},
 		"vermieter_name":        {" V "},
 		"vermieter_anschrift":   {"Str 2\r\nOrt"},
 		"objekt_anschrift":      {"Haus 3"},
@@ -58,7 +57,7 @@ func TestStammdatenAusFormular_Felder(t *testing.T) {
 		HeizungWaermeGewichtung: 0.6,
 		Wohnungen: map[int64]store.WohnungDetails{
 			1: {Status: "eigennutzung"},
-			2: {MieterName: "Erika Muster", MieterAnschrift: "Weg 1\n12345 Ort", Status: "vermietet", MieterSeit: "2026-03-01"},
+			2: {MieterName: "Erika Muster", MieterAnschrift: "Weg 1\n12345 Ort", Status: "vermietet"},
 		},
 		Haus: store.HausDetails{VermieterName: "V", VermieterAnschrift: "Str 2\nOrt", ObjektAnschrift: "Haus 3", IBAN: "DE00 1234", Kontoinhaber: "K"},
 	}
@@ -217,7 +216,7 @@ func TestStammdatenFehler(t *testing.T) {
 	}{
 		{"Formularfehler", formFehler("ungültiger Wert für %s bei Wohnung %s", "Wohnungsgröße", "1"), "", 400, "ungültiger Wert für Wohnungsgröße bei Wohnung 1"},
 		{"Wohnungsstatus", &store.InvalidStatusError{ApartmentID: 2, Status: "leer"}, "0.7", 400, "ungültiger Wohnungsstatus für Wohnung 2"},
-		{"Mieter seit", &store.InvalidMieterSeitError{ApartmentID: 1, MieterSeit: "x"}, "0.7", 400, "ungültiges Datum für \"Mieter:innen seit\" bei Wohnung 1"},
+		{"laufendes Mietverhältnis", &store.MietverhaeltnisLaeuftError{ApartmentID: 1}, "0.7", 400, "Wohnung 1 hat ein laufendes Mietverhältnis und kann nicht auf \"Eigennutzung\" stehen. Trag dort zuerst den Auszugsmonat ein, er muss vor dem heutigen Monat liegen."},
 		{"Gewichtung", &store.InvalidHeizungGewichtungError{Gewichtung: 0.8}, "0.8", 400, "ungültige Heizungs-Gewichtung \"0.8\" (muss 0.7, 0.6 oder 0.5 sein)"},
 		{"Fehler im Store umhüllt", errors.Join(errors.New("x"), &store.InvalidStatusError{ApartmentID: 3}), "", 400, "ungültiger Wohnungsstatus für Wohnung 3"},
 		{"anderer Fehler", errors.New("disk full"), "", 500, "save: disk full"},
