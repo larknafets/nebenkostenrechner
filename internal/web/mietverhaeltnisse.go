@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 
 	"github.com/larknafets/nebenkostenrechner/internal/store"
@@ -141,32 +142,12 @@ func handleMietverhaeltnisSpeichern() http.HandlerFunc {
 		speicherSperre.Lock()
 		defer speicherSperre.Unlock()
 		var vorher store.Mietverhaeltnis // zero for a new one
-		if roh := r.PathValue("id"); roh != "" {
-			id, err := strconv.ParseInt(roh, 10, 64)
-			if err != nil || id <= 0 {
-				http.Error(w, "ungültiges Mietverhältnis", http.StatusBadRequest)
+		if r.PathValue("id") != "" {
+			var ok bool
+			if vorher, ok = mietverhaeltnisAusFormular(w, r, db); !ok {
 				return
 			}
-			alle, err := store.Mietverhaeltnisse(db)
-			if err != nil {
-				mietverhaeltnisAntwort(w, err)
-				return
-			}
-			var aktuell string
-			for _, alt := range alle {
-				if alt.ID == id {
-					aktuell = mietverhaeltnisStand(alt)
-					vorher = alt
-				}
-			}
-			if aktuell == "" {
-				mietverhaeltnisAntwort(w, store.ErrMietverhaeltnisNotFound)
-				return
-			}
-			if !passtStand(w, r, aktuell, nil) {
-				return
-			}
-			m.ID = id
+			m.ID = vorher.ID
 		} else {
 			// An unparsable id stays 0, which the store refuses.
 			m.ApartmentID, _ = strconv.ParseInt(r.Form.Get("wohnung"), 10, 64)
@@ -186,14 +167,43 @@ func handleMietverhaeltnisSpeichern() http.HandlerFunc {
 	}
 }
 
+// mietverhaeltnisAusFormular is the Mietverhältnis {id}, if the posted form
+// still shows it (#625), else the request is answered. The caller holds
+// speicherSperre until it has written.
+func mietverhaeltnisAusFormular(w http.ResponseWriter, r *http.Request, db *sql.DB) (store.Mietverhaeltnis, bool) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil || id <= 0 {
+		http.Error(w, "ungültiges Mietverhältnis", http.StatusBadRequest)
+		return store.Mietverhaeltnis{}, false
+	}
+	alle, err := store.Mietverhaeltnisse(db)
+	if err != nil {
+		mietverhaeltnisAntwort(w, err)
+		return store.Mietverhaeltnis{}, false
+	}
+	i := slices.IndexFunc(alle, func(m store.Mietverhaeltnis) bool { return m.ID == id })
+	if i < 0 {
+		mietverhaeltnisAntwort(w, store.ErrMietverhaeltnisNotFound)
+		return store.Mietverhaeltnis{}, false
+	}
+	return alle[i], passtStand(w, r, mietverhaeltnisStand(alle[i]), nil)
+}
+
 func handleMietverhaeltnisLoeschen() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
-		if err != nil {
-			http.Error(w, "ungültiges Mietverhältnis", http.StatusBadRequest)
+		db := dbFromContext(r.Context())
+		// Read before the lock: a slow upload must not block other saves.
+		if err := r.ParseForm(); err != nil {
+			http.Error(w, "invalid form: "+err.Error(), http.StatusBadRequest)
 			return
 		}
-		if err := store.DeleteMietverhaeltnis(dbFromContext(r.Context()), id); err != nil {
+		speicherSperre.Lock()
+		defer speicherSperre.Unlock()
+		m, ok := mietverhaeltnisAusFormular(w, r, db)
+		if !ok {
+			return
+		}
+		if err := store.DeleteMietverhaeltnis(db, m.ID); err != nil {
 			mietverhaeltnisAntwort(w, err)
 			return
 		}

@@ -219,3 +219,27 @@ func TestMietverhaeltnis_NurVermieter(t *testing.T) {
 		}
 	}
 }
+
+// A delete button of an outdated page deletes nothing: the Mietverhältnis
+// behind its id may be another one by now, and deleting one changes who sees
+// which months.
+func TestMietverhaeltnis_LoeschenVeraltet(t *testing.T) {
+	mux, db := mvUmgebung(t)
+	mvAnlegen(t, mux, nil, mvForm("2", "Alt", "2024-03", "2025-06"))
+	pfad := "/stammdaten/mietverhaeltnisse/" + strconv.FormatInt(mvListe(t, db)[0].ID, 10)
+	veraltet := mitSeitenStand(t, mux, nil, pfad+"/loeschen", url.Values{})
+	if w := postPfad(t, mux, nil, pfad, mvForm("2", "Berichtigt", "2024-04", "2025-06")); w.Code != http.StatusFound {
+		t.Fatalf("ändern: %d: %s", w.Code, w.Body.String())
+	}
+	for name, form := range map[string]url.Values{"veraltet": veraltet, "ohne Stand": {"stand": {""}}} {
+		if w := postPfad(t, mux, nil, pfad+"/loeschen", form); w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), veraltetText) {
+			t.Errorf("%s: %d: %s", name, w.Code, w.Body.String())
+		}
+	}
+	if len(mvListe(t, db)) != 1 {
+		t.Fatal("trotz veraltetem Stand gelöscht")
+	}
+	if w := postPfad(t, mux, nil, pfad+"/loeschen", nil); w.Code != http.StatusFound {
+		t.Errorf("aktuell löschen: %d: %s", w.Code, w.Body.String())
+	}
+}

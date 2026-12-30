@@ -148,6 +148,7 @@
       <div class="btn-row"><button type="submit" name="speichern" value="1" class="primary">Speichern</button></div>
     </form>
     <form method="post" action="{{$.Base}}/stammdaten/mietverhaeltnisse/{{.ID}}/loeschen" data-bestaetigen-titel="Mietverhältnis löschen?" data-bestaetigen="Mietverhältnis {{if .Name}}von {{.Name}}{{else}}ohne Name{{end}}, {{.Zeitraum}}, wirklich löschen? Tippfehler behebst du durch Ändern." data-bestaetigen-zusatz="Monate, die dadurch zu keinem Mietverhältnis mehr gehören, können für andere wieder sichtbar werden. Ohne jedes Mietverhältnis ist die ganze Vorgeschichte der Wohnung sichtbar.">
+      <input type="hidden" name="stand" value="{{.Stand}}">
       <div class="btn-row"><button type="submit" class="danger">Löschen</button></div>
     </form>
   </details>
