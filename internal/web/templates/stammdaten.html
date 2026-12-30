@@ -13,7 +13,7 @@
   <input type="hidden" name="stand" value="{{.Stand}}">
   {{/* Wohnungsstatus once here, not in both Wohnungen */}}
   <div>
-    {{$h := hilfe "Wohnungsstatus" "Vermietung: Die Fixkosteneingabe fragt Nebenkostenabschlag und Miete ab, Einmalzahlungen zählen, und die Jahreskarte zeigt Guthaben oder Nachzahlung." "Eigennutzung: Diese Felder entfallen, und statt der Nebenkostenabrechnung gibt es eine interne Übersicht." "Der Strom der Wohnung steht bei Eigennutzung immer in der Abrechnung, bei Vermietung nur mit „Stromverbrauch weiterberechnen“." "Wie die Kosten aufgeteilt werden, ändert sich nicht."}}
+    {{$h := hilfe "Wohnungsstatus" "Vermietung: mit Nebenkostenabschlag, Miete, Einmalzahlung und Guthaben oder Nachzahlung auf der Jahreskarte." "Eigennutzung: ohne diese, statt der Abrechnung eine interne Übersicht." "Die Aufteilung der Kosten bleibt gleich."}}
     <div class="hilfe-zeile"><span>Wohnungsstatus</span>{{template "hilfe-knopf" $h}}</div>
     {{template "hilfe-text" $h}}
   </div>

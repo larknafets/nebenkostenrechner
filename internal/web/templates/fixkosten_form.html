@@ -27,7 +27,7 @@
     {{end}}
   </div>
   <div class="field">
-    {{$h := hilfe "Zuordnung der Wallbox-Kosten" "Alle zu Wohnung 1: Wohnung 1 zahlt beide Wallboxen, die Einzelzähler ändern daran nichts." "Je Wohnung eine: Wohnung 2 zahlt Wallbox 2, Wohnung 1 den Rest. Dafür ist der Zählerstand von Wallbox 2 in dieser und in der vorherigen Ablesung nötig, sonst zahlt keine Wohnung." "Keiner Wohnung: Die Kosten stehen nur auf der Karte „Wallboxen“."}}
+    {{$h := hilfe "Zuordnung der Wallbox-Kosten" "Alle zu Wohnung 1: Wohnung 1 zahlt beide Wallboxen, die Einzelzähler ändern daran nichts." "Je Wohnung eine: Wohnung 2 zahlt Wallbox 2, Wohnung 1 den Rest. Dafür ist der Zählerstand von Wallbox 2 in der Ablesung des Monats und in der davor nötig, sonst zahlt keine Wohnung." "Keiner Wohnung: Die Kosten stehen nur auf der Karte „Wallboxen“."}}
     <div class="hilfe-zeile"><label for="f-wallbox_zuordnung">Zuordnung der Wallbox-Kosten</label>{{template "hilfe-knopf" $h}}</div>
     <select id="f-wallbox_zuordnung" name="wallbox_zuordnung" style="max-width:220px" required>
       {{range .Wallbox}}

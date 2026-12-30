@@ -14,10 +14,9 @@ func TestStammdaten_Hilfen(t *testing.T) {
 	mux, _, cookies := vermieterDemo(t)
 	body := seite(t, mux, cookies, "/stammdaten")
 	for label, want := range map[string]string{
-		"Wohnungsstatus": "Vermietung: Die Fixkosteneingabe fragt Nebenkostenabschlag und Miete ab, Einmalzahlungen zählen, und die Jahreskarte zeigt Guthaben oder Nachzahlung. " +
-			"Eigennutzung: Diese Felder entfallen, und statt der Nebenkostenabrechnung gibt es eine interne Übersicht. " +
-			"Der Strom der Wohnung steht bei Eigennutzung immer in der Abrechnung, bei Vermietung nur mit „Stromverbrauch weiterberechnen“. " +
-			"Wie die Kosten aufgeteilt werden, ändert sich nicht.",
+		"Wohnungsstatus": "Vermietung: mit Nebenkostenabschlag, Miete, Einmalzahlung und Guthaben oder Nachzahlung auf der Jahreskarte. " +
+			"Eigennutzung: ohne diese, statt der Abrechnung eine interne Übersicht. " +
+			"Die Aufteilung der Kosten bleibt gleich.",
 		"Heizung/Warmwasser-Gewichtung": "Teilt die Stromkosten der Wärmepumpe (Heizung und Warmwasser) auf die beiden Wohnungen auf. " +
 			"Die erste Zahl ist der Anteil, der nach den Wärmemengenzählern verteilt wird, die zweite der Anteil nach der Wohnungsgröße.",
 		"Stromverbrauch weiterberechnen": "Gilt für eine vermietete Wohnung: ohne Häkchen steht ihr Strom nicht in der Abrechnung. " +

@@ -46,8 +46,7 @@ func TestSonderkosten_Hilfen(t *testing.T) {
 	}
 	texte := map[string]string{
 		"Schon in den Fixkosten enthalten": "Für eine Rechnung, deren Betrag schon als Kostenposition in den Fixkosten steht. " +
-			"Nur ein Beleg: zählt nicht in Abrechnung und Steuer. " +
-			"Auch im Dashboard zählt er nicht, nur in den Summen dieser Seite.",
+			"Der Eintrag ist nur ein Beleg: Er zählt in den Summen dieser Seite, nicht in Dashboard, Abrechnung und Steuer.",
 		"Umlegbar": "Mit Häkchen wird der Betrag auf die Wohnungen umgelegt: Er zählt wie Fixkosten voll in seinem Abrechnungsmonat, in Dashboard, Saldo und Jahresabrechnung. " +
 			"Ohne Häkchen trägt ihn die Vermieter:in.",
 		"Berechnungslogik": "Legt fest, wie der Betrag auf die beiden Wohnungen aufgeteilt wird. Je Wohneinheit: je zur Hälfte. " +
@@ -101,7 +100,7 @@ func TestSonderkosten_Hilfen(t *testing.T) {
 			}
 		}
 		// The text stands behind the Fragezeichen only, not below the field too.
-		if n := strings.Count(body, "Nur ein Beleg: zählt nicht"); rolle == "vermieter" && n != wantMasken {
+		if n := strings.Count(body, "Der Eintrag ist nur ein Beleg"); rolle == "vermieter" && n != wantMasken {
 			t.Errorf("%s: Beleg-Text %d-mal, want %d", rolle, n, wantMasken)
 		}
 		keineHilfeImLabel(t, rolle, body)

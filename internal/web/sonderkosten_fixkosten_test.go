@@ -120,7 +120,7 @@ func TestSonderkostenInFixkosten_MaskeUndRechte(t *testing.T) {
 	body := getMitCookies(t, mux, "/sonderkosten?jahr=2026", v).Body.String()
 	maske := between(body, `id="sk-maske"`, "</form>")
 	rechnung := between(maske, "Rechnung</h4>", "Nebenkostenabrechnung (Mieter:innen)")
-	for _, want := range []string{`name="in_fixkosten"`, "Schon in den Fixkosten enthalten", "Nur ein Beleg: zählt nicht in Abrechnung und Steuer."} {
+	for _, want := range []string{`name="in_fixkosten"`, "Schon in den Fixkosten enthalten", "Der Eintrag ist nur ein Beleg: Er zählt in den Summen dieser Seite, nicht in Dashboard, Abrechnung und Steuer."} {
 		if !strings.Contains(rechnung, want) {
 			t.Errorf("Block Rechnung ohne %q", want)
 		}

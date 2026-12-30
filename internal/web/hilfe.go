@@ -29,8 +29,8 @@ func saldoHilfe(wohnung string, gutschrift bool) hilfe {
 		pv = "Die PV-Gutschrift von Wohnung 1 zählt dazu, in den Monaten mit dem Häkchen in der Fixkosteneingabe."
 	}
 	return neueHilfe("Saldo "+wohnung,
-		"Guthaben oder Nachzahlung: die Nebenkostenabschläge und Einmalzahlungen seit Beginn der Erfassung minus Fixkosten und verbrauchsabhängige Kosten, bis zum neuesten oder gewählten Monat.",
+		"Nebenkostenabschläge und Einmalzahlungen minus Kosten, seit Beginn der Erfassung bis zum neuesten oder gewählten Monat.",
 		pv,
-		"Monate ohne Fixkosteneingabe zählen noch nicht, nur umgelegte Sonderkosten daraus.",
-		"Die Jahresabrechnung zählt nur, was in ihr steht, und kann deshalb abweichen.")
+		"Abschlag und Verbrauch eines Monats zählen erst mit dessen Fixkosteneingabe.",
+		"Die Jahresabrechnung kann abweichen.")
 }
