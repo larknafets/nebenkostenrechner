@@ -151,6 +151,7 @@ _Avoid_: Filter (die Sicht entsteht nicht durch nachträgliches Ausblenden)
 **Sichtgrenze**:
 Die Monate, aus denen ein Zugriff Daten sieht, zusätzlich zu den **Rechten**, nie statt ihnen; Vermieter:innen haben keine.
 Gehört die eigene Wohnung einer angemeldeten Mieter:in zu einem laufenden **Mietverhältnis**, sieht sie nichts von vor dessen Einzugsmonat: keine Wohnung und keine Werte des ganzen Hauses.
+Von der eigenen Wohnung sieht sie nur die Monate dieses Mietverhältnisses, nach einem eingetragenen Auszug also keine späteren, die Werte des ganzen Hauses bleiben.
 Salden, Summen und Balken rechnen für sie nur mit den sichtbaren Monaten, der Saldo der anderen Wohnung beginnt für sie also mit ihrem Einzug.
 Hat ihre Wohnung Mietverhältnisse, aber kein laufendes, sieht sie keine Monatswerte und erfasst keine Sonderkosten.
 Ohne Mietverhältnis der eigenen Wohnung gibt es für Werte des ganzen Hauses keine Sichtgrenze.
