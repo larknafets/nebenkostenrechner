@@ -44,8 +44,8 @@ func (dd dashboardData) nur(a store.Apartment, drin func(string) bool) dashboard
 }
 
 // kartenMonate are the months the Jahreskarte counts. For a rented apartment
-// with Mietverhaeltnisse those of the one the Stichmonat belongs to, otherwise
-// all. ohne says why the card states no amounts, "" = it does: the Stichmonat
+// with Mietverhaeltnisse those of the one the Bis-Monat belongs to, otherwise
+// all. ohne says why the card states no amounts, "" = it does: the Bis-Monat
 // belongs to no Mietverhaeltnis, or the viewer does not see it (#662). Then no
 // month counts.
 func (dd dashboardData) kartenMonate(a store.Apartment) (drin func(string) bool, ohne string) {
@@ -53,20 +53,20 @@ func (dd dashboardData) kartenMonate(a store.Apartment) (drin func(string) bool,
 	// to the last Auszug.
 	alle := func(monat string) bool { return dd.grenze.zeigtWohnung(a.ID, monat) }
 	keine := func(string) bool { return false }
-	stich := dd.Stichmonat()
-	if stich != "" && !dd.grenze.zeigtWohnung(a.ID, stich) {
-		return keine, "Keine Werte für " + store.MonatLabel(stich) + "."
+	bis := dd.BisMonat()
+	if bis != "" && !dd.grenze.zeigtWohnung(a.ID, bis) {
+		return keine, "Keine Werte für " + store.MonatLabel(bis) + "."
 	}
 	if !a.Vermietet() {
 		return alle, ""
 	}
-	switch art, m := store.Monatsbesitz(dd.Mietverhaeltnisse, a, stich); art {
+	switch art, m := store.Monatsbesitz(dd.Mietverhaeltnisse, a, bis); art {
 	case store.MonatOhneMietverhaeltnisse:
 		return alle, ""
 	case store.MonatImMietverhaeltnis:
 		return m.Enthaelt, ""
 	}
-	return keine, "Kein Mietverhältnis im " + store.MonatLabel(stich) + "."
+	return keine, "Kein Mietverhältnis im " + store.MonatLabel(bis) + "."
 }
 
 // saldoKonto says in which balance a month runs: the id of its
@@ -102,11 +102,11 @@ func buildEntityView(dd dashboardData, offen []calc.OffenerMonat, apartmentID in
 	// The yearly card counts its own months only, up to the chosen one (dd.Bis).
 	drin, ohne := dd.kartenMonate(a)
 	kd := dd.nur(a, drin)
-	grenze := dd.Grenze()
-	bisPK := bisMonat(kd.PeriodenKosten, grenze, pkMonat)
-	bisFK := bisMonat(kd.FixkostenListe, grenze, fkMonat)
+	bis := dd.Grenze()
+	bisPK := bisMonat(kd.PeriodenKosten, bis, pkMonat)
+	bisFK := bisMonat(kd.FixkostenListe, bis, fkMonat)
 	bisPosten := dashboardPosten(kd, a)
-	bisPosten.Sonderkosten = bisMonat(bisPosten.Sonderkosten, grenze, skMonat)
+	bisPosten.Sonderkosten = bisMonat(bisPosten.Sonderkosten, bis, skMonat)
 	card := buildJahresCard(a.ID, a.Name, a.QM, a.FlurstueckGroesse, dd.Jahr, bisPK, bisFK, bisPosten)
 	card.Vermietet = a.Vermietet()
 	card.Ohne = ohne
@@ -117,6 +117,6 @@ func buildEntityView(dd dashboardData, offen []calc.OffenerMonat, apartmentID in
 	if a.Vermietet() {
 		card.Saldo = buildDashboardVerlauf(a.ID, a.Name, bisPK, bisFK, nil, bisPosten, konto).LatestSaldo
 	}
-	card.Vorlaeufig = vorlaeufigText(bisMonat(nurMonate(offen, drin, offenMonat), grenze, offenMonat), dd.Jahr)
+	card.Vorlaeufig = vorlaeufigText(bisMonat(nurMonate(offen, drin, offenMonat), bis, offenMonat), dd.Jahr)
 	return card, verlauf
 }

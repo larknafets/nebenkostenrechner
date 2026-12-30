@@ -485,7 +485,7 @@ func faltMonate(d BerechnungsDaten, von, bis time.Time, apartmentID int64, s sto
 		key := m.Format("2006-01-02")
 		// shortcut: the Zählerstände and the Verbrauch of the Anhang span a
 		// tenancy inside the period; split them if that ever happens.
-		if _, vermietet := store.LaufendesMietverhaeltnis(d.Pruef.Mietverhaeltnisse, apartmentID, key); vermietet && !s.Vermietung() {
+		if _, vermietet := store.MietverhaeltnisIm(d.Pruef.Mietverhaeltnisse, apartmentID, key); vermietet && !s.Vermietung() {
 			continue
 		}
 		f.monate = append(f.monate, key)

@@ -80,9 +80,9 @@ func (m monatsauswahl) Grenze() string {
 	return m.Bis
 }
 
-// Stichmonat is the month the Jahreskarte stands for: the Bis-Monat, without
-// one the newest month of Jahr.
-func (m monatsauswahl) Stichmonat() string {
+// BisMonat is the month the Jahreskarte stands for: the chosen one, without a
+// choice the newest month of Jahr.
+func (m monatsauswahl) BisMonat() string {
 	if m.Bis == "" && len(m.BisMonate) > 0 {
 		return m.BisMonate[0]
 	}

@@ -115,7 +115,7 @@ func abrechnungEigeneMonate(d abr.Daten, mv []store.Mietverhaeltnis, apartmentID
 	}
 	for m := time.January; m <= time.December; m++ {
 		monat := fmt.Sprintf("%d-%02d-01", jahr, m)
-		if _, ok := store.LaufendesMietverhaeltnis(mv, apartmentID, monat); !ok && monat >= beginn.Format("2006-01-02") {
+		if _, ok := store.MietverhaeltnisIm(mv, apartmentID, monat); !ok && monat >= beginn.Format("2006-01-02") {
 			return true
 		}
 	}

@@ -61,10 +61,10 @@ func mietverhaeltnisse(q querier) ([]Mietverhaeltnis, error) {
 	return out, rows.Err()
 }
 
-// LaufendesMietverhaeltnis is the tenancy of the apartment that monat lies in,
-// with today's month the running one. For a past or later month use
-// Monatsbesitz, which also tells a vacancy from an apartment without tenancies.
-func LaufendesMietverhaeltnis(alle []Mietverhaeltnis, apartmentID int64, monat string) (Mietverhaeltnis, bool) {
+// MietverhaeltnisIm is the tenancy of the apartment that monat lies in, with
+// today's month the running one. Monatsbesitz also tells a vacancy from an
+// apartment without tenancies.
+func MietverhaeltnisIm(alle []Mietverhaeltnis, apartmentID int64, monat string) (Mietverhaeltnis, bool) {
 	for _, m := range alle {
 		if m.ApartmentID == apartmentID && m.Enthaelt(monat) {
 			return m, true
@@ -91,7 +91,7 @@ const (
 // Monatsbesitz is the one rule for whom a month belongs to (#647). The tenancy
 // is set for MonatImMietverhaeltnis only, else it is zero.
 func Monatsbesitz(alle []Mietverhaeltnis, a Apartment, monat string) (Monatsart, Mietverhaeltnis) {
-	if m, ok := LaufendesMietverhaeltnis(alle, a.ID, monat); ok {
+	if m, ok := MietverhaeltnisIm(alle, a.ID, monat); ok {
 		return MonatImMietverhaeltnis, m
 	}
 	switch {
@@ -116,7 +116,7 @@ func FixkostenMietfelder(alle []Mietverhaeltnis, a Apartment, monat string) bool
 // from: the running one, else the one without an end that has yet to start, so
 // that nothing counts before an announced move-in (#653). Zero if neither.
 func aktuellesMietverhaeltnis(alle []Mietverhaeltnis, apartmentID int64, monat string) Mietverhaeltnis {
-	if m, ok := LaufendesMietverhaeltnis(alle, apartmentID, monat); ok {
+	if m, ok := MietverhaeltnisIm(alle, apartmentID, monat); ok {
 		return m
 	}
 	for _, m := range alle {

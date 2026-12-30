@@ -204,15 +204,15 @@ func sonderkostenZeile(dd dashboardData, a store.Apartment, drin func(string) bo
 	}
 	var umgelegt float64
 	var n int
-	for _, sk := range bisMonat(dd.Sonderkosten[a.ID], dd.Grenze(), skMonat) {
+	bis := dd.Grenze()
+	for _, sk := range bisMonat(dd.Sonderkosten[a.ID], bis, skMonat) {
 		if inJahr(sk.Monat) {
 			umgelegt += sk.Betrag
 			n++
 		}
 	}
-	grenze := dd.Grenze()
 	vermieter, m := calc.NichtUmlegbar(dd.sonderkostenAlle, a.ID, func(monat string) bool {
-		return inJahr(monat) && slices.Contains(dd.Monate, monat) && (grenze == "" || monat <= grenze)
+		return inJahr(monat) && slices.Contains(dd.Monate, monat) && (bis == "" || monat <= bis)
 	})
 	if n+m == 0 {
 		return nil

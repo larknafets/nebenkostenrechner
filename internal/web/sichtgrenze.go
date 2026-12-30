@@ -89,7 +89,7 @@ func (z Zugriff) sichtgrenze(alle []store.Mietverhaeltnis) sichtgrenze {
 	if z.Rolle != store.RolleMieter {
 		return sichtgrenze{}
 	}
-	if m, ok := store.LaufendesMietverhaeltnis(alle, z.Wohnung, uhr().Format("2006-01")+"-01"); ok {
+	if m, ok := store.MietverhaeltnisIm(alle, z.Wohnung, uhr().Format("2006-01")+"-01"); ok {
 		return sichtgrenze{ab: m.Einzug, fremd: map[int64]func(string) bool{z.Wohnung: m.Enthaelt}}
 	}
 	return sichtgrenze{nichts: slices.ContainsFunc(alle, func(m store.Mietverhaeltnis) bool { return m.ApartmentID == z.Wohnung })}

@@ -313,7 +313,7 @@ func pruefeEigennutzungTx(tx *sql.Tx, wohnungen map[int64]WohnungDetails) error 
 		if w, ok := wohnungen[a.ID]; !ok || w.Status != StatusEigennutzung || !a.Vermietet() {
 			continue
 		}
-		if _, laeuft := LaufendesMietverhaeltnis(alle, a.ID, heutigerMonat()); laeuft {
+		if _, laeuft := MietverhaeltnisIm(alle, a.ID, heutigerMonat()); laeuft {
 			return &MietverhaeltnisLaeuftError{ApartmentID: a.ID}
 		}
 	}
