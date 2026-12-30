@@ -117,7 +117,8 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 				vorperiode = []store.PeriodReadings{{ID: v.ID, ReadingDate: v.ReadingDate, Readings: v.Readings}}
 			}
 		}
-		if period == nil {
+		sichtbar, ohneVorgaenger := sicht.grenze.ablesungen(allPeriods)
+		if _, ok := ohneVorgaenger[periodID]; !ok {
 			http.NotFound(w, r)
 			return
 		}
@@ -127,7 +128,7 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 		// not just a single point-in-time reading, so the detail view
 		// spells out the whole span, not only its end date.
 		var zeitraumStart string
-		if len(vorperiode) > 0 {
+		if len(vorperiode) > 0 && !ohneVorgaenger[periodID] {
 			zeitraumStart = vorperiode[0].ReadingDate
 		}
 
@@ -167,9 +168,11 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			AllPeriods    []periodListItem
 			Apartments    []store.Apartment
 			ZeitraumStart string
-			Meters        []meterZeile
-			Strom         *calc.StromErgebnis
-			Kaskade       []kaskadeZeile
+			// Erste: no Ablesung before this one at all.
+			Erste   bool
+			Meters  []meterZeile
+			Strom   *calc.StromErgebnis
+			Kaskade []kaskadeZeile
 			// PVVorlaeufig marks a cascade in the default order because the month
 			// has no Fixkosteneingabe (#619).
 			PVVorlaeufig bool
@@ -212,9 +215,10 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			TeilstandStatus: status,
 			Aktuell:         "ablesungen-detail",
 			Period:          period,
-			AllPeriods:      periodListItems(allPeriods),
+			AllPeriods:      periodListItems(sichtbar),
 			Apartments:      a.Apartments,
 			ZeitraumStart:   zeitraumStart,
+			Erste:           len(vorperiode) == 0,
 			Meters:          a.Meters,
 			Strom:           k.Strom,
 			Kaskade:         a.Kaskade,

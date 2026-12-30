@@ -31,6 +31,9 @@ type wallboxHinweisDaten struct {
 	Fehlt  string            `json:"fehlt"`
 	Monate []string          `json:"monate"`
 	Texte  map[string]string `json:"texte"`
+	// Ab is the first month the viewer sees (#647), a month before it has no
+	// note.
+	Ab string `json:"ab,omitempty"`
 	// Warnungen is the warning of a missing value of Wallbox 2 for every month
 	// "je Wohnung eine", only filled for the Vermieter (#614). Vorwert says that
 	// the Ablesung before has the value, so the field of this one decides.
@@ -57,7 +60,7 @@ func neueWallboxHinweisDaten(eingaben []*store.FixkostenEingabeDetails) wallboxH
 // missing. An empty month has no note.
 func (d wallboxHinweisDaten) text(monat string) string {
 	m := monatInputFromStored(monat)
-	if m == "" {
+	if m == "" || string(m) < d.Ab {
 		return ""
 	}
 	if text, ok := d.Texte[string(m)]; ok {

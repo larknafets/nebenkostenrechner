@@ -24,7 +24,7 @@
 
 <div class="panel">
   <p><strong>Ablesedatum:</strong> {{deDatum .Period.ReadingDate}}</p>
-  <p><strong>Zeitraum:</strong> {{if .ZeitraumStart}}{{deDatum .ZeitraumStart}} – {{deDatum .Period.ReadingDate}}{{else}}bis {{deDatum .Period.ReadingDate}} (keine Vorperiode){{end}}</p>
+  <p><strong>Zeitraum:</strong> {{if .ZeitraumStart}}{{deDatum .ZeitraumStart}} – {{deDatum .Period.ReadingDate}}{{else}}bis {{deDatum .Period.ReadingDate}}{{if .Erste}} (keine Vorperiode){{end}}{{end}}</p>
   <p><strong>Abrechnungsmonat:</strong> {{if .MonatErfasst}}{{.MonatLabel}}{{else}}<span class="text-warning">noch offen</span>{{end}}</p>
   {{if .SiehtWallboxen}}<p><strong>Zuordnung der Wallbox-Kosten:</strong> {{if .Fix.Vorhanden}}{{.Fix.WallboxZuordnung}}{{else}}<span class="text-warning">Fixkosten fehlen</span>{{end}}</p>{{end}}
   {{if .SiehtW1}}

@@ -327,7 +327,7 @@ func (z *Zugang) Gate(a Anspruch, next http.HandlerFunc) http.HandlerFunc {
 		if a.art == anspruchAnlegenOderVermieter {
 			// The id is looked up first: a missing reading answers 404 and an
 			// invalid id 400 before any right is checked.
-			resolved, ok := teilstandAnspruch(w, r)
+			resolved, ok := teilstandAnspruch(w, r, z.Zugriff(r))
 			if !ok {
 				return
 			}

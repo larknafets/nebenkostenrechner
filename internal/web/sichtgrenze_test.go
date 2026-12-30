@@ -3,8 +3,10 @@ package web
 import (
 	"database/sql"
 	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -53,18 +55,13 @@ func sichtSonderkosten(t *testing.T, db *sql.DB, monat, betreff string, betrag f
 
 // sichtVorzeit is what no page may carry for the Mieter of Wohnung 2: the
 // entries of the former tenants and every way of naming a month before the
-// move-in. The readings (33.326) belong to the Ablesung pages.
+// move-in. The readings of wechselDB are dated the first of their month.
 func sichtVorzeit() []string {
-	out := []string{"Vorzeit-Turm", "439,43"}
-	for _, v := range wechselVorzeit {
-		if v != "33.326" {
-			out = append(out, v)
-		}
-	}
+	out := append([]string{"Vorzeit-Turm", "439,43"}, wechselVorzeit...)
 	for _, m := range wechselMonate[:5] {
-		out = append(out, store.MonatLabel(m.monat), germanPeriodLabelShort(m.monat), m.monat[:7])
+		out = append(out, store.MonatLabel(m.monat), germanPeriodLabelShort(m.monat), m.monat[:7], formatDatumDE(m.monat))
 	}
-	return append(out, "jahr=2024", ">2024<")
+	return append(out, "jahr=2024", ">2024<", "Jahr 2024")
 }
 
 // sichtIDs are the ids of the Fixkosteneingaben before and from the move-in.
@@ -84,11 +81,31 @@ func sichtIDs(t *testing.T, db *sql.DB) (verborgen, sichtbar []string) {
 	return verborgen, sichtbar
 }
 
+// sichtAblesungIDs are the ids of the Ablesungen before and from the move-in.
+func sichtAblesungIDs(t *testing.T, db *sql.DB) (verborgen, sichtbar []string) {
+	t.Helper()
+	perioden, err := store.AllPeriods(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range perioden {
+		if p.Monat < wechselEinzug {
+			verborgen = append(verborgen, strconv.FormatInt(p.ID, 10))
+		} else {
+			sichtbar = append(sichtbar, strconv.FormatInt(p.ID, 10))
+		}
+	}
+	return verborgen, sichtbar
+}
+
 // sichtRoute says how TestSichtgrenze_Routentabelle treats a route that is not
 // for the Vermieter alone.
 type sichtRoute struct {
-	// pfade are requested by the Mieter, "{id}" with the Fixkosteneingaben.
+	// pfade are requested by the Mieter, "{id}" with the Fixkosteneingaben,
+	// under /ablesungen with the Ablesungen.
 	pfade []string
+	// sichtbar is the status of a visible "{id}", 0 for a page.
+	sichtbar int
 	// sonst is why the route has no pfade.
 	sonst string
 }
@@ -119,13 +136,13 @@ var sichtRouten = map[string]sichtRoute{
 	}},
 	"POST /sonderkosten": {sonst: "TestSichtgrenze_SonderkostenErfassen"},
 
-	// Ablesungen follow with #661.
-	"GET /ablesungen":                 {sonst: "#661"},
-	"GET /ablesungen/neu":             {sonst: "#661"},
-	"POST /ablesungen":                {sonst: "#661"},
-	"GET /ablesungen/{id}":            {sonst: "#661"},
-	"GET /ablesungen/{id}/bearbeiten": {sonst: "#661"},
-	"POST /ablesungen/{id}":           {sonst: "#661"},
+	"GET /ablesungen":      {pfade: []string{"/ablesungen", "/ablesungen?gespeichert=1", "/ablesungen?imported=2"}},
+	"GET /ablesungen/neu":  {pfade: []string{"/ablesungen/neu"}},
+	"POST /ablesungen":     {sonst: "TestSichtgrenze_AblesungVorDemEinzugErfassen"},
+	"GET /ablesungen/{id}": {pfade: []string{"/ablesungen/{id}", "/ablesungen/{id}?fixkosten_fehlen=1"}},
+	// A visible complete Ablesung is for the Vermieter alone.
+	"GET /ablesungen/{id}/bearbeiten": {pfade: []string{"/ablesungen/{id}/bearbeiten"}, sichtbar: http.StatusForbidden},
+	"POST /ablesungen/{id}":           {sonst: "TestSichtgrenze_AblesungTeilstandAbschliessen"},
 }
 
 // Every route of the table is either for the Vermieter alone or classified,
@@ -141,6 +158,7 @@ func TestSichtgrenze_Routentabelle(t *testing.T) {
 		t.Fatal(err)
 	}
 	verborgen, sichtbar := sichtIDs(t, db)
+	alteAblesungen, neueAblesungen := sichtAblesungIDs(t, db)
 
 	var vermieter strings.Builder
 	benutzt := map[string]bool{}
@@ -166,18 +184,26 @@ func TestSichtgrenze_Routentabelle(t *testing.T) {
 		}
 		benutzt[name] = true
 		for _, muster := range klasse.pfade {
+			alt, neu := verborgen, sichtbar
+			if strings.HasPrefix(muster, "/ablesungen/") {
+				alt, neu = alteAblesungen, neueAblesungen
+			}
 			ids := []string{""}
 			if strings.Contains(muster, "{id}") {
-				ids = append(append([]string{}, verborgen...), sichtbar...)
+				ids = append(append([]string{}, alt...), neu...)
 			}
 			for _, id := range ids {
 				pfad := strings.ReplaceAll(muster, "{id}", id)
 				w := getMitCookies(t, mux, pfad, cookies["mieter2"])
 				body := w.Body.String()
-				if id != "" && strings.Contains(strings.Join(verborgen, ",")+",", id+",") {
+				if id != "" && slices.Contains(alt, id) {
 					fehlt := getMitCookies(t, mux, strings.ReplaceAll(muster, "{id}", "999999"), cookies["mieter2"])
 					if w.Code != http.StatusNotFound || w.Code != fehlt.Code || body != fehlt.Body.String() {
 						t.Errorf("%s: %d %q, want the answer of a missing one (%d)", pfad, w.Code, body, fehlt.Code)
+					}
+				} else if id != "" && klasse.sichtbar != 0 {
+					if w.Code != klasse.sichtbar {
+						t.Errorf("%s: status %d, want %d", pfad, w.Code, klasse.sichtbar)
 					}
 				} else if w.Code >= http.StatusBadRequest {
 					t.Errorf("%s: status %d: %s", pfad, w.Code, body)
@@ -376,6 +402,204 @@ func TestSichtgrenze_SonderkostenErfassen(t *testing.T) {
 	for _, c := range []struct{ rolle, monat string }{{"mieter2", "2025-03"}, {"mieter1", "2024-11"}, {"vermieter", "2024-11"}} {
 		if code := erfasse(c.rolle, c.monat); code != http.StatusFound {
 			t.Errorf("%s, %s: %d, want saved", c.rolle, c.monat, code)
+		}
+	}
+}
+
+// sichtUebergabe is sichtMux with the Ablesungen up to February 2025 only, the
+// handover reading is still to come.
+func sichtUebergabe(t *testing.T) (*http.ServeMux, *sql.DB, map[string][]*http.Cookie) {
+	t.Helper()
+	mux, db, cookies := sichtMux(t)
+	perioden, err := store.AllPeriods(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range perioden {
+		if p.Monat >= wechselEinzug {
+			if err := store.DeletePeriod(db, p.ID); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	return mux, db, cookies
+}
+
+// sichtAblesungForm fills every meter the Mieter of Wohnung 2 reads.
+func sichtAblesungForm(datum, monat string) url.Values {
+	form := url.Values{"reading_date": {datum}, "monat": {monat}}
+	for i, key := range []string{
+		"strom_gesamt", "strom_einspeisung", "strom_wohnung2", "strom_waermepumpe", "strom_wallbox",
+		"waerme_wohnung2", "wasser_gesamt", "wasser_wohnung2", "wasser_warmwasseraufbereitung",
+	} {
+		form.Set(key, strconv.Itoa(70001+i))
+	}
+	return form
+}
+
+var reSichtHinweis = regexp.MustCompile(`id="wallbox-hinweis"[^>]*>([^<]*)</div>`)
+
+var reSichtStand = regexp.MustCompile(`name="stand" value="([^"]*)"`)
+
+// The handover reading counts to the last month of the former tenants, with
+// and without an Abrechnungsmonat entered. The new tenant completes it, sees
+// its readings and date there and nowhere else, and lands on the list.
+func TestSichtgrenze_AblesungTeilstandAbschliessen(t *testing.T) {
+	for _, monat := range []string{"2025-02-01", ""} {
+		t.Run("monat="+monat, func(t *testing.T) {
+			mux, db, cookies := sichtUebergabe(t)
+			id, err := store.CreatePeriod(db, store.PeriodInput{ReadingDate: "2025-03-02", Monat: monat, Readings: map[string]float64{"strom_wohnung2": 88123, "waerme_wohnung1": 88456}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			detail := "/ablesungen/" + strconv.FormatInt(id, 10)
+			fehlt := getMitCookies(t, mux, "/ablesungen/999999", cookies["mieter2"])
+			wieFehlend := func(w *httptest.ResponseRecorder, was string) {
+				t.Helper()
+				if w.Code != http.StatusNotFound || w.Body.String() != fehlt.Body.String() {
+					t.Errorf("%s: %d %q, want the answer of a missing one", was, w.Code, w.Body.String())
+				}
+			}
+			wieFehlend(getMitCookies(t, mux, detail, cookies["mieter2"]), "detail")
+			mustNotContain(t, seite(t, mux, cookies["mieter2"], "/ablesungen"), "02.03.2025", detail+`"`)
+
+			neu := getMitCookies(t, mux, "/ablesungen/neu", cookies["mieter2"])
+			if loc := neu.Header().Get("Location"); !strings.HasSuffix(loc, detail+"/bearbeiten") {
+				t.Fatalf("new reading: %d %q, want the completion of the Teilstand", neu.Code, loc)
+			}
+			body := seite(t, mux, cookies["mieter2"], detail+"/bearbeiten")
+			// Its date and readings, and the comparison values of February.
+			mustContain(t, body, `value="2025-03-02"`, `value="88123"`, `data-prev-date="2025-02-01"`, "zuletzt:")
+			// Not the meter of the other apartment, no amount or price.
+			mustNotContain(t, body, "88456", "Viktoria", "611,13", "0,3151", "Vorzeit-")
+			// No Wallbox note of a month before, neither shown nor in its data.
+			mustContain(t, body, `data-hinweise=`, `&#34;ab&#34;:&#34;2025-03&#34;`)
+			if m := reSichtHinweis.FindStringSubmatch(body); m == nil || m[1] != "" {
+				t.Errorf("Wallbox note %q, want none", m)
+			}
+			for _, m := range wechselMonate[:4] {
+				mustNotContain(t, body, `&#34;`+m.monat[:7]+`&#34;`)
+			}
+
+			form := sichtAblesungForm("2025-03-02", "2025-02")
+			form.Set("stand", reSichtStand.FindStringSubmatch(body)[1])
+			w := postPfad(t, mux, cookies["mieter2"], detail, form)
+			if loc := w.Header().Get("Location"); w.Code != http.StatusFound || !strings.HasSuffix(loc, "/ablesungen?gespeichert=1") {
+				t.Fatalf("save: %d %q %s, want the list", w.Code, loc, w.Body.String())
+			}
+			liste := seite(t, mux, cookies["mieter2"], "/ablesungen?gespeichert=1")
+			mustContain(t, liste, "Ablesung gespeichert")
+			mustNotContain(t, liste, "02.03.2025")
+
+			// Complete now: hidden like a missing one, on every way.
+			wieFehlend(getMitCookies(t, mux, detail, cookies["mieter2"]), "detail, complete")
+			wieFehlend(getMitCookies(t, mux, detail+"/bearbeiten", cookies["mieter2"]), "form, complete")
+			wieFehlend(postPfad(t, mux, cookies["mieter2"], detail, form), "save, complete")
+			seite(t, mux, cookies["vermieter"], detail)
+		})
+	}
+}
+
+// Without the Recht to create a reading a hidden Teilstand answers like a
+// missing one.
+func TestSichtgrenze_AblesungTeilstandOhneRecht(t *testing.T) {
+	mux, db, cookies := sichtUebergabe(t)
+	id, err := store.CreatePeriod(db, store.PeriodInput{ReadingDate: "2025-03-02", Monat: "2025-02-01", Readings: map[string]float64{"strom_wohnung2": 88123}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := store.DefaultBerechtigungen()
+	b[store.ZelleEigene][store.RechtAblesungAnlegen] = false
+	saveStammdaten(t, db, func(s *store.StammdatenSave) { s.Berechtigungen = b })
+	pfad := "/ablesungen/" + strconv.FormatInt(id, 10)
+	for _, p := range []string{pfad + "/bearbeiten", "/ablesungen/999999/bearbeiten"} {
+		if w := getMitCookies(t, mux, p, cookies["mieter2"]); w.Code != http.StatusNotFound {
+			t.Errorf("%s: %d, want 404", p, w.Code)
+		}
+	}
+	if w := postPfad(t, mux, cookies["mieter2"], pfad, sichtAblesungForm("2025-03-02", "2025-02")); w.Code != http.StatusNotFound {
+		t.Errorf("save: %d, want 404", w.Code)
+	}
+}
+
+// Readings are recorded for every month, also before the move-in. Where the
+// saved one is hidden, the list says that it was saved.
+func TestSichtgrenze_AblesungVorDemEinzugErfassen(t *testing.T) {
+	for _, c := range []struct {
+		rolle, datum, monat string
+		liste               bool
+	}{
+		{"mieter2", "2025-03-02", "2025-02", true},
+		{"mieter2", "2025-03-02", "", true},
+		{"mieter2", "2025-03-31", "2025-03", false},
+		{"mieter2", "2025-03-31", "", false},
+		{"mieter1", "2025-03-02", "2025-02", false},
+		{"vermieter", "2025-03-02", "2025-02", false},
+	} {
+		mux, _, cookies := sichtUebergabe(t)
+		form := sichtAblesungForm(c.datum, c.monat)
+		if c.rolle == "mieter1" {
+			for _, k := range []string{"strom_wohnung2", "waerme_wohnung2", "wasser_wohnung2"} {
+				form.Del(k)
+			}
+		}
+		w := postPfad(t, mux, cookies[c.rolle], "/ablesungen", form)
+		loc := w.Header().Get("Location")
+		if w.Code != http.StatusFound || strings.Contains(loc, "/ablesungen?gespeichert=1") != c.liste {
+			t.Errorf("%v: %d %q %s", c, w.Code, loc, w.Body.String())
+			continue
+		}
+		seite(t, mux, cookies[c.rolle], loc)
+	}
+}
+
+// The oldest visible Ablesung names neither the date of the hidden one before
+// it nor says that there is none.
+func TestSichtgrenze_AblesungErsteSichtbare(t *testing.T) {
+	mux, db, cookies := sichtMux(t)
+	_, sichtbar := sichtAblesungIDs(t, db)
+	maerz := "/ablesungen/" + sichtbar[len(sichtbar)-1]
+	for _, p := range []string{maerz, "/ablesungen"} {
+		body := seite(t, mux, cookies["mieter2"], p)
+		mustContain(t, body, "bis 01.03.2025")
+		mustNotContain(t, body, "01.02.2025", "keine Vorperiode")
+		mustContain(t, seite(t, mux, cookies["vermieter"], p), "01.02.2025")
+	}
+}
+
+// With Mietverhältnisse of the own apartment but none running, no Ablesung
+// shows and the form carries no Wallbox note. Recording stays possible.
+func TestSichtgrenze_AblesungOhneLaufendes(t *testing.T) {
+	mux, db, cookies := sichtMux(t)
+	if _, err := db.Exec(`DELETE FROM mietverhaeltnisse WHERE name = 'Nora Neu'`); err != nil {
+		t.Fatal(err)
+	}
+	liste := seite(t, mux, cookies["mieter2"], "/ablesungen")
+	mustContain(t, liste, "Noch keine Ablesung erfasst")
+	alt, neu := sichtAblesungIDs(t, db)
+	for _, id := range append(alt, neu...) {
+		if w := getMitCookies(t, mux, "/ablesungen/"+id, cookies["mieter2"]); w.Code != http.StatusNotFound {
+			t.Errorf("/ablesungen/%s: %d, want 404", id, w.Code)
+		}
+	}
+	mustNotContain(t, seite(t, mux, cookies["mieter2"], "/ablesungen/neu"), "data-hinweise", "Zuordnung der Wallbox-Kosten:")
+}
+
+// The exception is for the open Teilstand only. An older Ablesung with a gap,
+// which a correction can leave behind, stays hidden.
+func TestSichtgrenze_AblesungAlteLueckeBleibtVerborgen(t *testing.T) {
+	mux, db, cookies := sichtMux(t)
+	alt, _ := sichtAblesungIDs(t, db)
+	if _, err := db.Exec(`DELETE FROM meter_readings WHERE period_id = ? AND meter_id = (SELECT id FROM meters WHERE key = 'waerme_wohnung1')`, alt[0]); err != nil {
+		t.Fatal(err)
+	}
+	pfad := "/ablesungen/" + alt[0]
+	for name, w := range map[string]*httptest.ResponseRecorder{
+		"form": getMitCookies(t, mux, pfad+"/bearbeiten", cookies["mieter2"]),
+		"save": postPfad(t, mux, cookies["mieter2"], pfad, sichtAblesungForm("2025-02-01", "2025-02")),
+	} {
+		if w.Code != http.StatusNotFound {
+			t.Errorf("%s: %d, want 404", name, w.Code)
 		}
 	}
 }

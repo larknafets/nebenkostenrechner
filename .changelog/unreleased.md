@@ -55,6 +55,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Fixkosten: Ob es Nebenkostenabschlag, Miete und Einmalzahlung gibt, entscheiden je Monat die Mietverhältnisse, auch bei heutiger Eigennutzung, im Leerstand fehlen die Felder. Vorbelegt wird nur aus demselben Mietverhältnis. Im CSV folgt die Einmalzahlung derselben Regel. Nach dem Speichern eines Mietverhältnisses nennt die Seite die Monate mit schon gespeicherten Beträgen, die ihm neu zufallen, geändert wird daran nichts. (#658)
 - Steuerübersicht: Die Hinweise richten sich nach den Mietverhältnissen, Leerstand gilt nicht mehr als fehlende Miete. Miete oder Abschlag außerhalb eines Mietverhältnisses wird eigens genannt. (#659)
 - Angemeldete Mieter:innen sehen auf dem Dashboard, bei den Fixkosten und bei den Sonderkosten nichts aus Monaten vor dem Einzug ihres laufenden Mietverhältnisses, weder von der eigenen noch von der anderen Wohnung noch vom ganzen Haus. Salden und Jahressummen beginnen für sie mit diesem Monat. Läuft in ihrer Wohnung mit Mietverhältnissen keines, sehen sie keine Monatswerte und erfassen keine Sonderkosten. (#660)
+- Auch bei den Ablesungen sehen angemeldete Mieter:innen nichts von vor dem Einzug. Erfassen lässt sich weiter jeder Monat: Das Formular zeigt die vorigen Zählerstände, eine offene Übergabeablesung lässt sich fertig ausfüllen, danach bestätigt die Liste das Speichern. (#661)
 
 ## Verbesserungen
 

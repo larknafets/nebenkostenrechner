@@ -125,6 +125,12 @@ func handleAblesungenListe(z *Zugang) http.HandlerFunc {
 		if !hasOpenTeilstand {
 			teilstandID = 0
 		}
+		mietverhaeltnisse, err := store.Mietverhaeltnisse(db)
+		if err != nil {
+			http.Error(w, "mietverhaeltnisse: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+		periods, ohneVorgaenger := z.Zugriff(r).sichtgrenze(mietverhaeltnisse).ablesungen(periods)
 
 		kosten, err := calc.Load(db)
 		if err != nil {
@@ -142,6 +148,13 @@ func handleAblesungenListe(z *Zugang) http.HandlerFunc {
 
 		gruppen := periodOverviewGroups(periods, teilstandID)
 		markiereFixkostenFehlen(gruppen, fixkostenFehlen)
+		for _, g := range gruppen {
+			for i, row := range g.Rows {
+				if ohneVorgaenger[row.ID] {
+					g.Rows[i].Zeitraum = "bis " + row.ReadingDate
+				}
+			}
+		}
 
 		data := struct {
 			navData
@@ -149,12 +162,15 @@ func handleAblesungenListe(z *Zugang) http.HandlerFunc {
 			Jahre         []jahresGruppe[periodMonatGroup]
 			ImportedCount int
 			Warnings      []string
+			// Gespeichert: the saved Ablesung is one the viewer does not see.
+			Gespeichert bool
 		}{
 			navData:       z.NavData(r),
 			Aktuell:       "ablesungen",
 			Jahre:         periodenJahre(gruppen),
 			ImportedCount: importedCount,
 			Warnings:      r.URL.Query()["warning"],
+			Gespeichert:   r.URL.Query().Get(ablesungGespeichertParam) != "",
 		}
 
 		if err := ablesungenTemplate.ExecuteTemplate(w, "layout", data); err != nil {

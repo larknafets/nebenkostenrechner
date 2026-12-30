@@ -79,14 +79,19 @@ func (d *wizardData) beschraenkeAuf(z Zugriff, db *sql.DB, apartments []store.Ap
 	d.LetzteStaende = nurSchreibbare(d.LetzteStaende, d.Schreibbar)
 	d.OutlierAvg = nurSchreibbare(d.OutlierAvg, d.Schreibbar)
 	d.EditReadings = nurSchreibbare(d.EditReadings, d.Schreibbar)
-	d.WallboxHinweisSichtbar = z.Sichtbar(entitaet{Art: entitaetWallbox})
+	mietverhaeltnisse, err := store.Mietverhaeltnisse(db)
+	if err != nil {
+		return err
+	}
+	grenze := z.sichtgrenze(mietverhaeltnisse)
+	d.WallboxHinweisSichtbar = z.Sichtbar(entitaet{Art: entitaetWallbox}) && !grenze.nichts
 	if !d.WallboxHinweisSichtbar {
 		return nil
 	}
 	// The warning needs a consumption to calculate: none without an Ablesung
 	// before this one.
 	d.WarntWallbox2 = z.Vermieter && d.HasPrevious
-	return d.setzeWallboxHinweis(db, d.Monat)
+	return d.setzeWallboxHinweis(db, d.Monat, grenze)
 }
 
 func nurSchreibbare(m map[string]float64, schreibbar map[string]bool) map[string]float64 {
