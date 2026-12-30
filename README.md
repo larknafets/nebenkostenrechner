@@ -12,7 +12,7 @@ Vorausgesetzt werden Hauptzähler für die Gemeinschaft und Zwischenzähler für
 ## Funktionen
 
 - **Ablesungen:** Zählerstände monatlich in einem Wizard erfassen, auch als Teilstand, mit Warnungen bei negativem Verbrauch und Ausreißern.
-- **Fixkosten:** Je Monat Kostenpositionen, Preise, Personenzahl, Abschlag, Miete, Einmalzahlung, Wallbox-Zuordnung und PV-Reihenfolge.
+- **Fixkosten:** Je Monat Kostenpositionen, Preise, Personenzahl, je Mietverhältnis Abschlag, Miete und Einmalzahlung, Wallbox-Zuordnung und PV-Reihenfolge.
   Positionen, die nicht im Mietvertrag vereinbart sind, stehen in einem eigenen Block.
 - **Sonderkosten:** Einzelne Rechnungen wie Reparaturen, umlegbar oder von den Vermieter:innen getragen, auch als reiner Beleg.
 - **Dashboard:** Jahreskarten je Wohnung, für Wärmepumpe, Wallboxen und PV-Anlage, dazu die Monatsübersicht mit Saldo.

@@ -204,6 +204,7 @@ Name der Mieter:innen bzw. Bewohner:innen, Zustellanschrift, Vermieter:innen, Ob
 Je Wohnung "Vermietung" oder "Eigennutzung" (Stammdaten, Startwert Wohnung 1 Eigennutzung, Wohnung 2 Vermietung).
 Name und Anschrift kommen bei Vermietung aus dem **Mietverhältnis**, bei Eigennutzung aus den Angaben zu den Bewohner:innen der Wohnung.
 Auf "Eigennutzung" lässt sich eine Wohnung erst stellen, wenn kein Mietverhältnis mehr läuft.
+Die Monate eines **Mietverhältnisses** zählen auf Dashboard, Abrechnung und Fixkosteneingabe auch bei heutiger Eigennutzung mit den Regeln der Vermietung.
 Steuert die Jahresabrechnung (Block der Mieter:innen, Rechtshinweise, Pflichtfelder und welche Posten darin stehen) und auf dem Dashboard die Bubble "Vermietet" oder "Eigennutzung", **Guthaben / Nachzahlung** der Jahreskarte (nur bei Vermietung) und wie in der Abrechnung, welche Posten zählen.
 Nie die Kostenberechnung oder die Heizungs-Gewichtung.
 Welche Posten in der Abrechnung einer Wohnung stehen und auf dem Dashboard zählen:
@@ -228,6 +229,9 @@ Das **laufende** Mietverhältnis ist das, in dessen Zeitraum der heutige Kalende
 Hat eine Wohnung mindestens eines, gehört jeder Monat zu höchstens einem; ein Monat ohne Mietverhältnis ist bei Status "Vermietung" **Leerstand**, bei "Eigennutzung" Eigennutzung.
 Ohne jedes Mietverhältnis zählen alle Monate wie ohne diese Unterscheidung.
 Im Code `store.Monatsbesitz`, die eine Regel dafür.
+Die Felder Nebenkostenabschlag, **Miete** und **Einmalzahlung** gibt es in den Monaten eines Mietverhältnisses, auch bei heutiger Eigennutzung, nicht im Leerstand und nicht in der Eigennutzung; ohne jedes Mietverhältnis bei Status Vermietung (`store.FixkostenMietfelder`).
+Abschlag und Miete sind nur aus demselben Mietverhältnis vorbelegt, in seinem ersten Monat leer.
+Nach dem Speichern eines Mietverhältnisses nennt die Seite die Monate mit schon gespeicherten Beträgen, die ihm neu zufallen; geändert oder gelöscht wird nichts.
 Solange eines läuft, lässt sich die Wohnung nicht auf "Eigennutzung" stellen, und für eine Wohnung in Eigennutzung wird kein laufendes gespeichert.
 _Avoid_: Mietvertrag (der Vertrag, nicht der Zeitraum in der App), Mieterwechsel (das Ereignis)
 
@@ -368,17 +372,17 @@ _Avoid_: neuer Abschlag, Abschlagsberechnung, Prognose
 Der gemessene Monat desselben Jahres, dessen Verbrauch im Vorschlag Nebenkostenabschlag für einen Monat vor dem Einzug zählt (für den Januar der Dezember).
 
 **Einmalzahlung**:
-Ein optionaler Betrag je vermieteter Wohnung (Tabelle `einmalzahlungen`), an der Fixkosteneingabe für den Monat erfasst, in dem gezahlt wurde.
+Ein optionaler Betrag je Wohnung und Monat der Vermietung (Tabelle `einmalzahlungen`), an der Fixkosteneingabe für den Monat erfasst, in dem gezahlt wurde.
 Positiv ist eine Einzahlung der Mieter:in (wie ein Abschlag), negativ eine Auszahlung an die Mieter:in.
 Gedacht für den Ausgleich eines Saldos aus einem Vorjahr.
 Format wie der Abschlag (negativ erlaubt), aber nie vorbelegt und kein Pflichtfeld: ein leeres Feld oder 0 (nach Rundung auf 2 Stellen) löscht den gespeicherten Wert, fehlt das Feld ganz, bleibt er.
 Ein fehlender Eintrag zählt als 0.
 Die Betragsprüfung ist dieselbe wie bei den anderen Zahlenfeldern (endlich, höchstens 1.000.000).
-Nur bei Status Vermietung: Bei Eigennutzung gibt es kein Feld, ein gespeicherter Wert zählt nirgends, bleibt aber unverändert in der Datenbank und gilt wieder, sobald die Wohnung vermietet ist.
+Es gibt sie in denselben Monaten wie die Felder eines **Mietverhältnisses**; in anderen zählt ein gespeicherter Wert nirgends, bleibt aber unverändert in der Datenbank und gilt wieder, sobald der Monat vermietet ist.
 Die Regel steht an einer Stelle im Code (`store.WirksameEinmalzahlung`).
 Im CSV die letzten zwei Spalten `einmalzahlung_1`, `einmalzahlung_2` (nach den Preisen und Einstellungen des Monats), Zahlenformat wie bei den anderen CSV-Zahlen.
-Der Export lässt die Zelle einer eigengenutzten Wohnung leer.
-Der Import liest die Spalten, wenn sie da sind (eine ältere Datei ohne sie bleibt gültig), eine leere Zelle oder 0 löscht eine gespeicherte Einmalzahlung (fehlen die Spalten ganz, bleibt sie), und lehnt einen Wert ungleich 0 für eine Wohnung mit Eigennutzung mit der Meldung ab, dass die Stammdaten zuerst wiederhergestellt werden müssen.
+Der Export lässt die Zelle eines Monats ohne das Feld leer.
+Der Import liest die Spalten, wenn sie da sind (eine ältere Datei ohne sie bleibt gültig), eine leere Zelle oder 0 löscht eine gespeicherte Einmalzahlung (fehlen die Spalten ganz, bleibt sie), und lehnt einen Wert ungleich 0 für einen Monat ohne das Feld mit der Meldung ab, dass die Stammdaten bzw. die Mietverhältnisse zuerst wiederhergestellt werden müssen.
 Sichtbarkeit: Die Vermieter:in sieht die Einmalzahlung immer.
 Nicht angemeldete und Mieter:innen sehen sie im Fixkosten-Detail und als Balken im Dashboard nur, wenn die Zelle des Wohnungs-Rechts "Einmalzahlung" (Nicht angemeldet, Standard aus, oder eigene Wohnung, Standard an) und das Wohnungsrecht dieser Wohnung an sind.
 Mieter:innen sehen nie die der fremden Wohnung.
@@ -390,9 +394,9 @@ _Avoid_: Sonderzahlung, Nachzahlung (so heißt das Ergebnis einer Abrechnung)
 Die monatliche Miete je Wohnung (Tabelle `mieten`), an der Fixkosteneingabe erfasst wie der Nebenkostenabschlag, aber reine Einnahmen-Information: keine Kostenposition, keine Berechnungslogik, geht in keinen Saldo, Übertrag und keine Abrechnung ein.
 Das Formularfeld und die Anzeige (Jahressumme in der Jahreskarte) heißen "Miete". Im Code und in älteren Texten steht für die Jahressumme auch "Mieteinnahmen".
 Die Jahressumme zählt nur die Monate des **Mietverhältnisses** der Jahreskarte.
-Wie der Abschlag nur für Wohnungen mit Status Vermietung erfasst (Pflicht, 0 erlaubt, vorbelegt aus der letzten Eingabe), bei Eigennutzung gibt es kein Feld.
-Ein früher gespeicherter Abschlag einer inzwischen eigengenutzten Wohnung zählt weiter und bleibt beim Korrigieren unverändert.
-Im CSV immer `abschlag_1`, `abschlag_2`, `miete_1`, `miete_2`, eine leere Zelle heißt nicht erfasst, der Import übernimmt Werte unabhängig vom Status.
+Wie der Abschlag in den Monaten eines **Mietverhältnisses** erfasst, ohne jedes bei Status Vermietung (Pflicht, 0 erlaubt, vorbelegt aus demselben Mietverhältnis), sonst gibt es kein Feld.
+Ein früher gespeicherter Abschlag einer inzwischen eigengenutzten Wohnung zählt weiter, im Leerstand zählt er in keinem Saldo; beim Korrigieren bleibt er unverändert.
+Im CSV immer `abschlag_1`, `abschlag_2`, `miete_1`, `miete_2`, eine leere Zelle heißt nicht erfasst, Export und Import übernehmen jeden Wert.
 Sichtbarkeit: Die Vermieter:in sieht die Miete immer.
 Nicht angemeldete und Mieter:innen sehen sie im Fixkosten-Detail und auf der Jahreskarte nur mit dem Wohnungs-Recht "Miete" (Mieter:innen höchstens für die eigene Wohnung), die Liste der Eingaben und der Monatsverlauf zeigen keine Miete.
 Die Steuerübersicht nennt sie "Kaltmiete", wie die Anlage V.
@@ -455,7 +459,7 @@ _Avoid_: Jahressaldo (so heißt der Saldo des Zeitraums ohne Übertrag)
 
 **Guthaben / Nachzahlung**:
 Der fortlaufend seit Erfassungsbeginn kumulierte Saldo aus Nebenkostenabschlag plus **Einmalzahlung** minus Fixkosten minus Verbräuche einer Wohnung (kein Reset zum Jahreswechsel).
-Bei Eigennutzung zählt ein gespeicherter Wert der Einmalzahlung nicht.
+Außerhalb der Mietverhältnisse zählt bei Eigennutzung ein gespeicherter Wert der Einmalzahlung nicht.
 Jedes **Mietverhältnis** hat seinen eigenen: Er beginnt bei 0 mit seinem ersten Monat und endet mit seinem letzten, nichts geht ins nächste über.
 Ein **Leerstand** hat keinen Saldo; die Monate der Eigennutzung außerhalb der Mietverhältnisse führen zusammen einen.
 Auf dem Dashboard beginnt er bei 0 mit der ersten Fixkosteneingabe seines Zeitraums, einen **Übertrag Vorjahre** kennt es nicht.

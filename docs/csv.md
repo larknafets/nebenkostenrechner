@@ -19,4 +19,5 @@ Eine Datei ohne diese Spalten lässt sich auch importieren.
 
 Bei den Einmalzahlungen gilt: Fehlt die Spalte, bleibt der gespeicherte Wert.
 Eine leere Zelle oder 0 löscht ihn.
-Für eine eigengenutzte Wohnung lehnt der Import einen Wert ungleich 0 ab, die Stammdaten sind also zuerst wiederherzustellen.
+Eine Einmalzahlung gibt es nur in den Monaten eines Mietverhältnisses, ohne jedes Mietverhältnis bei Vermietung. Für andere Monate lässt der Export die Zelle leer und lehnt der Import einen Wert ungleich 0 ab, Stammdaten und Mietverhältnisse sind also zuerst wiederherzustellen.
+Abschlag und Miete stehen mit jedem gespeicherten Wert im Export und werden so importiert.
