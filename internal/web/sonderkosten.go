@@ -370,9 +370,13 @@ func handleSonderkostenListe(z *Zugang) http.HandlerFunc {
 			http.Error(w, "sonderkosten: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
+		apartments, err := store.Apartments(dbFromContext(r.Context()))
+		if err != nil {
+			http.Error(w, "sonderkosten: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
 		// Everything below builds from the visible entries only.
-		// The page lists no apartment rows, so the sicht needs none.
-		sicht := sichtFuer(zg, nil, mietverhaeltnisse)
+		sicht := sichtFuer(zg, apartments, mietverhaeltnisse)
 		sk := sicht.Sonderkosten(alleRoh)
 		alle := sk.Eintraege
 
@@ -393,11 +397,6 @@ func handleSonderkostenListe(z *Zugang) http.HandlerFunc {
 		filter := sonderkostenFilterAus(r.URL.Query().Get("jahr"), r.URL.Query().Get("art"), r.URL.Query().Get("objekt"), jahre, heute.Year())
 		liste := baueSonderkostenListe(alle, fixMonate, filter)
 
-		apartments, err := store.Apartments(dbFromContext(r.Context()))
-		if err != nil {
-			http.Error(w, "sonderkosten: "+err.Error(), http.StatusInternalServerError)
-			return
-		}
 		objekte := sonderkostenMitStatus(store.SonderkostenObjekte, apartments)
 		steuern := sonderkostenMitStatus(store.SonderkostenSteuerOptionen, apartments)
 		for _, m := range liste.Monate {

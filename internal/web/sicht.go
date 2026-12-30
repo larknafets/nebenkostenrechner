@@ -1,6 +1,8 @@
 package web
 
 import (
+	"slices"
+
 	"github.com/larknafets/nebenkostenrechner/internal/calc"
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
@@ -14,7 +16,8 @@ type sicht struct {
 	z Zugriff
 	// grenze are the months z may see, on top of the rights (#647).
 	grenze sichtgrenze
-	// Wohnungen are the apartments z may see, matched by id (#551).
+	// Wohnungen are the apartments z may see, matched by id (#551), without
+	// those the grenze hides altogether (#662).
 	Wohnungen        []store.Apartment
 	SiehtW1, SiehtW2 bool
 	// SiehtWallboxen is the right "Wallboxen" (#574): the house-wide Wallbox
@@ -24,15 +27,28 @@ type sicht struct {
 
 // sichtFuer builds the sicht of z on apartments with these Mietverhaeltnisse.
 func sichtFuer(z Zugriff, apartments []store.Apartment, mietverhaeltnisse []store.Mietverhaeltnis) sicht {
+	grenze := z.sichtgrenze(mietverhaeltnisse).mitFremden(z, apartments, mietverhaeltnisse)
 	return sicht{
-		z:         z,
-		grenze:    z.sichtgrenze(mietverhaeltnisse),
-		Wohnungen: sichtbareWohnungen(z, apartments),
-		SiehtW1:   z.Sichtbar(wohnungEntitaet(1)),
-		SiehtW2:   z.Sichtbar(wohnungEntitaet(2)),
+		z:      z,
+		grenze: grenze,
+		Wohnungen: slices.DeleteFunc(sichtbareWohnungen(z, apartments), func(a store.Apartment) bool {
+			return grenze.wohnungFremdLeer(a.ID)
+		}),
+		SiehtW1: z.Sichtbar(wohnungEntitaet(1)) && !grenze.wohnungFremdLeer(1),
+		SiehtW2: z.Sichtbar(wohnungEntitaet(2)) && !grenze.wohnungFremdLeer(2),
 
 		SiehtWallboxen: z.Sichtbar(entitaet{Art: entitaetWallbox}),
 	}
+}
+
+// fremdImMonat narrows s to the apartments whose data of monat show (#662).
+func (s sicht) fremdImMonat(monat string) sicht {
+	s.Wohnungen = slices.DeleteFunc(slices.Clone(s.Wohnungen), func(a store.Apartment) bool {
+		return !s.grenze.zeigtWohnung(a.ID, monat)
+	})
+	s.SiehtW1 = s.SiehtW1 && s.grenze.zeigtWohnung(1, monat)
+	s.SiehtW2 = s.SiehtW2 && s.grenze.zeigtWohnung(2, monat)
+	return s
 }
 
 // ablesungSicht is what the Ablesung detail view shows of the meters.
@@ -91,7 +107,7 @@ func (s sicht) Ablesung(period *store.LatestPeriod, vorperiode []store.PeriodRea
 		if m.Key == "strom_wallbox" && !s.SiehtWallboxen {
 			continue
 		}
-		if m.ApartmentID != 0 && !s.z.Sichtbar(wohnungEntitaet(m.ApartmentID)) {
+		if m.ApartmentID != 0 && !slices.ContainsFunc(s.Wohnungen, func(a store.Apartment) bool { return a.ID == m.ApartmentID }) {
 			// The Rest row of Wohnung 1 hangs on the last meter of its group:
 			// the meter is hidden, the row stays if Wohnung 1 is visible.
 			if s.SiehtW1 && len(vorperiode) > 0 {
@@ -178,9 +194,15 @@ func (s sicht) FixkostenListe(reihe *calc.Fixkostenreihe) fixkostenListeSicht {
 			continue
 		}
 		jahr, _ := store.Abrechnungsmonat(m.Eingabe.Monat).Jahr()
-		item := fixkostenListItem{ID: m.Eingabe.ID, Label: store.MonatLabel(m.Eingabe.Monat), Jahr: jahr}
-		for _, a := range s.Wohnungen {
-			item.Summen = append(item.Summen, m.Ergebnis.KostenFor(a.ID))
+		item := fixkostenListItem{ID: m.Eingabe.ID, Label: store.MonatLabel(m.Eingabe.Monat), Jahr: jahr, Verborgen: map[int]bool{}}
+		for i, a := range s.Wohnungen {
+			var summe float64
+			if s.grenze.zeigtWohnung(a.ID, m.Eingabe.Monat) {
+				summe = m.Ergebnis.KostenFor(a.ID)
+			} else {
+				item.Verborgen[i] = true
+			}
+			item.Summen = append(item.Summen, summe)
 		}
 		l.Eingaben = append(l.Eingaben, item)
 	}
@@ -256,7 +278,8 @@ func (s sicht) FixkostenDetail(m calc.FixkostenMonat, mietverhaeltnisse []store.
 
 // sonderkostenSicht is what the Sonderkosten page may build from.
 type sonderkostenSicht struct {
-	z Zugriff
+	z      Zugriff
+	grenze sichtgrenze
 	// Eintraege are the entries the viewer may see; everything on the page
 	// builds from these only.
 	Eintraege []store.Sonderkosten
@@ -267,16 +290,26 @@ type sonderkostenSicht struct {
 
 // Sonderkosten trims the entries alle to the visible ones.
 func (s sicht) Sonderkosten(alle []store.Sonderkosten) sonderkostenSicht {
-	return sonderkostenSicht{
-		z:                 s.z,
-		Eintraege:         nurMonate(sonderkostenSichtbareAus(s.z, alle), s.grenze.zeigt, func(e store.Sonderkosten) string { return e.Monat }),
-		Objekte:           sonderkostenObjekteFuer(func(o string) bool { return sonderkostenSichtbar(s.z, o) }),
-		ErfassbareObjekte: sonderkostenObjekteFuer(func(o string) bool { return sonderkostenErfassbar(s.z, o) }),
-	}
+	k := sonderkostenSicht{z: s.z, grenze: s.grenze}
+	k.Eintraege = slices.DeleteFunc(sonderkostenSichtbareAus(s.z, alle), func(e store.Sonderkosten) bool {
+		if id, ok := sonderkostenWohnung(e.Objekt); ok {
+			return !s.grenze.zeigtWohnung(id, e.Monat)
+		}
+		return !s.grenze.zeigt(e.Monat)
+	})
+	k.Objekte = sonderkostenObjekteFuer(k.objektSichtbar)
+	k.ErfassbareObjekte = sonderkostenObjekteFuer(func(o string) bool { return sonderkostenErfassbar(s.z, o) })
+	return k
+}
+
+// objektSichtbar reports whether the Objekt has a filter option and a column.
+func (k sonderkostenSicht) objektSichtbar(objekt string) bool {
+	id, ok := sonderkostenWohnung(objekt)
+	return sonderkostenSichtbar(k.z, objekt) && (!ok || !k.grenze.wohnungFremdLeer(id))
 }
 
 // Aufstellung is the Aufstellung of the visible entries for filter, without a
 // column for a hidden Objekt.
 func (k sonderkostenSicht) Aufstellung(filter sonderkostenFilter) sonderkostenAufstellung {
-	return baueSonderkostenAufstellung(k.Eintraege, filter).nurObjekte(func(o string) bool { return sonderkostenSichtbar(k.z, o) })
+	return baueSonderkostenAufstellung(k.Eintraege, filter).nurObjekte(k.objektSichtbar)
 }

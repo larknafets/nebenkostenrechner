@@ -670,6 +670,9 @@ type fixkostenListItem struct {
 	// Summen holds the Summe of each visible apartment, in the order of
 	// handleFixkostenListe (list only; the detail dropdown leaves it empty).
 	Summen []float64
+	// Verborgen are the indexes of Summen the viewer does not see for this
+	// month (#662), the list shows a dash there.
+	Verborgen map[int]bool
 }
 
 // handleFixkostenListe lists every recorded Fixkosteneingabe. ImportedCount
@@ -809,7 +812,7 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 		var trennerAb int
 		erg.Positionen, trennerAb = vereinbartZuerst(erg.Positionen, func(p calc.FixkostenPosition) bool { return vereinbart[p.Key] })
 		fixkosten.Ergebnis = &erg
-		detail := sicht.FixkostenDetail(fixkosten, ds.Mietverhaeltnisse)
+		detail := sicht.fremdImMonat(eingabe.Monat).FixkostenDetail(fixkosten, ds.Mietverhaeltnisse)
 
 		v := calc.KostenAus(ds)
 		var hinweise []fixkostenHinweis

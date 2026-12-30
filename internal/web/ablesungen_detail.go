@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"net/http"
+	"slices"
 	"strconv"
 
 	"github.com/larknafets/nebenkostenrechner/internal/calc"
@@ -131,6 +132,9 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 		if len(vorperiode) > 0 && !ohneVorgaenger[periodID] {
 			zeitraumStart = vorperiode[0].ReadingDate
 		}
+
+		// The apartments of another Mietverhaeltnis stay out (#662).
+		sicht = sicht.fremdImMonat(ablesungsMonat(allPeriods, slices.IndexFunc(allPeriods, func(p store.PeriodSummary) bool { return p.ID == periodID })))
 
 		status := period.Teilstand()
 

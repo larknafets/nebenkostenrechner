@@ -31,7 +31,7 @@
       {{range .Items}}
       <tr>
         <td>{{.Label}}</td>
-        {{range .Summen}}<td>{{deEUR .}}&nbsp;€</td>{{end}}
+        {{$item := .}}{{range $i, $s := .Summen}}<td>{{if index $item.Verborgen $i}}–{{else}}{{deEUR $s}}&nbsp;€{{end}}</td>{{end}}
         <td><a href="{{$.Base}}/fixkosten/{{.ID}}">Details</a></td>
       </tr>
       {{end}}

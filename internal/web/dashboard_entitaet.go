@@ -44,20 +44,29 @@ func (dd dashboardData) nur(a store.Apartment, drin func(string) bool) dashboard
 }
 
 // kartenMonate are the months the Jahreskarte counts. For a rented apartment
-// with Mietverhaeltnisse those of the one the Stichmonat belongs to; ohne is
-// true if it belongs to none, then no month counts. Otherwise all.
-func (dd dashboardData) kartenMonate(a store.Apartment) (drin func(string) bool, ohne bool) {
-	alle := func(string) bool { return true }
+// with Mietverhaeltnisse those of the one the Stichmonat belongs to, otherwise
+// all. ohne says why the card states no amounts, "" = it does: the Stichmonat
+// belongs to no Mietverhaeltnis, or the viewer does not see it (#662). Then no
+// month counts.
+func (dd dashboardData) kartenMonate(a store.Apartment) (drin func(string) bool, ohne string) {
+	// Not what the viewer does not see: in Eigennutzung that is every month up
+	// to the last Auszug.
+	alle := func(monat string) bool { return dd.grenze.zeigtWohnung(a.ID, monat) }
+	keine := func(string) bool { return false }
+	stich := dd.Stichmonat()
+	if stich != "" && !dd.grenze.zeigtWohnung(a.ID, stich) {
+		return keine, "Keine Werte für " + store.MonatLabel(stich) + "."
+	}
 	if !a.Vermietet() {
-		return alle, false
+		return alle, ""
 	}
-	switch art, m := store.Monatsbesitz(dd.Mietverhaeltnisse, a, dd.Stichmonat()); art {
+	switch art, m := store.Monatsbesitz(dd.Mietverhaeltnisse, a, stich); art {
 	case store.MonatOhneMietverhaeltnisse:
-		return alle, false
+		return alle, ""
 	case store.MonatImMietverhaeltnis:
-		return m.Enthaelt, false
+		return m.Enthaelt, ""
 	}
-	return func(string) bool { return false }, true
+	return keine, "Kein Mietverhältnis im " + store.MonatLabel(stich) + "."
 }
 
 // saldoKonto says in which balance a month runs: the id of its
@@ -100,9 +109,7 @@ func buildEntityView(dd dashboardData, offen []calc.OffenerMonat, apartmentID in
 	bisPosten.Sonderkosten = bisMonat(bisPosten.Sonderkosten, grenze, skMonat)
 	card := buildJahresCard(a.ID, a.Name, a.QM, a.FlurstueckGroesse, dd.Jahr, bisPK, bisFK, bisPosten)
 	card.Vermietet = a.Vermietet()
-	if ohne {
-		card.OhneMietverhaeltnis = store.MonatLabel(dd.Stichmonat())
-	}
+	card.Ohne = ohne
 	// The Wallbox blocks (#304) show what is assigned to the Wohnung.
 	card.Wallboxen, card.WallboxHinweis = wallboxBloecke(wohnungsLadepunkte(kd, a.ID))
 	// The Saldo is cumulative over all months of the card's Mietverhaeltnis, so

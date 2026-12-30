@@ -34,6 +34,9 @@ type ansicht struct {
 	// WallboxAusgelassen: the viewer may see the Wallbox series, but it is left out
 	// for lack of values (NurMitWert), so an empty view does not mean no right.
 	WallboxAusgelassen bool
+	// WohnungAusgelassen: the viewer has the right for an apartment, but it
+	// stands empty, so nothing of it shows (#662).
+	WohnungAusgelassen bool
 }
 
 // entitaetArt is the kind of one entity of the Dashboard: an apartment or
@@ -108,7 +111,11 @@ func (e entitaet) rechtFuer() (recht store.Recht, ok bool) {
 func sichtbareAnsicht(z Zugriff, dd dashboardData, miete []mieteMonat, offen []calc.OffenerMonat) ansicht {
 	var v ansicht
 	for _, a := range dd.Apartments {
-		if z.Sichtbar(wohnungEntitaet(a.ID)) {
+		switch {
+		case !z.Sichtbar(wohnungEntitaet(a.ID)):
+		case dd.grenze.wohnungFremdLeer(a.ID):
+			v.WohnungAusgelassen = true
+		default:
 			v.addWohnung(z, dd, a, miete, offen)
 		}
 	}
@@ -139,7 +146,11 @@ func sichtbareAnsicht(z Zugriff, dd dashboardData, miete []mieteMonat, offen []c
 // addWohnung builds card and Verlauf of one visible apartment.
 func (v *ansicht) addWohnung(z Zugriff, dd dashboardData, a store.Apartment, miete []mieteMonat, offen []calc.OffenerMonat) {
 	dd.zugriff = z
-	dd = dd.nur(a, dd.erfasst)
+	// Nothing of a month the viewer does not see of this apartment (#662).
+	zeigt := func(monat string) bool { return dd.grenze.zeigtWohnung(a.ID, monat) }
+	dd = dd.nur(a, dd.erfasst).nur(a, zeigt)
+	miete = nurMonate(miete, zeigt, mieteMonatKey)
+	offen = nurMonate(offen, zeigt, offenMonat)
 	drin, _ := dd.kartenMonate(a)
 	card, verlauf := buildEntityView(dd, offen, a.ID)
 	// The amount that does not count is information for the Vermieter only.
@@ -151,7 +162,7 @@ func (v *ansicht) addWohnung(z Zugriff, dd dashboardData, a store.Apartment, mie
 	// right, so the rent stays out of the view otherwise.
 	if store.NewWohnungsregelnOhneHaus(a).Vermietung() && z.Darf(store.RechtMiete, a.ID) {
 		summe := mieteinnahmen(a.ID, dd.Jahr, bisMonat(nurMonate(miete, drin, mieteMonatKey), dd.Grenze(), mieteMonatKey))
-		if card.OhneMietverhaeltnis == "" {
+		if card.Ohne == "" {
 			card.Mieteinnahmen = &summe
 		}
 	}

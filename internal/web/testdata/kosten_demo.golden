@@ -15179,6 +15179,10 @@ Dashboard:
     [8]: "2026-02-01"
     [9]: "2026-01-01"
   Bis: ""
+  grenze:
+    ab: ""
+    nichts: false
+    fremd: {0}
   zugriff:
     Rolle: ""
     Vermieter: false

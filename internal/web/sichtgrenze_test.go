@@ -300,8 +300,9 @@ func TestSichtgrenze_WieOhneVorzeit(t *testing.T) {
 	}
 }
 
-// Without a Mietverhaeltnis of the own apartment nothing changes: the Mieter of
-// Wohnung 1 sees the months before as the Vermieter does.
+// Without a Mietverhaeltnis of the own apartment the Mieter of Wohnung 1 has no
+// boundary of its own: the months before show. Of Wohnung 2 it shows the
+// running Mietverhaeltnis only (#662).
 func TestSichtgrenze_OhneEigenesMietverhaeltnis(t *testing.T) {
 	mux, db, cookies := sichtMux(t)
 	var alles strings.Builder
@@ -313,7 +314,8 @@ func TestSichtgrenze_OhneEigenesMietverhaeltnis(t *testing.T) {
 	for _, p := range pfade {
 		alles.WriteString(seite(t, mux, cookies["mieter1"], p))
 	}
-	mustContain(t, alles.String(), "Okt 2024", "Vorzeit-Turm", "Vorzeit-Schloss", "611,13", "43,43")
+	mustContain(t, alles.String(), "Okt 2024", "Vorzeit-Turm", "43,43")
+	mustNotContain(t, alles.String(), "Vorzeit-Schloss", "611,13")
 }
 
 // The last Mietverhaeltnis deleted lifts the boundary (the confirmation says

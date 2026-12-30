@@ -56,6 +56,8 @@ Keep every section, an empty one included. Do not change the headings.
 - Steuerübersicht: Die Hinweise richten sich nach den Mietverhältnissen, Leerstand gilt nicht mehr als fehlende Miete. Miete oder Abschlag außerhalb eines Mietverhältnisses wird eigens genannt. (#659)
 - Angemeldete Mieter:innen sehen auf dem Dashboard, bei den Fixkosten und bei den Sonderkosten nichts aus Monaten vor dem Einzug ihres laufenden Mietverhältnisses, weder von der eigenen noch von der anderen Wohnung noch vom ganzen Haus. Salden und Jahressummen beginnen für sie mit diesem Monat. Läuft in ihrer Wohnung mit Mietverhältnissen keines, sehen sie keine Monatswerte und erfassen keine Sonderkosten. (#660)
 - Auch bei den Ablesungen sehen angemeldete Mieter:innen nichts von vor dem Einzug. Erfassen lässt sich weiter jeder Monat: Das Formular zeigt die vorigen Zählerstände, eine offene Übergabeablesung lässt sich fertig ausfüllen, danach bestätigt die Liste das Speichern. (#661)
+- Nicht Angemeldete und die Mieter:innen der anderen Wohnung sehen von einer Wohnung mit Mietverhältnissen nur die Monate des laufenden, im Leerstand nichts und bei Eigennutzung nur die Monate nach dem letzten Auszug. Die Werte des ganzen Hauses bleiben für Nicht angemeldete sichtbar. (#662)
+- Mieterwechsel: Je Wohnung stehen die Mietverhältnisse in den Stammdaten. Abrechnung, Fixkosten, Steuerübersicht und die Salden richten sich nach ihnen, und weder neu Eingezogene noch die andere Wohnung oder Nicht angemeldete sehen Werte einer Wohnung von vor dem laufenden Mietverhältnis. Gespeicherte Beträge bleiben unverändert. (#655, #656, #657, #658, #659, #660, #661, #662)
 
 ## Verbesserungen
 

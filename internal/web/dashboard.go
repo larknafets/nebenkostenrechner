@@ -34,6 +34,9 @@ type dashboardData struct {
 	sonderkostenAlle []store.Sonderkosten
 	// monatsauswahl is the chosen year, month set and Bis-Monat.
 	monatsauswahl
+	// grenze are the months the viewer sees. The data above is trimmed to the
+	// house's already, what belongs to one apartment asks zeigtWohnung.
+	grenze sichtgrenze
 	// zugriff is the viewer, set by sichtbareAnsicht for a Jahreskarte. It
 	// guards the split of the Wallbox blocks by charger; the zero value hides
 	// the split.
@@ -90,7 +93,7 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 	// What the viewer may not see leaves here, before anything is summed or
 	// scaled. The Ablesungen stay whole until their costs are computed: the
 	// first visible month needs the one before it.
-	grenze := w.sicht.sichtgrenze(ds.Mietverhaeltnisse)
+	grenze := w.sicht.sichtgrenze(ds.Mietverhaeltnisse).mitFremden(w.sicht, apartments, ds.Mietverhaeltnisse)
 	miete = nurMonate(miete, grenze.zeigt, mieteMonatKey)
 	sonderkostenAlle := nurMonate(ds.Sonderkosten, grenze.zeigt, func(s store.Sonderkosten) string { return s.Monat })
 
@@ -118,7 +121,8 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 	sonderkosten := map[int64][]calc.MonatsSonderkosten{}
 	var skMonate []string
 	for _, a := range apartments {
-		sonderkosten[a.ID] = calc.SonderkostenMonate(sonderkostenAlle, apartments, reihe, a.ID)
+		sonderkosten[a.ID] = nurMonate(calc.SonderkostenMonate(sonderkostenAlle, apartments, reihe, a.ID),
+			func(monat string) bool { return grenze.zeigtWohnung(a.ID, monat) }, skMonat)
 		for _, s := range sonderkosten[a.ID] {
 			skMonate = append(skMonate, s.Monat)
 		}
@@ -173,6 +177,7 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 		Sonderkosten:      sonderkosten,
 		sonderkostenAlle:  sonderkostenAlle,
 		monatsauswahl:     neueMonatsauswahl(monate, w, heute),
+		grenze:            grenze,
 	}, miete, nurMonate(verbrauchskosten.OffeneMonate(), grenze.zeigt, offenMonat), nil
 }
 
@@ -273,6 +278,7 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 			Haus               []sichtbarerSimple
 			VerlaufAuswahl     []verlaufOption
 			WallboxAusgelassen bool
+			WohnungAusgelassen bool
 			Version            string
 			BuildDate          string
 			UpdateAvailable    bool
@@ -294,6 +300,7 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 			Haus:               view.Haus,
 			VerlaufAuswahl:     verlaufAuswahl(view),
 			WallboxAusgelassen: view.WallboxAusgelassen,
+			WohnungAusgelassen: view.WohnungAusgelassen,
 			Version:            version,
 			BuildDate:          buildDate,
 			UpdateAvailable:    updateAvailable,
