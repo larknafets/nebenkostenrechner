@@ -10,8 +10,8 @@ Technische Ergänzung zur Seite "Wie wird gerechnet?" in der App, die sich an Mi
 - **Wasser:** Frisch- und Abwasser nach Zählern, das Warmwasser nach Personenzahl. Abwasser ist so viel wie Frischwasser.
 - **Einspeisevergütung:** Sie kann je Monat Wohnung 1 gutgeschrieben werden.
 - **Fixkosten:** Je Position nach Wohneinheit, Flurstück, Wohnungsgröße, Personenzahl oder fest auf eine Wohnung.
-- **Sonderkosten:** Eine umlegbare Rechnung fällt voll in ihren Abrechnungsmonat, bei "Ganzes Haus" verteilt nach dem beim Eintrag gewählten Schlüssel. Ein Eintrag mit "Schon in den Fixkosten enthalten" ist nur ein Beleg: Er zählt in den Summen der Seite Sonderkosten, aber nicht in Abrechnung, Monatsübersicht, Jahreskarte und Steuerübersicht.
-- **Saldo:** Abschläge minus Fixkosten, Verbrauch und umlegbare Sonderkosten, fortlaufend seit Erfassungsbeginn.
+- **Sonderkosten:** Eine umlegbare Rechnung fällt voll in ihren Abrechnungsmonat, bei "Ganzes Haus" verteilt nach der beim Eintrag gewählten Berechnungslogik. Ein Eintrag mit "Schon in den Fixkosten enthalten" ist nur ein Beleg: Er zählt in den Summen der Seite Sonderkosten, aber nicht in Abrechnung, Monatsübersicht, Jahreskarte und Steuerübersicht.
+- **Saldo:** Abschläge minus Fixkosten, Verbrauch und umlegbare Sonderkosten, fortlaufend seit Erfassungsbeginn. Fixkosten, Abschlag und Verbrauch eines Monats zählen erst mit dessen Fixkosteneingabe. Der Übertrag der Jahresabrechnung beginnt erst beim Einzug ("Mieter seit"), falls der später liegt.
 
 Preise und Personenzahl werden je Monat bei den Fixkosten erfasst.
 
