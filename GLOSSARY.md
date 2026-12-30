@@ -91,6 +91,7 @@ _Avoid_: Auswertungsjahr
 
 **Bis-Monat**:
 Der Abrechnungsmonat, bis zu dem das Dashboard die Jahressummen des Anzeigejahrs rechnet, vom Januar an gezählt. Zur Wahl stehen die Abrechnungsmonate des Anzeigejahrs mit einer Ablesung oder einer Fixkosteneingabe, ohne Wahl gilt der letzte. Er wirkt auf die Jahreskarten samt Kennzahlen, Miete, Saldo und Personen-Schnitt, nicht auf die Monatsübersicht.
+Bei einer vermieteten Wohnung mit **Mietverhältnissen** zählt die Jahreskarte nur die Monate dessen, zu dem der Bis-Monat (ohne Wahl der jüngste Monat) gehört; gehört er zu keinem, nennt sie das statt der Beträge.
 _Avoid_: Stichmonat, Filtermonat
 
 **Netzbezug**:
@@ -224,6 +225,9 @@ Ganze Monate, die App teilt keinen Monat: Der Auszugsmonat ist der letzte, eine 
 Der Einzugsmonat ist Pflicht, Name und Anschrift erst für die **Jahresabrechnung**.
 Ein leerer Auszugsmonat heißt ohne Ende; höchstens eines je Wohnung ist so, und Mietverhältnisse einer Wohnung überschneiden sich nicht.
 Das **laufende** Mietverhältnis ist das, in dessen Zeitraum der heutige Kalendermonat liegt.
+Hat eine Wohnung mindestens eines, gehört jeder Monat zu höchstens einem; ein Monat ohne Mietverhältnis ist bei Status "Vermietung" **Leerstand**, bei "Eigennutzung" Eigennutzung.
+Ohne jedes Mietverhältnis zählen alle Monate wie ohne diese Unterscheidung.
+Im Code `store.Monatsbesitz`, die eine Regel dafür.
 Solange eines läuft, lässt sich die Wohnung nicht auf "Eigennutzung" stellen, und für eine Wohnung in Eigennutzung wird kein laufendes gespeichert.
 _Avoid_: Mietvertrag (der Vertrag, nicht der Zeitraum in der App), Mieterwechsel (das Ereignis)
 
@@ -231,7 +235,7 @@ _Avoid_: Mietvertrag (der Vertrag, nicht der Zeitraum in der App), Mieterwechsel
 Der Einzugsmonat der Mieter:innen einer vermieteten Wohnung: der des laufenden **Mietverhältnisses**, läuft keines, der eines erst beginnenden ohne Auszugsmonat.
 Kein eigenes Feld.
 Ohne ein solches Mietverhältnis zählt die Wohnung "ab Erfassungsbeginn".
-Davor zählt für die Wohnung nichts, auf dem Dashboard wie in der **Jahresabrechnung**: Die Abrechnung des Einzugsjahres beginnt beim Einzug, der **Übertrag Vorjahre** auch.
+Davor zählt für diese Mieter:innen nichts, auf dem Dashboard wie in der **Jahresabrechnung**: Die Abrechnung des Einzugsjahres beginnt beim Einzug, der **Übertrag Vorjahre** auch.
 _Avoid_: Mietbeginn, Einzugsdatum (es ist nur ein Monat)
 
 **Bezahlt am**:
@@ -384,7 +388,7 @@ _Avoid_: Sonderzahlung, Nachzahlung (so heißt das Ergebnis einer Abrechnung)
 **Miete**:
 Die monatliche Miete je Wohnung (Tabelle `mieten`), an der Fixkosteneingabe erfasst wie der Nebenkostenabschlag, aber reine Einnahmen-Information: keine Kostenposition, keine Berechnungslogik, geht in keinen Saldo, Übertrag und keine Abrechnung ein.
 Das Formularfeld und die Anzeige (Jahressumme in der Jahreskarte) heißen "Miete". Im Code und in älteren Texten steht für die Jahressumme auch "Mieteinnahmen".
-Die Jahressumme zählt erst ab **Mieter:innen seit**.
+Die Jahressumme zählt nur die Monate des **Mietverhältnisses** der Jahreskarte.
 Wie der Abschlag nur für Wohnungen mit Status Vermietung erfasst (Pflicht, 0 erlaubt, vorbelegt aus der letzten Eingabe), bei Eigennutzung gibt es kein Feld.
 Ein früher gespeicherter Abschlag einer inzwischen eigengenutzten Wohnung zählt weiter und bleibt beim Korrigieren unverändert.
 Im CSV immer `abschlag_1`, `abschlag_2`, `miete_1`, `miete_2`, eine leere Zelle heißt nicht erfasst, der Import übernimmt Werte unabhängig vom Status.
@@ -446,9 +450,11 @@ Im Code `Jahresabrechnung.Saldo` (nil bei nicht berechenbarem Übertrag) und `Mo
 _Avoid_: Jahressaldo (so heißt der Saldo des Zeitraums ohne Übertrag)
 
 **Guthaben / Nachzahlung**:
-Der fortlaufend seit Erfassungsbeginn, bei Vermietung seit **Mieter:innen seit**, kumulierte Saldo aus Nebenkostenabschlag plus **Einmalzahlung** minus Fixkosten minus Verbräuche einer Wohnung (kein Reset zum Jahreswechsel).
+Der fortlaufend seit Erfassungsbeginn kumulierte Saldo aus Nebenkostenabschlag plus **Einmalzahlung** minus Fixkosten minus Verbräuche einer Wohnung (kein Reset zum Jahreswechsel).
 Bei Eigennutzung zählt ein gespeicherter Wert der Einmalzahlung nicht.
-Auf dem Dashboard beginnt er bei 0 mit der ersten Fixkosteneingabe, bei Vermietung der ersten ab dem Einzug, einen **Übertrag Vorjahre** kennt es nicht.
+Jedes **Mietverhältnis** hat seinen eigenen: Er beginnt bei 0 mit seinem ersten Monat und endet mit seinem letzten, nichts geht ins nächste über.
+Ein **Leerstand** hat keinen Saldo; die Monate der Eigennutzung außerhalb der Mietverhältnisse führen zusammen einen.
+Auf dem Dashboard beginnt er bei 0 mit der ersten Fixkosteneingabe seines Zeitraums, einen **Übertrag Vorjahre** kennt es nicht.
 Bis zum letzten Monat eines Abrechnungszeitraums stimmt er bei lückenlosen Daten mit dem **Ergebnis** der Jahresabrechnung überein.
 Beide zählen dieselben Posten, siehe **Umlagefähig** und **Wohnungsstatus**.
 Die Jahreskarte zeigt ihn nur für eine vermietete Wohnung, der Monatsverlauf (Reiter "Abschlag") für jede.
