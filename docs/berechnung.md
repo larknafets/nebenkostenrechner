@@ -118,6 +118,32 @@ Beispiel: 115 kWh an den Wallboxen, davon 43 kWh aus dem Netz, Wallbox 2 zeigt 4
 - "Je Anzahl Personen" braucht die Fixkosteneingabe des Abrechnungsmonats, ohne sie zählt der Eintrag nirgends.
 - Mit dem Recht "Sonderkosten (Jahreskarte)" zeigt die Jahreskarte auch, was die Vermieter:in trägt, bei "Ganzes Haus" je Wohnung die Hälfte.
 
+## Vorschlag Nebenkostenabschlag
+
+Die Seite Abrechnung schlägt der Vermieter:in für eine vermietete Wohnung den monatlichen Nebenkostenabschlag vor. Grundlage ist das letzte abgeschlossene Jahr: Es liegt vor dem laufenden Jahr, und für seinen Dezember sind Ablesung und Fixkosteneingabe erfasst.
+
+**Monate vor dem Einzug.** Sind die Mieter:innen erst im Lauf des Jahres eingezogen, zählt für die fehlenden Monate der Verbrauch eines passenden Monats desselben Jahres:
+
+| fehlt | genommen wird |
+|---|---|
+| Januar, Februar | Dezember |
+| März | November |
+| April | Oktober |
+| Mai | September |
+| Juni, Juli | August |
+
+Liegt auch dieser Monat vor dem Einzug, zählt, was in ihm im Haus gemessen wurde. Fehlt August, September, Oktober oder November, gilt das für denselben Monat. Die Tabelle auf der Seite kennzeichnet beides.
+
+**Hinweise.** Stammen Monate von vor dem Einzug, nennt die Seite sie. Waren für diese Monate 0 Personen erfasst, fällt der Vorschlag zu niedrig aus. Waren es weniger oder mehr Personen als heute, kann er zu niedrig oder zu hoch ausfallen.
+
+**Was ein Monat kostet.** Die gemessenen Mengen des Monats, gerechnet mit Preisen, Fixkosten und Personenzahl aus der Fixkosteneingabe für Januar des Folgejahres, falls es sie gibt, sonst aus der neuesten. Es zählt, was die Jahresabrechnung zählt, aber ohne Sonderkosten.
+
+**Betrag.** Die Summe der zwölf Monate geteilt durch 12, aufgerundet auf volle Euro.
+
+**Ab wann.** Der Saldo läuft vom Einzug bis zum neuesten erfassten Monat. Bei einem Guthaben sind die folgenden Monate mit 0 € gedeckt, solange es deren erwartete Kosten voll trägt. Der neue Nebenkostenabschlag gilt ab dem ersten nicht voll gedeckten Monat, der Rest bleibt als Puffer. Bei einer Nachzahlung gilt er ab dem nächsten Monat, die Nachzahlung ist nicht eingerechnet.
+
+Fehlt ein benötigter Monat, nennt die Seite ihn und zeigt keine Zahl. Benötigt wird auch die Ablesung des Monats davor, sonst enthielte ein Monat den Verbrauch von zweien. Gespeichert oder geändert wird nichts.
+
 ## Rundung und Nachkommastellen
 
 - Jede Kostenposition wird einzeln je Wohnung kaufmännisch auf Cent gerundet, erst nach der Rechnung mit float-Genauigkeit. Summen können deshalb um Cent abweichen.

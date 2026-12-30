@@ -118,6 +118,9 @@ type abrechnungSeite struct {
 	Steuer *steuerSeitenModell
 
 	Ergebnis abr.Ergebnis
+	// Vorschlag is the suggested Nebenkostenabschlag, nil unless the page
+	// shows the last closed year of a rented apartment (#651). Screen only.
+	Vorschlag *abr.Vorschlag
 	// Von/Bis are the period's days ("YYYY-MM-DD") and Erstellt the day of
 	// the call, for the head.
 	Von, Bis, Erstellt string
@@ -218,6 +221,7 @@ func handleAbrechnung(z *Zugang, jahrJetzt func() int) http.HandlerFunc {
 			http.Error(w, "abrechnung: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
+		data.Vorschlag = abr.Abschlagsvorschlag(daten, data.ApartmentID, data.Jahr, jahrJetzt())
 		data.Erstellt = time.Now().Format("2006-01-02")
 		if ab := data.Ergebnis.Abrechnung; ab != nil {
 			data.Von, data.Bis = ab.Zeitraum.Von.Format("2006-01-02"), ab.Zeitraum.Bis.Format("2006-01-02")

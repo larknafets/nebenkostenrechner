@@ -341,6 +341,15 @@ Die monatliche Vorauszahlung je Wohnung (Tabelle `nebenkosten_abschlaege`), an d
 Das Formular erfasst ihn nur für Wohnungen mit Status Vermietung (Pflicht, 0 erlaubt), bei Eigennutzung gibt es kein Feld: ein früher gespeicherter Wert bleibt erhalten und zählt weiter, ein fehlender zählt als 0.
 _Avoid_: Abschlag ohne "Nebenkosten"-Präfix (zu unspezifisch), Vorauszahlung
 
+**Vorschlag Nebenkostenabschlag**:
+Der monatliche Betrag, den die Seite Abrechnung der Vermieter:in je vermieteter Wohnung aus dem letzten abgeschlossenen Jahr vorschlägt, samt dem Monat, ab dem er gilt.
+Er wird nirgends gespeichert und ändert keinen Nebenkostenabschlag.
+Für Monate, die von vor dem Einzug stammen, zeigt er einen Hinweis.
+_Avoid_: neuer Abschlag, Abschlagsberechnung, Prognose
+
+**Ersatzmonat**:
+Der gemessene Monat desselben Jahres, dessen Verbrauch im Vorschlag Nebenkostenabschlag für einen Monat vor dem Einzug zählt (für den Januar der Dezember).
+
 **Einmalzahlung**:
 Ein optionaler Betrag je vermieteter Wohnung (Tabelle `einmalzahlungen`), an der Fixkosteneingabe für den Monat erfasst, in dem gezahlt wurde.
 Positiv ist eine Einzahlung der Mieter:in (wie ein Abschlag), negativ eine Auszahlung an die Mieter:in.

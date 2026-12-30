@@ -5,7 +5,9 @@ package abrechnung
 import (
 	"fmt"
 	"math"
+	"slices"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/larknafets/nebenkostenrechner/internal/calc"
@@ -498,10 +500,6 @@ func faltMonate(d BerechnungsDaten, von, bis time.Time, apartmentID int64, s sto
 			fixkosten = append(fixkosten, calc.MonatsFixkosten{Monat: m, Ergebnis: fm.Ergebnis, Abschlag: fm.Eingabe.Abschlag, Einmalzahlung: store.WirksameEinmalzahlung(fm.Eingabe, d.Pruef.Apartments)})
 		}
 	}
-	umlagefaehig := map[string]bool{}
-	for _, kp := range d.Kostenpositionen {
-		umlagefaehig[kp.Key] = kp.Umlagefaehig
-	}
 	// Like Umlagefähig of a Kostenposition, a Sonderkosten entry counts by its
 	// umlegbar flag alone, the Wohnungsstatus s does not matter.
 	for _, sk := range calc.SonderkostenMonate(d.Sonderkosten, d.Pruef.Apartments, d.Fixkosten, apartmentID) {
@@ -510,12 +508,28 @@ func faltMonate(d BerechnungsDaten, von, bis time.Time, apartmentID int64, s sto
 		}
 	}
 	f.verbrauch = calc.Verbrauchsmonate(apartmentID, kosten)
-	f.werte = calc.Monatswerte(apartmentID, kosten, fixkosten, calc.Posten{
-		Strom: s.AbrechnungStrom(), PVGutschrift: s.AbrechnungPVGutschrift(),
-		Fixkosten:    func(key string) bool { return umlagefaehig[key] },
-		Sonderkosten: f.sonderkosten,
-	})
+	posten := abrechnungsPosten(d.Kostenpositionen, s)
+	posten.Sonderkosten = f.sonderkosten
+	f.werte = calc.Monatswerte(apartmentID, kosten, fixkosten, posten)
 	return f
+}
+
+// abrechnungsPosten are the items the Abrechnung of an apartment with the
+// rules s counts, without the Sonderkosten, which the caller adds.
+func abrechnungsPosten(kostenpositionen []store.Kostenposition, s store.Wohnungsregeln) calc.Posten {
+	umlagefaehig := map[string]bool{}
+	for _, kp := range kostenpositionen {
+		umlagefaehig[kp.Key] = kp.Umlagefaehig
+	}
+	return calc.Posten{
+		Strom: s.AbrechnungStrom(), PVGutschrift: s.AbrechnungPVGutschrift(),
+		Fixkosten: func(key string) bool { return umlagefaehig[key] },
+	}
+}
+
+// fruehester is the Mangel of the earliest month, maengel not empty.
+func fruehester(maengel []Mangel) Mangel {
+	return slices.MinFunc(maengel, func(a, b Mangel) int { return strings.Compare(a.Monat, b.Monat) })
 }
 
 // fixkostenJeMonat returns the Fixkosteneingabe and its calculated result per
@@ -568,13 +582,7 @@ func berechneUebertrag(d BerechnungsDaten, z Zeitraum, apartment store.Apartment
 
 	maengel := PruefeMonate(d.Pruef, start, letzter, FixkostenBeginn(beginn, start))
 	if len(maengel) > 0 {
-		erster := maengel[0]
-		for _, m := range maengel[1:] {
-			if m.Monat < erster.Monat {
-				erster = m
-			}
-		}
-		return Uebertrag{Hinweis: "Übertrag nicht berechenbar: " + erster.Text, NichtBerechenbar: true}
+		return Uebertrag{Hinweis: "Übertrag nicht berechenbar: " + fruehester(maengel).Text, NichtBerechenbar: true}
 	}
 
 	v := faltMonate(d, start, letzter, apartment.ID, p).verlauf(0)
