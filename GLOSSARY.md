@@ -149,11 +149,13 @@ Das Dashboard hat eine eigene Ansicht.
 _Avoid_: Filter (die Sicht entsteht nicht durch nachträgliches Ausblenden)
 
 **Sichtgrenze**:
-Die Monate, ab denen ein Zugriff Daten sieht, zusätzlich zu den **Rechten**, nie statt ihnen; Vermieter:innen haben keine.
+Die Monate, aus denen ein Zugriff Daten sieht, zusätzlich zu den **Rechten**, nie statt ihnen; Vermieter:innen haben keine.
 Gehört die eigene Wohnung einer angemeldeten Mieter:in zu einem laufenden **Mietverhältnis**, sieht sie nichts von vor dessen Einzugsmonat: keine Wohnung und keine Werte des ganzen Hauses.
 Salden, Summen und Balken rechnen für sie nur mit den sichtbaren Monaten, der Saldo der anderen Wohnung beginnt für sie also mit ihrem Einzug.
 Hat ihre Wohnung Mietverhältnisse, aber kein laufendes, sieht sie keine Monatswerte und erfasst keine Sonderkosten.
-Ohne Mietverhältnis der eigenen Wohnung gibt es keine Sichtgrenze.
+Ohne Mietverhältnis der eigenen Wohnung gibt es für Werte des ganzen Hauses keine Sichtgrenze.
+Von einer Wohnung mit Mietverhältnissen, in der sie nicht wohnen, sehen Mieter:innen und Nicht angemeldete nur die Monate des laufenden Mietverhältnisses, im **Leerstand** nichts, bei **Eigennutzung** nur Monate nach dem letzten Auszug.
+Die Werte des ganzen Hauses bleiben dabei sichtbar, die Aufteilung der Wallbox-Kosten auf die Wohnungen zählt als Wert der Wohnungen.
 Ein ausgeblendeter Datensatz antwortet wie ein fehlender.
 Gilt auf Dashboard, Ablesungen, Fixkosten und Sonderkosten (`internal/web/sichtgrenze.go`).
 Eine **Ablesung** zählt mit ihrem Abrechnungsmonat, ein **Teilstand** ohne einen mit dem Monat, den das Formular vorbelegen würde.

@@ -76,6 +76,10 @@ Sonderkosten korrigieren und löschen sowie CSV-Export und -Import bleiben den V
 Zusätzlich zu den Berechtigungen gilt nach einem Mieterwechsel eine Sichtgrenze:
 Angemeldete Mieter:innen sehen auf dem Dashboard, bei den Ablesungen, bei den Fixkosten und bei den Sonderkosten nichts aus Monaten vor dem Einzugsmonat ihres laufenden Mietverhältnisses, weder von der eigenen noch von der anderen Wohnung noch vom ganzen Haus.
 Hat ihre Wohnung Mietverhältnisse, aber kein laufendes, sehen sie keine Monatswerte und erfassen keine Sonderkosten.
+Von einer Wohnung mit Mietverhältnissen sehen die Mieter:innen der anderen Wohnung und Nicht angemeldete nur die Monate des laufenden.
+Steht sie leer, sehen sie nichts von ihr, bei Eigennutzung nur die Monate nach dem letzten Auszug.
+Für die Werte des ganzen Hauses (Zählerstände, Wärmepumpe, PV, hausweite Kostenpositionen) ändert sich für Nicht angemeldete nichts.
+Die Aufteilung der Wallbox-Kosten auf „Wallbox 1“ und „Wallbox 2“ zählt dagegen als Wert der Wohnungen.
 Eine Wohnung ohne jedes Mietverhältnis hat keine Sichtgrenze, auch nicht mehr, nachdem das letzte gelöscht wurde.
 
 Die Sichtgrenze gilt auch für die Ablesungen, erfassen lässt sich aber weiter jeder Monat, etwa die Übergabeablesung.
