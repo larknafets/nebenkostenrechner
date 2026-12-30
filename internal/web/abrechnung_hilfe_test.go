@@ -33,7 +33,7 @@ func TestAbrechnung_HilfeZumAbweichendenZeitraum(t *testing.T) {
 var steuerHilfen = map[string]string{
 	"Einnahmen": "Kaltmiete und Nebenkostenabschläge der vermieteten Monate, also der Monate mit Miete oder Abschlag größer 0. " +
 		"Dazu jede Einmalzahlung des Jahres, eine Rückzahlung mit Minus.",
-	"Reparaturen und Instandhaltung": "Die nicht umlegbaren Sonderkosten dieses Steuerjahrs. Jede Sonderkosten-Rechnung zählt im Jahr von „Bezahlt am“, ohne Datum im Jahr ihres Abrechnungsmonats. " +
+	"Reparaturen und Instandhaltung": "Die abziehbaren, nicht umlegbaren Sonderkosten dieses Steuerjahrs. Jede Sonderkosten-Rechnung zählt im Jahr von „Bezahlt am“, ohne Datum im Jahr ihres Abrechnungsmonats. " +
 		"Ob und wie sie zählt, bestimmt die Auswahl „Für die Steuer“ am Eintrag, nicht die Berechnungslogik. " +
 		"„Ganzes Haus“ zählt mit dem Flächenanteil der im Jahr vermieteten Wohnungen, „Wohnung 1“ oder „Wohnung 2“ ganz, wenn die Wohnung in diesem Jahr vermietet ist. Gibt es im Steuerjahr keinen vermieteten Monat, zählen die heute vermieteten Wohnungen.",
 	"Umgelegte Kosten": "Direkt zugeordnet: Heizung und Warmwasser, Wasser und Abwasser, Wallbox und weiterberechneter Strom der vermieteten Wohnungen. " +
