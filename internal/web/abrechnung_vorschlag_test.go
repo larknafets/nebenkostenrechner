@@ -38,6 +38,32 @@ func TestAbrechnungAbschlagsvorschlag(t *testing.T) {
 	}
 }
 
+// The consumption is priced with January of the following year, not with the
+// prices of its own month.
+func TestAbrechnungAbschlagsvorschlagPreise(t *testing.T) {
+	db := openTestDB(t)
+	if err := store.SeedDemoData(db, time.Date(2026, time.October, 15, 0, 0, 0, 0, time.UTC)); err != nil {
+		t.Fatalf("SeedDemoData: %v", err)
+	}
+	mux := NewMux(db, openTestDB(t), "", "")
+	jahressumme := func(wo string) string {
+		t.Helper()
+		if _, err := db.Exec(`UPDATE fixkosten_eingaben SET strompreis = strompreis * 2 WHERE ` + wo); err != nil {
+			t.Fatalf("update: %v", err)
+		}
+		_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
+		return between(body, "aus dem Verbrauch 2025: ", "&nbsp;€")
+	}
+
+	vorher := jahressumme("0")
+	if got := jahressumme("monat LIKE '2025-%'"); vorher == "" || got != vorher {
+		t.Errorf("prices of 2025 changed the sum: %q, before %q", got, vorher)
+	}
+	if got := jahressumme("monat = '2026-01-01'"); got == vorher {
+		t.Errorf("the price of January 2026 left the sum at %q", got)
+	}
+}
+
 // The other parts of the Vorschlag: Hinweise, a Guthaben that covers months and
 // the reasons for no amount.
 func TestAbrechnungAbschlagsvorschlagTexte(t *testing.T) {

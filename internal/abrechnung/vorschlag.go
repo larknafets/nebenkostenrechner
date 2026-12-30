@@ -167,12 +167,6 @@ func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt i
 	if von := januar.AddDate(0, int(ersterImJahr)-1, 0); !von.After(dezember) {
 		maengel = PruefeMonate(d.Pruef, von, dezember, FixkostenBeginn(beginn, von))
 	}
-	abgelesen := map[string]bool{}
-	for _, p := range d.Pruef.Periods {
-		if !p.Teilstand().IstTeilstand {
-			abgelesen[p.Monat] = true
-		}
-	}
 	for i := range 12 {
 		q, herkunft := quellmonat(time.Month(i+1), ersterImJahr)
 		monat := januar.AddDate(0, int(q)-1, 0)
@@ -183,7 +177,7 @@ func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt i
 		}
 		// The consumption is the difference to the Ablesung before: without one
 		// in the month before, the source would hold more than a month.
-		if davor := monat.AddDate(0, -1, 0); monat.After(beginn) && !abgelesen[davor.Format("2006-01-02")] {
+		if davor := monat.AddDate(0, -1, 0); monat.After(beginn) {
 			maengel = append(maengel, PruefeMonate(d.Pruef, davor, davor, monat)...)
 		}
 	}
@@ -239,10 +233,9 @@ func hinweise(eingaben []*store.FixkostenEingabeDetails, monate []VorschlagMonat
 			continue
 		}
 		namen = append(namen, m.MonatName())
-		// Without an Eingabe (the month of the Ausgangsstand) nothing is known.
-		p, ok := damals[m.Quelle]
+		// A source with consumption always has its Eingabe.
+		p := damals[m.Quelle]
 		switch {
-		case !ok:
 		case p == 0 && heute > 0:
 			leer = true
 		case p < heute:
