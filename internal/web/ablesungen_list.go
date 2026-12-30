@@ -130,7 +130,8 @@ func handleAblesungenListe(z *Zugang) http.HandlerFunc {
 			http.Error(w, "mietverhaeltnisse: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
-		periods, ohneVorgaenger := z.Zugriff(r).sichtgrenze(mietverhaeltnisse).ablesungen(periods)
+		// The list shows nothing per apartment, so the sicht needs none.
+		periods, gruppen := sichtFuer(z.Zugriff(r), nil, mietverhaeltnisse).AblesungenListe(periods, teilstandID)
 
 		kosten, err := calc.Load(db)
 		if err != nil {
@@ -146,15 +147,7 @@ func handleAblesungenListe(z *Zugang) http.HandlerFunc {
 
 		importedCount, _ := strconv.Atoi(r.URL.Query().Get("imported"))
 
-		gruppen := periodOverviewGroups(periods, teilstandID)
 		markiereFixkostenFehlen(gruppen, fixkostenFehlen)
-		for _, g := range gruppen {
-			for i, row := range g.Rows {
-				if ohneVorgaenger[row.ID] {
-					g.Rows[i].Zeitraum = "bis " + row.ReadingDate
-				}
-			}
-		}
 
 		data := struct {
 			navData

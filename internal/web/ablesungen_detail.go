@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"math"
 	"net/http"
-	"slices"
 	"strconv"
 
 	"github.com/larknafets/nebenkostenrechner/internal/calc"
@@ -118,23 +117,12 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 				vorperiode = []store.PeriodReadings{{ID: v.ID, ReadingDate: v.ReadingDate, Readings: v.Readings}}
 			}
 		}
-		sichtbar, ohneVorgaenger := sicht.grenze.ablesungen(allPeriods)
-		if _, ok := ohneVorgaenger[periodID]; !ok {
+		detail, ok := sicht.AblesungDetail(allPeriods, periodID)
+		if !ok {
 			http.NotFound(w, r)
 			return
 		}
-
-		// ZeitraumStart is the immediately preceding period's ReadingDate -
-		// the values shown here are the *consumption over that interval*,
-		// not just a single point-in-time reading, so the detail view
-		// spells out the whole span, not only its end date.
-		var zeitraumStart string
-		if len(vorperiode) > 0 && !ohneVorgaenger[periodID] {
-			zeitraumStart = vorperiode[0].ReadingDate
-		}
-
-		// The apartments of another Mietverhaeltnis stay out (#662).
-		sicht = sicht.fremdImMonat(ablesungsMonat(allPeriods, slices.IndexFunc(allPeriods, func(p store.PeriodSummary) bool { return p.ID == periodID })))
+		sicht = detail.Sicht
 
 		status := period.Teilstand()
 
@@ -219,16 +207,18 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			TeilstandStatus: status,
 			Aktuell:         "ablesungen-detail",
 			Period:          period,
-			AllPeriods:      periodListItems(sichtbar),
+			AllPeriods:      periodListItems(detail.Auswahl),
 			Apartments:      a.Apartments,
-			ZeitraumStart:   zeitraumStart,
-			Erste:           len(vorperiode) == 0,
-			Meters:          a.Meters,
-			Strom:           k.Strom,
-			Kaskade:         a.Kaskade,
-			PVVorlaeufig:    eingabeDesMonats == nil,
-			SiehtWallboxen:  a.SiehtWallboxen,
-			WallboxZeilen:   a.WallboxZeilen,
+			// The values are the consumption over an interval, so the view
+			// names its start too.
+			ZeitraumStart:  detail.ZeitraumStart,
+			Erste:          len(vorperiode) == 0,
+			Meters:         a.Meters,
+			Strom:          k.Strom,
+			Kaskade:        a.Kaskade,
+			PVVorlaeufig:   eingabeDesMonats == nil,
+			SiehtWallboxen: a.SiehtWallboxen,
+			WallboxZeilen:  a.WallboxZeilen,
 
 			WallboxNichtZugeordnet: a.WallboxNichtZugeordnet,
 			WallboxEinzelHinweis:   a.WallboxEinzelHinweis,

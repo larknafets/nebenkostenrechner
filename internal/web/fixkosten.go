@@ -716,8 +716,8 @@ func handleFixkostenListe(z *Zugang) http.HandlerFunc {
 
 		var hinweise []fixkostenHinweis
 		// The note names the Monat of the address.
-		if geloescht && sicht.grenze.zeigt(r.URL.Query().Get(paramGeloescht)) {
-			if h := fehlenHinweisAusQuery(calc.KostenAus(ds), r.URL.Query(), paramGeloescht); h != nil {
+		if geloescht {
+			if h := sicht.GeloeschtHinweis(ds, r.URL.Query()); h != nil {
 				hinweise = append(hinweise, *h)
 			}
 		}
@@ -788,20 +788,13 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 		reihe := calc.FixkostenreiheAus(ds)
 		apartments := ds.Apartments
 		sicht := sichtFuer(z.Zugriff(r), apartments, ds.Mietverhaeltnisse)
-		fixkosten, ok := reihe.Eingabe(eingabeID)
+		fixkosten, ok := sicht.Fixkosten(reihe, eingabeID)
 		// A hidden one answers like a missing one.
-		if !ok || !sicht.grenze.zeigt(fixkosten.Eingabe.Monat) {
+		if !ok {
 			http.NotFound(w, r)
 			return
 		}
 		eingabe := fixkosten.Eingabe
-
-		var allItems []fixkostenListItem
-		for _, m := range reihe.Neueste() {
-			if sicht.grenze.zeigt(m.Eingabe.Monat) {
-				allItems = append(allItems, fixkostenListItem{ID: m.Eingabe.ID, Label: store.MonatLabel(m.Eingabe.Monat)})
-			}
-		}
 
 		// The two blocks of the divider (#641), on a copy of the result.
 		vereinbart := map[string]bool{}
@@ -812,13 +805,10 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 		var trennerAb int
 		erg.Positionen, trennerAb = vereinbartZuerst(erg.Positionen, func(p calc.FixkostenPosition) bool { return vereinbart[p.Key] })
 		fixkosten.Ergebnis = &erg
-		detail := sicht.fremdImMonat(eingabe.Monat).FixkostenDetail(fixkosten, ds.Mietverhaeltnisse)
+		detail := sicht.FixkostenDetail(fixkosten, ds.Mietverhaeltnisse)
 
 		v := calc.KostenAus(ds)
-		var hinweise []fixkostenHinweis
-		if sicht.grenze.zeigt(r.URL.Query().Get(paramAlterMonat)) {
-			hinweise = fixkostenHinweiseNachAenderung(v, r.URL.Query(), eingabe.Monat)
-		}
+		hinweise := sicht.AenderungHinweise(v, r.URL.Query(), eingabe.Monat)
 		wirkung := fixkostenWirkungVon(ds, v, eingabe.Monat)
 		var betroffene []calc.Ablesung // only a complete Eingabe makes them berechenbar
 		if wirkung.Vollstaendig {
@@ -844,7 +834,7 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 			LoeschenFrage: strings.TrimSpace(fixkostenLoeschenFrage(eingabe.Monat, betroffene) + " " + sonderkostenLoeschenText(wirkung.Sonderkosten, eingabe.Monat)),
 			Eingabe:       eingabe,
 			MonatLabel:    store.MonatLabel(eingabe.Monat),
-			AllEingaben:   allItems,
+			AllEingaben:   sicht.FixkostenAuswahl(reihe),
 
 			fixkostenDetailSicht: detail,
 			TrennerAb:            trennerAb,

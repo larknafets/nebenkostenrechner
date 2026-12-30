@@ -1,6 +1,7 @@
 package web
 
 import (
+	"net/url"
 	"slices"
 
 	"github.com/larknafets/nebenkostenrechner/internal/calc"
@@ -49,6 +50,47 @@ func (s sicht) fremdImMonat(monat string) sicht {
 	s.SiehtW1 = s.SiehtW1 && s.grenze.zeigtWohnung(1, monat)
 	s.SiehtW2 = s.SiehtW2 && s.grenze.zeigtWohnung(2, monat)
 	return s
+}
+
+// AblesungenListe are the visible Ablesungen of alle (newest first) and their
+// rows by month. One with a hidden Vorperiode does not name its start.
+func (s sicht) AblesungenListe(alle []store.PeriodSummary, teilstandID int64) ([]store.PeriodSummary, []periodMonatGroup) {
+	sichtbar, ohneVorgaenger := s.grenze.ablesungen(alle)
+	gruppen := periodOverviewGroups(sichtbar, teilstandID)
+	for _, g := range gruppen {
+		for i, row := range g.Rows {
+			if ohneVorgaenger[row.ID] {
+				g.Rows[i].Zeitraum = "bis " + row.ReadingDate
+			}
+		}
+	}
+	return sichtbar, gruppen
+}
+
+// ablesungDetailSicht is what the detail view of one Ablesung builds from.
+type ablesungDetailSicht struct {
+	// Sicht is narrowed to the apartments that show in its month (#662).
+	Sicht sicht
+	// Auswahl are the visible Ablesungen of the dropdown, newest first.
+	Auswahl []store.PeriodSummary
+	// ZeitraumStart is the date of the Vorperiode, "" without a visible one.
+	ZeitraumStart string
+}
+
+// AblesungDetail trims alle (newest first) for the view of the Ablesung id, ok
+// is false for an unknown and for a hidden one alike.
+func (s sicht) AblesungDetail(alle []store.PeriodSummary, id int64) (d ablesungDetailSicht, ok bool) {
+	sichtbar, ohneVorgaenger := s.grenze.ablesungen(alle)
+	verborgen, ok := ohneVorgaenger[id]
+	if !ok {
+		return d, false
+	}
+	i := slices.IndexFunc(alle, func(p store.PeriodSummary) bool { return p.ID == id })
+	d = ablesungDetailSicht{Sicht: s.fremdImMonat(ablesungsMonat(alle, i)), Auswahl: sichtbar}
+	if i+1 < len(alle) && !verborgen {
+		d.ZeitraumStart = alle[i+1].ReadingDate
+	}
+	return d, true
 }
 
 // ablesungSicht is what the Ablesung detail view shows of the meters.
@@ -209,6 +251,45 @@ func (s sicht) FixkostenListe(reihe *calc.Fixkostenreihe) fixkostenListeSicht {
 	return l
 }
 
+// Fixkosten is the month of the Fixkosteneingabe id, ok is false for an unknown
+// and for a hidden one alike.
+func (s sicht) Fixkosten(reihe *calc.Fixkostenreihe, id int64) (calc.FixkostenMonat, bool) {
+	m, ok := reihe.Eingabe(id)
+	if !ok || !s.grenze.zeigt(m.Eingabe.Monat) {
+		return calc.FixkostenMonat{}, false
+	}
+	return m, true
+}
+
+// FixkostenAuswahl are the visible entries of the dropdown, newest first.
+func (s sicht) FixkostenAuswahl(reihe *calc.Fixkostenreihe) []fixkostenListItem {
+	var out []fixkostenListItem
+	for _, m := range reihe.Neueste() {
+		if s.grenze.zeigt(m.Eingabe.Monat) {
+			out = append(out, fixkostenListItem{ID: m.Eingabe.ID, Label: store.MonatLabel(m.Eingabe.Monat)})
+		}
+	}
+	return out
+}
+
+// GeloeschtHinweis is the note after deleting a Fixkosteneingabe, nil without
+// one. It names the Monat of the address, so only a visible one.
+func (s sicht) GeloeschtHinweis(ds *store.Datenstand, q url.Values) *fixkostenHinweis {
+	if !s.grenze.zeigt(q.Get(paramGeloescht)) {
+		return nil
+	}
+	return fehlenHinweisAusQuery(calc.KostenAus(ds), q, paramGeloescht)
+}
+
+// AenderungHinweise are the notes after a correction, none if the former Monat
+// of the address is hidden.
+func (s sicht) AenderungHinweise(v *calc.Verbrauchskosten, q url.Values, neuerMonat string) []fixkostenHinweis {
+	if !s.grenze.zeigt(q.Get(paramAlterMonat)) {
+		return nil
+	}
+	return fixkostenHinweiseNachAenderung(v, q, neuerMonat)
+}
+
 // fixkostenDetailSicht is the detail view of one Fixkosteneingabe: columns,
 // Summenzeile and switches follow the visible apartments (#542).
 type fixkostenDetailSicht struct {
@@ -232,6 +313,7 @@ type fixkostenDetailSicht struct {
 
 // FixkostenDetail trims one month of the Fixkostenreihe.
 func (s sicht) FixkostenDetail(m calc.FixkostenMonat, mietverhaeltnisse []store.Mietverhaeltnis) fixkostenDetailSicht {
+	s = s.fremdImMonat(m.Eingabe.Monat)
 	eingabe, erg := m.Eingabe, m.Ergebnis
 	d := fixkostenDetailSicht{Positionen: make([]fixkostenDetailPosition, len(erg.Positionen))}
 	for i, p := range erg.Positionen {
@@ -298,6 +380,21 @@ func (s sicht) Sonderkosten(alle []store.Sonderkosten) sonderkostenSicht {
 	k.ErfassbareObjekte = sonderkostenObjekteFuer(func(o string) bool { return sonderkostenErfassbar(s.z, o) })
 	return k
 }
+
+// FixMonate are the months ("YYYY-MM") of the visible Fixkosteneingaben.
+func (s sicht) FixMonate(eingaben []store.FixkostenEingabeSummary) []string {
+	out := make([]string, 0, len(eingaben))
+	for _, e := range eingaben {
+		if s.grenze.zeigt(e.Monat) {
+			out = append(out, e.Monat[:7])
+		}
+	}
+	return out
+}
+
+// KannErfassen narrows the right to record Sonderkosten: without any month to
+// see there is none to record in.
+func (s sicht) KannErfassen(recht bool) bool { return recht && !s.grenze.nichts }
 
 // objektSichtbar reports whether the Objekt has a filter option and a column.
 func (k sonderkostenSicht) objektSichtbar(objekt string) bool {

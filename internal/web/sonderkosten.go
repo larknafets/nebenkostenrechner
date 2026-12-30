@@ -385,12 +385,7 @@ func handleSonderkostenListe(z *Zugang) http.HandlerFunc {
 			http.Error(w, "sonderkosten: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
-		fixMonate := make([]string, 0, len(eingaben))
-		for _, e := range eingaben {
-			if sicht.grenze.zeigt(e.Monat) {
-				fixMonate = append(fixMonate, e.Monat[:7])
-			}
-		}
+		fixMonate := sicht.FixMonate(eingaben)
 
 		heute := time.Now()
 		jahre := sonderkostenJahre(alle, heute.Year())
@@ -430,10 +425,7 @@ func handleSonderkostenListe(z *Zugang) http.HandlerFunc {
 			NeuMonat: heute.Format("2006-01"), FixMonate: fixMonate,
 			NeuMaske: neueMaske("sk", store.Sonderkosten{Art: store.ArtReparatur, Objekt: store.ObjektHaus}, heute.Format("2006-01"), ""),
 		}
-		// Without any month to see there is none to record in.
-		if sicht.grenze.nichts {
-			data.KannSonderkostenErfassen = false
-		}
+		data.KannSonderkostenErfassen = sicht.KannErfassen(data.KannSonderkostenErfassen)
 		data.NeuMaske.Objekte = sonderkostenMitStatus(sk.ErfassbareObjekte, apartments)
 		data.NeuMaske.Steuern = steuern
 		data.NeuMaske.Steuerfelder = zg.Vermieter
