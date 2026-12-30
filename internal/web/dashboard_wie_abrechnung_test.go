@@ -1,0 +1,157 @@
+package web
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/larknafets/nebenkostenrechner/internal/calc"
+	"github.com/larknafets/nebenkostenrechner/internal/store"
+)
+
+// The demo data has Kostenpositionen without "In der Abrechnung" with a share
+// of both apartments, so the Dashboard agrees with the Abrechnung only if it
+// leaves them out, and the electricity too while it is not weiterberechnet
+// (#653).
+func TestDashboard_WieAbrechnung(t *testing.T) {
+	for _, weiterberechnen := range []bool{false, true} {
+		db := demoDB(t)
+		// The demo data credits no PV feed-in to Wohnung 1 on its own.
+		if _, err := db.Exec(`UPDATE fixkosten_eingaben SET pv_gutschrift_w1 = 1`); err != nil {
+			t.Fatal(err)
+		}
+		kps, err := store.Kostenpositionen(db)
+		if err != nil {
+			t.Fatal(err)
+		}
+		saveStammdaten(t, db, func(s *store.StammdatenSave) {
+			s.Flags.Umlagefaehig = map[int64]bool{}
+			for _, kp := range kps {
+				s.Flags.Umlagefaehig[kp.ID] = kp.Umlagefaehig
+			}
+			s.Flags.StromWeiterberechnen = weiterberechnen
+		})
+		dd := mustLoadDashboard(t, db)
+		for _, apt := range dd.Apartments {
+			for _, jahr := range []int{2023, 2024, 2025} {
+				erg, err := berechneAbrechnungDB(db, jahr, apt.ID)
+				if err != nil || erg.Abrechnung == nil {
+					t.Fatalf("%s %d: err %v", apt.Name, jahr, err)
+				}
+				ab := erg.Abrechnung
+				want := ab.Betriebskosten
+				if ab.Strom != nil {
+					want += ab.Strom.Kosten
+				}
+				if ab.Wallbox != nil {
+					want += ab.Wallbox.Kosten
+				}
+				if ab.PVGutschrift != nil {
+					want -= ab.PVGutschrift.Betrag
+				}
+				// Both are part of the comparison in the last year.
+				if jahr == 2025 && (ab.Wallbox == nil || (apt.ID == 1) != (ab.PVGutschrift != nil)) {
+					t.Fatalf("%s: Wallbox %v, PV-Gutschrift %v", apt.Name, ab.Wallbox, ab.PVGutschrift)
+				}
+				card := buildJahresCard(apt.ID, apt.Name, apt.QM, apt.FlurstueckGroesse, jahr, dd.PeriodenKosten, dd.FixkostenListe, dashboardPosten(dd, apt))
+				if calc.Round2(want) != card.GesamtEUR {
+					t.Errorf("weiterberechnen=%v %s %d: Abrechnung %.2f, Karte %.2f", weiterberechnen, apt.Name, jahr, want, card.GesamtEUR)
+				}
+			}
+		}
+		// The balance, and with it every month of the Monatsübersicht.
+		for _, d := range jahressaldoGegenDashboard(t, db) {
+			t.Errorf("weiterberechnen=%v %s", weiterberechnen, d)
+		}
+
+		// Without Weiterberechnung the kWh stay, without an amount.
+		_, verlauf := buildEntityView(dd, nil, 2)
+		var strom *dashboardSegment
+		for _, e := range verlauf.Eintraege {
+			if e.Monat == nil || !e.Monat.HasVerbrauch {
+				continue
+			}
+			for i, s := range e.Monat.VerbrauchSegmente {
+				if s.Farbe == "strom" {
+					strom = &e.Monat.VerbrauchSegmente[i]
+				}
+			}
+		}
+		if strom == nil || strom.Verbrauch == 0 || strom.NurMenge == weiterberechnen || (strom.Kosten == 0) == weiterberechnen {
+			t.Errorf("weiterberechnen=%v: Strom = %+v", weiterberechnen, strom)
+		}
+	}
+}
+
+// The amount that does not count is shown to the Vermieter only, and only if
+// the apartment has a share of it.
+func TestDashboard_NichtVereinbartZeile(t *testing.T) {
+	const zeile = "(nicht mitgerechnet)"
+	db := demoDB(t)
+	mux := NewMux(db, openTestDB(t), "", "")
+	if n := strings.Count(getDashboard(t, mux, nil), zeile); n != 2 {
+		t.Errorf("Vermieter: %d Zeilen, want 2", n)
+	}
+	mieter := dashboardHTMLUnter(t, db, zugangMit(store.RolleMieter, store.RechtWohnung1, store.RechtWohnung2), "")
+	if strings.Contains(mieter, zeile) {
+		t.Error("Mieter sieht die Zeile")
+	}
+
+	// No share: no line.
+	if _, err := db.Exec(`UPDATE kostenpositionen SET umlagefaehig = 1`); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(getDashboard(t, mux, nil), zeile) {
+		t.Error("Zeile ohne Anteil")
+	}
+}
+
+// A rented apartment counts from the move-in, on the Dashboard as in the
+// Abrechnung: the sums of the move-in year and of the balance agree, the years
+// before it count nothing (#653).
+func TestDashboard_AbEinzug(t *testing.T) {
+	db := demoDB(t)
+	if _, err := db.Exec(`UPDATE apartments SET mieter_seit = '2025-03-01' WHERE id = 2`); err != nil {
+		t.Fatal(err)
+	}
+	dd, _, _, err := loadDashboardData(db, wunsch{jahr: 2025, bis: "2025-12-01"}, 2026)
+	if err != nil {
+		t.Fatal(err)
+	}
+	erg, err := berechneAbrechnungDB(db, 2025, 2)
+	if err != nil || erg.Abrechnung == nil {
+		t.Fatalf("Abrechnung: err %v, %v", err, maengelTexte(erg.Pruefung))
+	}
+	ab := erg.Abrechnung
+	if got := ab.Zeitraum.Titel(); got != "Nebenkostenabrechnung März 2025 bis Dezember 2025" {
+		t.Errorf("Titel = %q", got)
+	}
+	card, verlauf := buildEntityView(dd, nil, 2)
+	want := ab.Betriebskosten + ab.Wallbox.Kosten
+	if ab.Strom != nil {
+		want += ab.Strom.Kosten
+	}
+	if calc.Round2(want) != card.GesamtEUR {
+		t.Errorf("Abrechnung %.2f, Karte %.2f", want, card.GesamtEUR)
+	}
+	if card.Saldo == nil || ab.Saldo == nil || calc.Round2(card.Saldo.Wert()) != calc.Round2(ab.Monatsverlauf.Endsaldo) {
+		t.Errorf("Saldo: Karte %v, Abrechnung %v", card.Saldo, ab.Monatsverlauf.Endsaldo)
+	}
+	var erster string // the months run newest first
+	for _, e := range verlauf.Eintraege {
+		if e.Monat != nil {
+			erster = e.Monat.Label
+		}
+	}
+	if erster != "Mär 2025" {
+		t.Errorf("oldest month of the Monatsübersicht = %q, want Mär 2025", erster)
+	}
+
+	// A year before the move-in counts nothing.
+	alt, _, _, err := loadDashboardData(db, wunsch{jahr: 2024}, 2026)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if card, _ := buildEntityView(alt, nil, 2); card.GesamtEUR != 0 {
+		t.Errorf("2024: GesamtEUR = %.2f, want 0", card.GesamtEUR)
+	}
+}

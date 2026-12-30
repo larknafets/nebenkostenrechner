@@ -508,15 +508,16 @@ func faltMonate(d BerechnungsDaten, von, bis time.Time, apartmentID int64, s sto
 		}
 	}
 	f.verbrauch = calc.Verbrauchsmonate(apartmentID, kosten)
-	posten := abrechnungsPosten(d.Kostenpositionen, s)
+	posten := Posten(d.Kostenpositionen, s)
 	posten.Sonderkosten = f.sonderkosten
 	f.werte = calc.Monatswerte(apartmentID, kosten, fixkosten, posten)
 	return f
 }
 
-// abrechnungsPosten are the items the Abrechnung of an apartment with the
-// rules s counts, without the Sonderkosten, which the caller adds.
-func abrechnungsPosten(kostenpositionen []store.Kostenposition, s store.Wohnungsregeln) calc.Posten {
+// Posten are the items the Abrechnung of an apartment with the rules s counts,
+// without the Sonderkosten, which the caller adds. The Dashboard counts the same
+// (#653).
+func Posten(kostenpositionen []store.Kostenposition, s store.Wohnungsregeln) calc.Posten {
 	umlagefaehig := map[string]bool{}
 	for _, kp := range kostenpositionen {
 		umlagefaehig[kp.Key] = kp.Umlagefaehig
@@ -564,16 +565,8 @@ func berechneUebertrag(d BerechnungsDaten, z Zeitraum, apartment store.Apartment
 		return Uebertrag{} // the Prüfung already reported it
 	}
 	start := beginn
-	if apartment.Vermietet() && apartment.MieterSeit != "" {
-		seit, err := time.Parse("2006-01-02", apartment.MieterSeit)
-		if err == nil {
-			if seit.After(z.ErsterMonat) {
-				return Uebertrag{Hinweis: "Kein Übertrag: Mieter:innen seit " + store.MonatLabel(apartment.MieterSeit) + ", also nach dem Beginn dieses Zeitraums."}
-			}
-			if seit.After(start) {
-				start = seit
-			}
-		}
+	if seit, err := time.Parse("2006-01-02", apartment.Einzug()); err == nil && seit.After(start) {
+		start = seit
 	}
 	letzter := z.Vormonat()
 	if letzter.Before(start) {

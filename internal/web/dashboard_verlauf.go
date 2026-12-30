@@ -142,7 +142,7 @@ func groupKostenByMonat(apartmentID int64, periodenKosten []periodKosten) map[st
 // are already newest-first). A month in offen (#364) gets a row of its own
 // even without data: "Fixkosten fehlen" if it has no Eingabe, "offen" for the
 // Verbrauch if it has an incomplete one.
-func buildDashboardVerlauf(apartmentID int64, apartmentName string, periodenKosten []periodKosten, fixkostenListe []fixkostenKosten, offen []calc.OffenerMonat, sonderkosten []calc.MonatsSonderkosten) dashboardVerlaufSpalte {
+func buildDashboardVerlauf(apartmentID int64, apartmentName string, periodenKosten []periodKosten, fixkostenListe []fixkostenKosten, offen []calc.OffenerMonat, posten calc.Posten) dashboardVerlaufSpalte {
 	type bucket struct {
 		label         string
 		jahr          int
@@ -183,7 +183,7 @@ func buildDashboardVerlauf(apartmentID int64, apartmentName string, periodenKost
 			b.offen = true
 		}
 	}
-	for _, sk := range sonderkosten {
+	for _, sk := range posten.Sonderkosten {
 		if b := ensure(sk.Monat); b != nil {
 			b.sonderkosten = append(b.sonderkosten, sk)
 		}
@@ -191,8 +191,8 @@ func buildDashboardVerlauf(apartmentID int64, apartmentName string, periodenKost
 
 	// What counts in the balance (Abschlag, PV-Gutschrift, the sums) is
 	// decided by calc.Monatswerte, the same fold the Jahresabrechnung reads.
-	// The Dashboard counts every item. A missing Abschlag value counts as 0
-	// (#92).
+	// The posten are those of the Abrechnung (#653). A missing Abschlag value
+	// counts as 0 (#92).
 	kosten := make([]calc.MonatsKosten, len(periodenKosten))
 	for i, pk := range periodenKosten {
 		kosten[i] = calc.MonatsKosten{Monat: pk.Monat, Kosten: pk.K}
@@ -201,15 +201,12 @@ func buildDashboardVerlauf(apartmentID int64, apartmentName string, periodenKost
 	for i, fk := range fixkostenListe {
 		fixkosten[i] = calc.MonatsFixkosten{Monat: fk.Monat, Ergebnis: fk.Erg, Abschlag: fk.Abschlag, Einmalzahlung: fk.Einmalzahlung}
 	}
-	werte := calc.Monatswerte(apartmentID, kosten, fixkosten, calc.Posten{Strom: true, PVGutschrift: true, FixkostenJeLogik: true, Sonderkosten: sonderkosten})
+	werte := calc.Monatswerte(apartmentID, kosten, fixkosten, posten)
 	gutschrift := make(map[string]float64, len(werte))
+	verbrauch := map[string]float64{}
 	for _, w := range werte {
 		gutschrift[w.Monat] = w.Gutschrift
-	}
-	// The month's Verbrauchskosten come from calc as well.
-	verbrauch := map[string]float64{}
-	for _, m := range calc.Verbrauchsmonate(apartmentID, kosten) {
-		verbrauch[m.Monat] = m.Verbrauch()
+		verbrauch[w.Monat] = calc.Round2(w.Verbrauch)
 	}
 
 	sort.Sort(sort.Reverse(sort.StringSlice(order)))
@@ -225,16 +222,20 @@ func buildDashboardVerlauf(apartmentID int64, apartmentName string, periodenKost
 			dm.HasVerbrauch = true
 			dm.VerbrauchGesamt = verbrauch[key]
 			for _, kat := range b.verbrauchKats {
-				dm.VerbrauchSegmente = append(dm.VerbrauchSegmente, dashboardSegment{
+				seg := dashboardSegment{
 					Farbe: kat.Farbe, Label: kat.Label, Kosten: kat.Kosten, Verbrauch: kat.Verbrauch, Einheit: kat.Einheit,
 					Verbrauch2: kat.Verbrauch2, Einheit2: kat.Einheit2,
-				})
+				}
+				if kat.Kind == kategorieKindStrom && !posten.Strom {
+					seg.Kosten, seg.NurMenge = 0, true
+				}
+				dm.VerbrauchSegmente = append(dm.VerbrauchSegmente, seg)
 			}
 		}
 
 		if b.fixErg != nil || len(b.sonderkosten) > 0 {
 			dm.HasFixkosten = true
-			dm.FixkostenSegmente = fixkostenGruppen(apartmentID, b.fixErg, b.sonderkosten)
+			dm.FixkostenSegmente = fixkostenGruppen(apartmentID, b.fixErg, posten.Fixkosten, b.sonderkosten)
 			for _, seg := range dm.FixkostenSegmente {
 				dm.FixkostenGesamt += seg.Kosten
 			}

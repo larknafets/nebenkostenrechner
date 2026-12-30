@@ -18,7 +18,7 @@ import (
 // DB (e.g. by deleting and recreating the demo DB file, which re-runs
 // Open's schema/seed step) rather than calling this twice on the same DB.
 func SeedDemoData(db *sql.DB, now time.Time) error {
-	if err := seedDemoStammdaten(db); err != nil {
+	if err := seedDemoStammdaten(db, now); err != nil {
 		return fmt.Errorf("stammdaten: %w", err)
 	}
 	if err := seedDemoPeriods(db, now); err != nil {
@@ -42,7 +42,9 @@ func SeedDemoData(db *sql.DB, now time.Time) error {
 // Jahresabrechnung is not blocked by missing mandatory Stammdaten. The demo
 // database is always fresh, so the flags keep their starting values: only
 // the Strom flag is written explicitly, SaveStammdaten always writes it.
-func seedDemoStammdaten(db *sql.DB) error {
+func seedDemoStammdaten(db *sql.DB, now time.Time) error {
+	// The tenants moved in with the first month of the demo data.
+	seit := demoMonth(now, 0).Format("2006-01") + "-01"
 	return SaveStammdaten(db, StammdatenSave{
 		Apartments: map[int64]StammdatenInput{
 			1: {QM: 116.23, FlurstueckGroesse: 460},
@@ -51,8 +53,8 @@ func seedDemoStammdaten(db *sql.DB) error {
 		Flags:                   StammdatenFlags{StromWeiterberechnen: true},
 		HeizungWaermeGewichtung: 0.7,
 		Wohnungen: map[int64]WohnungDetails{
-			1: {MieterName: "Max Mustermann", MieterAnschrift: "Beispielweg 1\n12345 Musterstadt", Status: StatusVermietet},
-			2: {MieterName: "Erika Beispiel", MieterAnschrift: "Beispielweg 1, Wohnung 2\n12345 Musterstadt", Status: StatusVermietet},
+			1: {MieterName: "Max Mustermann", MieterAnschrift: "Beispielweg 1\n12345 Musterstadt", Status: StatusVermietet, MieterSeit: seit},
+			2: {MieterName: "Erika Beispiel", MieterAnschrift: "Beispielweg 1, Wohnung 2\n12345 Musterstadt", Status: StatusVermietet, MieterSeit: seit},
 		},
 		Haus: HausDetails{
 			VermieterName:      "Max Mustermann",

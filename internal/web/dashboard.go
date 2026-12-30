@@ -18,6 +18,9 @@ type dashboardData struct {
 	Apartments     []store.Apartment
 	PeriodenKosten []periodKosten
 	FixkostenListe []fixkostenKosten
+	// Haus and Kostenpositionen decide which items count per apartment.
+	Haus             store.Haus
+	Kostenpositionen []store.Kostenposition
 	// Sonderkosten are the entries that count per apartment id (calc.SonderkostenMonate).
 	Sonderkosten map[int64][]calc.MonatsSonderkosten
 	// sonderkostenAlle are all entries as stored. Only addWohnung reads them,
@@ -109,7 +112,7 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 	}
 
 	if len(allPeriods) == 0 && len(fixkostenEingaben) == 0 && len(skMonate) == 0 {
-		return dashboardData{Apartments: apartments}, miete, nil, nil
+		return dashboardData{Apartments: apartments, Haus: ds.Haus, Kostenpositionen: ds.Kostenpositionen}, miete, nil, nil
 	}
 
 	// Verbrauchskosten newest -> oldest. The very first period ever
@@ -141,6 +144,8 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 		Apartments:       apartments,
 		PeriodenKosten:   periodenKosten,
 		FixkostenListe:   fixkostenListe,
+		Haus:             ds.Haus,
+		Kostenpositionen: ds.Kostenpositionen,
 		Sonderkosten:     sonderkosten,
 		sonderkostenAlle: ds.Sonderkosten,
 		monatsauswahl:    neueMonatsauswahl(monate, w, heute),
@@ -166,6 +171,14 @@ func bisMonat[T any](xs []T, bis string, monat func(T) string) []T {
 		}
 	}
 	return out
+}
+
+// abMonat keeps the entries from von on ("" = all).
+func abMonat[T any](xs []T, von string, monat func(T) string) []T {
+	if von == "" {
+		return xs
+	}
+	return slices.DeleteFunc(slices.Clone(xs), func(x T) bool { return monat(x) < von })
 }
 
 // handleDashboard serves the redesigned Dashboard (Issue #60): yearly-

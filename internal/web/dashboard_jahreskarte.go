@@ -3,6 +3,7 @@ package web
 import (
 	"github.com/larknafets/nebenkostenrechner/internal/calc"
 	"github.com/larknafets/nebenkostenrechner/internal/store"
+	"slices"
 )
 
 // dashboardJahresCard is one apartment's yearly-totals card (Issue #60
@@ -50,6 +51,9 @@ type dashboardJahresCard struct {
 	// (Issue #98), since apartment 1 has no own electricity meter. 0 =
 	// row is hidden.
 	PVAnteilKWh float64
+	// NichtVereinbartEUR is the share of the Kostenpositionen without "In der
+	// Abrechnung": information only, part of no sum. Only the Vermieter get it.
+	NichtVereinbartEUR float64
 	// HatPVAnteil shows the PV-Anteil line (apartment 2), also at 0.
 	HatPVAnteil bool
 
@@ -99,13 +103,13 @@ func mieteinnahmen(apartmentID int64, jahr int, eingaben []mieteMonat) float64 {
 // averages the apartment's occupant count over jahr's Fixkosteneingaben
 // (exactly one per Monat, so each month weighs the same; shown with up to 2
 // decimal places, 0 if the year has no entry yet).
-func buildJahresCard(apartmentID int64, apartmentName string, apartmentQM, apartmentFlurstueck float64, jahr int, periodenKosten []periodKosten, fixkostenListe []fixkostenKosten, sonderkosten []calc.MonatsSonderkosten) dashboardJahresCard {
-	var fix float64
+func buildJahresCard(apartmentID int64, apartmentName string, apartmentQM, apartmentFlurstueck float64, jahr int, periodenKosten []periodKosten, fixkostenListe []fixkostenKosten, posten calc.Posten) dashboardJahresCard {
+	var fix, nichtVereinbart float64
 	var personenSumme float64
 	var personenAnzahl int
 	// Sonderkosten are one more item of the Fixkosten, the same number as in
 	// the Verlauf and the Jahresabrechnung.
-	for _, sk := range sonderkosten {
+	for _, sk := range posten.Sonderkosten {
 		if y, ok := store.Abrechnungsmonat(sk.Monat).Jahr(); ok && y == jahr {
 			fix += sk.Betrag
 		}
@@ -116,6 +120,12 @@ func buildJahresCard(apartmentID int64, apartmentName string, apartmentQM, apart
 			continue
 		}
 		fix += fk.Erg.KostenFor(apartmentID)
+		for _, pos := range fk.Erg.Positionen {
+			if posten.Fixkosten != nil && !posten.Fixkosten(pos.Key) {
+				fix -= pos.KostenFor(apartmentID)
+				nichtVereinbart += pos.KostenFor(apartmentID)
+			}
+		}
 		if p, ok := fk.Personen[apartmentID]; ok {
 			personenSumme += p
 			personenAnzahl++
@@ -137,6 +147,10 @@ func buildJahresCard(apartmentID int64, apartmentName string, apartmentQM, apart
 	})
 	strom, wallbox, heizung, wasser, gutschrift := summe.Strom, summe.Wallbox, summe.Heizung, summe.Wasser, summe.PVGutschrift
 	verbrauch := summe.Verbrauch
+	if !posten.Strom {
+		strom = 0
+		verbrauch = calc.Round2(wallbox + heizung + wasser)
+	}
 	brutto := calc.Round2(verbrauch + fix)
 	gesamt := calc.Round2(brutto - gutschrift)
 
@@ -145,6 +159,9 @@ func buildJahresCard(apartmentID int64, apartmentName string, apartmentQM, apart
 		{Farbe: "strom", Label: "Strom", Kosten: strom},
 		{Farbe: "heizung", Label: "Heizung/Ww", Kosten: heizung},
 		{Farbe: "wasser", Label: "Wasser", Kosten: wasser},
+	}
+	if !posten.Strom {
+		segs = slices.Delete(segs, 1, 2)
 	}
 	// The bar shows the consumption categories only: the Fixkosten grow too
 	// fast and crowd out the consumption (they stay a chip and in the total).
@@ -163,6 +180,6 @@ func buildJahresCard(apartmentID int64, apartmentName string, apartmentQM, apart
 		ApartmentFlurstueck: apartmentFlurstueck, PersonenSchnitt: personenSchnitt,
 		FixkostenEUR: fix, StromEUR: strom, WallboxEUR: wallbox, HeizungEUR: heizung, WasserEUR: wasser,
 		VerbrauchEUR: verbrauch, PVGutschriftEUR: gutschrift, GesamtEUR: gesamt, Segmente: segs,
-		PVAnteilKWh: summe.PVAnteilKWh,
+		PVAnteilKWh: summe.PVAnteilKWh, NichtVereinbartEUR: calc.Round2(nichtVereinbart),
 	}
 }

@@ -254,6 +254,9 @@ func stammdatenFehler(err error, rohGewichtung string) (status int, text, feld s
 		return http.StatusBadRequest, "ungültiger Wohnungsstatus für Wohnung " + id, "status_" + id
 	case errors.As(err, &mieterSeit):
 		id := strconv.FormatInt(mieterSeit.ApartmentID, 10)
+		if mieterSeit.MieterSeit == "" {
+			return http.StatusBadRequest, "\"Mieter:innen seit\" ist bei Vermietung ein Pflichtfeld: Wohnung " + id, "mieter_seit_" + id
+		}
 		return http.StatusBadRequest, "ungültiges Datum für \"Mieter:innen seit\" bei Wohnung " + id, "mieter_seit_" + id
 	case errors.As(err, &ungueltigeGewichtung):
 		return http.StatusBadRequest, heizungGewichtungFehler(rohGewichtung).Error(), "heizung_gewichtung"

@@ -62,7 +62,7 @@
     <span class="month-label">{{$m.Label}}</span>
 
     <div class="bar-track" data-modus="verbrauch">
-      {{if $m.HasVerbrauch}}{{range $m.VerbrauchSegmente}}<div class="cat-{{.Farbe}}" style="width:{{.ProzentNeuestesGesamt}}%" data-eur="{{deEUR .Kosten}}&nbsp;€"><span>{{deEUR .Kosten}}&nbsp;€</span></div>{{end}}{{else if $m.VerbrauchOffen}}<span class="verlauf-none" data-modus="verbrauch">offen</span>{{else}}<span class="verlauf-none" data-modus="verbrauch">– keine Ablesung –</span>{{end}}
+      {{if $m.HasVerbrauch}}{{range $m.VerbrauchSegmente}}{{if not .NurMenge}}<div class="cat-{{.Farbe}}" style="width:{{.ProzentNeuestesGesamt}}%" data-eur="{{deEUR .Kosten}}&nbsp;€"><span>{{deEUR .Kosten}}&nbsp;€</span></div>{{end}}{{end}}{{else if $m.VerbrauchOffen}}<span class="verlauf-none" data-modus="verbrauch">offen</span>{{else}}<span class="verlauf-none" data-modus="verbrauch">– keine Ablesung –</span>{{end}}
     </div>
     <div class="verbrauch-liste" data-modus="verbrauchswerte">
       {{if $m.HasVerbrauch}}{{range $i2, $seg := $m.VerbrauchSegmente}}{{if $i2}} · {{end}}{{$seg.Label}} <span class="v-{{$seg.Farbe}}">{{de2 $seg.Verbrauch}}&nbsp;{{$seg.Einheit}}{{if $seg.Einheit2}} ({{de2 $seg.Verbrauch2}}&nbsp;{{$seg.Einheit2}}){{end}}</span>{{end}}{{else if $m.VerbrauchOffen}}offen{{else}}– keine Ablesung{{end}}

@@ -10,7 +10,7 @@ import (
 // The Fragezeichen of Abrechnung and Steuerübersicht (#638).
 
 const hilfeZeitraum = "Grenzt die Abrechnung auf volle Monate des Jahres ein. " +
-	"Auch bei einem Wechsel mitten im Monat wird kein Monat geteilt."
+	"Auch bei einem Wechsel mitten im Monat wird kein Monat geteilt. Bei Vermietung beginnt die Abrechnung frühestens im Monat von „Mieter:innen seit“."
 
 func TestAbrechnung_HilfeZumAbweichendenZeitraum(t *testing.T) {
 	const label = "Abweichender Zeitraum"

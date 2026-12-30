@@ -28,6 +28,15 @@ type Apartment struct {
 	MieterSeit string
 }
 
+// Einzug is the Abrechnungsmonat from which a rented apartment counts, on the
+// Dashboard as in the Abrechnung (#653); "" = from the start of recording.
+func (a Apartment) Einzug() string {
+	if a.Vermietet() {
+		return a.MieterSeit
+	}
+	return ""
+}
+
 // Wohnungsstatus values for apartments.status (Issue #164).
 const (
 	StatusVermietet    = "vermietet"
@@ -256,7 +265,8 @@ func (in StammdatenSave) validate() error {
 		if !validStatus(w.Status) {
 			return &InvalidStatusError{ApartmentID: id, Status: w.Status}
 		}
-		if w.MieterSeit != "" && !validAbrechnungsmonat(w.MieterSeit) {
+		// Required for a rented apartment (#653).
+		if w.MieterSeit == "" && w.Status == StatusVermietet || w.MieterSeit != "" && !validAbrechnungsmonat(w.MieterSeit) {
 			return &InvalidMieterSeitError{ApartmentID: id, MieterSeit: w.MieterSeit}
 		}
 	}

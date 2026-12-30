@@ -1,6 +1,7 @@
 package web
 
 import (
+	abr "github.com/larknafets/nebenkostenrechner/internal/abrechnung"
 	"github.com/larknafets/nebenkostenrechner/internal/calc"
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
@@ -17,6 +18,25 @@ func findApartment(apartments []store.Apartment, id int64) store.Apartment {
 	return store.Apartment{}
 }
 
+// dashboardPosten are the items that count for the apartment: the same as in
+// its Jahresabrechnung (#653).
+func dashboardPosten(dd dashboardData, a store.Apartment) calc.Posten {
+	p := abr.Posten(dd.Kostenpositionen, store.NewWohnungsregeln(a, dd.Haus))
+	p.FixkostenJeLogik = true
+	p.Sonderkosten = dd.Sonderkosten[a.ID]
+	return p
+}
+
+// abEinzug keeps the months from the move-in on: before it a rented apartment
+// counts nowhere on the Dashboard, as in its Abrechnung (#653).
+func (dd dashboardData) abEinzug(a store.Apartment) dashboardData {
+	von := a.Einzug()
+	dd.PeriodenKosten = abMonat(dd.PeriodenKosten, von, pkMonat)
+	dd.FixkostenListe = abMonat(dd.FixkostenListe, von, fkMonat)
+	dd.Sonderkosten = map[int64][]calc.MonatsSonderkosten{a.ID: abMonat(dd.Sonderkosten[a.ID], von, skMonat)}
+	return dd
+}
+
 // buildEntityView bundles what every apartmentID-based Dashboard
 // view needs in one place anyway: the yearly-totals card, the monthly
 // history, and the balance wired consistently between both (#99,
@@ -27,14 +47,18 @@ func findApartment(apartments []store.Apartment, id int64) store.Apartment {
 // buildSimpleVerlauf.
 func buildEntityView(dd dashboardData, offen []calc.OffenerMonat, apartmentID int64) (dashboardJahresCard, dashboardVerlaufSpalte) {
 	a := findApartment(dd.Apartments, apartmentID)
-	verlauf := buildDashboardVerlauf(a.ID, a.Name, dd.PeriodenKosten, dd.FixkostenListe, offen, dd.Sonderkosten[a.ID])
+	dd = dd.abEinzug(a)
+	offen = abMonat(offen, a.Einzug(), offenMonat)
+	posten := dashboardPosten(dd, a)
+	verlauf := buildDashboardVerlauf(a.ID, a.Name, dd.PeriodenKosten, dd.FixkostenListe, offen, posten)
 	// The yearly card runs up to the chosen month (dd.Bis), the Verlauf keeps
 	// every month.
 	grenze := dd.Grenze()
 	bisPK := bisMonat(dd.PeriodenKosten, grenze, pkMonat)
 	bisFK := bisMonat(dd.FixkostenListe, grenze, fkMonat)
-	bisSK := bisMonat(dd.Sonderkosten[a.ID], grenze, skMonat)
-	card := buildJahresCard(a.ID, a.Name, a.QM, a.FlurstueckGroesse, dd.Jahr, bisPK, bisFK, bisSK)
+	bisPosten := posten
+	bisPosten.Sonderkosten = bisMonat(posten.Sonderkosten, grenze, skMonat)
+	card := buildJahresCard(a.ID, a.Name, a.QM, a.FlurstueckGroesse, dd.Jahr, bisPK, bisFK, bisPosten)
 	card.Vermietet = a.Vermietet()
 	// The Wallbox blocks (#304) show what is assigned to the Wohnung.
 	card.Wallboxen, card.WallboxHinweis = wallboxBloecke(wohnungsLadepunkte(dd, a.ID))
@@ -43,7 +67,7 @@ func buildEntityView(dd dashboardData, offen []calc.OffenerMonat, apartmentID in
 	card.Saldo = verlauf.LatestSaldo
 	if grenze != "" {
 		bisOffen := bisMonat(offen, grenze, offenMonat)
-		card.Saldo = buildDashboardVerlauf(a.ID, a.Name, bisPK, bisFK, bisOffen, bisSK).LatestSaldo
+		card.Saldo = buildDashboardVerlauf(a.ID, a.Name, bisPK, bisFK, bisOffen, bisPosten).LatestSaldo
 		offen = bisOffen
 	}
 	if !store.NewWohnungsregelnOhneHaus(a).Vermietung() {

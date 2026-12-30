@@ -5,8 +5,8 @@ import "sort"
 // The Monatsverlauf of one apartment: per Abrechnungsmonat the consumption
 // costs of all Ablesungen of the month, the Fixkosten, the Nebenkostenabschlag
 // and the PV-Gutschrift, accumulated to a running balance. The Dashboard and
-// the Jahresabrechnung both read it, so what counts in the balance is decided
-// here once; they differ only in the Posten they pass.
+// the Jahresabrechnung both read it with the same Posten, so what counts in the
+// balance is decided here once.
 
 // MonatsKosten is one Ablesung's Verbrauchskosten for its Abrechnungsmonat
 // ("YYYY-MM-01"). Several Ablesungen may share a month.
@@ -29,8 +29,8 @@ type MonatsFixkosten struct {
 
 // Posten says which items count for the apartment: the passed-on electricity,
 // the PV-Gutschrift and which Kostenpositionen of the Fixkosten. The Wallbox
-// share always counts (#567). The Dashboard counts everything, the
-// Jahresabrechnung only what it shows (Wohnungsstatus, Umlagefähig).
+// share always counts (#567). Dashboard and Jahresabrechnung count what the
+// Abrechnung shows (Wohnungsstatus, Umlagefähig, #653).
 type Posten struct {
 	Strom, PVGutschrift bool
 	// Fixkosten reports whether the Kostenposition with the given key counts,

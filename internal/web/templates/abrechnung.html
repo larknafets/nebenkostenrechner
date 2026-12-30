@@ -138,7 +138,7 @@
       </select>
     </div>
     <div class="field">
-      {{$h := hilfe "Abweichender Zeitraum" "Grenzt die Abrechnung auf volle Monate des Jahres ein." "Auch bei einem Wechsel mitten im Monat wird kein Monat geteilt."}}
+      {{$h := hilfe "Abweichender Zeitraum" "Grenzt die Abrechnung auf volle Monate des Jahres ein." "Auch bei einem Wechsel mitten im Monat wird kein Monat geteilt." "Bei Vermietung beginnt die Abrechnung frühestens im Monat von „Mieter:innen seit“."}}
       <div class="hilfe-zeile">
         <label><input type="checkbox" name="teil" value="1" {{if .Teilzeitraum}}checked{{end}} onchange="document.getElementById('zeitraum-felder').hidden=!this.checked"> Abweichender Zeitraum (z. B. Wechsel der Mietpartei)</label>
         {{template "hilfe-knopf" $h}}

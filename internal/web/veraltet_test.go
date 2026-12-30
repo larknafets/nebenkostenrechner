@@ -90,6 +90,10 @@ func TestVeraltet_Ablesung(t *testing.T) {
 
 func TestVeraltet_Stammdaten(t *testing.T) {
 	mux, db := sonderkostenMux(t)
+	// Unchanged the form must save: a rented apartment needs its move-in month.
+	if _, err := db.Exec(`UPDATE apartments SET mieter_seit = '2000-01-01' WHERE id = 2`); err != nil {
+		t.Fatal(err)
+	}
 	c := loginCookies(t, mux, "vermieter", "geheim")
 	laden := func() url.Values {
 		return formularWerte(t, seite(t, mux, c, "/stammdaten"), `stammdaten-form" data-fehler-overlay autocomplete="off">`)

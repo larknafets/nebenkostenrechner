@@ -35,14 +35,14 @@ func TestDashboard_Hilfen(t *testing.T) {
 	db := demoDB(t)
 	body := dashboardSeite(t, newZugang("", nil), db)
 	const (
-		fix = "Fixkosten (lila): die Kostenpositionen aus den Fixkosteneingaben des Jahres bis zum gewählten Monat. " +
+		fix = "Fixkosten (lila): die Kostenpositionen mit \"In der Abrechnung\" aus den Fixkosteneingaben des Jahres bis zum gewählten Monat. Bei Vermietung zählt erst ab dem Einzug. " +
 			"Jede Position wird nach ihrer Berechnungslogik auf die beiden Wohnungen aufgeteilt. " +
-			"Dazu Strom (orange), Heizung und Warmwasser (rot) und Wasser mit Abwasser (blau): aus den Zählerständen und den Preisen des jeweiligen Monats. " +
+			"Dazu Strom (orange, bei Vermietung nur, wenn er weiterberechnet wird), Heizung und Warmwasser (rot) und Wasser mit Abwasser (blau): aus den Zählerständen und den Preisen des jeweiligen Monats. " +
 			"Zugeordnete Wallbox-Kosten gehören dazu. "
 		pv    = "PV-Anteil (grüne kWh): gemessener Verbrauch, der nicht dem Netzbezug zugeordnet wurde. Diesen Teil deckte die PV, er kostet nichts."
-		saldo = "Nebenkostenabschläge und Einmalzahlungen minus Kosten, seit Beginn der Erfassung bis zum neuesten oder gewählten Monat. "
+		saldo = "Nebenkostenabschläge und Einmalzahlungen minus Kosten, seit Beginn der Erfassung, bei Vermietung ab dem Einzug, bis zum neuesten oder gewählten Monat. "
 		rest  = "Abschlag und Verbrauch eines Monats zählen erst mit dessen Fixkosteneingabe. " +
-			"Die Jahresabrechnung kann abweichen."
+			"Es zählen dieselben Posten wie in der Jahresabrechnung."
 	)
 	for label, want := range map[string]string{
 		"Summe Wohnung 1": fix + "Die PV-Gutschrift (grün) geht davon ab. " + pv,

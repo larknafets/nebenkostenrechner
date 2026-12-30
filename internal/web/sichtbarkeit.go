@@ -139,16 +139,21 @@ func sichtbareAnsicht(z Zugriff, dd dashboardData, miete []mieteMonat, offen []c
 // addWohnung builds card and Verlauf of one visible apartment.
 func (v *ansicht) addWohnung(z Zugriff, dd dashboardData, a store.Apartment, miete []mieteMonat, offen []calc.OffenerMonat) {
 	dd.zugriff = z
+	dd = dd.abEinzug(a)
 	card, verlauf := buildEntityView(dd, offen, a.ID)
+	// The amount that does not count is information for the Vermieter only.
+	if !z.Vermieter {
+		card.NichtVereinbartEUR = 0
+	}
 	// Miete (#278, #311, #549): only for a rented apartment and a viewer whose
 	// cell for this card (own or foreign apartment) has the
 	// right, so the rent stays out of the view otherwise.
 	if store.NewWohnungsregelnOhneHaus(a).Vermietung() && z.Darf(store.RechtMiete, a.ID) {
-		summe := mieteinnahmen(a.ID, dd.Jahr, bisMonat(miete, dd.Grenze(), mieteMonatKey))
+		summe := mieteinnahmen(a.ID, dd.Jahr, bisMonat(abMonat(miete, a.Einzug(), mieteMonatKey), dd.Grenze(), mieteMonatKey))
 		card.Mieteinnahmen = &summe
 	}
 	if z.Darf(store.RechtSonderkostenJahreskarte, a.ID) {
-		card.Sonderkosten = sonderkostenZeile(dd, a.ID)
+		card.Sonderkosten = sonderkostenZeile(dd, a)
 	}
 	if !z.Darf(store.RechtEinmalzahlung, a.ID) {
 		verlauf.ohneEinmalzahlung()
@@ -177,22 +182,22 @@ func (v ansicht) Wohnung(id int64) (sichtbareWohnung, bool) {
 // sonderkostenZeile builds the row Sonderkosten of one apartment for the year
 // up to the chosen month (#591); nil when the apartment has no entry. A not
 // umlegbar entry counts once its month is selectable, it creates none itself.
-func sonderkostenZeile(dd dashboardData, apartmentID int64) *dashboardSonderkostenZeile {
+func sonderkostenZeile(dd dashboardData, a store.Apartment) *dashboardSonderkostenZeile {
 	inJahr := func(monat string) bool {
 		y, ok := store.Abrechnungsmonat(monat).Jahr()
 		return ok && y == dd.Jahr
 	}
 	var umgelegt float64
 	var n int
-	for _, sk := range bisMonat(dd.Sonderkosten[apartmentID], dd.Grenze(), skMonat) {
+	for _, sk := range bisMonat(dd.Sonderkosten[a.ID], dd.Grenze(), skMonat) {
 		if inJahr(sk.Monat) {
 			umgelegt += sk.Betrag
 			n++
 		}
 	}
 	grenze := dd.Grenze()
-	vermieter, m := calc.NichtUmlegbar(dd.sonderkostenAlle, apartmentID, func(monat string) bool {
-		return inJahr(monat) && slices.Contains(dd.Monate, monat) && (grenze == "" || monat <= grenze)
+	vermieter, m := calc.NichtUmlegbar(dd.sonderkostenAlle, a.ID, func(monat string) bool {
+		return inJahr(monat) && monat >= a.Einzug() && slices.Contains(dd.Monate, monat) && (grenze == "" || monat <= grenze)
 	})
 	if n+m == 0 {
 		return nil

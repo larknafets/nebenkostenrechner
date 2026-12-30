@@ -16,7 +16,7 @@ import (
 func gueltigesFormular(extra url.Values) url.Values {
 	f := url.Values{
 		"qm_1": {"100"}, "flurstueck_groesse_1": {"600"}, "qm_2": {"50.5"}, "flurstueck_groesse_2": {"400"},
-		"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "heizung_gewichtung": {"0.6"},
+		"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "mieter_seit_2": {"2000-01"}, "heizung_gewichtung": {"0.6"},
 	}
 	for k, v := range extra {
 		f[k] = v

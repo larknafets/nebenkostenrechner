@@ -45,6 +45,9 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Vor dem Update
 
+- Bei einer vermieteten Wohnung ist „Mieter:innen seit“ jetzt ein Pflichtfeld: Trag in den Stammdaten den Einzugsmonat ein, sonst lassen sie sich nicht speichern. (#653)
+- Das Dashboard zeigt auch für vergangene Monate andere Werte: Es zählt nur noch, was in der Jahresabrechnung steht. (#653)
+
 ## Neue Funktionen
 
 - Abrechnung: Für vermietete Wohnungen schlägt die Seite aus dem letzten abgeschlossenen Jahr den neuen Nebenkostenabschlag vor, auch bei Einzug im Lauf des Jahres, und nennt den Monat, ab dem er gilt, bei Guthaben entsprechend später. Nur am Bildschirm, gespeichert oder geändert wird nichts. (#651)
@@ -57,7 +60,10 @@ Keep every section, an empty one included. Do not change the headings.
 - Ein Klick auf „Nebenkostenrechner“ führt von jeder Seite zum Dashboard. (#649)
 - Dashboard: „Monatsübersicht“ ist eine Überschrift wie „Jahressummen“, die Pfeile zum Wechsel des Jahres stehen mittig daneben. (#649)
 - Stammdaten: Die Erklärung zum Wohnungsstatus steht direkt am Feld, „Speichern“ steht am Ende der Seite. (#649)
+- Dashboard: Summen, Guthaben und Nachzahlung zählen dieselben Posten wie die Jahresabrechnung, bei Vermietung wie diese erst ab „Mieter:innen seit“. Den nicht vereinbarten Betrag nennt die Jahreskarte nur den Vermieter:innen. (#653)
 
 ## Fehlerkorrekturen
+
+- Jahresabrechnung: Im Einzugsjahr zählten auch die Monate vor dem Einzug mit. Sie beginnt jetzt im Monat von „Mieter:innen seit“. (#653)
 
 ## Wartung
