@@ -318,15 +318,19 @@ func TestGate_JeRolle(t *testing.T) {
 }
 
 // The Mieter sees the same as a visitor who is not logged in until the
-// Berechtigungen exist, but is logged in: Abmelden and the way to the
-// Vermieter login are in the nav, no Abrechnung link.
+// Berechtigungen exist, but is logged in: Abmelden in the nav, no "Anmelden"
+// next to it, no Abrechnung link. The login overlay stays for the button
+// "Als Vermieter:in anmelden" of the page without permission.
 func TestMieter_SichtUndNavigation(t *testing.T) {
 	mux := rollenMux(t, "geheim", "mieter")
 	mieter := loginCookies(t, mux, "mieter_wohnung1", "mieter")
 	body := getMitCookies(t, mux, "/dashboard", mieter).Body.String()
 
-	if !strings.Contains(body, `id="logout-link"`) || !strings.Contains(body, `id="login-open"`) {
-		t.Error("Mieter sieht nicht Abmelden und Anmelden (als Vermieter)")
+	if !strings.Contains(body, `id="logout-link"`) || strings.Contains(body, `class="login-open"`) {
+		t.Error("Mieter sieht nicht allein Abmelden")
+	}
+	if !strings.Contains(body, `id="login-overlay"`) {
+		t.Error("Anmeldefenster fehlt, der Weg als Vermieter:in wäre tot")
 	}
 	if strings.Contains(body, `>Abrechnung</a>`) || strings.Contains(body, labelMiete) || strings.Contains(body, "<strong>Wohnung 1</strong>") {
 		t.Error("Mieter sieht Vermieter-Inhalte")

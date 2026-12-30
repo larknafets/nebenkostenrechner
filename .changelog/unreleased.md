@@ -69,6 +69,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Stammdaten: Die Erklärung zum Wohnungsstatus steht direkt am Feld, „Speichern“ steht am Ende der Seite. (#649)
 - Dashboard: Summen, Guthaben und Nachzahlung zählen dieselben Posten wie die Jahresabrechnung, bei Vermietung wie diese erst ab dem Einzugsmonat. Den nicht vereinbarten Betrag nennt die Jahreskarte nur den Vermieter:innen. (#653)
 - Stammdaten: Die Abschnitte stehen in neuer Reihenfolge: Wohnungen, Vermieter:innen und Objekt, Mietverhältnisse, Heizung und Warmwasser, Jahresabrechnung, Reihenfolge der Kostenpositionen, Berechtigungen. (#647)
+- Navigation: Wer angemeldet ist, sieht nur noch „Abmelden“, auch als Mieter:in. Als Vermieter:in weiterarbeiten heißt erst abmelden, dann neu anmelden. (#647)
 
 ## Fehlerkorrekturen
 
