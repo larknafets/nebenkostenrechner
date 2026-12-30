@@ -91,7 +91,7 @@ Für den Update-Hinweis auf dem Dashboard fragt die App bei GitHub nach der neue
 
 Alle Kosten werden bei jedem Aufruf aus den erfassten Daten berechnet und nicht gespeichert.
 Mieter:innen erklärt die App die Rechnung auf der Seite "Wie wird gerechnet?".
-Verteilschlüssel, PV-Kaskade, Wallboxen und Sonderfälle stehen in [docs/berechnung.md](docs/berechnung.md).
+Berechnungslogik, PV-Kaskade, Wallboxen und Sonderfälle stehen in [docs/berechnung.md](docs/berechnung.md).
 
 ## Technik
 
