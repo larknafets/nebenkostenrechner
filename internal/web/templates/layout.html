@@ -683,6 +683,8 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   details.klapp > summary::before { content: ""; flex: none; width: 1.5rem; height: 1.5rem; background: var(--accent); -webkit-mask: var(--klapp-pfeil) center / contain no-repeat; mask: var(--klapp-pfeil) center / contain no-repeat; }
   details.klapp[open] > summary::before { transform: rotate(90deg); }
   details.klapp > summary::after { display: none; }
+  /* Forced colors paint a background like the page, the arrow would vanish. */
+  @media (forced-colors: active) { details.klapp > summary::before { background: CanvasText; } }
   details.klapp > summary :is(h2, h3) { flex: 1; min-width: 0; margin: 0; }
   details.verlauf-jahr { --pico-accordion-close-summary-color: var(--accent); --pico-accordion-open-summary-color: var(--accent); --pico-accordion-active-summary-color: var(--accent); }
   details.verlauf-jahr > summary > span:first-child { margin-right: auto; }
