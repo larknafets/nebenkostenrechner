@@ -148,6 +148,15 @@ Die Handler zeigen die Sicht nur an und kürzen selbst nichts, ein Template, das
 Das Dashboard hat eine eigene Ansicht.
 _Avoid_: Filter (die Sicht entsteht nicht durch nachträgliches Ausblenden)
 
+**Sichtgrenze**:
+Die Monate, ab denen ein Zugriff Daten sieht, zusätzlich zu den **Rechten**, nie statt ihnen; Vermieter:innen haben keine.
+Gehört die eigene Wohnung einer angemeldeten Mieter:in zu einem laufenden **Mietverhältnis**, sieht sie nichts von vor dessen Einzugsmonat: keine Wohnung und keine Werte des ganzen Hauses.
+Salden, Summen und Balken rechnen für sie nur mit den sichtbaren Monaten, der Saldo der anderen Wohnung beginnt für sie also mit ihrem Einzug.
+Hat ihre Wohnung Mietverhältnisse, aber kein laufendes, sieht sie keine Monatswerte und erfasst keine Sonderkosten.
+Ohne Mietverhältnis der eigenen Wohnung gibt es keine Sichtgrenze.
+Ein ausgeblendeter Datensatz antwortet wie ein fehlender.
+Gilt auf Dashboard, Fixkosten und Sonderkosten (`internal/web/sichtgrenze.go`).
+
 **Login für Vermieter:innen**:
 Die Anmeldung als Vermieter:in mit dem Kennwort der Vermieter:innen (früher "Login"). Ist dieses Kennwort nicht gesetzt, sind alle angemeldet und die App offen.
 Dasselbe Kennwort gilt für das ganze Haus.

@@ -73,6 +73,11 @@ Die Rollen sind Vermieter:in, Mieter:in je Wohnung und nicht angemeldet.
 Vermieter:innen dürfen alles und stellen in den Stammdaten unter "Berechtigungen" ein, was die anderen sehen und tun dürfen.
 Sonderkosten korrigieren und löschen sowie CSV-Export und -Import bleiben den Vermieter:innen vorbehalten.
 
+Zusätzlich zu den Berechtigungen gilt nach einem Mieterwechsel eine Sichtgrenze:
+Angemeldete Mieter:innen sehen auf dem Dashboard, bei den Fixkosten und bei den Sonderkosten nichts aus Monaten vor dem Einzugsmonat ihres laufenden Mietverhältnisses, weder von der eigenen noch von der anderen Wohnung noch vom ganzen Haus.
+Hat ihre Wohnung Mietverhältnisse, aber kein laufendes, sehen sie keine Monatswerte und erfassen keine Sonderkosten.
+Eine Wohnung ohne jedes Mietverhältnis hat keine Sichtgrenze, auch nicht mehr, nachdem das letzte gelöscht wurde.
+
 Die App gehört nicht direkt ins Internet, sondern hinter Home Assistant Ingress oder ins Heimnetz.
 
 ### Demo-Modus
