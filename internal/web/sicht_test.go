@@ -51,7 +51,7 @@ func TestSicht_BeschnitteneDatenJeRolle(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			s := sichtFuer(tt.z.Zugriff(neueAnfrage("GET", "/")), ds.Apartments)
+			s := sichtFuer(tt.z.Zugriff(neueAnfrage("GET", "/")), ds.Apartments, nil)
 
 			t.Run("Ablesung", func(t *testing.T) {
 				period := ds.Periods[len(ds.Periods)-1]

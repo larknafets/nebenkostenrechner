@@ -701,12 +701,19 @@ func handleFixkostenListe(z *Zugang) http.HandlerFunc {
 			http.Error(w, "apartments: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
-		liste := sichtFuer(z.Zugriff(r), apartments).FixkostenListe(reihe)
+		mietverhaeltnisse, err := store.Mietverhaeltnisse(db)
+		if err != nil {
+			http.Error(w, "mietverhaeltnisse: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+		sicht := sichtFuer(z.Zugriff(r), apartments, mietverhaeltnisse)
+		liste := sicht.FixkostenListe(reihe)
 
 		importedCount, _ := strconv.Atoi(r.URL.Query().Get("imported"))
 
 		var hinweise []fixkostenHinweis
-		if geloescht {
+		// The note names the Monat of the address.
+		if geloescht && sicht.grenze.zeigt(r.URL.Query().Get(paramGeloescht)) {
 			if h := fehlenHinweisAusQuery(calc.KostenAus(ds), r.URL.Query(), paramGeloescht); h != nil {
 				hinweise = append(hinweise, *h)
 			}
@@ -776,19 +783,21 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 			return
 		}
 		reihe := calc.FixkostenreiheAus(ds)
+		apartments := ds.Apartments
+		sicht := sichtFuer(z.Zugriff(r), apartments, ds.Mietverhaeltnisse)
 		fixkosten, ok := reihe.Eingabe(eingabeID)
-		if !ok {
+		// A hidden one answers like a missing one.
+		if !ok || !sicht.grenze.zeigt(fixkosten.Eingabe.Monat) {
 			http.NotFound(w, r)
 			return
 		}
 		eingabe := fixkosten.Eingabe
 
-		apartments := ds.Apartments
-
-		neueste := reihe.Neueste()
-		allItems := make([]fixkostenListItem, len(neueste))
-		for i, m := range neueste {
-			allItems[i] = fixkostenListItem{ID: m.Eingabe.ID, Label: store.MonatLabel(m.Eingabe.Monat)}
+		var allItems []fixkostenListItem
+		for _, m := range reihe.Neueste() {
+			if sicht.grenze.zeigt(m.Eingabe.Monat) {
+				allItems = append(allItems, fixkostenListItem{ID: m.Eingabe.ID, Label: store.MonatLabel(m.Eingabe.Monat)})
+			}
 		}
 
 		// The two blocks of the divider (#641), on a copy of the result.
@@ -800,10 +809,13 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 		var trennerAb int
 		erg.Positionen, trennerAb = vereinbartZuerst(erg.Positionen, func(p calc.FixkostenPosition) bool { return vereinbart[p.Key] })
 		fixkosten.Ergebnis = &erg
-		detail := sichtFuer(z.Zugriff(r), apartments).FixkostenDetail(fixkosten, ds.Mietverhaeltnisse)
+		detail := sicht.FixkostenDetail(fixkosten, ds.Mietverhaeltnisse)
 
 		v := calc.KostenAus(ds)
-		hinweise := fixkostenHinweiseNachAenderung(v, r.URL.Query(), eingabe.Monat)
+		var hinweise []fixkostenHinweis
+		if sicht.grenze.zeigt(r.URL.Query().Get(paramAlterMonat)) {
+			hinweise = fixkostenHinweiseNachAenderung(v, r.URL.Query(), eingabe.Monat)
+		}
 		wirkung := fixkostenWirkungVon(ds, v, eingabe.Monat)
 		var betroffene []calc.Ablesung // only a complete Eingabe makes them berechenbar
 		if wirkung.Vollstaendig {

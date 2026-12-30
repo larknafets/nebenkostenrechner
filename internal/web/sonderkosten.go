@@ -253,6 +253,18 @@ func handleSonderkostenSpeichern(z *Zugang) http.HandlerFunc {
 			http.Error(w, "Für dieses Objekt darfst du keine Sonderkosten erfassen.", http.StatusForbidden)
 			return
 		}
+		mietverhaeltnisse, err := store.Mietverhaeltnisse(dbFromContext(r.Context()))
+		if err != nil {
+			http.Error(w, "mietverhaeltnisse: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+		// No entry in a month the viewer does not see (#647). An unreadable
+		// month is left to the validation, which saves nothing.
+		grenze := z.Zugriff(r).sichtgrenze(mietverhaeltnisse)
+		if monat, err := parseFixkostenMonat(r.PostFormValue("monat")); grenze.nichts || err == nil && !grenze.zeigt(monat) {
+			http.Error(w, "Für diesen Monat darfst du keine Sonderkosten erfassen.", http.StatusForbidden)
+			return
+		}
 		s, ok := sonderkostenAusForm(w, r, z.Zugriff(r).Vermieter, nil)
 		if !ok {
 			return
@@ -353,9 +365,15 @@ func handleSonderkostenListe(z *Zugang) http.HandlerFunc {
 			http.Error(w, "sonderkosten: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
+		mietverhaeltnisse, err := store.Mietverhaeltnisse(dbFromContext(r.Context()))
+		if err != nil {
+			http.Error(w, "sonderkosten: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
 		// Everything below builds from the visible entries only.
 		// The page lists no apartment rows, so the sicht needs none.
-		sk := sichtFuer(zg, nil).Sonderkosten(alleRoh)
+		sicht := sichtFuer(zg, nil, mietverhaeltnisse)
+		sk := sicht.Sonderkosten(alleRoh)
 		alle := sk.Eintraege
 
 		eingaben, err := store.AllFixkostenEingaben(dbFromContext(r.Context()))
@@ -365,7 +383,9 @@ func handleSonderkostenListe(z *Zugang) http.HandlerFunc {
 		}
 		fixMonate := make([]string, 0, len(eingaben))
 		for _, e := range eingaben {
-			fixMonate = append(fixMonate, e.Monat[:7])
+			if sicht.grenze.zeigt(e.Monat) {
+				fixMonate = append(fixMonate, e.Monat[:7])
+			}
 		}
 
 		heute := time.Now()
@@ -410,6 +430,10 @@ func handleSonderkostenListe(z *Zugang) http.HandlerFunc {
 			Arten: store.SonderkostenArten, Art: filter.Art, Objekte: sk.Objekte, Objekt: filter.Objekt, HatEintraege: len(alle) > 0,
 			NeuMonat: heute.Format("2006-01"), FixMonate: fixMonate,
 			NeuMaske: neueMaske("sk", store.Sonderkosten{Art: store.ArtReparatur, Objekt: store.ObjektHaus}, heute.Format("2006-01"), ""),
+		}
+		// Without any month to see there is none to record in.
+		if sicht.grenze.nichts {
+			data.KannSonderkostenErfassen = false
 		}
 		data.NeuMaske.Objekte = sonderkostenMitStatus(sk.ErfassbareObjekte, apartments)
 		data.NeuMaske.Steuern = steuern

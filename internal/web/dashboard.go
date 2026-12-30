@@ -87,6 +87,12 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 		miete[i] = mieteMonat{Monat: e.Monat, Miete: e.Miete}
 	}
 	apartments := ds.Apartments
+	// What the viewer may not see leaves here, before anything is summed or
+	// scaled. The Ablesungen stay whole until their costs are computed: the
+	// first visible month needs the one before it.
+	grenze := w.sicht.sichtgrenze(ds.Mietverhaeltnisse)
+	miete = nurMonate(miete, grenze.zeigt, mieteMonatKey)
+	sonderkostenAlle := nurMonate(ds.Sonderkosten, grenze.zeigt, func(s store.Sonderkosten) string { return s.Monat })
 
 	// Newest first, like store.AllPeriods and store.AllFixkostenEingaben.
 	allPeriods := make([]store.PeriodSummary, len(ds.Periods))
@@ -101,16 +107,18 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 	if len(ds.Periods) > 0 && ds.Periods[len(ds.Periods)-1].Teilstand().IstTeilstand {
 		allPeriods = allPeriods[1:]
 	}
+	allPeriods = nurMonate(allPeriods, grenze.zeigt, func(p store.PeriodSummary) string { return p.Monat })
 	fixkostenEingaben := make([]store.FixkostenEingabeSummary, len(ds.Eingaben))
 	for i, e := range ds.Eingaben {
 		fixkostenEingaben[len(ds.Eingaben)-1-i] = store.FixkostenEingabeSummary{ID: e.ID, Monat: e.Monat}
 	}
+	fixkostenEingaben = nurMonate(fixkostenEingaben, grenze.zeigt, func(e store.FixkostenEingabeSummary) string { return e.Monat })
 
 	reihe := calc.FixkostenreiheAus(ds)
 	sonderkosten := map[int64][]calc.MonatsSonderkosten{}
 	var skMonate []string
 	for _, a := range apartments {
-		sonderkosten[a.ID] = calc.SonderkostenMonate(ds.Sonderkosten, apartments, reihe, a.ID)
+		sonderkosten[a.ID] = calc.SonderkostenMonate(sonderkostenAlle, apartments, reihe, a.ID)
 		for _, s := range sonderkosten[a.ID] {
 			skMonate = append(skMonate, s.Monat)
 		}
@@ -138,8 +146,9 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 		a := berechenbar[i]
 		periodenKosten = append(periodenKosten, periodKosten{ReadingDate: a.Period.ReadingDate, Monat: a.Period.Monat, K: a.Kosten})
 	}
+	periodenKosten = nurMonate(periodenKosten, grenze.zeigt, pkMonat)
 
-	fixkostenListe := alleFixkostenKosten(reihe, apartments, ds.Mietverhaeltnisse)
+	fixkostenListe := nurMonate(alleFixkostenKosten(reihe, apartments, ds.Mietverhaeltnisse), grenze.zeigt, fkMonat)
 
 	// Months of the counting Ablesungen (the Teilstand is already out, see
 	// above and the rule in calc), the Fixkosteneingaben and the Sonderkosten;
@@ -162,9 +171,9 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 		Haus:              ds.Haus,
 		Kostenpositionen:  ds.Kostenpositionen,
 		Sonderkosten:      sonderkosten,
-		sonderkostenAlle:  ds.Sonderkosten,
+		sonderkostenAlle:  sonderkostenAlle,
 		monatsauswahl:     neueMonatsauswahl(monate, w, heute),
-	}, miete, verbrauchskosten.OffeneMonate(), nil
+	}, miete, nurMonate(verbrauchskosten.OffeneMonate(), grenze.zeigt, offenMonat), nil
 }
 
 func pkMonat(pk periodKosten) string            { return pk.Monat }
@@ -200,7 +209,7 @@ func nurMonate[T any](xs []T, drin func(string) bool, monat func(T) string) []T 
 func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		jahrWunsch, _ := strconv.Atoi(r.URL.Query().Get("jahr"))
-		dd, miete, offen, err := loadDashboardData(dbFromContext(r.Context()), wunsch{jahr: jahrWunsch, bis: r.URL.Query().Get("bis")}, time.Now().Year())
+		dd, miete, offen, err := loadDashboardData(dbFromContext(r.Context()), wunsch{jahr: jahrWunsch, bis: r.URL.Query().Get("bis"), sicht: z.Zugriff(r)}, time.Now().Year())
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return

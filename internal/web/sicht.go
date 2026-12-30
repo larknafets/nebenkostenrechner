@@ -12,6 +12,8 @@ import (
 // The Dashboard has its own, ansicht (ADR 0002).
 type sicht struct {
 	z Zugriff
+	// grenze are the months z may see, on top of the rights (#647).
+	grenze sichtgrenze
 	// Wohnungen are the apartments z may see, matched by id (#551).
 	Wohnungen        []store.Apartment
 	SiehtW1, SiehtW2 bool
@@ -20,10 +22,11 @@ type sicht struct {
 	SiehtWallboxen bool
 }
 
-// sichtFuer builds the sicht of z on apartments.
-func sichtFuer(z Zugriff, apartments []store.Apartment) sicht {
+// sichtFuer builds the sicht of z on apartments with these Mietverhaeltnisse.
+func sichtFuer(z Zugriff, apartments []store.Apartment, mietverhaeltnisse []store.Mietverhaeltnis) sicht {
 	return sicht{
 		z:         z,
+		grenze:    z.sichtgrenze(mietverhaeltnisse),
 		Wohnungen: sichtbareWohnungen(z, apartments),
 		SiehtW1:   z.Sichtbar(wohnungEntitaet(1)),
 		SiehtW2:   z.Sichtbar(wohnungEntitaet(2)),
@@ -171,6 +174,9 @@ func (s sicht) FixkostenListe(reihe *calc.Fixkostenreihe) fixkostenListeSicht {
 		l.Spalten = append(l.Spalten, a.Name)
 	}
 	for _, m := range reihe.Neueste() {
+		if !s.grenze.zeigt(m.Eingabe.Monat) {
+			continue
+		}
 		jahr, _ := store.Abrechnungsmonat(m.Eingabe.Monat).Jahr()
 		item := fixkostenListItem{ID: m.Eingabe.ID, Label: store.MonatLabel(m.Eingabe.Monat), Jahr: jahr}
 		for _, a := range s.Wohnungen {
@@ -263,7 +269,7 @@ type sonderkostenSicht struct {
 func (s sicht) Sonderkosten(alle []store.Sonderkosten) sonderkostenSicht {
 	return sonderkostenSicht{
 		z:                 s.z,
-		Eintraege:         sonderkostenSichtbareAus(s.z, alle),
+		Eintraege:         nurMonate(sonderkostenSichtbareAus(s.z, alle), s.grenze.zeigt, func(e store.Sonderkosten) string { return e.Monat }),
 		Objekte:           sonderkostenObjekteFuer(func(o string) bool { return sonderkostenSichtbar(s.z, o) }),
 		ErfassbareObjekte: sonderkostenObjekteFuer(func(o string) bool { return sonderkostenErfassbar(s.z, o) }),
 	}

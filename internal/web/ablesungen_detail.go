@@ -101,7 +101,7 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 		// switches) appears only for a viewer who may see that apartment, matched
 		// by id (#551). House data stays with the house rights.
 		zugriff := z.Zugriff(r)
-		sicht := sichtFuer(zugriff, ds.Apartments)
+		sicht := sichtFuer(zugriff, ds.Apartments, ds.Mietverhaeltnisse)
 
 		var period *store.LatestPeriod
 		var vorperiode []store.PeriodReadings

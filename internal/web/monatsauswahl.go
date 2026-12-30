@@ -8,11 +8,12 @@ import (
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
-// wunsch is what the address asks for: the year (0 = none) and the Bis-Monat
-// ("" = none).
+// wunsch is what the request asks for: the year (0 = none) and the Bis-Monat
+// ("" = none), seen by sicht (the zero value has no sichtgrenze).
 type wunsch struct {
-	jahr int
-	bis  string
+	jahr  int
+	bis   string
+	sicht Zugriff
 }
 
 // monatsauswahl is the Dashboard's choice of display year, month set and

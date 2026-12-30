@@ -1,0 +1,381 @@
+package web
+
+import (
+	"database/sql"
+	"net/http"
+	"net/url"
+	"regexp"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/larknafets/nebenkostenrechner/internal/store"
+)
+
+// The tests of the Sichtgrenze (#647): the pages over the mux, per role, with
+// every Recht granted that can be granted.
+
+// sichtMux is wechselDB behind logins, with every Recht granted and the
+// cookies of the roles.
+func sichtMux(t *testing.T) (*http.ServeMux, *sql.DB, map[string][]*http.Cookie) {
+	t.Helper()
+	t.Setenv("VERMIETER_PASSWORD", "geheim")
+	t.Setenv("MIETER_WOHNUNG1_PASSWORD", "eins")
+	t.Setenv("MIETER_WOHNUNG2_PASSWORD", "zwei")
+	mux, db := wechselDB(t)
+	sichtAlleRechte(t, db)
+	// A house entry from before the move-in: not tied to Wohnung 2.
+	sichtSonderkosten(t, db, "2024-11-01", "Vorzeit-Turm", 439.43)
+	return mux, db, map[string][]*http.Cookie{
+		"vermieter": loginCookies(t, mux, "vermieter", "geheim"),
+		"mieter1":   loginCookies(t, mux, "mieter_wohnung1", "eins"),
+		"mieter2":   loginCookies(t, mux, "mieter_wohnung2", "zwei"),
+	}
+}
+
+func sichtAlleRechte(t *testing.T, db *sql.DB) {
+	t.Helper()
+	b := store.DefaultBerechtigungen()
+	for _, zelle := range store.Zellen {
+		for _, r := range store.Rechte {
+			b[zelle][r.Recht] = r.Hat(zelle)
+		}
+	}
+	saveStammdaten(t, db, func(s *store.StammdatenSave) { s.Berechtigungen = b })
+}
+
+func sichtSonderkosten(t *testing.T, db *sql.DB, monat, betreff string, betrag float64) {
+	t.Helper()
+	if _, err := store.CreateSonderkosten(db, store.Sonderkosten{Monat: monat, Betreff: betreff, Art: store.ArtReparatur, Betrag: betrag, Objekt: store.ObjektHaus, Umlegbar: true, Logik: store.LogikWohneinheit}); err != nil {
+		t.Fatalf("CreateSonderkosten %s: %v", betreff, err)
+	}
+}
+
+// sichtVorzeit is what no page may carry for the Mieter of Wohnung 2: the
+// entries of the former tenants and every way of naming a month before the
+// move-in. The readings (33.326) belong to the Ablesung pages.
+func sichtVorzeit() []string {
+	out := []string{"Vorzeit-Turm", "439,43"}
+	for _, v := range wechselVorzeit {
+		if v != "33.326" {
+			out = append(out, v)
+		}
+	}
+	for _, m := range wechselMonate[:5] {
+		out = append(out, store.MonatLabel(m.monat), germanPeriodLabelShort(m.monat), m.monat[:7])
+	}
+	return append(out, "jahr=2024", ">2024<")
+}
+
+// sichtIDs are the ids of the Fixkosteneingaben before and from the move-in.
+func sichtIDs(t *testing.T, db *sql.DB) (verborgen, sichtbar []string) {
+	t.Helper()
+	eingaben, err := store.AllFixkostenEingaben(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range eingaben {
+		if e.Monat < wechselEinzug {
+			verborgen = append(verborgen, strconv.FormatInt(e.ID, 10))
+		} else {
+			sichtbar = append(sichtbar, strconv.FormatInt(e.ID, 10))
+		}
+	}
+	return verborgen, sichtbar
+}
+
+// sichtRoute says how TestSichtgrenze_Routentabelle treats a route that is not
+// for the Vermieter alone.
+type sichtRoute struct {
+	// pfade are requested by the Mieter, "{id}" with the Fixkosteneingaben.
+	pfade []string
+	// sonst is why the route has no pfade.
+	sonst string
+}
+
+// sichtRouten classifies the routes. A route that is missing here fails the
+// test: decide what it may show before adding it.
+var sichtRouten = map[string]sichtRoute{
+	"GET /":                 {pfade: []string{"/"}},
+	"GET " + picoPath:       {sonst: "stylesheet"},
+	"POST /login":           {sonst: "no data"},
+	"POST /logout":          {sonst: "no data"},
+	"GET /update-check":     {sonst: "asks GitHub, no data of the house"},
+	"GET /berechnungslogik": {pfade: []string{"/berechnungslogik"}},
+	"GET /dashboard": {pfade: []string{
+		"/dashboard", "/dashboard?jahr=2024", "/dashboard?jahr=2025", "/dashboard?bis=2025-01-01",
+		"/dashboard?bis=2025-02-01", "/dashboard?jahr=2024&bis=2024-11-01", "/dashboard?bis=2025-03-01",
+	}},
+	"GET /stammdaten": {pfade: []string{
+		"/stammdaten", "/stammdaten?angelegt=1", "/stammdaten?geaendert=1&vorher_einzug=2024-10-01&vorher_auszug=2024-10-01",
+	}},
+	"GET /fixkosten": {pfade: []string{
+		"/fixkosten", "/fixkosten?imported=2", "/fixkosten?geloescht=2024-12-01", "/fixkosten?geloescht=2025-01-01",
+	}},
+	"GET /fixkosten/{id}": {pfade: []string{"/fixkosten/{id}", "/fixkosten/{id}?alt=2024-12-01", "/fixkosten/{id}?alt=2025-01-01"}},
+	"GET /sonderkosten": {pfade: []string{
+		"/sonderkosten", "/sonderkosten?jahr=2024", "/sonderkosten?jahr=2025", "/sonderkosten?jahr=alle",
+		"/sonderkosten?jahr=2025&art=reparatur&objekt=wohnung2", "/sonderkosten?jahr=alle&objekt=haus",
+	}},
+	"POST /sonderkosten": {sonst: "TestSichtgrenze_SonderkostenErfassen"},
+
+	// Ablesungen follow with #661.
+	"GET /ablesungen":                 {sonst: "#661"},
+	"GET /ablesungen/neu":             {sonst: "#661"},
+	"POST /ablesungen":                {sonst: "#661"},
+	"GET /ablesungen/{id}":            {sonst: "#661"},
+	"GET /ablesungen/{id}/bearbeiten": {sonst: "#661"},
+	"POST /ablesungen/{id}":           {sonst: "#661"},
+}
+
+// Every route of the table is either for the Vermieter alone or classified,
+// and none of the classified pages carries anything from before the move-in.
+func TestSichtgrenze_Routentabelle(t *testing.T) {
+	mux, db, cookies := sichtMux(t)
+	// An open month before the move-in, for the hints about missing Fixkosten.
+	var dezember int64
+	if err := db.QueryRow(`SELECT id FROM fixkosten_eingaben WHERE monat = '2024-12-01'`).Scan(&dezember); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.DeleteFixkostenEingabe(db, dezember); err != nil {
+		t.Fatal(err)
+	}
+	verborgen, sichtbar := sichtIDs(t, db)
+
+	var vermieter strings.Builder
+	benutzt := map[string]bool{}
+	for _, r := range testRouten(NewZugang(festeRolle{}, matrixAus{})) {
+		name := r.Methode + " " + r.Pfad
+		if r.Anspruch == NurVermieter {
+			pfad := strings.ReplaceAll(r.Pfad, "{id}", sichtbar[0])
+			var w int
+			if r.Methode == http.MethodGet {
+				w = getMitCookies(t, mux, pfad, cookies["mieter2"]).Code
+			} else {
+				w = postPfad(t, mux, cookies["mieter2"], pfad, url.Values{}).Code
+			}
+			if w != http.StatusForbidden {
+				t.Errorf("%s: Mieter gets %d, want 403", name, w)
+			}
+			continue
+		}
+		klasse, ok := sichtRouten[name]
+		if !ok || (len(klasse.pfade) == 0) == (klasse.sonst == "") {
+			t.Errorf("route %s is not classified in sichtRouten", name)
+			continue
+		}
+		benutzt[name] = true
+		for _, muster := range klasse.pfade {
+			ids := []string{""}
+			if strings.Contains(muster, "{id}") {
+				ids = append(append([]string{}, verborgen...), sichtbar...)
+			}
+			for _, id := range ids {
+				pfad := strings.ReplaceAll(muster, "{id}", id)
+				w := getMitCookies(t, mux, pfad, cookies["mieter2"])
+				body := w.Body.String()
+				if id != "" && strings.Contains(strings.Join(verborgen, ",")+",", id+",") {
+					fehlt := getMitCookies(t, mux, strings.ReplaceAll(muster, "{id}", "999999"), cookies["mieter2"])
+					if w.Code != http.StatusNotFound || w.Code != fehlt.Code || body != fehlt.Body.String() {
+						t.Errorf("%s: %d %q, want the answer of a missing one (%d)", pfad, w.Code, body, fehlt.Code)
+					}
+				} else if w.Code >= http.StatusBadRequest {
+					t.Errorf("%s: status %d: %s", pfad, w.Code, body)
+				}
+				for _, nicht := range sichtVorzeit() {
+					if strings.Contains(body, nicht) {
+						t.Errorf("%s: contains %q from before the move-in", pfad, nicht)
+					}
+				}
+				vermieter.WriteString(getMitCookies(t, mux, pfad, cookies["vermieter"]).Body.String())
+			}
+		}
+	}
+	for name := range sichtRouten {
+		if !benutzt[name] {
+			t.Errorf("sichtRouten names %s, which the route table has not", name)
+		}
+	}
+	// What is missed above is on a page of the Vermieter, or missing it proves
+	// nothing. December has no Fixkosteneingabe here.
+	for _, want := range sichtVorzeit() {
+		switch want {
+		case "617,19", "1.317,37", "45,45", "0,3139", "2024-12", ">2024<":
+			continue
+		}
+		if !strings.Contains(vermieter.String(), want) {
+			t.Errorf("no page of the Vermieter contains %q", want)
+		}
+	}
+}
+
+var reSichtHilfeID = regexp.MustCompile(`hilfe-\d+`)
+
+// A page of the Mieter is the same whether the months before the move-in exist
+// or not: nothing of them shapes a sum, a balance, a bar or a scale.
+func TestSichtgrenze_WieOhneVorzeit(t *testing.T) {
+	seiten := []string{"/dashboard", "/dashboard?bis=2025-03-01", "/fixkosten", "/sonderkosten?jahr=alle"}
+	mux, db, cookies := sichtMux(t)
+	sichtSonderkosten(t, db, "2025-03-01", "Neu-Zaun", 30)
+	lies := func() []string {
+		var out []string
+		for _, p := range seiten {
+			out = append(out, reSichtHilfeID.ReplaceAllString(seite(t, mux, cookies["mieter2"], p), "hilfe"))
+		}
+		return out
+	}
+	mit := lies()
+
+	verborgen, _ := sichtIDs(t, db)
+	for _, id := range verborgen {
+		n, _ := strconv.ParseInt(id, 10, 64)
+		if err := store.DeleteFixkostenEingabe(db, n); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := db.Exec(`DELETE FROM sonderkosten WHERE monat < ?`, wechselEinzug); err != nil {
+		t.Fatal(err)
+	}
+	// February stays: the consumption of March is the difference to it.
+	periods, err := store.AllPeriods(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range periods {
+		if p.Monat < wechselLeerstand {
+			if err := store.DeletePeriod(db, p.ID); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	for i, ohne := range lies() {
+		if mit[i] != ohne {
+			a, b := strings.Split(mit[i], "\n"), strings.Split(ohne, "\n")
+			for j := range a {
+				if j >= len(b) || a[j] != b[j] {
+					t.Errorf("%s: differs from the page without the months before, line %d: %q", seiten[i], j, a[j])
+					break
+				}
+			}
+		}
+	}
+
+	// The balances of both apartments start at the move-in.
+	body := seite(t, mux, cookies["mieter2"], "/dashboard")
+	for wohnung, gezahlt := range map[int]float64{1: 0, 2: 250} {
+		zeilen := wechselVerlauf(t, body, wohnung)
+		if len(zeilen) != 2 {
+			t.Fatalf("Wohnung %d: months %v, want März and April", wohnung, zeilen)
+		}
+		maerz := deZahl(t, zeilen["Mär 2025"].saldo)
+		if want := gezahlt - zeilen["Mär 2025"].kosten; maerz-want > 0.005 || want-maerz > 0.005 {
+			t.Errorf("Wohnung %d: Saldo März %.2f, want %.2f", wohnung, maerz, want)
+		}
+	}
+}
+
+// Without a Mietverhaeltnis of the own apartment nothing changes: the Mieter of
+// Wohnung 1 sees the months before as the Vermieter does.
+func TestSichtgrenze_OhneEigenesMietverhaeltnis(t *testing.T) {
+	mux, db, cookies := sichtMux(t)
+	var alles strings.Builder
+	verborgen, sichtbar := sichtIDs(t, db)
+	pfade := []string{"/dashboard?jahr=2024", "/dashboard", "/fixkosten", "/sonderkosten?jahr=alle"}
+	for _, id := range append(verborgen, sichtbar...) {
+		pfade = append(pfade, "/fixkosten/"+id)
+	}
+	for _, p := range pfade {
+		alles.WriteString(seite(t, mux, cookies["mieter1"], p))
+	}
+	mustContain(t, alles.String(), "Okt 2024", "Vorzeit-Turm", "Vorzeit-Schloss", "611,13", "43,43")
+}
+
+// The last Mietverhaeltnis deleted lifts the boundary (the confirmation says
+// so, TestMietverhaeltnis_Anlegen). One that is left, but not running, hides
+// every month.
+func TestSichtgrenze_LoeschenUndKeinLaufendes(t *testing.T) {
+	mux, db, cookies := sichtMux(t)
+	loesche := func(name string) {
+		t.Helper()
+		for _, m := range mvListe(t, db) {
+			if m.Name == name {
+				w := postPfad(t, mux, cookies["vermieter"], "/stammdaten/mietverhaeltnisse/"+strconv.FormatInt(m.ID, 10)+"/loeschen", url.Values{"stand": {mietverhaeltnisStand(m)}})
+				if w.Code != http.StatusFound {
+					t.Fatalf("delete %s: %d %s", name, w.Code, w.Body.String())
+				}
+				return
+			}
+		}
+		t.Fatalf("no Mietverhältnis %s", name)
+	}
+
+	loesche("Nora Neu")
+	verborgen, sichtbar := sichtIDs(t, db)
+	for _, p := range []string{"/dashboard", "/dashboard?jahr=2024", "/fixkosten", "/sonderkosten?jahr=alle"} {
+		body := seite(t, mux, cookies["mieter2"], p)
+		for _, m := range wechselMonate {
+			for _, nicht := range []string{store.MonatLabel(m.monat), germanPeriodLabelShort(m.monat), m.monat[:7]} {
+				if strings.Contains(body, nicht) {
+					t.Errorf("%s: contains %q", p, nicht)
+				}
+			}
+		}
+		for _, nicht := range sichtVorzeit() {
+			if nicht != "jahr=2024" && strings.Contains(body, nicht) {
+				t.Errorf("%s: contains %q", p, nicht)
+			}
+		}
+	}
+	for _, id := range append(verborgen, sichtbar...) {
+		if w := getMitCookies(t, mux, "/fixkosten/"+id, cookies["mieter2"]); w.Code != http.StatusNotFound {
+			t.Errorf("/fixkosten/%s: %d, want 404", id, w.Code)
+		}
+	}
+	mustNotContain(t, seite(t, mux, cookies["mieter2"], "/sonderkosten"), "Neue Sonderkosten")
+	form := gueltigesSonderkostenForm()
+	form.Set("monat", monatAb(0))
+	if w := postSonderkosten(t, mux, cookies["mieter2"], form); w.Code != http.StatusForbidden {
+		t.Errorf("Erfassen without a running Mietverhältnis: %d, want 403", w.Code)
+	}
+
+	loesche("Viktoria Vorzeit")
+	mustContain(t, seite(t, mux, cookies["mieter2"], "/dashboard?jahr=2024"), "Okt 2024")
+	for _, id := range verborgen {
+		seite(t, mux, cookies["mieter2"], "/fixkosten/"+id)
+	}
+	mustContain(t, seite(t, mux, cookies["mieter2"], "/sonderkosten?jahr=2024"), "Vorzeit-Schloss", "Neue Sonderkosten")
+}
+
+// A Mieter records no Sonderkosten in a month before the move-in.
+func TestSichtgrenze_SonderkostenErfassen(t *testing.T) {
+	mux, db, cookies := sichtMux(t)
+	mustContain(t, seite(t, mux, cookies["mieter2"], "/sonderkosten"), "Neue Sonderkosten")
+	erfasse := func(rolle, monat string) int {
+		t.Helper()
+		form := gueltigesSonderkostenForm()
+		form.Set("monat", monat)
+		return postSonderkosten(t, mux, cookies[rolle], form).Code
+	}
+	anzahl := func() int {
+		t.Helper()
+		alle, err := store.AllSonderkosten(db)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return len(alle)
+	}
+	vorher := anzahl()
+	for _, monat := range []string{"2024-11", "2025-02"} {
+		if code := erfasse("mieter2", monat); code != http.StatusForbidden {
+			t.Errorf("Mieter, %s: %d, want 403", monat, code)
+		}
+	}
+	if n := anzahl(); n != vorher {
+		t.Errorf("%d entries created before the move-in", n-vorher)
+	}
+	for _, c := range []struct{ rolle, monat string }{{"mieter2", "2025-03"}, {"mieter1", "2024-11"}, {"vermieter", "2024-11"}} {
+		if code := erfasse(c.rolle, c.monat); code != http.StatusFound {
+			t.Errorf("%s, %s: %d, want saved", c.rolle, c.monat, code)
+		}
+	}
+}
