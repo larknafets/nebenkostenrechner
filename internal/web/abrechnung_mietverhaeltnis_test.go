@@ -84,7 +84,7 @@ func TestAbrechnungMietverhaeltnisAuswahl(t *testing.T) {
 	auswahl := func(query string) string {
 		t.Helper()
 		_, body := getAbrechnung(t, mux, "?wohnung=2&"+query, nil)
-		return between(body, `name="mietverhaeltnis">`, "</select>")
+		return between(body, `name="mietverhaeltnis" onchange="this.form.submit()">`, "</select>")
 	}
 
 	a := auswahl("jahr=2025")

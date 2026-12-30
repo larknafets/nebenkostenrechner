@@ -117,30 +117,30 @@
 
 <form method="get" action="{{.Base}}/abrechnung" class="no-print">
   <div class="panel">
-    <div class="field" style="max-width:200px">
+    <div class="field" style="max-width:360px">
       <label for="f-art">Art</label>
-      <select id="f-art" name="art">
+      <select id="f-art" name="art" onchange="this.form.submit()">
         <option value=""{{if not .Steuer}} selected{{end}}>Nebenkostenabrechnung</option>
         <option value="steuer"{{if .Steuer}} selected{{end}}>Steuerübersicht</option>
       </select>
     </div>
-    <div class="field" style="max-width:200px">
+    <div class="field" style="max-width:360px">
       <label for="f-jahr">Jahr</label>
-      <select id="f-jahr" name="jahr">
+      <select id="f-jahr" name="jahr" onchange="this.form.submit()">
         {{range .Jahre}}<option value="{{.}}" {{if eq . $.Jahr}}selected{{end}}>{{.}}</option>{{end}}
       </select>
     </div>
     {{if not .Steuer}}
-    <div class="field" style="max-width:200px">
+    <div class="field" style="max-width:360px">
       <label for="f-wohnung">Wohnung</label>
-      <select id="f-wohnung" name="wohnung">
+      <select id="f-wohnung" name="wohnung" onchange="this.form.submit()">
         {{range .Apartments}}<option value="{{.ID}}" {{if eq .ID $.ApartmentID}}selected{{end}}>{{.Name}} ({{if .Vermietet}}Vermietung{{else}}Eigennutzung{{end}})</option>{{end}}
       </select>
     </div>
     {{with .Mietverhaeltnisse}}
     <div class="field" style="max-width:360px">
       <label for="f-mietverhaeltnis">Mietverhältnis</label>
-      <select id="f-mietverhaeltnis" name="mietverhaeltnis">
+      <select id="f-mietverhaeltnis" name="mietverhaeltnis" onchange="this.form.submit()">
         {{range .}}<option value="{{.ID}}" {{if eq .ID $.MietverhaeltnisID}}selected{{end}}>{{.Text}}</option>{{end}}
       </select>
     </div>

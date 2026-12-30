@@ -182,7 +182,7 @@ func TestSteuerUebersicht_ArtUndJahresauswahl(t *testing.T) {
 	mux := NewMux(db, openTestDB(t), "", "")
 
 	_, standard := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
-	mustContain(t, standard, `<select id="f-art" name="art">`, `<option value="" selected>Nebenkostenabrechnung</option>`, `<option value="steuer">Steuerübersicht</option>`)
+	mustContain(t, standard, `<select id="f-art" name="art" onchange="this.form.submit()">`, `<option value="" selected>Nebenkostenabrechnung</option>`, `<option value="steuer">Steuerübersicht</option>`)
 	mustNotContain(t, standard, "Summe Einnahmen")
 
 	_, body := getAbrechnung(t, mux, steuerAnfrage+"2025", nil)
