@@ -47,6 +47,8 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Neue Funktionen
 
+- Abrechnung: Für vermietete Wohnungen schlägt die Seite aus dem letzten abgeschlossenen Jahr den neuen Nebenkostenabschlag vor, auch bei Einzug im Lauf des Jahres, und nennt bei Guthaben den Monat, ab dem er gilt. Nur am Bildschirm, gespeichert oder geändert wird nichts. (#651)
+
 ## Verbesserungen
 
 - Wie wird gerechnet?: Die Seite erklärt jetzt Guthaben und Nachzahlung. Überschrift und Menüpunkt heißen gleich, der Rechenweg der Sonderkosten steht in Worten statt in Kürzeln aus dem Code, und die Erklärung zur Rundung nennt, wo die Summe auf den Cent stimmt. Berechnet wird nichts anders.

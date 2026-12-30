@@ -36,6 +36,9 @@
   .zeitraum-felder { display: flex; gap: 1rem; flex-wrap: wrap; }
   .zeitraum-felder .field { min-width: 160px; flex: 0 1 200px; }
   .zeitraum-felder[hidden] { display: none; }
+  .vorschlag h2 { font-size: 1.15rem; margin: 0 0 .25rem; }
+  .vorschlag .betrag { font-size: 1.5rem; }
+  .vorschlag .r { text-align: right; font-variant-numeric: tabular-nums; }
   .anhang { margin-top: 1.5rem; }
   .anhang table { font-size: .85rem; }
   .anlagen-liste { margin: 0 0 .5rem 1.1rem; padding: 0; }
@@ -156,6 +159,33 @@
     {{if or .Steuer .Ergebnis.Abrechnung}}<p class="muted">Zum Sichern als PDF: Drucken, Ziel PDF.</p>{{end}}
   </div>
 </form>
+
+{{with .Vorschlag}}
+<div class="panel vorschlag no-print" id="abschlagsvorschlag" style="margin-top:1rem">
+  <h2>Vorschlag Nebenkostenabschlag</h2>
+  {{if .Gruende}}
+  <p>Aus dem Jahr {{.Jahr}} lässt sich kein Vorschlag berechnen:</p>
+  <ul>{{range .Gruende}}<li>{{.}}</li>{{end}}</ul>
+  {{else}}
+  <p><strong class="betrag">{{de0 .Betrag}}&nbsp;€</strong> im Monat{{with .Start}}, ab {{monat .}}{{end}}</p>
+  {{if .NullMonate}}<p>Bis dahin 0&nbsp;€, das Guthaben deckt diese Monate.</p>{{end}}
+  {{range .Hinweise}}<p class="text-warning">{{.}}</p>{{end}}
+  {{if .Saldo}}<p>{{.Saldo.Label}}{{if or .Saldo.Guthaben .Saldo.Nachzahlung}}: {{deEUR .Saldo.Betrag}}&nbsp;€{{end}} (Stand {{monat .SaldoBis}}){{if .Saldo.Nachzahlung}}, nicht in den Abschlag eingerechnet{{end}}</p>
+  {{else}}<p class="text-warning">Startmonat nicht berechenbar: {{.SaldoGrund}}</p>{{end}}
+  <p class="muted">Erwartete Kosten für ein volles Jahr aus dem Verbrauch {{.Jahr}}: {{deEUR .Jahressumme}}&nbsp;€, ohne Sonderkosten. Preise, Fixkosten und Personenzahl aus der Fixkosteneingabe für {{monat .Preisstand}}.</p>
+  <details class="klapp">
+    <summary>Herkunft der zwölf Monate</summary>
+    <table>
+      <thead><tr><th>Monat</th><th>Verbrauch aus</th><th class="r">Erwartete Kosten</th></tr></thead>
+      <tbody>
+        {{range .Monate}}<tr><td data-l="Monat">{{.MonatName}}</td><td data-l="Verbrauch aus">{{monat .Quelle}}{{with .Herkunft}} ({{.}}){{end}}</td><td class="r" data-l="Erwartete Kosten">{{deEUR .Kosten}}&nbsp;€</td></tr>
+        {{end}}
+      </tbody>
+    </table>
+  </details>
+  {{end}}
+</div>
+{{end}}
 
 {{if .Steuer}}
 {{template "steuer" .}}
