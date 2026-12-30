@@ -155,7 +155,9 @@ Salden, Summen und Balken rechnen für sie nur mit den sichtbaren Monaten, der S
 Hat ihre Wohnung Mietverhältnisse, aber kein laufendes, sieht sie keine Monatswerte und erfasst keine Sonderkosten.
 Ohne Mietverhältnis der eigenen Wohnung gibt es keine Sichtgrenze.
 Ein ausgeblendeter Datensatz antwortet wie ein fehlender.
-Gilt auf Dashboard, Fixkosten und Sonderkosten (`internal/web/sichtgrenze.go`).
+Gilt auf Dashboard, Ablesungen, Fixkosten und Sonderkosten (`internal/web/sichtgrenze.go`).
+Eine **Ablesung** zählt mit ihrem Abrechnungsmonat, ein **Teilstand** ohne einen mit dem Monat, den das Formular vorbelegen würde.
+Ausnahmen sind die Vergleichswerte im Erfassungsformular und der offene **Teilstand**, den fertig ausfüllen darf, wer Ablesungen erfassen darf.
 
 **Login für Vermieter:innen**:
 Die Anmeldung als Vermieter:in mit dem Kennwort der Vermieter:innen (früher "Login"). Ist dieses Kennwort nicht gesetzt, sind alle angemeldet und die App offen.

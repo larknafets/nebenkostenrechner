@@ -74,9 +74,14 @@ Vermieter:innen dürfen alles und stellen in den Stammdaten unter "Berechtigunge
 Sonderkosten korrigieren und löschen sowie CSV-Export und -Import bleiben den Vermieter:innen vorbehalten.
 
 Zusätzlich zu den Berechtigungen gilt nach einem Mieterwechsel eine Sichtgrenze:
-Angemeldete Mieter:innen sehen auf dem Dashboard, bei den Fixkosten und bei den Sonderkosten nichts aus Monaten vor dem Einzugsmonat ihres laufenden Mietverhältnisses, weder von der eigenen noch von der anderen Wohnung noch vom ganzen Haus.
+Angemeldete Mieter:innen sehen auf dem Dashboard, bei den Ablesungen, bei den Fixkosten und bei den Sonderkosten nichts aus Monaten vor dem Einzugsmonat ihres laufenden Mietverhältnisses, weder von der eigenen noch von der anderen Wohnung noch vom ganzen Haus.
 Hat ihre Wohnung Mietverhältnisse, aber kein laufendes, sehen sie keine Monatswerte und erfassen keine Sonderkosten.
 Eine Wohnung ohne jedes Mietverhältnis hat keine Sichtgrenze, auch nicht mehr, nachdem das letzte gelöscht wurde.
+
+Die Sichtgrenze gilt auch für die Ablesungen, erfassen lässt sich aber weiter jeder Monat, etwa die Übergabeablesung.
+Liegt die gespeicherte Ablesung vor der Grenze, erscheint danach die Liste mit der Meldung, dass gespeichert wurde.
+Im Erfassungsformular stehen die vorigen Zählerstände als Vergleichswerte, auch die von vor dem Einzug.
+Ein offener Teilstand von davor lässt sich mit dem Recht zum Ablesen fertig ausfüllen und zeigt dabei seine eingetragenen Zählerstände, sein Datum und seinen Abrechnungsmonat.
 
 Die App gehört nicht direkt ins Internet, sondern hinter Home Assistant Ingress oder ins Heimnetz.
 
