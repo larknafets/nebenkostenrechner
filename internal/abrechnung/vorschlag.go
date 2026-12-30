@@ -148,9 +148,11 @@ func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt i
 		gemessen[a.Period.Monat] = append(gemessen[a.Period.Monat], a.Kosten)
 	}
 
-	// The month of the Ausgangsstand has no consumption, so it is no own month.
+	// The month of the Ausgangsstand holds no month's consumption, at most that
+	// between two Ablesungen: it is no own month and no source.
+	delete(gemessen, beginn.Format("2006-01-02"))
 	erster := einzug
-	if erster.Equal(beginn) && gemessen[beginn.Format("2006-01-02")] == nil {
+	if erster.Equal(beginn) {
 		erster = erster.AddDate(0, 1, 0)
 	}
 	ersterImJahr := time.January
@@ -165,19 +167,29 @@ func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt i
 	if von := januar.AddDate(0, int(ersterImJahr)-1, 0); !von.After(dezember) {
 		maengel = PruefeMonate(d.Pruef, von, dezember, FixkostenBeginn(beginn, von))
 	}
-	quellen := [12]string{}
-	for i := range quellen {
+	abgelesen := map[string]bool{}
+	for _, p := range d.Pruef.Periods {
+		if !p.Teilstand().IstTeilstand {
+			abgelesen[p.Monat] = true
+		}
+	}
+	for i := range 12 {
 		q, herkunft := quellmonat(time.Month(i+1), ersterImJahr)
 		monat := januar.AddDate(0, int(q)-1, 0)
-		quellen[i] = monat.Format("2006-01-02")
-		v.Monate = append(v.Monate, VorschlagMonat{Monat: januar.AddDate(0, i, 0).Format("2006-01-02"), Quelle: quellen[i], Herkunft: herkunft})
+		quelle := monat.Format("2006-01-02")
+		v.Monate = append(v.Monate, VorschlagMonat{Monat: januar.AddDate(0, i, 0).Format("2006-01-02"), Quelle: quelle, Herkunft: herkunft})
 		if herkunft == HerkunftVorEinzug {
 			maengel = append(maengel, PruefeMonate(d.Pruef, monat, monat, FixkostenBeginn(beginn, monat))...)
 		}
+		// The consumption is the difference to the Ablesung before: without one
+		// in the month before, the source would hold more than a month.
+		if davor := monat.AddDate(0, -1, 0); monat.After(beginn) && !abgelesen[davor.Format("2006-01-02")] {
+			maengel = append(maengel, PruefeMonate(d.Pruef, davor, davor, monat)...)
+		}
 	}
-	for _, q := range quellen {
-		if gemessen[q] == nil && !slices.ContainsFunc(maengel, func(m Mangel) bool { return m.Monat == q }) {
-			maengel = append(maengel, Mangel{Monat: q, Text: "Kein gemessener Verbrauch: " + store.MonatLabel(q)})
+	for _, m := range v.Monate {
+		if gemessen[m.Quelle] == nil && !slices.ContainsFunc(maengel, func(x Mangel) bool { return x.Monat == m.Quelle }) {
+			maengel = append(maengel, Mangel{Monat: m.Quelle, Text: "Kein gemessener Verbrauch: " + store.MonatLabel(m.Quelle)})
 		}
 	}
 	if len(maengel) > 0 {
@@ -191,15 +203,7 @@ func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt i
 		return v
 	}
 
-	regeln := store.NewWohnungsregeln(apartment, d.Pruef.Haus)
-	umlagefaehig := map[string]bool{}
-	for _, kp := range d.Kostenpositionen {
-		umlagefaehig[kp.Key] = kp.Umlagefaehig
-	}
-	posten := calc.Posten{
-		Strom: regeln.AbrechnungStrom(), PVGutschrift: regeln.AbrechnungPVGutschrift(),
-		Fixkosten: func(key string) bool { return umlagefaehig[key] },
-	}
+	posten := abrechnungsPosten(d.Kostenpositionen, store.NewWohnungsregeln(apartment, d.Pruef.Haus))
 	v.Hinweise = hinweise(d.Pruef.Eingaben, v.Monate, apartmentID, preisstand.Personen[apartmentID])
 	fix, _ := d.Fixkosten.Monat(preisstand.Monat)
 	v.Preisstand = preisstand.Monat
@@ -283,8 +287,7 @@ func saldoUndStart(d BerechnungsDaten, v *Vorschlag, apartment store.Apartment, 
 		return
 	}
 	if maengel := PruefeMonate(d.Pruef, einzug, bis, FixkostenBeginn(beginn, einzug)); len(maengel) > 0 {
-		erster := slices.MinFunc(maengel, func(a, b Mangel) int { return strings.Compare(a.Monat, b.Monat) })
-		v.SaldoGrund = erster.Text
+		v.SaldoGrund = fruehester(maengel).Text
 		return
 	}
 

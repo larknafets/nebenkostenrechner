@@ -47,7 +47,7 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Neue Funktionen
 
-- Abrechnung: Für vermietete Wohnungen schlägt die Seite aus dem letzten abgeschlossenen Jahr den neuen Nebenkostenabschlag vor, auch bei Einzug im Lauf des Jahres, und nennt bei Guthaben den Monat, ab dem er gilt. Nur am Bildschirm, gespeichert oder geändert wird nichts. (#651)
+- Abrechnung: Für vermietete Wohnungen schlägt die Seite aus dem letzten abgeschlossenen Jahr den neuen Nebenkostenabschlag vor, auch bei Einzug im Lauf des Jahres, und nennt den Monat, ab dem er gilt, bei Guthaben entsprechend später. Nur am Bildschirm, gespeichert oder geändert wird nichts. (#651)
 
 ## Verbesserungen
 

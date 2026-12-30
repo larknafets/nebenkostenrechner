@@ -140,7 +140,7 @@ Liegt auch dieser Monat vor dem Einzug, zählt, was in ihm im Haus gemessen wurd
 
 **Betrag.** Die Summe der zwölf Monate geteilt durch 12, aufgerundet auf volle Euro.
 
-**Ab wann.** Der Saldo läuft vom Einzug bis zum neuesten erfassten Monat. Bei einem Guthaben sind die folgenden Monate mit 0 € gedeckt, solange es deren erwartete Kosten voll trägt. Der neue Abschlag gilt ab dem ersten nicht voll gedeckten Monat, der Rest bleibt als Puffer. Bei einer Nachzahlung gilt er ab dem nächsten Monat, die Nachzahlung ist nicht eingerechnet.
+**Ab wann.** Der Saldo läuft vom Einzug bis zum neuesten erfassten Monat. Bei einem Guthaben sind die folgenden Monate mit 0 € gedeckt, solange es deren erwartete Kosten voll trägt. Der neue Nebenkostenabschlag gilt ab dem ersten nicht voll gedeckten Monat, der Rest bleibt als Puffer. Bei einer Nachzahlung gilt er ab dem nächsten Monat, die Nachzahlung ist nicht eingerechnet.
 
 Fehlt ein benötigter Monat, nennt die Seite ihn und zeigt keine Zahl. Gespeichert oder geändert wird nichts.
 

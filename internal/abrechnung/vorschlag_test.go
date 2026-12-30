@@ -148,6 +148,8 @@ func TestAbschlagsvorschlagOhneZahl(t *testing.T) {
 	}{
 		"missing Ablesung":  {daten("", map[string]bool{"2027-06-01": true}), "Ablesung fehlt: Juni 2027"},
 		"Einzug after year": {daten("2028-03-01", nil), "nach dem Jahr 2027"},
+		// August would hold the consumption of July and August.
+		"gap before a source": {daten("2027-09-01", map[string]bool{"2027-07-01": true}), "Ablesung fehlt: Juli 2027"},
 	} {
 		v := Abschlagsvorschlag(tc.d, 2, 2027, 2028)
 		if v == nil || v.Betrag != 0 || !strings.Contains(strings.Join(v.Gruende, ";"), tc.want) {

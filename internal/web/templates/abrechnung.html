@@ -170,15 +170,15 @@
   <p><strong class="betrag">{{de0 .Betrag}}&nbsp;€</strong> im Monat{{with .Start}}, ab {{monat .}}{{end}}</p>
   {{if .NullMonate}}<p>Bis dahin 0&nbsp;€, das Guthaben deckt diese Monate.</p>{{end}}
   {{range .Hinweise}}<p class="text-warning">{{.}}</p>{{end}}
-  {{if .Saldo}}<p>{{.Saldo.Label}}{{if or .Saldo.Guthaben .Saldo.Nachzahlung}}: {{deEUR .Saldo.Betrag}}&nbsp;€{{end}} (Stand {{monat .SaldoBis}}){{if .Saldo.Nachzahlung}}, nicht in den Abschlag eingerechnet{{end}}</p>
-  {{else}}<p class="text-warning">Startmonat nicht berechenbar: {{.SaldoGrund}}</p>{{end}}
+  {{if .Saldo}}<p>{{.Saldo.Label}}{{if or .Saldo.Guthaben .Saldo.Nachzahlung}}: {{deEUR .Saldo.Betrag}}&nbsp;€{{end}} (Stand {{monat .SaldoBis}}){{if .Saldo.Nachzahlung}}, nicht in den Nebenkostenabschlag eingerechnet{{end}}</p>
+  {{else}}<p class="text-warning">Ab wann der Betrag gilt, lässt sich nicht berechnen: {{.SaldoGrund}}</p>{{end}}
   <p class="muted">Erwartete Kosten für ein volles Jahr aus dem Verbrauch {{.Jahr}}: {{deEUR .Jahressumme}}&nbsp;€, ohne Sonderkosten. Preise, Fixkosten und Personenzahl aus der Fixkosteneingabe für {{monat .Preisstand}}.</p>
   <details class="klapp">
     <summary>Herkunft der zwölf Monate</summary>
     <table>
       <thead><tr><th>Monat</th><th>Verbrauch aus</th><th class="r">Erwartete Kosten</th></tr></thead>
       <tbody>
-        {{range .Monate}}<tr><td data-l="Monat">{{.MonatName}}</td><td data-l="Verbrauch aus">{{monat .Quelle}}{{with .Herkunft}} ({{.}}){{end}}</td><td class="r" data-l="Erwartete Kosten">{{deEUR .Kosten}}&nbsp;€</td></tr>
+        {{range .Monate}}<tr><td>{{.MonatName}}</td><td>{{monat .Quelle}}{{with .Herkunft}} ({{.}}){{end}}</td><td class="r">{{deEUR .Kosten}}&nbsp;€</td></tr>
         {{end}}
       </tbody>
     </table>

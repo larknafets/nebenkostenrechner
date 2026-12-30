@@ -3,6 +3,9 @@ package web
 import (
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
 // The Vorschlag Nebenkostenabschlag on GET /abrechnung (#651). demoMux has
@@ -16,8 +19,8 @@ func TestAbrechnungAbschlagsvorschlag(t *testing.T) {
 	if kasten == "" {
 		t.Fatal("no Vorschlag for the rented apartment in the last closed year")
 	}
-	mustContain(t, kasten, "im Monat", "Herkunft der zwölf Monate", ">Januar</td>", "Fixkosteneingabe für")
-	if n := strings.Count(kasten, `data-l="Monat"`); n != 12 {
+	mustContain(t, kasten, "im Monat", "Herkunft der zwölf Monate", "<td>Januar</td>", "Fixkosteneingabe für")
+	if n := strings.Count(kasten, "<tr><td>"); n != 12 {
 		t.Errorf("%d months in the table, want 12", n)
 	}
 	mustContain(t, body, `class="panel vorschlag no-print"`)
@@ -33,4 +36,37 @@ func TestAbrechnungAbschlagsvorschlag(t *testing.T) {
 			t.Errorf("%s shows the Vorschlag", name)
 		}
 	}
+}
+
+// The other parts of the Vorschlag: Hinweise, a Guthaben that covers months and
+// the reasons for no amount.
+func TestAbrechnungAbschlagsvorschlagTexte(t *testing.T) {
+	db := openTestDB(t)
+	if err := store.SeedDemoData(db, time.Date(2026, time.October, 15, 0, 0, 0, 0, time.UTC)); err != nil {
+		t.Fatalf("SeedDemoData: %v", err)
+	}
+	mux := NewMux(db, openTestDB(t), "", "")
+	exec := func(query string) {
+		t.Helper()
+		if _, err := db.Exec(query); err != nil {
+			t.Fatalf("%s: %v", query, err)
+		}
+	}
+	kasten := func() string {
+		t.Helper()
+		_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
+		return between(body, `id="abschlagsvorschlag"`, "\n</div>")
+	}
+
+	exec(`UPDATE apartments SET mieter_seit = '2025-10-01' WHERE id = 2`)
+	exec(`UPDATE fixkosten_personen SET personen = 0 WHERE apartment_id = 2 AND fixkosten_eingabe_id IN
+		(SELECT id FROM fixkosten_eingaben WHERE monat BETWEEN '2025-01-01' AND '2025-09-01')`)
+	mustContain(t, kasten(), "Kein Ersatzmonat seit dem Einzug", "stand damals leer", "(vor dem Einzug)")
+
+	exec(`INSERT INTO einmalzahlungen (fixkosten_eingabe_id, apartment_id, wert)
+		SELECT id, 2, 100000 FROM fixkosten_eingaben WHERE monat = '2025-10-01'`)
+	mustContain(t, kasten(), "Guthaben", "Bis dahin 0")
+
+	exec(`UPDATE apartments SET mieter_seit = '2027-01-01' WHERE id = 2`)
+	mustContain(t, kasten(), "lässt sich kein Vorschlag berechnen", "nach dem Jahr 2025")
 }
