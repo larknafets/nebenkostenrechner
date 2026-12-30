@@ -161,6 +161,39 @@ func TestDashboard_AbEinzug(t *testing.T) {
 		t.Errorf("oldest month of the Monatsübersicht = %q, want Mär 2025", erster)
 	}
 
+	// The rent and the own costs of the Vermieter start at the move-in too.
+	zeile := func() float64 {
+		dd, miete, _, err := loadDashboardData(db, wunsch{jahr: 2025, bis: "2025-12-01"}, 2026)
+		if err != nil {
+			t.Fatal(err)
+		}
+		w, ok := sichtbareAnsicht(vermieterZugriff, dd, miete, nil).Wohnung(2)
+		if !ok || w.Card.Mieteinnahmen == nil || w.Card.Sonderkosten == nil {
+			t.Fatalf("Karte ohne Miete oder Sonderkosten: %+v", w.Card)
+		}
+		var ab2025 float64
+		for _, m := range miete {
+			if m.Monat >= "2025-03-01" && m.Monat <= "2025-12-01" {
+				ab2025 += m.Miete[2]
+			}
+		}
+		if got := *w.Card.Mieteinnahmen; got != ab2025 {
+			t.Errorf("Miete = %.2f, want %.2f (ab März)", got, ab2025)
+		}
+		return w.Card.Sonderkosten.VermieterEUR
+	}
+	eigen := func(monat string, betrag float64) {
+		if _, err := store.CreateSonderkosten(db, store.Sonderkosten{Monat: monat, Betreff: "Eigene", Art: store.ArtReparatur, Betrag: betrag, Objekt: store.ObjektWohnung2}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// One before the move-in, one after it: only the later one counts.
+	eigen("2025-01-01", 50)
+	eigen("2025-05-01", 20)
+	if got := zeile(); got != 20 {
+		t.Errorf("trägt Vermieter:in = %.2f, want 20", got)
+	}
+
 	// A year before the move-in counts nothing.
 	alt, _, _, err := loadDashboardData(db, wunsch{jahr: 2024}, 2026)
 	if err != nil {

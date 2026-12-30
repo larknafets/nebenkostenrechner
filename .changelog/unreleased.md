@@ -64,7 +64,7 @@ Keep every section, an empty one included. Do not change the headings.
 ## Fehlerkorrekturen
 
 - Jahresabrechnung: Im Einzugsjahr zählten auch die Monate vor dem Einzug mit. Sie beginnt jetzt im Monat von „Mieter:innen seit“. (#653)
-- Dashboard: Einträge mit einem Monat vor der ersten Ablesung zählten in Kosten und Saldo mit, in der Jahresabrechnung nicht. Sie zählen jetzt nirgends. (#653)
+- Dashboard: Einträge mit einem Monat vor der ersten Ablesung zählten in Kosten und Saldo mit, in der Jahresabrechnung nicht. Sie zählen dort jetzt nicht mehr mit. (#653)
 
 ## Wartung
 
