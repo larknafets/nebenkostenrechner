@@ -17,9 +17,10 @@ type Apartment struct {
 	// for logged-in users.
 	MieterName      string
 	MieterAnschrift string
-	// Status is StatusVermietet or StatusEigennutzung. It only steers how
-	// the Jahresabrechnung is presented and which Stammdaten it requires,
-	// never the calculation.
+	// Status is StatusVermietet or StatusEigennutzung. It steers how the
+	// Jahresabrechnung is presented, which Stammdaten are required and which
+	// items count there and on the Dashboard (#653), never how a cost is
+	// calculated.
 	Status string
 	// MieterSeit is the Abrechnungsmonat ("YYYY-MM-01") the current tenant
 	// moved in, or "" for "since the start of the recording". Only meaningful
