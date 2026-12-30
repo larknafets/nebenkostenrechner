@@ -360,6 +360,7 @@ _Avoid_: Abschlag ohne "Nebenkosten"-Präfix (zu unspezifisch), Vorauszahlung
 **Vorschlag Nebenkostenabschlag**:
 Der monatliche Betrag, den die Seite Abrechnung der Vermieter:in je vermieteter Wohnung aus dem letzten abgeschlossenen Jahr vorschlägt, samt dem Monat, ab dem er gilt.
 Er wird nirgends gespeichert und ändert keinen Nebenkostenabschlag.
+Einzug und Saldo kommen aus dem laufenden **Mietverhältnis**, ohne eines nennt er nur den Betrag.
 Für Monate, die von vor dem Einzug stammen, zeigt er einen Hinweis.
 _Avoid_: neuer Abschlag, Abschlagsberechnung, Prognose
 
@@ -400,10 +401,10 @@ _Avoid_: Kaltmiete (außerhalb der Steuerübersicht), Mietzahlung
 **Abrechnungszeitraum**:
 Der Zeitraum einer Jahresabrechnung: das Kalenderjahr, im ersten Erfassungsjahr ab dem Datum der ersten Ablesung (dem Ausgangsstand, der selbst keinen Verbrauch liefert) bis 31.12. Fixkosteneingaben und Nebenkostenabschläge sind dort erst ab dem Folgemonat des Ausgangsstands nötig. Der Verbrauch jeder späteren Ablesung ist die Differenz zur vorherigen, deshalb ist er im Zeitraum immer berechenbar.
 
-Bei Vermietung beginnt er frühestens im Monat von **Mieter:innen seit**.
-Auf der Abrechnungsseite lässt sich der Zeitraum per Häkchen auf volle Monate eines Jahres eingrenzen (Wechsel der Mietpartei unterjährig, Von-/Bis-Monat); der Standard bleibt das Kalenderjahr.
+Hat die Wohnung **Mietverhältnisse**, wird je Mietverhältnis abgerechnet: Der Zeitraum ist der Schnitt aus Kalenderjahr, Mietverhältnis und Erfassung.
+Auf der Abrechnungsseite lässt sich der Zeitraum per Häkchen auf volle Monate eingrenzen (Von-/Bis-Monat), nur innerhalb des Mietverhältnisses.
 Ein Monat gehört ganz in den Zeitraum, in den die Ablesung seines Abrechnungsmonats fällt, auch bei einem Wechsel mitten im Monat.
-Mieter:innen und Anschrift kommen immer aus den aktuellen Stammdaten, die App speichert keine Abrechnung: den Stand vor dem Umschreiben als PDF sichern.
+Name und Anschrift kommen aus dem gewählten Mietverhältnis, die App speichert keine Abrechnung: den verschickten Stand als PDF sichern.
 Die Frist nach § 556 Abs. 3 BGB endet am Ende des zwölften Monats nach dem Zeitraumende.
 Ein Zeitraum liegt immer innerhalb eines Kalenderjahres.
 
@@ -413,6 +414,8 @@ _Avoid_: Fehler, Warnung
 
 **Jahresabrechnung**:
 Die Nebenkostenabrechnung einer Wohnung für einen Abrechnungszeitraum, live aus den vorhandenen Daten berechnet und nichts festgeschrieben.
+Jedes **Mietverhältnis** eines Jahres hat seine eigene, nach den Regeln der Vermietung auch bei heutiger Eigennutzung.
+Die interne Übersicht bei Eigennutzung enthält nur die Monate außerhalb der Mietverhältnisse.
 Sie zeigt nur umlagefähige Kostenpositionen: Fixkosten und die Tabelle "Verbrauchsabhängig" mit den Zeilen Heizung, Wasser sowie Strom der Wohnung, wenn es die Tabelle unter **Wohnungsstatus** erlaubt, und ihre Wallbox, wenn ihr ein Anteil zugeordnet ist.
 Wasser, Strom und Wallbox tragen "Gemessener Verbrauch".
 Die Spalte "Anteil / Verbrauch" zeigt Prozent bei Heizung, m³ bei Wasser, kWh bei Strom und Wallbox.
@@ -423,7 +426,8 @@ _Avoid_: Betriebskostenabrechnung ("Betriebskosten" meint nur die Kosten, ohne d
 
 **Übertrag Vorjahre**:
 Der Saldo (Nebenkostenabschlag plus **Einmalzahlung** minus Kosten nach Abrechnungs-Logik) aller Monate vom Startmonat bis zum Monat vor dem Zeitraum der Jahresabrechnung, Anfangswert des kumulierten Saldos der Monatstabelle.
-Startmonat ist der spätere von "Mieter:innen seit" (nur bei Vermietung) und dem Monat der ersten Ablesung.
+Startmonat ist der spätere vom Einzugsmonat des abgerechneten **Mietverhältnisses** und dem Monat der ersten Ablesung, kein Übertrag geht von einem Mietverhältnis ins nächste.
+In der internen Übersicht bei Eigennutzung zählen die Monate außerhalb der Mietverhältnisse.
 Er geht immer in das **Ergebnis** ein.
 Ein bezahlter früherer Saldo ist als Einmalzahlung zu erfassen, sonst bleibt er im Übertrag stehen (die Tabelle nennt das neben der Zeile).
 Hat ein Monat dieses Bereichs einen Mangel, ist er nicht berechenbar und entfällt mit Hinweis.

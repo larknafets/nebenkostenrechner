@@ -16,7 +16,7 @@ Vorausgesetzt werden Hauptzähler für die Gemeinschaft und Zwischenzähler für
   Positionen, die nicht im Mietvertrag vereinbart sind, stehen in einem eigenen Block.
 - **Sonderkosten:** Einzelne Rechnungen wie Reparaturen, umlegbar oder von den Vermieter:innen getragen, auch als reiner Beleg.
 - **Dashboard:** Jahreskarten je Wohnung, für Wärmepumpe, Wallboxen und PV-Anlage, dazu die Monatsübersicht mit Saldo.
-- **Jahresabrechnung:** Je Wohnung, auch für einen Teilzeitraum, mit Anlagen, druckbar als PDF.
+- **Jahresabrechnung:** Je Wohnung und Mietverhältnis, auch für einen Teilzeitraum, mit Anlagen, druckbar als PDF.
 - **Steuerübersicht:** Arbeitshilfe zum Abtippen der Anlage V für Vermieter:innen, keine Steuerberatung.
 - **Stammdaten:** Wohnungen, Mietverhältnisse je Wohnung, Namen, Anschriften, IBAN, Heizungsgewichtung, Kostenpositionen und Berechtigungen.
 - **CSV:** Export und Import von Ablesungen, Fixkosten und Sonderkosten ([Regeln](docs/csv.md)).
