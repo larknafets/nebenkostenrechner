@@ -58,7 +58,7 @@ func TestFixkostenFormular_HilfeZuDenAuswahlen(t *testing.T) {
 	body := getFixkostenForm(t, db, "")
 	for label, want := range map[string]string{
 		"Zuordnung der Wallbox-Kosten": "Alle zu Wohnung 1: Wohnung 1 zahlt beide Wallboxen, die Einzelzähler ändern daran nichts. " +
-			"Je Wohnung eine: Wohnung 2 zahlt Wallbox 2, Wohnung 1 den Rest. Dafür ist der Zählerstand von Wallbox 2 in dieser und in der vorherigen Ablesung nötig, sonst zahlt keine Wohnung. " +
+			"Je Wohnung eine: Wohnung 2 zahlt Wallbox 2, Wohnung 1 den Rest. Dafür ist der Zählerstand von Wallbox 2 in der Ablesung des Monats und in der davor nötig, sonst zahlt keine Wohnung. " +
 			"Keiner Wohnung: Die Kosten stehen nur auf der Karte „Wallboxen“.",
 		"Wer bekommt den PV-Strom zuerst?": "Wohnung 1 hat keinen Zähler: Sie bekommt immer den Rest des Netzbezugs. " +
 			"Netzstrom bekommt zuerst der letzte Platz, höchstens so viel, wie er verbraucht hat, dann der zweite, dann der erste. " +

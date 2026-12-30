@@ -10,7 +10,7 @@ import (
 // The Fragezeichen of Abrechnung and Steuerübersicht (#638).
 
 const hilfeZeitraum = "Grenzt die Abrechnung auf volle Monate des Jahres ein. " +
-	"Ein Monat gehört ganz in den Zeitraum, in den die Ablesung seines Abrechnungsmonats fällt, auch bei einem Wechsel mitten im Monat."
+	"Auch bei einem Wechsel mitten im Monat wird kein Monat geteilt."
 
 func TestAbrechnung_HilfeZumAbweichendenZeitraum(t *testing.T) {
 	const label = "Abweichender Zeitraum"
@@ -32,23 +32,18 @@ func TestAbrechnung_HilfeZumAbweichendenZeitraum(t *testing.T) {
 // One per block: what counts in it, checked against package steuer.
 var steuerHilfen = map[string]string{
 	"Einnahmen": "Kaltmiete und Nebenkostenabschläge der vermieteten Monate, also der Monate mit Miete oder Abschlag größer 0. " +
-		"Dazu jede Einmalzahlung des Jahres, eine Rückzahlung mit Minus. Die Übersicht ändert nichts an Abrechnung und Saldo.",
-	"Reparaturen und Instandhaltung": "Die nicht umlegbaren Sonderkosten dieses Steuerjahrs. Jede Sonderkosten-Rechnung zählt im Jahr von „Bezahlt am“, ohne Datum im Jahr ihres Abrechnungsmonats. " +
-		"Ob und wie sie zählt, bestimmt die Auswahl „Für die Steuer“ am Eintrag, nicht die Berechnungslogik. Vorgabe ist „Nicht abziehbar“. Was nicht abziehbar ist oder schon in den Fixkosten steht, fehlt in diesem Block. " +
-		"Flächenanteil = Wohnfläche der vermieteten Wohnungen / gesamte Wohnfläche. " +
+		"Dazu jede Einmalzahlung des Jahres, eine Rückzahlung mit Minus.",
+	"Reparaturen und Instandhaltung": "Die abziehbaren, nicht umlegbaren Sonderkosten dieses Steuerjahrs. Jede Sonderkosten-Rechnung zählt im Jahr von „Bezahlt am“, ohne Datum im Jahr ihres Abrechnungsmonats. " +
+		"Ob und wie sie zählt, bestimmt die Auswahl „Für die Steuer“ am Eintrag, nicht die Berechnungslogik. " +
 		"„Ganzes Haus“ zählt mit dem Flächenanteil der im Jahr vermieteten Wohnungen, „Wohnung 1“ oder „Wohnung 2“ ganz, wenn die Wohnung in diesem Jahr vermietet ist. Gibt es im Steuerjahr keinen vermieteten Monat, zählen die heute vermieteten Wohnungen.",
 	"Umgelegte Kosten": "Direkt zugeordnet: Heizung und Warmwasser, Wasser und Abwasser, Wallbox und weiterberechneter Strom der vermieteten Wohnungen. " +
 		"Anteilig: Kostenpositionen mit „In der Abrechnung“ und einem Betrag für die vermieteten Wohnungen, dazu die umlegbaren Sonderkosten. Wie viel davon zählt, bestimmt „Für die Steuer“. " +
-		"Verbrauch und Kostenpositionen zählen nur in vermieteten Monaten. " +
-		"„Für die Steuer“ bei Kostenpositionen: „Nach Wohnfläche“ ist Monatswert mal Flächenanteil der in diesem Monat vermieteten Wohnungen, „Wie in der Abrechnung“ das, was die vermieteten Wohnungen in der Abrechnung tragen, „Nicht abziehbar“ zählt nicht.",
+		"Verbrauch und Kostenpositionen zählen nur in vermieteten Monaten.",
 	"Nicht umgelegte Kosten": "Die übrigen Kostenpositionen der vermieteten Monate: ohne „In der Abrechnung“ oder ohne Betrag für die vermieteten Wohnungen. " +
 		"Wie viel davon zählt, bestimmt „Für die Steuer“ in den Stammdaten.",
-	"Nicht berücksichtigt": "Zählt in keiner Summe: Kostenpositionen mit „Nicht abziehbar“, Wallbox-Kosten, die keiner Wohnung zugeordnet sind, " +
-		"und Sonderkosten, die nicht abziehbar sind, eine nicht vermietete Wohnung betreffen oder schon in den Fixkosten enthalten sind. " +
-		"„Schon in den Fixkosten enthalten“ gilt, was auch immer bei „Für die Steuer“ gewählt ist. Wallbox-Kosten ohne Zuordnung stehen hier für die Monate mit mindestens einer vermieteten Wohnung.",
-	"Hinweise": "Monate, die du prüfen solltest: ohne Miete und Abschlag, mit Zahlung vor „Mieter:innen seit“ oder ohne Fixkosteneingabe. " +
-		"Ein vergangener Monat ohne Fixkosteneingabe steht hier, wenn in ihm eine Mietwohnung vermietet sein müsste: Seine Miete und Kosten fehlen in den Summen. " +
-		"Darunter steht, was die Übersicht nicht enthält.",
+	"Nicht berücksichtigt": "Zählt in keiner Summe, der Grund steht in jeder Zeile. " +
+		"Wallbox-Kosten ohne Zuordnung stammen aus Monaten mit mindestens einer vermieteten Wohnung.",
+	"Hinweise": "Monate, die du prüfen solltest: ohne Miete und Abschlag, ohne Fixkosteneingabe oder mit Miete oder Abschlag vor „Mieter:innen seit“.",
 }
 
 // steuerHilfenNur checks that the page has exactly the help of the blocks in
