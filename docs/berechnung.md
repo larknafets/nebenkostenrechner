@@ -1,8 +1,21 @@
-# Berechnung: Zähler, PV-Kaskade und Sonderfälle
+# Berechnung: Verteilung, Zähler, PV-Kaskade und Sonderfälle
 
 Technische Ergänzung zur Seite "Wie wird gerechnet?" in der App, die sich an Mieter:innen richtet. Die Rechnung steht in `internal/calc`.
 
-## Zähler-Verschachtelung
+## Verteilung im Überblick
+
+- **Strom:** Der Netzbezug wird nach der PV-Reihenfolge des Monats zugeteilt, siehe unten.
+- **Wallboxen:** Je nach Wallbox-Zuordnung des Monats zahlt Wohnung 1 alles, jede Wohnung ihre Wallbox oder keine Wohnung.
+- **Heizung/Warmwasser:** Die Stromkosten der Wärmepumpe werden nach Wärmemenge und Wohnfläche verteilt, in den Stammdaten wählbar 70/30 (Vorgabe), 60/40 oder 50/50.
+- **Wasser:** Frisch- und Abwasser nach Zählern, das Warmwasser nach Personenzahl. Abwasser ist so viel wie Frischwasser.
+- **Einspeisevergütung:** Sie kann je Monat Wohnung 1 gutgeschrieben werden.
+- **Fixkosten:** Je Position nach Wohneinheit, Flurstück, Wohnungsgröße, Personenzahl oder fest auf eine Wohnung.
+- **Sonderkosten:** Eine umlegbare Rechnung fällt voll in ihren Abrechnungsmonat, bei "Ganzes Haus" verteilt nach dem beim Eintrag gewählten Schlüssel. Ein Eintrag mit "Schon in den Fixkosten enthalten" ist nur ein Beleg: Er zählt in den Summen der Seite Sonderkosten, aber nicht in Abrechnung, Monatsübersicht, Jahreskarte und Steuerübersicht.
+- **Saldo:** Abschläge minus Fixkosten, Verbrauch und umlegbare Sonderkosten, fortlaufend seit Erfassungsbeginn.
+
+Preise und Personenzahl werden je Monat bei den Fixkosten erfasst.
+
+## Zählerverschachtelung
 
 ```
 Zähler
@@ -24,6 +37,7 @@ Zähler
 ```
 
 Wohnung 1 hat beim Strom **keinen eigenen Zähler**, ihr Verbrauch ergibt sich als Rest der Zuteilungskaskade.
+Beim Wasser bekommt sie den Gesamtzähler minus Wohnung 2 minus Warmwasseraufbereitung, dazu ihren Anteil am Warmwasser.
 
 ## PV-Verrechnungskaskade
 
@@ -50,6 +64,8 @@ Netzbezug Gesamt (netto)
 ```
 
 **Kernidee:** Jede Stufe bekommt ihren vollen Verbrauch abgerechnet, solange Netzbezug da ist. Reicht er nicht, deckt die PV die Lücke (angezeigt als "davon aus PV", kostet nichts). Was nach allen Stufen übrig bleibt, ist die Strom-Kostenposition von Wohnung 1. Wie viel PV sie bekommt, ist nicht messbar, ihr Wallbox-Anteil steht in der Wallbox-Position. Die PV-Reihenfolge gilt für alle Ablesungen des Monats.
+
+Beispiel: Bei 400 kWh Netzbezug und den Verbräuchen Wallboxen 115, Wärmepumpe 250 und Wohnung 2 190 kWh bekommt die Wärmepumpe mit der Vorgabe (Wallboxen, Wärmepumpe, Wohnung 2) 210 kWh aus dem Netz, mit "Wärmepumpe, Wohnung 2, Wallboxen" nur 95 kWh.
 
 ## Wallboxen je Wohnung
 
@@ -104,5 +120,6 @@ Beispiel: 115 kWh an den Wallboxen, davon 43 kWh aus dem Netz, Wallbox 2 zeigt 4
 
 ## Rundung und Nachkommastellen
 
-- Jede Kostenposition wird einzeln je Wohnung kaufmännisch auf Cent gerundet, erst nach der Rechnung mit float-Genauigkeit. Es gibt keinen Ausgleich für die Cent-Abweichung der Summen.
+- Jede Kostenposition wird einzeln je Wohnung kaufmännisch auf Cent gerundet, erst nach der Rechnung mit float-Genauigkeit. Summen können deshalb um Cent abweichen.
+- Zwei Aufteilungen gehen auf den Cent auf: Bei den Wallboxen ("Je Wohnung eine") bekommt Wohnung 1 den Betrag beider Boxen minus den von Wohnung 2, bei Sonderkosten für "Ganzes Haus" bekommt Wohnung 2 den Betrag minus den von Wohnung 1.
 - Zählerstände gehen mit allen Nachkommastellen in die Rechnung ein. Die Anzeige rundet Zählerstände auf höchstens 3 Stellen, Mengen je nach Stelle auf 0, 2 oder 3. Der CSV-Export schreibt alle Nachkommastellen.
