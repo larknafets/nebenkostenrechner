@@ -45,7 +45,7 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Vor dem Update
 
-**Vor dem Update:** Das Dashboard zeigt auch für vergangene Monate andere Werte: Es zählt nur noch, was in der Jahresabrechnung steht, bei Vermietung erst ab dem Einzugsmonat der Mieter:innen. Auch die Abrechnung eines Einzugsjahres ändert sich. (#653)
+**Vor dem Update:** Das Dashboard zeigt auch für vergangene Monate andere Werte: Es zählt nur noch, was in der Jahresabrechnung steht, bei Vermietung erst ab dem Einzugsmonat der Mieter:innen. Auch die Abrechnung eines Einzugsjahres ändert sich. Guthaben und Nachzahlung laufen je Mietverhältnis ab 0, Monate im Leerstand haben keinen Saldo. (#653, #656)
 
 ## Neue Funktionen
 
@@ -71,3 +71,4 @@ Keep every section, an empty one included. Do not change the headings.
 
 - Werte vergangener Jahre ändern sich rückwirkend: auf dem Dashboard alle Positionen ohne „In der Abrechnung“ und nicht weiterberechneter Strom, auf Dashboard und Abrechnung die Monate vor dem Einzug. (#653)
 - Beim Update werden Name, Zustellanschrift und „Mieter:innen seit“ jeder vermieteten Wohnung zu ihrem laufenden Mietverhältnis, ohne Eintrag bei „Mieter:innen seit“ beginnt es mit der Erfassung. Eine ältere Version zeigt diese Angaben danach nicht mehr. (#655)
+- Guthaben und Nachzahlung vergangener Monate ändern sich, wo Mietverhältnisse eingetragen sind: Jedes beginnt bei 0, Leerstandsmonate haben keinen Saldo. Die Jahreskarte zählt nur die Monate des Mietverhältnisses zum gewählten Monat. (#656)

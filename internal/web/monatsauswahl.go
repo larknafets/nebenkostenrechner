@@ -79,6 +79,15 @@ func (m monatsauswahl) Grenze() string {
 	return m.Bis
 }
 
+// Stichmonat is the month the Jahreskarte stands for: the Bis-Monat, without
+// one the newest month of Jahr.
+func (m monatsauswahl) Stichmonat() string {
+	if m.Bis == "" && len(m.BisMonate) > 0 {
+		return m.BisMonate[0]
+	}
+	return m.Bis
+}
+
 // JahrLinks are the links to the year before and after Jahr that hold data, ""
 // = none. The newest year links to the page without a parameter.
 func (m monatsauswahl) JahrLinks() (zurueck, vor string) {

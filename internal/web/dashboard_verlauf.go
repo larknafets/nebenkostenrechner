@@ -42,9 +42,9 @@ type dashboardMonat struct {
 	PVGutschrift     float64
 
 	// Nebenkostenabschlag-Saldo (utility advance payment balance, 5th mode
-	// "abschlag"): continuously accumulated balance up to and including
-	// this month - abschlag(m) + PVGutschrift(m) - costs(m) summed per month
-	// since the very first recorded month, no yearly reset. nil if the
+	// "abschlag"): accumulated balance up to and including this month -
+	// abschlag(m) + PVGutschrift(m) - costs(m) summed per month of its
+	// saldoKonto, no yearly reset. nil in a Leerstand and if the
 	// month is not HasKombiniert (missing months leave the balance
 	// unchanged, see buildDashboardVerlauf).
 	Saldo *calc.AbschlagSaldo
@@ -142,7 +142,7 @@ func groupKostenByMonat(apartmentID int64, periodenKosten []periodKosten) map[st
 // are already newest-first). A month in offen (#364) gets a row of its own
 // even without data: "Fixkosten fehlen" if it has no Eingabe, "offen" for the
 // Verbrauch if it has an incomplete one.
-func buildDashboardVerlauf(apartmentID int64, apartmentName string, periodenKosten []periodKosten, fixkostenListe []fixkostenKosten, offen []calc.OffenerMonat, posten calc.Posten) dashboardVerlaufSpalte {
+func buildDashboardVerlauf(apartmentID int64, apartmentName string, periodenKosten []periodKosten, fixkostenListe []fixkostenKosten, offen []calc.OffenerMonat, posten calc.Posten, konto saldoKonto) dashboardVerlaufSpalte {
 	type bucket struct {
 		label         string
 		jahr          int
@@ -282,7 +282,7 @@ func buildDashboardVerlauf(apartmentID int64, apartmentName string, periodenKost
 		setSegmentPct(monate[i].KombiniertSegmente, maxKombiniert)
 	}
 
-	applySaldo(monate, order, werte)
+	applySaldo(monate, order, werte, konto)
 
 	var latestSaldo *calc.AbschlagSaldo
 	for i := range monate {

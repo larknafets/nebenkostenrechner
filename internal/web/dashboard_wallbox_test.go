@@ -328,7 +328,7 @@ func TestSaldo_GutschriftErhoehtGuthabenOhneDeckel(t *testing.T) {
 		{Monat: "2026-11-01", HatFixkosten: true, Fixkosten: 25, Abschlag: 100, Gutschrift: 5},
 	}
 	// Brutto Nov = 25 (net 20 + 5 credit): saldo Okt 100-30 = 70, Nov 70 + 100 - 20 = 150.
-	applySaldo(monate, []string{"2026-11-01", "2026-10-01"}, werte)
+	applySaldo(monate, []string{"2026-11-01", "2026-10-01"}, werte, einKonto)
 	if got := monate[1].Saldo; got == nil || got.Betrag() != 70 {
 		t.Fatalf("Okt.Saldo = %+v, want 70", got)
 	}
@@ -342,7 +342,7 @@ func TestJahreszeile_NettoMitGutschriftSumme(t *testing.T) {
 		Strom: &calc.StromErgebnis{}, Wasser: &calc.WasserErgebnis{},
 		Heizung: &calc.HeizungErgebnis{KostenHeizungW1: 30}, PVGutschriftW1: 4.20,
 	}
-	spalte := buildDashboardVerlauf(1, "Wohnung 1", []periodKosten{{ReadingDate: "2026-11-15", Monat: "2026-11-01", K: k}}, nil, nil, allesZaehlt)
+	spalte := buildDashboardVerlauf(1, "Wohnung 1", []periodKosten{{ReadingDate: "2026-11-15", Monat: "2026-11-01", K: k}}, nil, nil, allesZaehlt, einKonto)
 	var jz *dashboardJahreszeile
 	for _, e := range spalte.Eintraege {
 		if e.Jahreszeile != nil {

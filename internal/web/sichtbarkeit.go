@@ -139,7 +139,8 @@ func sichtbareAnsicht(z Zugriff, dd dashboardData, miete []mieteMonat, offen []c
 // addWohnung builds card and Verlauf of one visible apartment.
 func (v *ansicht) addWohnung(z Zugriff, dd dashboardData, a store.Apartment, miete []mieteMonat, offen []calc.OffenerMonat) {
 	dd.zugriff = z
-	dd = dd.abBeginn(a)
+	dd = dd.nur(a, dd.erfasst)
+	drin, _ := dd.kartenMonate(a)
 	card, verlauf := buildEntityView(dd, offen, a.ID)
 	// The amount that does not count is information for the Vermieter only.
 	if !z.Vermieter {
@@ -149,11 +150,13 @@ func (v *ansicht) addWohnung(z Zugriff, dd dashboardData, a store.Apartment, mie
 	// cell for this card (own or foreign apartment) has the
 	// right, so the rent stays out of the view otherwise.
 	if store.NewWohnungsregelnOhneHaus(a).Vermietung() && z.Darf(store.RechtMiete, a.ID) {
-		summe := mieteinnahmen(a.ID, dd.Jahr, bisMonat(abMonat(miete, a.Einzug(), mieteMonatKey), dd.Grenze(), mieteMonatKey))
-		card.Mieteinnahmen = &summe
+		summe := mieteinnahmen(a.ID, dd.Jahr, bisMonat(nurMonate(miete, drin, mieteMonatKey), dd.Grenze(), mieteMonatKey))
+		if card.OhneMietverhaeltnis == "" {
+			card.Mieteinnahmen = &summe
+		}
 	}
 	if z.Darf(store.RechtSonderkostenJahreskarte, a.ID) {
-		card.Sonderkosten = sonderkostenZeile(dd, a)
+		card.Sonderkosten = sonderkostenZeile(dd, a, drin)
 	}
 	if !z.Darf(store.RechtEinmalzahlung, a.ID) {
 		verlauf.ohneEinmalzahlung()
@@ -180,12 +183,13 @@ func (v ansicht) Wohnung(id int64) (sichtbareWohnung, bool) {
 }
 
 // sonderkostenZeile builds the row Sonderkosten of one apartment for the year
-// up to the chosen month (#591); nil when the apartment has no entry. A not
+// up to the chosen month (#591), of the months drin reports; nil when the
+// apartment has no entry in them. A not
 // umlegbar entry counts once its month is selectable, it creates none itself.
-func sonderkostenZeile(dd dashboardData, a store.Apartment) *dashboardSonderkostenZeile {
+func sonderkostenZeile(dd dashboardData, a store.Apartment, drin func(string) bool) *dashboardSonderkostenZeile {
 	inJahr := func(monat string) bool {
 		y, ok := store.Abrechnungsmonat(monat).Jahr()
-		return ok && y == dd.Jahr
+		return ok && y == dd.Jahr && drin(monat)
 	}
 	var umgelegt float64
 	var n int
@@ -197,7 +201,7 @@ func sonderkostenZeile(dd dashboardData, a store.Apartment) *dashboardSonderkost
 	}
 	grenze := dd.Grenze()
 	vermieter, m := calc.NichtUmlegbar(dd.sonderkostenAlle, a.ID, func(monat string) bool {
-		return inJahr(monat) && monat >= a.Einzug() && slices.Contains(dd.Monate, monat) && (grenze == "" || monat <= grenze)
+		return inJahr(monat) && slices.Contains(dd.Monate, monat) && (grenze == "" || monat <= grenze)
 	})
 	if n+m == 0 {
 		return nil

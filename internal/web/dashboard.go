@@ -15,10 +15,12 @@ import (
 // dashboardData is every piece of already-computed data the Dashboard builds
 // its views from: every period's and fixed-costs entry's costs, walked once.
 type dashboardData struct {
-	HasAnyData     bool
-	Apartments     []store.Apartment
-	PeriodenKosten []periodKosten
-	FixkostenListe []fixkostenKosten
+	HasAnyData bool
+	Apartments []store.Apartment
+	// Mietverhaeltnisse say whom a month belongs to (store.Monatsbesitz).
+	Mietverhaeltnisse []store.Mietverhaeltnis
+	PeriodenKosten    []periodKosten
+	FixkostenListe    []fixkostenKosten
 	// Haus and Kostenpositionen decide which items count per apartment.
 	Haus             store.Haus
 	Kostenpositionen []store.Kostenposition
@@ -151,16 +153,17 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 	}
 
 	return dashboardData{
-		HasAnyData:       true,
-		Erfassungsbeginn: beginn,
-		Apartments:       apartments,
-		PeriodenKosten:   periodenKosten,
-		FixkostenListe:   fixkostenListe,
-		Haus:             ds.Haus,
-		Kostenpositionen: ds.Kostenpositionen,
-		Sonderkosten:     sonderkosten,
-		sonderkostenAlle: ds.Sonderkosten,
-		monatsauswahl:    neueMonatsauswahl(monate, w, heute),
+		HasAnyData:        true,
+		Erfassungsbeginn:  beginn,
+		Apartments:        apartments,
+		Mietverhaeltnisse: ds.Mietverhaeltnisse,
+		PeriodenKosten:    periodenKosten,
+		FixkostenListe:    fixkostenListe,
+		Haus:              ds.Haus,
+		Kostenpositionen:  ds.Kostenpositionen,
+		Sonderkosten:      sonderkosten,
+		sonderkostenAlle:  ds.Sonderkosten,
+		monatsauswahl:     neueMonatsauswahl(monate, w, heute),
 	}, miete, verbrauchskosten.OffeneMonate(), nil
 }
 
@@ -185,12 +188,9 @@ func bisMonat[T any](xs []T, bis string, monat func(T) string) []T {
 	return out
 }
 
-// abMonat keeps the entries from von on ("" = all).
-func abMonat[T any](xs []T, von string, monat func(T) string) []T {
-	if von == "" {
-		return xs
-	}
-	return slices.DeleteFunc(slices.Clone(xs), func(x T) bool { return monat(x) < von })
+// nurMonate keeps the entries of the months drin reports.
+func nurMonate[T any](xs []T, drin func(string) bool, monat func(T) string) []T {
+	return slices.DeleteFunc(slices.Clone(xs), func(x T) bool { return !drin(monat(x)) })
 }
 
 // handleDashboard serves the redesigned Dashboard (Issue #60): yearly-

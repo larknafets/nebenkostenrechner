@@ -38,6 +38,11 @@ type dashboardJahresCard struct {
 	// Vermietet picks the status badge (Wohnungsstatus). Set by buildEntityView.
 	Vermietet bool
 
+	// OhneMietverhaeltnis is the month the card stands for if a rented apartment
+	// with Mietverhaeltnisse has none in it, then the card states no amounts.
+	// "" = it does.
+	OhneMietverhaeltnis string
+
 	// Wallboxen are the apartment's own Wallbox blocks (#304), one bar
 	// "Stromkosten" in EUR and kWh per charger, WallboxHinweis names the
 	// months that could not be split. Set by buildEntityView, the Wallbox no

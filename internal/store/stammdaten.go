@@ -67,6 +67,11 @@ func apartments(q querier) ([]Apartment, error) {
 	if err != nil {
 		return nil, err
 	}
+	return apartmentsMit(q, mietverhaeltnisse)
+}
+
+// apartmentsMit is apartments with the tenancies already read.
+func apartmentsMit(q querier, mietverhaeltnisse []Mietverhaeltnis) ([]Apartment, error) {
 	monat := heutigerMonat()
 	rows, err := q.Query(`SELECT id, name, qm, flurstueck_groesse, mieter_name, mieter_anschrift, status FROM apartments ORDER BY id`)
 	if err != nil {

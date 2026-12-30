@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
 )
 
 // Mietverhaeltnis is one tenancy of an apartment: who rents it from which
@@ -61,7 +62,8 @@ func mietverhaeltnisse(q querier) ([]Mietverhaeltnis, error) {
 }
 
 // LaufendesMietverhaeltnis is the tenancy of the apartment that monat lies in,
-// with today's month the running one.
+// with today's month the running one. For a past or later month use
+// Monatsbesitz, which also tells a vacancy from an apartment without tenancies.
 func LaufendesMietverhaeltnis(alle []Mietverhaeltnis, apartmentID int64, monat string) (Mietverhaeltnis, bool) {
 	for _, m := range alle {
 		if m.ApartmentID == apartmentID && m.Enthaelt(monat) {
@@ -69,6 +71,36 @@ func LaufendesMietverhaeltnis(alle []Mietverhaeltnis, apartmentID int64, monat s
 		}
 	}
 	return Mietverhaeltnis{}, false
+}
+
+// Monatsart says whom a month of an apartment belongs to.
+type Monatsart int
+
+const (
+	// MonatOhneMietverhaeltnisse: the apartment has none at all, every month
+	// counts as if there were no tenancies.
+	MonatOhneMietverhaeltnisse Monatsart = iota
+	// MonatImMietverhaeltnis: the month belongs to one tenancy.
+	MonatImMietverhaeltnis
+	// MonatLeerstand and MonatEigennutzung: outside every tenancy, by the
+	// Wohnungsstatus of today (it has no history).
+	MonatLeerstand
+	MonatEigennutzung
+)
+
+// Monatsbesitz is the one rule for whom a month belongs to (#647). The tenancy
+// is set for MonatImMietverhaeltnis only, else it is zero.
+func Monatsbesitz(alle []Mietverhaeltnis, a Apartment, monat string) (Monatsart, Mietverhaeltnis) {
+	if m, ok := LaufendesMietverhaeltnis(alle, a.ID, monat); ok {
+		return MonatImMietverhaeltnis, m
+	}
+	switch {
+	case !slices.ContainsFunc(alle, func(m Mietverhaeltnis) bool { return m.ApartmentID == a.ID }):
+		return MonatOhneMietverhaeltnisse, Mietverhaeltnis{}
+	case a.Vermietet():
+		return MonatLeerstand, Mietverhaeltnis{}
+	}
+	return MonatEigennutzung, Mietverhaeltnis{}
 }
 
 // aktuellesMietverhaeltnis is the one Apartment takes name, address and Einzug

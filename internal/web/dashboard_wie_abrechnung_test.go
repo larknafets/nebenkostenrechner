@@ -148,14 +148,20 @@ func TestDashboard_AbEinzug(t *testing.T) {
 	if card.Saldo == nil || ab.Saldo == nil || calc.Round2(card.Saldo.Wert()) != calc.Round2(ab.Monatsverlauf.Endsaldo) {
 		t.Errorf("Saldo: Karte %v, Abrechnung %v", card.Saldo, ab.Monatsverlauf.Endsaldo)
 	}
+	// The Monatsübersicht keeps the months before the move-in, they are a
+	// Leerstand without a balance (#656).
 	var erster string // the months run newest first
+	var saldoSeit string
 	for _, e := range verlauf.Eintraege {
 		if e.Monat != nil {
 			erster = e.Monat.Label
+			if e.Monat.Saldo != nil {
+				saldoSeit = e.Monat.Label
+			}
 		}
 	}
-	if erster != "Mär 2025" {
-		t.Errorf("oldest month of the Monatsübersicht = %q, want Mär 2025", erster)
+	if erster != "Aug 2023" || saldoSeit != "Mär 2025" {
+		t.Errorf("oldest month = %q, oldest balance = %q, want Aug 2023 and Mär 2025", erster, saldoSeit)
 	}
 
 	// The rent and the own costs of the Vermieter start at the move-in too.
