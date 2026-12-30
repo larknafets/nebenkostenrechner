@@ -98,7 +98,8 @@ Die vom Stromnetz bezogene Energiemenge (Zähler `strom_gesamt`) - bereits netto
 
 **Nicht dem Netzbezug zugeordnet (PV)**:
 Die kWh-Differenz zwischen dem Verbrauch eines Zwischenzählers (Wohnung 2 oder Wärmepumpe) und dem Anteil, den die Zuteilungslogik ihm tatsächlich vom Netzbezug angerechnet hat. Übersteigt der Zwischenzähler-Verbrauch den verbleibenden Netzbezug, kann die Differenz nur durch PV gedeckt worden sein - eine aus der Zuteilungslogik abgeleitete Näherung, kein gemessener PV-Wert (es gibt keinen PV-Eigenverbrauchszähler).
-_Avoid_: PV-Anteil, PV-Ertrag (das ist die separate Einspeisevergütung, siehe unten)
+In der Oberfläche heißt die Menge kurz "PV-Anteil".
+_Avoid_: PV-Ertrag (das ist die separate Einspeisevergütung, siehe unten)
 
 **PV-Reihenfolge**:
 Die Wahl je Fixkosteneingabe, wer die PV in ihrem Monat zuerst bekommt: Wallboxen, Wärmepumpe und Wohnung 2 in beliebiger Folge, jeder genau einmal, dazu, welche der beiden Wallboxen innerhalb der Wallboxen zuerst.
@@ -195,7 +196,7 @@ Jedes ist im Code einmal beschrieben (samt Regel für einen leeren Wert); Formul
 
 **Stammdaten** (`/stammdaten`):
 Die Seite für Werte, die sich selten ändern und nicht Teil einer monatlichen Erfassung sind: Wohnungsgröße/Flurstücksgröße je Wohnung, Wohnungsstatus, Angaben zu Mieter:innen und Vermieter:innen, das Umlagefähig-Flag und die Auswahl "Für die Steuer" je Kostenposition und das Flag "Stromverbrauch weiterberechnen" (aktuelle Einzelwerte).
-Name der Mieter:innen bzw. Bewohner:innen, Zustellanschrift, Vermieter:innen, Objektanschrift und IBAN sind personenbezogen: sie sind nur für angemeldete Personen sichtbar und änderbar (ohne gesetztes Kennwort der Vermieter:innen sind alle angemeldet).
+Name der Mieter:innen bzw. Bewohner:innen, Zustellanschrift, Vermieter:innen, Objektanschrift und IBAN sind personenbezogen: sie sind nur für die Vermieter:innen sichtbar und änderbar (ohne gesetztes Kennwort der Vermieter:innen haben alle diese Rolle).
 Änderungen wirken sofort auf alle Monate, nicht eingefroren wie ein Ablesungs- oder Fixkosteneingabe-Wert.
 
 **Wohnungsstatus**:
@@ -217,14 +218,14 @@ _Avoid_: Vermietungsstatus, Nutzungsart
 **Mieter:innen seit**:
 Ein Monat-Feld je Wohnung in den Stammdaten: der Monat, in dem die aktuellen Mieter:innen eingezogen sind.
 Nur bei Wohnungsstatus "Vermietung" sichtbar und wirksam, leer heißt "ab Erfassungsbeginn".
-Ein einzelner aktueller Wert wie der Mietername, nicht historisiert; als Angabe zu den Mieter:innen personenbezogen und nur für angemeldete Personen sichtbar und änderbar.
+Ein einzelner aktueller Wert wie der Mietername, nicht historisiert; als Angabe zu den Mieter:innen personenbezogen und nur für die Vermieter:innen sichtbar und änderbar.
 Bestimmt den Startmonat für den **Übertrag Vorjahre** der Monatstabelle in der Jahresabrechnung.
 Wer die Abrechnung des Vormieters nach dem Eintragen noch braucht, sichert sie vorher als PDF.
 _Avoid_: Mietbeginn, Einzugsdatum (das Feld hat nur den Monat)
 
 **Bezahlt am**:
 Ein optionales Datum je Sonderkosten-Eintrag: wann die Rechnung bezahlt wurde.
-Es bestimmt später das Steuerjahr des Eintrags, ohne Datum zählt das Jahr des Abrechnungsmonats.
+Es bestimmt das Steuerjahr des Eintrags, ohne Datum zählt das Jahr des Abrechnungsmonats.
 Abrechnung, Dashboard und Saldo bleiben beim Abrechnungsmonat.
 Nur Vermieter:innen sehen und setzen es, wie die Auswahl "Für die Steuer" des Eintrags (Nicht abziehbar als Vorgabe, Ganzes Haus, Wohnung 1, Wohnung 2; an jeder Wohnung steht der heutige Wohnungsstatus).
 Legt jemand anderes einen Eintrag an, wird er mit "Nicht abziehbar" gespeichert.
@@ -365,8 +366,10 @@ Das Formularfeld und die Anzeige (Jahressumme in der Jahreskarte) heißen "Miete
 Wie der Abschlag nur für Wohnungen mit Status Vermietung erfasst (Pflicht, 0 erlaubt, vorbelegt aus der letzten Eingabe), bei Eigennutzung gibt es kein Feld.
 Ein früher gespeicherter Abschlag einer inzwischen eigengenutzten Wohnung zählt weiter und bleibt beim Korrigieren unverändert.
 Im CSV immer `abschlag_1`, `abschlag_2`, `miete_1`, `miete_2`, eine leere Zelle heißt nicht erfasst, der Import übernimmt Werte unabhängig vom Status.
-Sichtbarkeit: Die Detailseite der Fixkosteneingabe zeigt die Miete je vermieteter Wohnung ohne Berechtigungsprüfung (auch ohne Login, wie den Abschlag; bewusste Entscheidung des Eigentums), die Mieteinnahmen der Jahreskarte nur für angemeldete Personen, die Liste der Eingaben und der Monatsverlauf zeigen keine Miete.
-_Avoid_: Kaltmiete, Mietzahlung
+Sichtbarkeit: Die Vermieter:in sieht die Miete immer.
+Nicht angemeldete und Mieter:innen sehen sie im Fixkosten-Detail und auf der Jahreskarte nur mit dem Wohnungs-Recht "Miete" (Mieter:innen höchstens für die eigene Wohnung), die Liste der Eingaben und der Monatsverlauf zeigen keine Miete.
+Die Steuerübersicht nennt sie "Kaltmiete", wie die Anlage V.
+_Avoid_: Kaltmiete (außerhalb der Steuerübersicht), Mietzahlung
 
 **Abrechnungszeitraum**:
 Der Zeitraum einer Jahresabrechnung: das Kalenderjahr, im ersten Erfassungsjahr ab dem Datum der ersten Ablesung (dem Ausgangsstand, der selbst keinen Verbrauch liefert) bis 31.12. Fixkosteneingaben und Nebenkostenabschläge sind dort erst ab dem Folgemonat des Ausgangsstands nötig. Der Verbrauch jeder späteren Ablesung ist die Differenz zur vorherigen, deshalb ist er im Zeitraum immer berechenbar.
