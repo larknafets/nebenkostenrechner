@@ -54,12 +54,12 @@
     </select>
   </div>
 </form>
-<details id="sk-summen">
-<summary><strong>Summen</strong></summary>
-<div class="grid grid-3" style="margin-top:.5rem">
-  <div class="panel stat-card"><div class="muted">Gesamt</div><div class="stat-value">{{deEUR .Gesamt}}&nbsp;€</div></div>
-  <div class="panel stat-card"><div class="muted">davon umlegbar</div><div class="stat-value">{{deEUR .Umlegbar}}&nbsp;€</div></div>
-  <div class="panel stat-card"><div class="muted">trägt Vermieter:in</div><div class="stat-value">{{deEUR .VermieterTraegt}}&nbsp;€</div></div>
+<details class="klapp" id="sk-summen">
+<summary><strong>Summen</strong> <span class="sk-summe">{{deEUR .Gesamt}}&nbsp;€</span></summary>
+<div class="panel sk-summen">
+  <div><span class="muted">Gesamt</span><strong>{{deEUR .Gesamt}}&nbsp;€</strong></div>
+  <div><span class="muted">davon umlegbar</span><strong>{{deEUR .Umlegbar}}&nbsp;€</strong></div>
+  <div><span class="muted">trägt Vermieter:in</span><strong>{{deEUR .VermieterTraegt}}&nbsp;€</strong></div>
 </div>
 {{range .Aufstellung.Bloecke}}
 <div class="panel sk-aufstellung" style="margin-top:1rem;overflow-x:auto">

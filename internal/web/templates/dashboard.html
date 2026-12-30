@@ -101,12 +101,12 @@
 {{end}}
 {{end}}
 
-{{if gt (len .VerlaufAuswahl) 1}}
+{{if .VerlaufAuswahl}}
 <div class="wohnung-auswahl">
-  <label for="wohnung-select" class="muted">Monatsübersicht</label>
-  <select id="wohnung-select">
+  <h2>Monatsübersicht</h2>
+  {{if gt (len .VerlaufAuswahl) 1}}<select id="wohnung-select" aria-label="Monatsübersicht für">
     {{range .VerlaufAuswahl}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
-  </select>
+  </select>{{end}}
 </div>
 {{end}}
 
