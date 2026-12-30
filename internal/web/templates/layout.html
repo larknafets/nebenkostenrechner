@@ -20,7 +20,7 @@
   (function () {
     var zu = [];
     window.addEventListener("beforeprint", function () {
-      zu = Array.from(document.querySelectorAll("details.klapp:not([open]), details:has(> pre.formula):not([open])"));
+      zu = Array.from(document.querySelectorAll("details.klapp:not([open])"));
       zu.forEach(function (d) { d.open = true; });
     });
     window.addEventListener("afterprint", function () { zu.forEach(function (d) { d.open = false; }); });
@@ -290,7 +290,7 @@ document.addEventListener("click", function (e) {
 <li><a href="{{.Base}}/berechnungslogik"{{if eq .Aktuell "berechnungslogik"}} aria-current="page"{{end}}>Wie wird gerechnet?</a></li>{{end}}
 {{define "nav"}}{{if .IsDemoSession}}<div class="demo-banner no-print">Demo-Modus: geteilte Vorführumgebung mit Testdaten - Änderungen wirken sich nie auf echte Daten aus.</div>{{end}}
 <nav>
-<ul><li><strong>Nebenkostenrechner</strong></li></ul>
+<ul><li><a href="{{.Base}}/dashboard" class="marke"><strong>Nebenkostenrechner</strong></a></li></ul>
 <ul class="nav-wide">{{template "navEintraege" .}}{{if .ShowLogoutEntry}}<li><a href="#" class="logout-link" id="logout-link">Abmelden</a></li>{{end}}{{if .ShowLoginEntry}}<li><a href="#" class="login-open" id="login-open">Anmelden</a></li>{{end}}</ul>
 <ul class="nav-narrow"><li><details class="dropdown"><summary>Menü</summary><ul>{{template "navEintraege" .}}{{if .ShowLogoutEntry}}<li class="nav-konto"><a href="#" class="logout-link"><svg class="nav-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1H6M10.5 11l3-3-3-3M13.5 8H6.5"/></svg> Abmelden</a></li>{{end}}{{if .ShowLoginEntry}}<li class="nav-konto"><a href="#" class="login-open"><svg class="nav-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5h2.5a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10M5.5 11l-3-3 3-3M2.5 8h7"/></svg> Anmelden</a></li>{{end}}</ul></details></li></ul>
 <ul><li><button type="button" id="theme-toggle-btn" class="theme-btn"></button></li></ul>
@@ -599,18 +599,21 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .stat-wallbox { margin-top: .7rem; padding-top: .7rem; border-top: 1px solid var(--border); }
 
   .wohnung-auswahl { margin: 1.5rem 0 1rem; display: flex; align-items: center; gap: .6rem; }
-  .wohnung-auswahl label { font-size: .85rem; }
+  .wohnung-auswahl h2 { margin: 0; }
   table.kostenpositionen select { width: auto; }
   h4.nicht-vereinbart { margin: 1.25rem 0 .5rem; font-size: 1rem; }
   th .unterzeile, h4 .unterzeile { font-weight: 400; }
-  .wohnung-auswahl select { width: auto; min-width: 12rem; font-weight: 600; }
+  .wohnung-auswahl select { width: auto; min-width: 12rem; margin: 0; font-weight: 600; }
   .sk-monat { display: flex; justify-content: space-between; margin: 1rem 0 .25rem; }
   .sk-karte { margin: .3rem 0; padding: .75rem 1rem; }
   .sk-badges { display: flex; gap: .4rem; margin-bottom: .2rem; }
   .sk-zeile1 { display: flex; gap: .7rem; align-items: baseline; }
   #sk-neu-zeile[hidden] { display: none; }
   .sk-betrag { margin-left: auto; font-weight: 600; white-space: nowrap; }
-  .jahr-kopf { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+  /* The heading carries no margin of its own, so the year arrows sit on its middle (#649). */
+  .jahr-kopf { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin: 1.25rem 0 .75rem; }
+  .jahr-kopf h2 { margin: 0; }
+  header a.marke { color: var(--text); text-decoration: none; }
   .jahr-nav { display: inline-flex; gap: .25rem; }
   .jahr-nav a, .jahr-nav .aus { width: 1.7rem; height: 1.7rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border); background: var(--panel); font-weight: 700; text-decoration: none; }
   .jahr-nav a { color: var(--accent); }
@@ -670,11 +673,18 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .verlauf-none { display: flex; align-items: center; justify-content: center; flex: 1; height: 100%; text-align: center; font-size: .72rem; color: var(--muted); }
   .verlauf-year-row { display: flex; justify-content: space-between; align-items: center; background: var(--accent-soft); border-radius: 6px; padding: .5rem .7rem; margin-bottom: .5rem; font-weight: 700; font-size: .85rem; color: var(--accent); gap: 1rem; }
 
-  /* Collapsible years and calculation blocks (#604): native details, Pico draws
-     the chevron and the keyboard focus. */
-  details.klapp { margin-bottom: 0; --pico-accordion-close-summary-color: var(--text); --pico-accordion-open-summary-color: var(--text); --pico-accordion-active-summary-color: var(--text); }
-  details.klapp > summary { display: flex; align-items: center; gap: .75rem; line-height: var(--pico-line-height); margin-bottom: .5rem; }
-  details.klapp > summary::after { flex: none; margin-inline-start: 0; }
+  /* Collapsible years and blocks (#604, #649): native details with a ringed
+     arrow left of the title instead of Pico's chevron, and a line beside an
+     open block. Pico draws the keyboard focus. A panel keeps its own border. */
+  details.klapp { margin-bottom: 0; --klapp-pfeil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10.8'/%3E%3Cpath d='M10.5 7.5l4.5 4.5-4.5 4.5'/%3E%3C/svg%3E"); --pico-accordion-close-summary-color: var(--text); --pico-accordion-open-summary-color: var(--text); --pico-accordion-active-summary-color: var(--text); }
+  details.klapp:not(.panel) { border-left: 3px solid transparent; padding-left: .5rem; }
+  details.klapp[open] { border-left: 3px solid var(--accent); }
+  details.klapp > summary { display: flex; align-items: center; gap: .65rem; min-height: 44px; line-height: var(--pico-line-height); margin-bottom: .5rem; }
+  details.klapp > summary::before { content: ""; flex: none; width: 1.5rem; height: 1.5rem; background: var(--accent); -webkit-mask: var(--klapp-pfeil) center / contain no-repeat; mask: var(--klapp-pfeil) center / contain no-repeat; }
+  details.klapp[open] > summary::before { transform: rotate(90deg); }
+  details.klapp > summary::after { display: none; }
+  /* Forced colors paint a background like the page, the arrow would vanish. */
+  @media (forced-colors: active) { details.klapp > summary::before { background: CanvasText; } }
   details.klapp > summary :is(h2, h3) { flex: 1; min-width: 0; margin: 0; }
   details.verlauf-jahr { --pico-accordion-close-summary-color: var(--accent); --pico-accordion-open-summary-color: var(--accent); --pico-accordion-active-summary-color: var(--accent); }
   details.verlauf-jahr > summary > span:first-child { margin-right: auto; }
@@ -704,8 +714,17 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   details.block { border-top: 1px solid var(--border); padding-top: .75rem; margin-top: .75rem; }
   .klapp-ergebnis { display: block; font-size: .85rem; font-weight: 400; color: var(--muted); }
   .klapp-ergebnis span { white-space: nowrap; }
-  /* Printouts show the opened blocks as before, without the chevron. */
-  @media print { details.klapp > summary::after { display: none; } }
+  /* The sum of the Sonderkosten stands on the closed block too, its three sums
+     are rows of one card (#649). */
+  .sk-summe { margin-left: auto; font-weight: 700; }
+  .sk-summen { margin-top: .5rem; padding: .35rem .75rem; }
+  .sk-summen > div { display: flex; justify-content: space-between; gap: 1rem; padding: .25rem 0; }
+  /* Printouts show the opened blocks without arrow and line. */
+  @media print {
+    details.klapp > summary::before { display: none; }
+    details.klapp:not(.panel), details.klapp:not(.panel)[open] { border-left: 0; padding-left: 0; }
+    details.klapp.panel[open] { border-left: 1px solid var(--border); }
+  }
 
   /* Help "?" (#632), in fixed px: rem grows and shrinks with the screen width.
      The 44 px tap target takes less room than it has, the
@@ -718,7 +737,7 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .hilfe-knopf:focus-visible span { outline: 2px solid var(--accent); outline-offset: 2px; }
   /* Pico hides [hidden] with !important, so display does not show a closed text. */
   .hilfe-text { display: block; margin: .4rem 0; padding: .55rem .75rem; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 20%, var(--panel)); border-radius: 6px; color: var(--text); font-size: .9rem; font-weight: 400; line-height: var(--pico-line-height); text-align: left; text-transform: none; letter-spacing: normal; white-space: normal; }
-  /* In a collapsible heading the text takes its own line below title and chevron. */
+  /* In a collapsible heading the text takes its own line below title and arrow. */
   details.klapp > summary:has(> .hilfe-text) { flex-wrap: wrap; }
   summary > .hilfe-text { order: 1; flex-basis: 100%; }
   .stat-card .hilfe-zeile { margin-bottom: 0; }

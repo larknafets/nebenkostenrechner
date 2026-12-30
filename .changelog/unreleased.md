@@ -51,6 +51,10 @@ Keep every section, an empty one included. Do not change the headings.
 
 - Wie wird gerechnet?: Die Seite erklärt jetzt Guthaben und Nachzahlung. Überschrift und Menüpunkt heißen gleich, der Rechenweg der Sonderkosten steht in Worten statt in Kürzeln aus dem Code, und die Erklärung zur Rundung nennt, wo die Summe auf den Cent stimmt. Berechnet wird nichts anders.
 - Die Erklärungen hinter den Fragezeichen sind kürzer und klarer, etwa zur Zuordnung der Wallbox-Kosten und zu den Hinweisen der Steuerübersicht.
+- Aufklappbare Blöcke sind auf allen Seiten gleich und besser erkennbar: ein Pfeil im Kreis links, ein offener Block hat eine Linie an der Seite. Bei den Sonderkosten steht die Gesamtsumme schon beim zugeklappten Block „Summen“. (#649)
+- Ein Klick auf „Nebenkostenrechner“ führt von jeder Seite zum Dashboard. (#649)
+- Dashboard: „Monatsübersicht“ ist eine Überschrift wie „Jahressummen“, die Pfeile zum Wechsel des Jahres stehen mittig daneben. (#649)
+- Stammdaten: Die Erklärung zum Wohnungsstatus steht direkt am Feld, „Speichern“ steht am Ende der Seite. (#649)
 
 ## Fehlerkorrekturen
 

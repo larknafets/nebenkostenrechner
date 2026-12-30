@@ -50,12 +50,12 @@ func TestSonderkosten_SummenBlockStartetEingeklappt(t *testing.T) {
 	mux, _ := sonderkostenMux(t, beispielSonderkosten...)
 	c := loginCookies(t, mux, "vermieter", "geheim")
 	body := getMitCookies(t, mux, "/sonderkosten?jahr=2026", c).Body.String()
-	i := strings.Index(body, `<details id="sk-summen">`)
+	i := strings.Index(body, `<details class="klapp" id="sk-summen">`)
 	if i < 0 {
 		t.Fatal("kein einklappbarer Summen-Block, oder er ist offen")
 	}
 	block := body[i : i+strings.Index(body[i:], "</details>")]
-	for _, want := range []string{"<summary><strong>Summen</strong></summary>", "Gesamt", "davon umlegbar", "trägt Vermieter:in", "sk-aufstellung"} {
+	for _, want := range []string{"<summary><strong>Summen</strong> <span class=\"sk-summe\">", "Gesamt", "davon umlegbar", "trägt Vermieter:in", "sk-aufstellung"} {
 		if !strings.Contains(block, want) {
 			t.Errorf("Summen-Block enthält %q nicht", want)
 		}

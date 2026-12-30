@@ -9,25 +9,22 @@
   .stammdaten-form .grid { align-items: start; }
   /* A header and its help "?" stay on one line (#632). */
   table.kostenpositionen th { white-space: nowrap; }</style>
-<form method="post" action="{{.Base}}/stammdaten" class="dirty-form stammdaten-form" data-fehler-overlay autocomplete="off">
+<form method="post" action="{{.Base}}/stammdaten" id="stammdaten-form" class="dirty-form stammdaten-form" data-fehler-overlay autocomplete="off">
   <input type="hidden" name="stand" value="{{.Stand}}">
-  {{/* Wohnungsstatus once here, not in both Wohnungen */}}
-  <div>
-    {{$h := hilfe "Wohnungsstatus" "Vermietung: mit Nebenkostenabschlag, Miete, Einmalzahlung und Guthaben oder Nachzahlung auf der Jahreskarte." "Eigennutzung: ohne diese, statt der Abrechnung eine interne Übersicht." "Die Aufteilung der Kosten bleibt gleich."}}
-    <div class="hilfe-zeile"><span>Wohnungsstatus</span>{{template "hilfe-knopf" $h}}</div>
-    {{template "hilfe-text" $h}}
-  </div>
   <div class="grid grid-2">
     {{range .Apartments}}
     <details class="klapp panel">
       <summary><h3>{{.Name}}</h3></summary>
       <div class="field"><label for="f-qm_{{.ID}}">Wohnungsgröße (m²)</label><input id="f-qm_{{.ID}}" type="number" step="any" name="qm_{{.ID}}" value="{{.QM}}" required {{if not $.Vermieter}}disabled{{end}}></div>
       <div class="field"><label for="f-flurstueck_groesse_{{.ID}}">Flurstücksgröße (m²)</label><input id="f-flurstueck_groesse_{{.ID}}" type="number" step="any" name="flurstueck_groesse_{{.ID}}" value="{{.FlurstueckGroesse}}" required {{if not $.Vermieter}}disabled{{end}}></div>
-      <div class="field"><label for="f-status_{{.ID}}">Wohnungsstatus</label>
+      <div class="field">
+        {{$h := hilfe "Wohnungsstatus" "Vermietung: mit Nebenkostenabschlag, Miete, Einmalzahlung und Guthaben oder Nachzahlung auf der Jahreskarte." "Eigennutzung: ohne diese, statt der Abrechnung eine interne Übersicht." "Die Aufteilung der Kosten bleibt gleich."}}
+        <div class="hilfe-zeile"><label for="f-status_{{.ID}}">Wohnungsstatus</label>{{template "hilfe-knopf" $h}}</div>
         <select id="f-status_{{.ID}}" name="status_{{.ID}}" {{if not $.Vermieter}}disabled{{end}}>
           <option value="vermietet" {{if .Vermietet}}selected{{end}}>Vermietung</option>
           <option value="eigennutzung" {{if not .Vermietet}}selected{{end}}>Eigennutzung</option>
         </select>
+        {{template "hilfe-text" $h}}
       </div>
       {{if $.Personenbezug}}
       <div class="field"><label for="f-mieter_name_{{.ID}}">Name der Mieter:innen bzw. Bewohner:innen</label><input id="f-mieter_name_{{.ID}}" type="text" name="mieter_name_{{.ID}}" value="{{.MieterName}}"></div>
@@ -132,17 +129,13 @@
       </tbody>
     </table>
   </details>
-
-  <div class="btn-row speichern-leiste">
-    <button type="submit" class="primary dirty-save" disabled>Speichern</button>
-  </div>
   {{end}}
 </form>
 
 {{if .Vermieter}}
 <details class="klapp panel" id="reihenfolge" style="margin-top:1rem">
   <summary><h3>Reihenfolge der Kostenpositionen</h3></summary>
-  <p class="muted">Gilt für Fixkosteneingabe, Fixkosten-Anzeige und Abrechnung. Ungespeicherte Änderungen im Formular oben gehen beim Verschieben verloren.</p>
+  <p class="muted">Gilt für Fixkosteneingabe, Fixkosten-Anzeige und Abrechnung. Verschieben speichert sofort, ungespeicherte Änderungen im Formular oben gehen dabei verloren.</p>
   {{range $i, $kp := .Kostenpositionen}}
   {{if eq $i $.TrennerAb}}<h4 class="nicht-vereinbart">{{template "nichtVereinbart"}}</h4>{{end}}
   <div class="reihenfolge-zeile">
@@ -156,6 +149,10 @@
   </div>
   {{end}}
 </details>
+{{/* Below the last section, so no part of the page looks left over (#649). */}}
+<div class="btn-row speichern-leiste" style="margin-top:1rem">
+  <button type="submit" form="stammdaten-form" class="primary dirty-save" disabled>Speichern</button>
+</div>
 {{end}}
 
 <script>
@@ -176,7 +173,7 @@
     });
   }
   document.querySelectorAll(".dirty-form").forEach(function (form) {
-    var save = form.querySelector(".dirty-save");
+    var save = document.querySelector('.dirty-save[form="' + form.id + '"]');
     function merke() {
       save.disabled = false;
       // Moving reloads the page and drops what is unsaved, so it asks first (#604).

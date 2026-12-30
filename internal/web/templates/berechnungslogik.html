@@ -16,7 +16,7 @@
   </ul>
   <p><strong>Beispiel:</strong> Aus dem Netz kommen 400 kWh. Die Wallboxen haben 115 kWh verbraucht, die Wärmepumpe 250 kWh, Wohnung 2 190 kWh. In der üblichen Reihenfolge bekommt Wohnung 2 zuerst ihre 190 kWh aus dem Netz, danach die Wärmepumpe die übrigen 210 kWh. Ihre fehlenden 40 kWh und die 115 kWh der Wallboxen kamen aus der PV. Für Wohnung 1 bleibt kein Netzstrom übrig. Bei 0,30 € je kWh zahlt Wohnung 2 57,00 €.</p>
   {{if .KannAblesungenAnsehen}}<p>Die echten Zahlen jedes Monats stehen bei den <a href="{{.Base}}/ablesungen">Ablesungen</a>.</p>{{end}}
-  <details>
+  <details class="klapp">
     <summary>Rechenweg</summary>
     <pre class="formula">Reihenfolge des Monats: 1., 2., 3. (der 1. bekommt die PV zuerst)
 
@@ -42,7 +42,7 @@ Kosten     = Anteil * Strompreis</pre>
   </ul>
   <p>Außerdem legt die Vermieter:in je Monat fest, welche der beiden Wallboxen den PV-Strom zuerst bekommt, ohne andere Wahl Wallbox 1. Die andere bekommt den Netzstrom zuerst.</p>
   <p><strong>Beispiel:</strong> Die Wallboxen verbrauchen 115 kWh, davon 43 kWh aus dem Netz. Der Zähler von Wallbox 2 zeigt 46 kWh, und Wallbox 1 bekommt die PV zuerst. Dann hat Wallbox 2 43 kWh Netzstrom und 3 kWh PV, Wallbox 1 nur PV. Bei 0,30 € je kWh und "Je Wohnung eine" zahlt Wohnung 2 12,90 €.</p>
-  <details>
+  <details class="klapp">
     <summary>Rechenweg</summary>
     <pre class="formula">Netzbezug-Anteil = Netzstrom beider Wallboxen
                    (siehe Strom und PV)
@@ -69,7 +69,7 @@ Kosten Wallbox 1  = Kosten beider - Kosten Wallbox 2</pre>
   <h2>Heizung und Warmwasser</h2>
   <p>Gezahlt wird der Netzstrom der Wärmepumpe. Ein Teil davon wird nach der gemessenen Wärme verteilt, der Rest nach der Wohnungsgröße. Die Vermieter:in legt in den Stammdaten fest, ob das 70/30, 60/40 oder 50/50 ist. Die Wahl gilt für alle Monate, auch rückwirkend.</p>
   <p><strong>Beispiel:</strong> Der Strom der Wärmepumpe kostet 100 €, verteilt wird 70/30. Wohnung 1 hat 3 MWh Wärme verbraucht, Wohnung 2 1 MWh, beide sind gleich groß. Dann zahlt Wohnung 1 67,50 € und Wohnung 2 32,50 €.</p>
-  <details>
+  <details class="klapp">
     <summary>Rechenweg</summary>
     <pre class="formula">Wärmeanteil   = eigene Wärme / Wärme beider Wohnungen
 Flächenanteil = eigene Wohnungsgröße / Größe beider Wohnungen
@@ -87,7 +87,7 @@ je die Hälfte.</pre>
   <h2>Wasser</h2>
   <p>Wohnung 2 hat einen eigenen Wasserzähler, Wohnung 1 bekommt den Rest. Das Wasser für die Warmwasseraufbereitung wird nach der Zahl der Personen aufgeteilt. Abwasser wird in gleicher Menge berechnet wie Frischwasser.</p>
   <p><strong>Beispiel:</strong> Das Haus verbraucht 20 m³, davon zeigt der Zähler von Wohnung 2 8 m³ und der für Warmwasser 4 m³. In Wohnung 1 leben 3 Personen, in Wohnung 2 eine. Dann bekommt Wohnung 1 11 m³ und Wohnung 2 9 m³.</p>
-  <details>
+  <details class="klapp">
     <summary>Rechenweg</summary>
     <pre class="formula">Warmwasser-Anteil = Warmwasser * eigene Personen / alle Personen
 
@@ -108,7 +108,7 @@ Kosten   = Frischwasser * Frischwasserpreis
   <h2>Einspeisevergütung</h2>
   <p>Für PV-Strom, der ins öffentliche Netz geht, gibt es eine Vergütung für das ganze Haus. Die Vermieter:in legt je Monat fest, ob Wohnung 1 sie als Gutschrift bekommt, auch wenn die Wohnung vermietet ist. Sonst wird sie nur angezeigt.</p>
   <p><strong>Beispiel:</strong> 300 kWh werden eingespeist, je kWh gibt es 0,08 €. Das sind 24,00 €.</p>
-  <details>
+  <details class="klapp">
     <summary>Rechenweg</summary>
     <pre class="formula">Einspeisevergütung = eingespeiste kWh * Preis je kWh</pre>
   </details>
@@ -118,7 +118,7 @@ Kosten   = Frischwasser * Frischwasserpreis
   <h2>Fixkosten</h2>
   <p>Fixkosten hängen nicht vom Verbrauch ab, zum Beispiel Grundsteuer, Gebäudeversicherung, Abfallgebühren oder Grundpreise. Die Vermieter:in legt je Monat fest, ob ein Betrag für ein Jahr oder für den Monat gilt und wie er auf die Wohnungen verteilt wird: je zur Hälfte, nach Flurstück, nach Wohnungsgröße, nach Personen oder ganz auf eine Wohnung.</p>
   <p><strong>Beispiel:</strong> Die Grundsteuer beträgt 600 € im Jahr, verteilt nach Wohnungsgröße auf 120 m² und 80 m². Je Monat sind das 50 €: 30 € für Wohnung 1 und 20 € für Wohnung 2.</p>
-  <details>
+  <details class="klapp">
     <summary>Rechenweg</summary>
     <pre class="formula">Monatswert bei "jährlich"  = Jahreswert / 12
 Monatswert bei "monatlich" = Wert des Monats
@@ -137,7 +137,7 @@ Sind beide Werte 0, zahlt jede Wohnung die Hälfte.</pre>
   <h2>Sonderkosten</h2>
   <p>Das sind einzelne Rechnungen, etwa für eine Reparatur oder Wartung. Eine umlegbare Rechnung zählt voll in ihrem Abrechnungsmonat und wird nicht auf zwölf Monate verteilt. Nicht umlegbare Rechnungen trägt die Vermieter:in.</p>
   <p><strong>Beispiel:</strong> Eine Wartung für das ganze Haus kostet 300 €, verteilt nach Wohnungsgröße auf 120 m² und 80 m². Wohnung 1 zahlt 180 €, Wohnung 2 120 €.</p>
-  <details>
+  <details class="klapp">
     <summary>Rechenweg</summary>
     <pre class="formula">Wohnung 1 oder Wohnung 2 : ganz auf diese Wohnung
 Ganzes Haus:

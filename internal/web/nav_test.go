@@ -257,3 +257,12 @@ func TestNav_StammdatenVorAbrechnung(t *testing.T) {
 		t.Error("Abrechnung steht vor Stammdaten, erwartet: Stammdaten zuerst")
 	}
 }
+
+// TestNav_MarkeFuehrtZumDashboard: the brand is the link home on every page (#649).
+func TestNav_MarkeFuehrtZumDashboard(t *testing.T) {
+	mux := NewMux(openTestDB(t), openTestDB(t), "", "")
+	for _, pfad := range []string{"/dashboard", "/ablesungen", "/berechnungslogik"} {
+		mustContain(t, getMitCookies(t, mux, pfad, nil).Body.String(),
+			`<a href="/dashboard" class="marke"><strong>Nebenkostenrechner</strong></a>`)
+	}
+}

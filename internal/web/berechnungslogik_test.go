@@ -26,8 +26,8 @@ func TestBerechnungslogik_FuerMieter(t *testing.T) {
 		if !strings.Contains(body, "Wohnung 2 = Betrag - Wohnung 1") {
 			t.Errorf("%s: Formel der Sonderkosten fehlt", wer)
 		}
-		// Printing opens the Rechenweg sections, they carry no class "klapp".
-		if !strings.Contains(body, "details:has(> pre.formula):not([open])") {
+		// Printing opens the Rechenweg sections like every other block.
+		if n := strings.Count(body, "<details class=\"klapp\">"); n != 7 || !strings.Contains(body, "details.klapp:not([open])") {
 			t.Errorf("%s: Rechenwege klappen beim Drucken nicht auf", wer)
 		}
 		if !strings.Contains(body, "<h1>Wie wird gerechnet?</h1>") {

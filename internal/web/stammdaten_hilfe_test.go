@@ -33,12 +33,16 @@ func TestStammdaten_Hilfen(t *testing.T) {
 			"Die Vermieter:innen dürfen immer alles. " +
 			"Nur die Vermieter:innen dürfen: Fixkosten erfassen, ändern und löschen, Sonderkosten korrigieren und löschen, Abrechnung, personenbezogene Stammdaten, Stammdaten und Berechtigungen ändern, vollständige Ablesungen korrigieren, Ablesungen löschen, CSV-Export und -Import.",
 	} {
+		mal := 1
+		if label == "Wohnungsstatus" {
+			mal = 2 // one per Wohnung, at its field (#649)
+		}
 		got := hilfen(t, body, label)
-		if len(got) != 1 || got[0] != want {
-			t.Errorf("Hilfe %q = %q, want %q", label, got, want)
+		if !slices.Equal(got, slices.Repeat([]string{want}, mal)) {
+			t.Errorf("Hilfe %q = %q, want %d times %q", label, got, mal, want)
 		}
 		// The text stands behind the Fragezeichen only, not below the field too.
-		if anfang := []rune(want)[:30]; strings.Count(body, string(anfang)) != 1 {
+		if anfang := []rune(want)[:30]; strings.Count(body, string(anfang)) != mal {
 			t.Errorf("Hilfe %q: der Erklärtext steht mehrfach auf der Seite", label)
 		}
 	}
@@ -61,6 +65,9 @@ func TestStammdaten_HilfeJeRolle(t *testing.T) {
 		body := seite(t, mux, cookies, "/stammdaten")
 		for _, label := range alle {
 			want := 1
+			if label == "Wohnungsstatus" {
+				want = 2 // one per Wohnung, at its field (#649)
+			}
 			if rolle != "vermieter" && slices.Contains(nurVermieter, label) {
 				want = 0
 			}

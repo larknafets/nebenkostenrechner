@@ -268,7 +268,12 @@ func TestStammdaten_AbschnitteZugeklappt(t *testing.T) {
 			t.Errorf("offen: %s", m[0])
 		}
 	}
-	mustContain(t, body, `class="btn-row speichern-leiste"`, `data-bestaetigen-knopf="Trotzdem verschieben"`)
+	// "Speichern" stands outside its form and reaches it by the id (#649).
+	mustContain(t, body, `class="btn-row speichern-leiste"`, `data-bestaetigen-knopf="Trotzdem verschieben"`,
+		`id="stammdaten-form"`, `<button type="submit" form="stammdaten-form" class="primary dirty-save" disabled>`)
+	if strings.Index(body, `form="stammdaten-form"`) < strings.Index(body, `id="reihenfolge"`) {
+		t.Error(`"Speichern" steht vor der Reihenfolge, nicht am Ende der Seite`)
+	}
 }
 
 func TestStammdatenSpeichern_UnveraendertAendertNichts(t *testing.T) {
