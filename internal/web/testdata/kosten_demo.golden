@@ -42,7 +42,7 @@ Abrechnung 2023 Wohnung 1:
       MieterName: "Max Mustermann"
       MieterAnschrift: "Beispielweg 1\n12345 Musterstadt"
       Status: "vermietet"
-      MieterSeit: ""
+      MieterSeit: "2023-08-01"
     Zeitraum:
       Jahr: 2023
       Teilzeitraum: false
@@ -705,7 +705,7 @@ Abrechnung 2023 Wohnung 1:
         MieterName: "Max Mustermann"
         MieterAnschrift: "Beispielweg 1\n12345 Musterstadt"
         Status: "vermietet"
-        MieterSeit: ""
+        MieterSeit: "2023-08-01"
       [1]:
         ID: 2
         Name: "Wohnung 2"
@@ -714,7 +714,7 @@ Abrechnung 2023 Wohnung 1:
         MieterName: "Erika Beispiel"
         MieterAnschrift: "Beispielweg 1, Wohnung 2\n12345 Musterstadt"
         Status: "vermietet"
-        MieterSeit: ""
+        MieterSeit: "2023-08-01"
 Abrechnung 2023 Wohnung 2:
   Pruefung:
     Zeitraum:
@@ -737,7 +737,7 @@ Abrechnung 2023 Wohnung 2:
       MieterName: "Erika Beispiel"
       MieterAnschrift: "Beispielweg 1, Wohnung 2\n12345 Musterstadt"
       Status: "vermietet"
-      MieterSeit: ""
+      MieterSeit: "2023-08-01"
     Zeitraum:
       Jahr: 2023
       Teilzeitraum: false
@@ -1400,7 +1400,7 @@ Abrechnung 2023 Wohnung 2:
         MieterName: "Max Mustermann"
         MieterAnschrift: "Beispielweg 1\n12345 Musterstadt"
         Status: "vermietet"
-        MieterSeit: ""
+        MieterSeit: "2023-08-01"
       [1]:
         ID: 2
         Name: "Wohnung 2"
@@ -1409,7 +1409,7 @@ Abrechnung 2023 Wohnung 2:
         MieterName: "Erika Beispiel"
         MieterAnschrift: "Beispielweg 1, Wohnung 2\n12345 Musterstadt"
         Status: "vermietet"
-        MieterSeit: ""
+        MieterSeit: "2023-08-01"
 Abrechnung 2024 Wohnung 1:
   Pruefung:
     Zeitraum:
@@ -1432,7 +1432,7 @@ Abrechnung 2024 Wohnung 1:
       MieterName: "Max Mustermann"
       MieterAnschrift: "Beispielweg 1\n12345 Musterstadt"
       Status: "vermietet"
-      MieterSeit: ""
+      MieterSeit: "2023-08-01"
     Zeitraum:
       Jahr: 2024
       Teilzeitraum: false
@@ -2594,7 +2594,7 @@ Abrechnung 2024 Wohnung 1:
         MieterName: "Max Mustermann"
         MieterAnschrift: "Beispielweg 1\n12345 Musterstadt"
         Status: "vermietet"
-        MieterSeit: ""
+        MieterSeit: "2023-08-01"
       [1]:
         ID: 2
         Name: "Wohnung 2"
@@ -2603,7 +2603,7 @@ Abrechnung 2024 Wohnung 1:
         MieterName: "Erika Beispiel"
         MieterAnschrift: "Beispielweg 1, Wohnung 2\n12345 Musterstadt"
         Status: "vermietet"
-        MieterSeit: ""
+        MieterSeit: "2023-08-01"
 Abrechnung 2024 Wohnung 2:
   Pruefung:
     Zeitraum:
@@ -2626,7 +2626,7 @@ Abrechnung 2024 Wohnung 2:
       MieterName: "Erika Beispiel"
       MieterAnschrift: "Beispielweg 1, Wohnung 2\n12345 Musterstadt"
       Status: "vermietet"
-      MieterSeit: ""
+      MieterSeit: "2023-08-01"
     Zeitraum:
       Jahr: 2024
       Teilzeitraum: false
@@ -3788,7 +3788,7 @@ Abrechnung 2024 Wohnung 2:
         MieterName: "Max Mustermann"
         MieterAnschrift: "Beispielweg 1\n12345 Musterstadt"
         Status: "vermietet"
-        MieterSeit: ""
+        MieterSeit: "2023-08-01"
       [1]:
         ID: 2
         Name: "Wohnung 2"
@@ -3797,7 +3797,7 @@ Abrechnung 2024 Wohnung 2:
         MieterName: "Erika Beispiel"
         MieterAnschrift: "Beispielweg 1, Wohnung 2\n12345 Musterstadt"
         Status: "vermietet"
-        MieterSeit: ""
+        MieterSeit: "2023-08-01"
 Abrechnung 2025 Wohnung 1:
   Pruefung:
     Zeitraum:
@@ -3820,7 +3820,7 @@ Abrechnung 2025 Wohnung 1:
       MieterName: "Max Mustermann"
       MieterAnschrift: "Beispielweg 1\n12345 Musterstadt"
       Status: "vermietet"
-      MieterSeit: ""
+      MieterSeit: "2023-08-01"
     Zeitraum:
       Jahr: 2025
       Teilzeitraum: false
@@ -5115,7 +5115,7 @@ Abrechnung 2025 Wohnung 1:
         MieterName: "Max Mustermann"
         MieterAnschrift: "Beispielweg 1\n12345 Musterstadt"
         Status: "vermietet"
-        MieterSeit: ""
+        MieterSeit: "2023-08-01"
       [1]:
         ID: 2
         Name: "Wohnung 2"
@@ -5124,7 +5124,7 @@ Abrechnung 2025 Wohnung 1:
         MieterName: "Erika Beispiel"
         MieterAnschrift: "Beispielweg 1, Wohnung 2\n12345 Musterstadt"
         Status: "vermietet"
-        MieterSeit: ""
+        MieterSeit: "2023-08-01"
 Abrechnung 2025 Wohnung 2:
   Pruefung:
     Zeitraum:
@@ -5147,7 +5147,7 @@ Abrechnung 2025 Wohnung 2:
       MieterName: "Erika Beispiel"
       MieterAnschrift: "Beispielweg 1, Wohnung 2\n12345 Musterstadt"
       Status: "vermietet"
-      MieterSeit: ""
+      MieterSeit: "2023-08-01"
     Zeitraum:
       Jahr: 2025
       Teilzeitraum: false
@@ -6442,7 +6442,7 @@ Abrechnung 2025 Wohnung 2:
         MieterName: "Max Mustermann"
         MieterAnschrift: "Beispielweg 1\n12345 Musterstadt"
         Status: "vermietet"
-        MieterSeit: ""
+        MieterSeit: "2023-08-01"
       [1]:
         ID: 2
         Name: "Wohnung 2"
@@ -6451,7 +6451,7 @@ Abrechnung 2025 Wohnung 2:
         MieterName: "Erika Beispiel"
         MieterAnschrift: "Beispielweg 1, Wohnung 2\n12345 Musterstadt"
         Status: "vermietet"
-        MieterSeit: ""
+        MieterSeit: "2023-08-01"
 Abrechnung 2026 Wohnung 1:
   Pruefung:
     Zeitraum:
@@ -6537,7 +6537,7 @@ Dashboard:
       MieterName: "Max Mustermann"
       MieterAnschrift: "Beispielweg 1\n12345 Musterstadt"
       Status: "vermietet"
-      MieterSeit: ""
+      MieterSeit: "2023-08-01"
     [1]:
       ID: 2
       Name: "Wohnung 2"
@@ -6546,7 +6546,7 @@ Dashboard:
       MieterName: "Erika Beispiel"
       MieterAnschrift: "Beispielweg 1, Wohnung 2\n12345 Musterstadt"
       Status: "vermietet"
-      MieterSeit: ""
+      MieterSeit: "2023-08-01"
   PeriodenKosten: [38]
     [0]:
       ReadingDate: "2026-10-01"
@@ -14830,6 +14830,117 @@ Dashboard:
         1: 2.00
         2: 2.00
       Einmalzahlung: {0}
+  Haus:
+    StromWeiterberechnen: true
+    HeizungWaermeGewichtung: 0.70
+    VermieterName: "Max Mustermann"
+    VermieterAnschrift: "Beispielweg 1\n12345 Musterstadt"
+    ObjektAnschrift: "Beispielweg 1\n12345 Musterstadt"
+    IBAN: "DE00 0000 0000 0000 0000 00"
+    Kontoinhaber: "Max Mustermann"
+  Kostenpositionen: [17]
+    [0]:
+      ID: 1
+      Key: "grundsteuer"
+      Label: "Grundsteuer"
+      Umlagefaehig: true
+      Steuer: "wohnflaeche"
+    [1]:
+      ID: 2
+      Key: "gebaeudevers"
+      Label: "Wohngebäudeversicherung"
+      Umlagefaehig: true
+      Steuer: "wohnflaeche"
+    [2]:
+      ID: 3
+      Key: "deich_grund"
+      Label: "Deichbeitrag Grund und Boden"
+      Umlagefaehig: true
+      Steuer: "wohnflaeche"
+    [3]:
+      ID: 4
+      Key: "deich_bau"
+      Label: "Deichbeitrag Bauliche Anlagen"
+      Umlagefaehig: true
+      Steuer: "wohnflaeche"
+    [4]:
+      ID: 5
+      Key: "kreisverband"
+      Label: "Kreisverband Wesermarsch der Wasser- und Bodenverbände"
+      Umlagefaehig: true
+      Steuer: "wohnflaeche"
+    [5]:
+      ID: 6
+      Key: "abfall_haushalt"
+      Label: "Abfallwirtschaft Grundgebühr Haushalt"
+      Umlagefaehig: true
+      Steuer: "abrechnung"
+    [6]:
+      ID: 7
+      Key: "abfall_personen"
+      Label: "Abfallwirtschaft Grundgebühr Personen"
+      Umlagefaehig: true
+      Steuer: "abrechnung"
+    [7]:
+      ID: 8
+      Key: "abfall_biomuell"
+      Label: "Abfallwirtschaft Biomüll"
+      Umlagefaehig: true
+      Steuer: "abrechnung"
+    [8]:
+      ID: 9
+      Key: "abfall_restmuell"
+      Label: "Abfallwirtschaft Restmüll"
+      Umlagefaehig: true
+      Steuer: "abrechnung"
+    [9]:
+      ID: 10
+      Key: "strom_grundpreis"
+      Label: "Grundgebühr Strom"
+      Umlagefaehig: true
+      Steuer: "wohnflaeche"
+    [10]:
+      ID: 11
+      Key: "trinkwasser"
+      Label: "Grundgebühr Trinkwasser"
+      Umlagefaehig: true
+      Steuer: "wohnflaeche"
+    [11]:
+      ID: 12
+      Key: "abwasser"
+      Label: "Grundgebühr Abwasser"
+      Umlagefaehig: true
+      Steuer: "wohnflaeche"
+    [12]:
+      ID: 13
+      Key: "internet"
+      Label: "Grundgebühr Internet"
+      Umlagefaehig: false
+      Steuer: "wohnflaeche"
+    [13]:
+      ID: 14
+      Key: "wp_wartung"
+      Label: "Wartungskosten Wärmepumpe"
+      Umlagefaehig: true
+      Steuer: "wohnflaeche"
+    [14]:
+      ID: 17
+      Key: "pv_wartung"
+      Label: "Wartungskosten PV-Anlage"
+      Umlagefaehig: false
+      Steuer: "nicht_abziehbar"
+    [15]:
+      ID: 15
+      Key: "streaming"
+      Label: "Streaming-Dienste"
+      Umlagefaehig: false
+      Steuer: "nicht_abziehbar"
+    [16]:
+      ID: 16
+      Key: "sonstige"
+      Label: "Sonstige Kosten"
+      Umlagefaehig: false
+      Steuer: "wohnflaeche"
   Sonderkosten: {2}
     1: [3]
       [0]:
@@ -14933,6 +15044,7 @@ Dashboard:
           BezahltAm: ""
           Steuer: "haus"
           InFixkosten: false
+  Erfassungsbeginn: "2023-08-01"
   sonderkostenAlle: [4]
     [0]:
       ID: 4

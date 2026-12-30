@@ -197,7 +197,7 @@ func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt i
 		return v
 	}
 
-	posten := abrechnungsPosten(d.Kostenpositionen, store.NewWohnungsregeln(apartment, d.Pruef.Haus))
+	posten := Posten(d.Kostenpositionen, store.NewWohnungsregeln(apartment, d.Pruef.Haus))
 	v.Hinweise = hinweise(d.Pruef.Eingaben, v.Monate, apartmentID, preisstand.Personen[apartmentID])
 	fix, _ := d.Fixkosten.Monat(preisstand.Monat)
 	v.Preisstand = preisstand.Monat

@@ -159,7 +159,7 @@ func Pruefe(d Daten, jahr int, bereich Monatsbereich, apartmentID int64) (Pruefu
 	}
 
 	var res Pruefung
-	zeitraum, ablesungVon, fixkostenVon, ok := bestimmeZeitraum(d.Periods, jahr, bereich, &res)
+	zeitraum, ablesungVon, fixkostenVon, ok := bestimmeZeitraum(d.Periods, apartment.Einzug(), jahr, bereich, &res)
 	if !ok {
 		return res, nil
 	}
@@ -259,7 +259,7 @@ func PruefeMonate(d Daten, ablesungVon, letzter, fixkostenVon time.Time) []Mange
 // It also returns the first month needing an Ablesung and the first month
 // needing a Fixkosteneingabe. ok is false if the year has no period; the
 // reason is then already appended to res.
-func bestimmeZeitraum(periods []*store.LatestPeriod, jahr int, bereich Monatsbereich, res *Pruefung) (z Zeitraum, ablesungVon, fixkostenVon time.Time, ok bool) {
+func bestimmeZeitraum(periods []*store.LatestPeriod, einzug string, jahr int, bereich Monatsbereich, res *Pruefung) (z Zeitraum, ablesungVon, fixkostenVon time.Time, ok bool) {
 	if len(periods) == 0 {
 		res.Maengel = append(res.Maengel, Mangel{
 			Art:    MangelKeinZeitraum,
@@ -295,6 +295,21 @@ func bestimmeZeitraum(periods []*store.LatestPeriod, jahr int, bereich Monatsber
 			Text: "Für den gewählten Zeitraum gibt es keine Daten: die erste Ablesung liegt im " + store.MonatLabel(firstMonat.Format("2006-01-02")),
 		})
 		return z, ablesungVon, fixkostenVon, false
+	}
+
+	// A move-in after the start of recording narrows the period, as on the
+	// Dashboard (#653).
+	if seit, err := time.Parse("2006-01-02", einzug); err == nil && seit.After(firstMonat) {
+		if seit.Year() > jahr || seit.Year() == jahr && int(seit.Month()) > bereich.Bis {
+			res.Maengel = append(res.Maengel, Mangel{
+				Art:  MangelKeinZeitraum,
+				Text: "Für den gewählten Zeitraum gibt es nichts abzurechnen: Mieter:innen seit " + store.MonatLabel(einzug),
+			})
+			return z, ablesungVon, fixkostenVon, false
+		}
+		if seit.Year() == jahr {
+			bereich.Von = max(bereich.Von, int(seit.Month()))
+		}
 	}
 
 	ablesungVon = time.Date(jahr, time.Month(bereich.Von), 1, 0, 0, 0, 0, time.UTC)

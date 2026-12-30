@@ -17,7 +17,7 @@ func TestHandleUpdateStammdaten_UngueltigeEingabe(t *testing.T) {
 	gueltig := func() url.Values {
 		return url.Values{
 			"qm_1": {"100"}, "flurstueck_groesse_1": {"600"}, "qm_2": {"50"}, "flurstueck_groesse_2": {"400"},
-			"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "heizung_gewichtung": {"0.7"},
+			"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "mieter_seit_2": {"2000-01"}, "heizung_gewichtung": {"0.7"},
 		}
 	}
 	cases := []struct {

@@ -19,9 +19,9 @@ func TestStammdaten_Hilfen(t *testing.T) {
 			"Die Aufteilung der Kosten bleibt gleich.",
 		"Heizung/Warmwasser-Gewichtung": "Teilt die Stromkosten der Wärmepumpe (Heizung und Warmwasser) auf die beiden Wohnungen auf. " +
 			"Die erste Zahl ist der Anteil, der nach den Wärmemengenzählern verteilt wird, die zweite der Anteil nach der Wohnungsgröße.",
-		"Stromverbrauch weiterberechnen": "Gilt für eine vermietete Wohnung: ohne Häkchen steht ihr Strom nicht in der Abrechnung. " +
+		"Stromverbrauch weiterberechnen": "Gilt für eine vermietete Wohnung: ohne Häkchen steht ihr Strom nicht in der Abrechnung und zählt auch auf dem Dashboard nicht. " +
 			"Bei Eigennutzung steht der Strom immer in der Abrechnung.",
-		"In der Abrechnung": "Nur angehakte Kostenpositionen stehen in der Jahresabrechnung und zählen in ihrem Ergebnis.",
+		"In der Abrechnung": "Nur angehakte Kostenpositionen stehen in der Jahresabrechnung und zählen in ihrem Ergebnis und auf dem Dashboard.",
 		"Für die Steuer": "Legt fest, wie eine Kostenposition in der Steuerübersicht zählt, die Abrechnung ändert sich nicht. " +
 			"Nach Wohnfläche: mit dem Flächenanteil der vermieteten Wohnungen. " +
 			"Wie in der Abrechnung: mit dem, was nach der Berechnungslogik auf die vermieteten Wohnungen entfällt. " +
@@ -50,7 +50,7 @@ func TestStammdaten_Hilfen(t *testing.T) {
 	// Warnings that prevent a mistake stay visible.
 	mustContain(t, body,
 		`<p class="muted">Der Mietvertrag legt die Verteilung für das ganze Jahr fest. Der Wert gilt für alle Monate, auch rückwirkend, und wirkt auf Dashboard, Verlauf und Abrechnung.</p>`,
-		`<p class="muted">Gilt für alle Monate und Jahre. Dashboard und Verlauf zeigen weiterhin alle Positionen.</p>`)
+		`<p class="muted">Gilt für alle Monate und Jahre, in der Jahresabrechnung und auf dem Dashboard.</p>`)
 }
 
 // The help stands where its field or column stands, also at disabled fields.

@@ -25,7 +25,7 @@ func TestAbrechnung_PostenWieDashboard(t *testing.T) {
 				t.Fatalf("%s %d: err %v", apt.Name, jahr, err)
 			}
 			ab := erg.Abrechnung
-			card := buildJahresCard(apt.ID, apt.Name, apt.QM, apt.FlurstueckGroesse, jahr, dd.PeriodenKosten, dd.FixkostenListe, dd.Sonderkosten[apt.ID])
+			card := buildJahresCard(apt.ID, apt.Name, apt.QM, apt.FlurstueckGroesse, jahr, dd.PeriodenKosten, dd.FixkostenListe, dashboardPosten(dd, apt))
 
 			var strom, wallbox, gutschrift float64
 			if ab.Strom != nil {

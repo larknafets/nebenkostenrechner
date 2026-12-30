@@ -45,6 +45,8 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Vor dem Update
 
+**Vor dem Update:** Das Dashboard zeigt auch für vergangene Monate andere Werte: Es zählt nur noch, was in der Jahresabrechnung steht, bei Vermietung erst ab „Mieter:innen seit“. Auch die Abrechnung eines Einzugsjahres ändert sich. (#653)
+
 ## Neue Funktionen
 
 - Abrechnung: Für vermietete Wohnungen schlägt die Seite aus dem letzten abgeschlossenen Jahr den neuen Nebenkostenabschlag vor, auch bei Einzug im Lauf des Jahres, und nennt den Monat, ab dem er gilt, bei Guthaben entsprechend später. Nur am Bildschirm, gespeichert oder geändert wird nichts. (#651)
@@ -57,7 +59,14 @@ Keep every section, an empty one included. Do not change the headings.
 - Ein Klick auf „Nebenkostenrechner“ führt von jeder Seite zum Dashboard. (#649)
 - Dashboard: „Monatsübersicht“ ist eine Überschrift wie „Jahressummen“, die Pfeile zum Wechsel des Jahres stehen mittig daneben. (#649)
 - Stammdaten: Die Erklärung zum Wohnungsstatus steht direkt am Feld, „Speichern“ steht am Ende der Seite. (#649)
+- Dashboard: Summen, Guthaben und Nachzahlung zählen dieselben Posten wie die Jahresabrechnung, bei Vermietung wie diese erst ab „Mieter:innen seit“. Den nicht vereinbarten Betrag nennt die Jahreskarte nur den Vermieter:innen. (#653)
 
 ## Fehlerkorrekturen
 
+- Jahresabrechnung: Im Einzugsjahr zählten auch die Monate vor dem Einzug mit. Sie beginnt jetzt im Monat von „Mieter:innen seit“. (#653)
+- Dashboard: Einträge mit einem Monat vor der ersten Ablesung zählten in Kosten und Saldo mit, in der Jahresabrechnung nicht. Sie zählen dort jetzt nicht mehr mit. (#653)
+
 ## Wartung
+
+- Werte vergangener Jahre ändern sich rückwirkend: auf dem Dashboard alle Positionen ohne „In der Abrechnung“ und nicht weiterberechneter Strom, auf Dashboard und Abrechnung die Monate vor dem Einzug. Die Datenbank bleibt unverändert. (#653)
+- Stammdaten: Bei Vermietung ist „Mieter:innen seit“ ein Pflichtfeld, ohne Eintrag lässt sich nicht speichern. (#653)

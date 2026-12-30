@@ -49,7 +49,7 @@ func abrechnungStammdaten(t *testing.T, db *sql.DB, stromWeiterberechnen bool) {
 		HeizungWaermeGewichtung: 0.7,
 		Wohnungen: map[int64]store.WohnungDetails{
 			1: {Status: store.StatusEigennutzung},
-			2: {MieterName: "Erika Beispiel", MieterAnschrift: "Beispielweg 1", Status: store.StatusVermietet},
+			2: {MieterName: "Erika Beispiel", MieterAnschrift: "Beispielweg 1", Status: store.StatusVermietet, MieterSeit: "2000-01-01"},
 		},
 		Haus: store.HausDetails{VermieterName: "Max Mustermann", VermieterAnschrift: "Hauptstraße 5", ObjektAnschrift: "Beispielweg 1"},
 	}); err != nil {
@@ -487,12 +487,16 @@ func TestBerechneAbrechnung_Uebertrag(t *testing.T) {
 		}
 	})
 
-	t.Run("Mieter seit nach dem Von-Monat: kein Übertrag, mit Hinweis", func(t *testing.T) {
+	t.Run("Mieter seit nach dem Zeitraum: nichts abzurechnen", func(t *testing.T) {
 		db := teiljahrDB(t, true)
 		mieterSeit(t, db, 2, "2027-02-01")
-		u := rechne(t, db, 2).Monatsverlauf.Uebertrag
-		if u.Vorhanden || u.Betrag != 0 || !strings.Contains(u.Hinweis, "Februar 2027") {
-			t.Errorf("Übertrag = %+v, want none with a note naming Februar 2027", u)
+		d, err := ladeAbrechnungDaten(db)
+		if err != nil {
+			t.Fatalf("ladeAbrechnungDaten: %v", err)
+		}
+		erg, err := abr.Berechne(d, 2026, dezember, 2)
+		if err != nil || erg.Abrechnung != nil || !strings.Contains(strings.Join(maengelTexte(erg.Pruefung), " "), "Mieter:innen seit Februar 2027") {
+			t.Errorf("err %v, Maengel %v, want none billed with a note naming Februar 2027", err, maengelTexte(erg.Pruefung))
 		}
 	})
 
@@ -721,8 +725,6 @@ func demoDBFuerSaldoVergleich(t *testing.T) *sql.DB {
 	for _, kp := range kps {
 		all[kp.ID] = true
 	}
-	// The Dashboard counts every item, so the Jahressaldo equals its change
-	// only if the Abrechnung shows every item.
 	saveStammdaten(t, db, func(s *store.StammdatenSave) {
 		s.Flags = store.StammdatenFlags{Umlagefaehig: all, StromWeiterberechnen: true}
 	})
@@ -740,7 +742,7 @@ func jahressaldoGegenDashboard(t *testing.T, db *sql.DB) []string {
 	}
 	var diffs []string
 	for _, apt := range dd.Apartments {
-		verlauf := buildDashboardVerlauf(apt.ID, apt.Name, dd.PeriodenKosten, dd.FixkostenListe, nil, dd.Sonderkosten[apt.ID])
+		_, verlauf := buildEntityView(dd, nil, apt.ID)
 		endstand := map[int]float64{}
 		for _, e := range verlauf.Eintraege {
 			if e.Jahreszeile != nil && e.Jahreszeile.Endstand != nil {

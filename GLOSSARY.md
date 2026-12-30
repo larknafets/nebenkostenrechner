@@ -201,9 +201,9 @@ Name der Mieter:innen bzw. Bewohner:innen, Zustellanschrift, Vermieter:innen, Ob
 
 **Wohnungsstatus**:
 Je Wohnung "Vermietung" oder "Eigennutzung" (Stammdaten, Startwert Wohnung 1 Eigennutzung, Wohnung 2 Vermietung).
-Steuert die Jahresabrechnung (Block der Mieter:innen, Rechtshinweise, Pflichtfelder und welche Posten darin stehen) und auf dem Dashboard nur die Jahreskarte: ihre Bubble "Vermietet" oder "Eigennutzung" und **Guthaben / Nachzahlung** (nur bei Vermietung).
-Nie die Summen, den fortlaufenden Saldo, den Monatsverlauf, die Kostenberechnung oder die Heizungs-Gewichtung.
-Welche Posten in der Abrechnung einer Wohnung stehen:
+Steuert die Jahresabrechnung (Block der Mieter:innen, Rechtshinweise, Pflichtfelder und welche Posten darin stehen) und auf dem Dashboard die Bubble "Vermietet" oder "Eigennutzung", **Guthaben / Nachzahlung** der Jahreskarte (nur bei Vermietung) und wie in der Abrechnung, welche Posten zählen.
+Nie die Kostenberechnung oder die Heizungs-Gewichtung.
+Welche Posten in der Abrechnung einer Wohnung stehen und auf dem Dashboard zählen:
 
 | Status der Wohnung | Block "Strom" (ihr Strom) | Block "Wallbox" (ihr Anteil) | Block "PV-Gutschrift" (nur Wohnung 1, wenn der Schalter der Ablesung an ist) |
 |---|---|---|---|
@@ -217,10 +217,11 @@ _Avoid_: Vermietungsstatus, Nutzungsart
 
 **Mieter:innen seit**:
 Ein Monat-Feld je Wohnung in den Stammdaten: der Monat, in dem die aktuellen Mieter:innen eingezogen sind.
-Nur bei Wohnungsstatus "Vermietung" sichtbar und wirksam, leer heißt "ab Erfassungsbeginn".
+Nur bei Wohnungsstatus "Vermietung" sichtbar und wirksam, dann ein Pflichtfeld.
+Leer ist es nur in Datenbanken von früher, bis zum nächsten Speichern der Stammdaten: Das heißt "ab Erfassungsbeginn".
 Ein einzelner aktueller Wert wie der Mietername, nicht historisiert; als Angabe zu den Mieter:innen personenbezogen und nur für die Vermieter:innen sichtbar und änderbar.
-Bestimmt den Startmonat für den **Übertrag Vorjahre** der Monatstabelle in der Jahresabrechnung.
-Wer die Abrechnung des Vormieters nach dem Eintragen noch braucht, sichert sie vorher als PDF.
+Davor zählt für die Wohnung nichts, auf dem Dashboard wie in der **Jahresabrechnung**: Die Abrechnung des Einzugsjahres beginnt beim Einzug, der **Übertrag Vorjahre** auch.
+Wer die Abrechnung der früheren Mieter:innen noch braucht, erstellt und sichert sie vor dem Umschreiben als PDF.
 _Avoid_: Mietbeginn, Einzugsdatum (das Feld hat nur den Monat)
 
 **Bezahlt am**:
@@ -261,7 +262,8 @@ _Avoid_: Steuerbescheinigung, Anlage V (die Übersicht füllt sie nicht aus)
 **Umlagefähig**:
 Ein Ja/Nein-Flag je Kostenposition in der Tabelle "Kostenpositionen" der Stammdaten, Spalte "In der Abrechnung": Nur umlagefähige Positionen erscheinen in der Jahresabrechnung.
 Ein einzelner aktueller Wert ohne Jahresbezug, wirkt rückwirkend auf alle Jahre.
-Dashboard, Monatsverlauf und Jahreskarten ignorieren das Flag und zeigen weiterhin alle Positionen.
+Dashboard, Monatsverlauf und Jahreskarten zählen ebenfalls nur diese Positionen.
+Den Anteil der Wohnung an den übrigen nennt die Jahreskarte nur den Vermieter:innen, nachrichtlich und in keiner Summe.
 Fixkosteneingabe, Fixkosten-Ansicht und Stammdaten zeigen die Positionen ohne das Häkchen in einem eigenen Block "Nicht im Mietvertrag vereinbart" unter den übrigen, die Reihenfolge wird je Block geändert.
 Es ersetzt nicht die Berechnungslogik: Eine teilweise umlagefähige Position teilen die Vermieter:innen über die Logik der Fixkosteneingabe auf.
 Keine Abweichung von ADR 0001, der nur einen jahresweisen Stammdaten-Block für Logik/Typ/Wert verworfen hat.
@@ -372,6 +374,7 @@ _Avoid_: Sonderzahlung, Nachzahlung (so heißt das Ergebnis einer Abrechnung)
 **Miete**:
 Die monatliche Miete je Wohnung (Tabelle `mieten`), an der Fixkosteneingabe erfasst wie der Nebenkostenabschlag, aber reine Einnahmen-Information: keine Kostenposition, keine Berechnungslogik, geht in keinen Saldo, Übertrag und keine Abrechnung ein.
 Das Formularfeld und die Anzeige (Jahressumme in der Jahreskarte) heißen "Miete". Im Code und in älteren Texten steht für die Jahressumme auch "Mieteinnahmen".
+Die Jahressumme zählt erst ab **Mieter:innen seit**.
 Wie der Abschlag nur für Wohnungen mit Status Vermietung erfasst (Pflicht, 0 erlaubt, vorbelegt aus der letzten Eingabe), bei Eigennutzung gibt es kein Feld.
 Ein früher gespeicherter Abschlag einer inzwischen eigengenutzten Wohnung zählt weiter und bleibt beim Korrigieren unverändert.
 Im CSV immer `abschlag_1`, `abschlag_2`, `miete_1`, `miete_2`, eine leere Zelle heißt nicht erfasst, der Import übernimmt Werte unabhängig vom Status.
@@ -383,6 +386,7 @@ _Avoid_: Kaltmiete (außerhalb der Steuerübersicht), Mietzahlung
 **Abrechnungszeitraum**:
 Der Zeitraum einer Jahresabrechnung: das Kalenderjahr, im ersten Erfassungsjahr ab dem Datum der ersten Ablesung (dem Ausgangsstand, der selbst keinen Verbrauch liefert) bis 31.12. Fixkosteneingaben und Nebenkostenabschläge sind dort erst ab dem Folgemonat des Ausgangsstands nötig. Der Verbrauch jeder späteren Ablesung ist die Differenz zur vorherigen, deshalb ist er im Zeitraum immer berechenbar.
 
+Bei Vermietung beginnt er frühestens im Monat von **Mieter:innen seit**.
 Auf der Abrechnungsseite lässt sich der Zeitraum per Häkchen auf volle Monate eines Jahres eingrenzen (Wechsel der Mietpartei unterjährig, Von-/Bis-Monat); der Standard bleibt das Kalenderjahr.
 Ein Monat gehört ganz in den Zeitraum, in den die Ablesung seines Abrechnungsmonats fällt, auch bei einem Wechsel mitten im Monat.
 Mieter:innen und Anschrift kommen immer aus den aktuellen Stammdaten, die App speichert keine Abrechnung: den Stand vor dem Umschreiben als PDF sichern.
@@ -409,7 +413,7 @@ Startmonat ist der spätere von "Mieter:innen seit" (nur bei Vermietung) und dem
 Er geht immer in das **Ergebnis** ein.
 Ein bezahlter früherer Saldo ist als Einmalzahlung zu erfassen, sonst bleibt er im Übertrag stehen (die Tabelle nennt das neben der Zeile).
 Hat ein Monat dieses Bereichs einen Mangel, ist er nicht berechenbar und entfällt mit Hinweis.
-Nicht der Dashboard-Saldo: Der zählt auch nicht umlagefähige Positionen.
+Nicht der Dashboard-Saldo: Der läuft ab demselben Startmonat ohne Übertrag durch.
 Im Code `abrechnung.Berechne` (`internal/abrechnung/berechnung.go`): Übertrag und Jahresabrechnung falten ihre Monate gleich (`calc.Monatswerte`) und summieren mit `calc.Verlauf`, der Übertrag ist dessen Startwert.
 _Avoid_: Vortrag, Saldovortrag
 
@@ -420,7 +424,7 @@ Die Zählerstände stehen als letzte Anlage allein im Querformat.
 **Jahressaldo**:
 Der Saldo des Abrechnungszeitraums allein, ohne Übertrag: Vorauszahlungen (Nebenkostenabschläge des Zeitraums, ein fehlender zählt als 0) plus die **Einmalzahlung** des Zeitraums minus die Betriebskosten der Jahresabrechnung minus den Strom der Wohnung minus die Wallbox plus die PV-Gutschrift, jeweils nur, wenn der Posten laut Tabelle unter **Wohnungsstatus** in der Abrechnung steht.
 Er ist kein eigener Wert der Abrechnung mehr und steht nirgends auf der Seite: Das **Ergebnis** oben ist der Endsaldo.
-Er ist die Änderung des Saldos über den Zeitraum (Endsaldo minus Übertrag Vorjahre) und bei lückenlosen Daten und lauter umlagefähigen Positionen gleich der Änderung des Dashboard-Saldos über das Jahr.
+Er ist die Änderung des Saldos über den Zeitraum (Endsaldo minus Übertrag Vorjahre) und bei lückenlosen Daten gleich der Änderung des Dashboard-Saldos über das Jahr.
 _Avoid_: Jahresergebnis
 
 **Ergebnis** (der Jahresabrechnung):
@@ -432,11 +436,11 @@ Im Code `Jahresabrechnung.Saldo` (nil bei nicht berechenbarem Übertrag) und `Mo
 _Avoid_: Jahressaldo (so heißt der Saldo des Zeitraums ohne Übertrag)
 
 **Guthaben / Nachzahlung**:
-Der fortlaufend seit Erfassungsbeginn kumulierte Saldo aus Nebenkostenabschlag plus **Einmalzahlung** minus Fixkosten minus Verbräuche einer Wohnung (kein Reset zum Jahreswechsel).
+Der fortlaufend seit Erfassungsbeginn, bei Vermietung seit **Mieter:innen seit**, kumulierte Saldo aus Nebenkostenabschlag plus **Einmalzahlung** minus Fixkosten minus Verbräuche einer Wohnung (kein Reset zum Jahreswechsel).
 Bei Eigennutzung zählt ein gespeicherter Wert der Einmalzahlung nicht.
-Auf dem Dashboard beginnt er bei 0 mit der ersten Fixkosteneingabe, einen **Übertrag Vorjahre** kennt es nicht.
-Er stimmt mit dem **Ergebnis** der Jahresabrechnung deshalb nur überein, wenn beide im selben Monat beginnen und die Abrechnung alle Posten zeigt, sonst nur in der Änderung über den Zeitraum (**Jahressaldo**).
-Das Dashboard zählt zudem auch nicht umlagefähige Positionen und alle Posten unabhängig vom **Wohnungsstatus**.
+Auf dem Dashboard beginnt er bei 0 mit der ersten Fixkosteneingabe, bei Vermietung der ersten ab dem Einzug, einen **Übertrag Vorjahre** kennt es nicht.
+Bis zum letzten Monat eines Abrechnungszeitraums stimmt er bei lückenlosen Daten mit dem **Ergebnis** der Jahresabrechnung überein.
+Beide zählen dieselben Posten, siehe **Umlagefähig** und **Wohnungsstatus**.
 Die Jahreskarte zeigt ihn nur für eine vermietete Wohnung, der Monatsverlauf (Reiter "Abschlag") für jede.
 Positiv heißt Guthaben, negativ Nachzahlung, exakt null Ausgeglichen.
-Im Code der Typ `calc.AbschlagSaldo` (`internal/calc/abschlagsaldo.go`), die Monatswerte und die Monat-für-Monat-Summierung (`calc.Monatswerte`, `calc.Verlauf`, darunter `calc.Saldoverlauf`; `internal/calc/monatsverlauf.go`) gelten für Dashboard und Monatsverlauf gleich, sie unterscheiden sich nur in den Posten.
+Im Code der Typ `calc.AbschlagSaldo` (`internal/calc/abschlagsaldo.go`), die Monatswerte und die Monat-für-Monat-Summierung (`calc.Monatswerte`, `calc.Verlauf`, darunter `calc.Saldoverlauf`; `internal/calc/monatsverlauf.go`) gelten für Dashboard und Jahresabrechnung gleich, mit denselben Posten.

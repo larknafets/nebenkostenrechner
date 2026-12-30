@@ -115,11 +115,6 @@ func TestBerechne_Uebertrag(t *testing.T) {
 			want: Uebertrag{Vorhanden: true, Betrag: -20, Von: "2026-11-01", Bis: "2026-12-01"},
 		},
 		{
-			name:        "Mieter seit nach Beginn des Zeitraums: Hinweis statt Übertrag",
-			ablesungVon: oktober2026, status: store.StatusVermietet, mieterSeit: "2027-03-01",
-			want: Uebertrag{Hinweis: "Kein Übertrag: Mieter:innen seit März 2027, also nach dem Beginn dieses Zeitraums."},
-		},
-		{
 			name:        "Mieter seit am Beginn des Zeitraums: nichts davor",
 			ablesungVon: oktober2026, status: store.StatusVermietet, mieterSeit: "2027-01-01",
 			want: Uebertrag{},

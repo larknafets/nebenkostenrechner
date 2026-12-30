@@ -25,6 +25,10 @@ type dashboardSegment struct {
 	// Einheit2 == "" means no second value.
 	Verbrauch2 float64
 	Einheit2   string
+
+	// NurMenge is consumption that is not charged (electricity not
+	// weiterberechnet): the quantity is shown, no amount and no bar.
+	NurMenge bool
 }
 
 // setSegmentPct fills every segment's ProzentNeuestesGesamt as its share of
@@ -65,12 +69,14 @@ func alleFixkostenKosten(reihe *calc.Fixkostenreihe, apartments []store.Apartmen
 // fixkostenGruppen groups one fixed-costs result's 14 positions by Logik
 // (allocation logic) into the 4 fixed buckets the "Fixkosten" mode bar
 // shows (always all 4, even at 0 - same "show every category" convention
-// as kategorien()).
-func fixkostenGruppen(apartmentID int64, erg *calc.FixkostenErgebnis, sonderkosten []calc.MonatsSonderkosten) []dashboardSegment {
+// as kategorien()). posten says which positions count.
+func fixkostenGruppen(apartmentID int64, erg *calc.FixkostenErgebnis, posten calc.Posten, sonderkosten []calc.MonatsSonderkosten) []dashboardSegment {
 	sums := map[string]float64{}
 	if erg != nil {
 		for _, p := range erg.Positionen {
-			sums[p.Logik] += p.KostenFor(apartmentID)
+			if posten.ZaehltFix(p.Key) {
+				sums[p.Logik] += p.KostenFor(apartmentID)
+			}
 		}
 	}
 	logiken := []string{store.LogikWohneinheit, store.LogikFlurstueck, store.LogikQM, store.LogikPersonen, store.LogikWohnung1, store.LogikWohnung2}

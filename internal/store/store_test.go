@@ -1845,8 +1845,8 @@ func TestStammdatenDetails_StartwerteUndNeustart(t *testing.T) {
 		Flags:                   StammdatenFlags{StromWeiterberechnen: true},
 		HeizungWaermeGewichtung: 0.7,
 		Wohnungen: map[int64]WohnungDetails{
-			2: {MieterName: "Erika Beispiel", MieterAnschrift: "Beispielweg 1\nWohnung 2\n12345 Musterstadt", Status: StatusVermietet},
-			1: {Status: StatusVermietet},
+			2: {MieterName: "Erika Beispiel", MieterAnschrift: "Beispielweg 1\nWohnung 2\n12345 Musterstadt", Status: StatusVermietet, MieterSeit: "2000-01-01"},
+			1: {Status: StatusVermietet, MieterSeit: "2000-01-01"},
 		},
 		Haus: HausDetails{VermieterName: "Max Mustermann", VermieterAnschrift: "Beispielweg 1", ObjektAnschrift: "Beispielweg 1, 12345 Musterstadt", IBAN: "DE00 0000", Kontoinhaber: "Max und Erika Mustermann"},
 	}); err != nil {
@@ -2194,8 +2194,9 @@ func TestEnsureMieterSeitColumn(t *testing.T) {
 	})
 }
 
-// TestSaveStammdaten_MieterSeit verifies "Mieter seit" is saved, can be
-// cleared again, and only an Abrechnungsmonat ("YYYY-MM-01") is accepted.
+// TestSaveStammdaten_MieterSeit verifies "Mieter seit" is saved, is required
+// for a rented apartment (#653), and only an Abrechnungsmonat ("YYYY-MM-01")
+// is accepted.
 func TestSaveStammdaten_MieterSeit(t *testing.T) {
 	db := openTestDB(t)
 	save := func(seit string) error {
@@ -2222,13 +2223,7 @@ func TestSaveStammdaten_MieterSeit(t *testing.T) {
 	if got := seitVon(); got != "2025-07-01" {
 		t.Errorf("MieterSeit = %q, want 2025-07-01", got)
 	}
-	if err := save(""); err != nil {
-		t.Fatalf("save (cleared): %v", err)
-	}
-	if got := seitVon(); got != "" {
-		t.Errorf("MieterSeit = %q, want cleared", got)
-	}
-	for _, bad := range []string{"2025-07", "2025-07-15", "juli 2025", "2025-13-01"} {
+	for _, bad := range []string{"", "2025-07", "2025-07-15", "juli 2025", "2025-13-01"} {
 		if err := save(bad); err == nil {
 			t.Errorf("save(%q) = nil, want an error", bad)
 		}

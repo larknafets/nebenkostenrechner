@@ -125,7 +125,7 @@ func TestStammdaten_FlagsAnzeigenUndSpeichern(t *testing.T) {
 	form := url.Values{
 		"qm_1": {"100"}, "flurstueck_groesse_1": {"600"},
 		"qm_2": {"50"}, "flurstueck_groesse_2": {"400"},
-		"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "heizung_gewichtung": {"0.7"},
+		"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "mieter_seit_2": {"2000-01"}, "heizung_gewichtung": {"0.7"},
 		"umlagefaehig_15": {"1"},
 	}
 	post := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(mitStand(t, db, store.EintragStammdaten, 0, form).Encode()))
@@ -166,7 +166,7 @@ func TestStammdaten_MieterUndVermieterNurAngemeldet(t *testing.T) {
 	form := url.Values{
 		"qm_1": {"100"}, "flurstueck_groesse_1": {"600"},
 		"qm_2": {"50"}, "flurstueck_groesse_2": {"400"},
-		"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "heizung_gewichtung": {"0.7"},
+		"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "mieter_seit_2": {"2000-01"}, "heizung_gewichtung": {"0.7"},
 		"mieter_name_2":         {"  Erika Beispiel \n"},
 		"mieter_anschrift_2":    {"Beispielweg 1\r\nWohnung 2\r\n12345 Musterstadt"},
 		"vermieter_name":        {"Max Mustermann"},
@@ -240,7 +240,7 @@ func TestStammdaten_UngueltigerStatusWird400(t *testing.T) {
 	form := url.Values{
 		"qm_1": {"100"}, "flurstueck_groesse_1": {"600"},
 		"qm_2": {"50"}, "flurstueck_groesse_2": {"400"},
-		"status_1": {"leerstand"}, "status_2": {"vermietet"}, "heizung_gewichtung": {"0.7"},
+		"status_1": {"leerstand"}, "status_2": {"vermietet"}, "mieter_seit_2": {"2000-01"}, "heizung_gewichtung": {"0.7"},
 	}
 	post := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(mitStand(t, db, store.EintragStammdaten, 0, form).Encode()))
 	post.Header.Set("Content-Type", "application/x-www-form-urlencoded")
@@ -261,7 +261,7 @@ func TestStammdaten_HeizungGewichtung(t *testing.T) {
 		return url.Values{
 			"qm_1": {"100"}, "flurstueck_groesse_1": {"600"},
 			"qm_2": {"50"}, "flurstueck_groesse_2": {"400"},
-			"status_1": {"eigennutzung"}, "status_2": {"vermietet"},
+			"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "mieter_seit_2": {"2000-01"},
 			"heizung_gewichtung": {gewichtung},
 		}
 	}
@@ -398,7 +398,7 @@ func TestStammdaten_MieterSeit(t *testing.T) {
 		return url.Values{
 			"qm_1": {"100"}, "flurstueck_groesse_1": {"600"},
 			"qm_2": {"50"}, "flurstueck_groesse_2": {"400"},
-			"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "heizung_gewichtung": {"0.7"},
+			"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "mieter_seit_2": {"2000-01"}, "heizung_gewichtung": {"0.7"},
 		}
 	}
 	post := func(form url.Values) int {
@@ -433,7 +433,7 @@ func TestStammdaten_MieterSeit(t *testing.T) {
 
 	// Logged in: the field shows the month, hidden for the Eigennutzung apartment.
 	body := get(newZugang("", nil))
-	if !strings.Contains(body, `name="mieter_seit_2" value="2025-07"`) {
+	if !strings.Contains(body, `name="mieter_seit_2" aria-required="true" value="2025-07"`) {
 		t.Error("logged in: the field of Wohnung 2 does not show 2025-07")
 	}
 	if !strings.Contains(body, `<div class="field mieter-seit" hidden>`) {
@@ -451,13 +451,15 @@ func TestStammdaten_MieterSeit(t *testing.T) {
 	if code := post(bad); code != http.StatusBadRequest {
 		t.Errorf("invalid Mieter seit: POST status = %d, want %d", code, http.StatusBadRequest)
 	}
-	// Clearing is allowed.
-	if code := post(basis()); code != http.StatusFound {
-		t.Errorf("clearing Mieter seit: POST status = %d, want %d", code, http.StatusFound)
+	// Required for a rented apartment (#653): clearing is rejected.
+	leer := basis()
+	leer.Del("mieter_seit_2")
+	if code := post(leer); code != http.StatusBadRequest {
+		t.Errorf("clearing Mieter seit: POST status = %d, want %d", code, http.StatusBadRequest)
 	}
 	apartments, _ = store.Apartments(db)
-	if got := apartments[1].MieterSeit; got != "" {
-		t.Errorf("MieterSeit after clearing = %q, want empty", got)
+	if got := apartments[1].MieterSeit; got != "2025-07-01" {
+		t.Errorf("MieterSeit after the rejected clearing = %q, want 2025-07-01", got)
 	}
 }
 

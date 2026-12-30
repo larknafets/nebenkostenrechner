@@ -17,15 +17,25 @@ type Apartment struct {
 	// for logged-in users.
 	MieterName      string
 	MieterAnschrift string
-	// Status is StatusVermietet or StatusEigennutzung. It only steers how
-	// the Jahresabrechnung is presented and which Stammdaten it requires,
-	// never the calculation.
+	// Status is StatusVermietet or StatusEigennutzung. It steers how the
+	// Jahresabrechnung is presented, which Stammdaten are required and which
+	// items count there and on the Dashboard (#653), never how a cost is
+	// calculated.
 	Status string
 	// MieterSeit is the Abrechnungsmonat ("YYYY-MM-01") the current tenant
 	// moved in, or "" for "since the start of the recording". Only meaningful
 	// for a rented apartment. A single current value like MieterName, not
 	// historized. Personal data: shown and edited only for logged-in users.
 	MieterSeit string
+}
+
+// Einzug is the Abrechnungsmonat from which a rented apartment counts, on the
+// Dashboard as in the Abrechnung (#653); "" = from the start of recording.
+func (a Apartment) Einzug() string {
+	if a.Vermietet() {
+		return a.MieterSeit
+	}
+	return ""
 }
 
 // Wohnungsstatus values for apartments.status (Issue #164).
@@ -256,7 +266,8 @@ func (in StammdatenSave) validate() error {
 		if !validStatus(w.Status) {
 			return &InvalidStatusError{ApartmentID: id, Status: w.Status}
 		}
-		if w.MieterSeit != "" && !validAbrechnungsmonat(w.MieterSeit) {
+		// Required for a rented apartment (#653).
+		if w.MieterSeit == "" && w.Status == StatusVermietet || w.MieterSeit != "" && !validAbrechnungsmonat(w.MieterSeit) {
 			return &InvalidMieterSeitError{ApartmentID: id, MieterSeit: w.MieterSeit}
 		}
 	}

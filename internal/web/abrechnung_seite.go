@@ -231,7 +231,7 @@ func handleAbrechnung(z *Zugang, jahrJetzt func() int) http.HandlerFunc {
 			data.GewichtungWaerme = int(math.Round(ab.Gewichtung * 100))
 			data.GewichtungFlaeche = 100 - data.GewichtungWaerme
 			data.Hinweise = abrechnungHinweise(ab, data.Eigennutzung)
-			data.WallboxWarnung = abrechnungWallboxWarnung(daten.Kosten, data.Jahr, data.Bereich)
+			data.WallboxWarnung = abrechnungWallboxWarnung(daten.Kosten, data.Jahr, abr.Monatsbereich{Von: int(ab.Zeitraum.ErsterMonat.Month()), Bis: data.Bereich.Bis})
 			data.PVSaetze = abrechnungPVSaetze(daten.Kosten, ab.Zeitraum)
 			if !data.Eigennutzung && len(data.PVSaetze) > 1 {
 				data.Hinweise = append(data.Hinweise, pvWechselHinweis)
@@ -273,7 +273,7 @@ func abrechnungHinweise(ab *abr.Jahresabrechnung, eigennutzung bool) []string {
 		out = append(out, fmt.Sprintf("Frist: Die Abrechnung muss den Mieter:innen bis zum %s zugehen, sonst ist eine Nachforderung ausgeschlossen (§ 556 Abs. 3 BGB).", frist.Format("02.01.2006")))
 	}
 	if ab.Zeitraum.Teilzeitraum {
-		out = append(out, "Wechsel der Mietpartei: Ein Monat gehört ganz zu dem Zeitraum, in den die Ablesung seines Abrechnungsmonats fällt, auch bei einem Wechsel mitten im Monat. Mieter:innen und Anschrift kommen aus den Stammdaten: den Stand vor dem Umschreiben als PDF sichern.")
+		out = append(out, "Wechsel der Mietpartei: Ein Monat gehört ganz zu dem Zeitraum, in den die Ablesung seines Abrechnungsmonats fällt, auch bei einem Wechsel mitten im Monat. Mieter:innen, Anschrift und Einzugsmonat kommen aus den Stammdaten: Nach dem Umschreiben lässt sich die alte Abrechnung nicht mehr erstellen, also vorher als PDF sichern.")
 	}
 	out = append(out, "Aufbewahrung: Den verschickten Stand als PDF aufbewahren, die App speichert nichts.")
 
