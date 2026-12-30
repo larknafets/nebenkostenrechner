@@ -19,9 +19,11 @@ func TestAbrechnungAbschlagsvorschlag(t *testing.T) {
 	if kasten == "" {
 		t.Fatal("no Vorschlag for the rented apartment in the last closed year")
 	}
-	mustContain(t, kasten, "im Monat", "Herkunft der zwölf Monate", "<td>Januar</td>", "Fixkosteneingabe für")
-	if n := strings.Count(kasten, "<tr><td>"); n != 12 {
-		t.Errorf("%d months in the table, want 12", n)
+	mustContain(t, kasten, "im Monat", "Herkunft der zwölf Monate", "Fixkosteneingabe für")
+	for _, name := range store.Monatsnamen {
+		if n := strings.Count(kasten, "<tr><td>"+name+"</td>"); n != 1 {
+			t.Errorf("%s is in %d rows of the table, want 1", name, n)
+		}
 	}
 	mustContain(t, body, `class="panel vorschlag no-print"`)
 
@@ -59,7 +61,7 @@ func TestAbrechnungAbschlagsvorschlagPreise(t *testing.T) {
 	if got := jahressumme("monat LIKE '2025-%'"); vorher == "" || got != vorher {
 		t.Errorf("prices of 2025 changed the sum: %q, before %q", got, vorher)
 	}
-	if got := jahressumme("monat = '2026-01-01'"); got == vorher {
+	if got := jahressumme("monat = '2026-01-01'"); got == "" || got == vorher {
 		t.Errorf("the price of January 2026 left the sum at %q", got)
 	}
 }
