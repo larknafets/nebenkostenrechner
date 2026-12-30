@@ -24,9 +24,9 @@ type navData struct {
 // NavData builds navData for the current request - the single place the
 // Zugriff, requestBase and the login entries are put together.
 //
-// The login entry shows for everybody but the Vermieter session and the demo
-// session, so a Mieter can switch to the Vermieter and the (otherwise open)
-// app keeps a visible path to the demo login (Issue #122). The logout entry
+// The login entry shows only without a session, so the (otherwise open) app
+// keeps a visible path to the demo login (Issue #122); whoever is logged in
+// logs out first. The logout entry
 // needs a real session to end: with no Vermieter password everyone counts as
 // Vermieter, but there is no session to log out of.
 func (z *Zugang) NavData(r *http.Request) navData {
@@ -35,7 +35,7 @@ func (z *Zugang) NavData(r *http.Request) navData {
 		Zugriff:         zg,
 		Base:            requestBase(r),
 		IsDemoSession:   zg.Demo,
-		ShowLoginEntry:  !zg.HatSitzung || !zg.Vermieter,
+		ShowLoginEntry:  !zg.HatSitzung,
 		ShowLogoutEntry: zg.HatSitzung,
 		LoginOptionen:   z.login.loginOptionen(),
 		HatMieter:       z.login.mieterAktiv(),

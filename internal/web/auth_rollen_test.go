@@ -289,8 +289,8 @@ func TestLogin_GleicheKennwoerterGeltenBeide(t *testing.T) {
 	}
 }
 
-// A Mieter reaches a page reserved for the Vermieter as a 403 with the link to
-// log in as Vermieter; a visitor who is not logged in is bounced to the login
+// A Mieter reaches a page reserved for the Vermieter as a 403 without a way to
+// log in, as logged-in users only log out; a visitor who is not logged in is bounced to the login
 // overlay, the Vermieter gets the page.
 func TestGate_JeRolle(t *testing.T) {
 	mux := rollenMux(t, "geheim", "mieter")
@@ -301,10 +301,11 @@ func TestGate_JeRolle(t *testing.T) {
 	if w.Code != http.StatusForbidden {
 		t.Fatalf("Mieter auf /abrechnung: status %d, want 403", w.Code)
 	}
-	for _, s := range []string{"Nur für Vermieter:innen", "login=1&amp;rolle=vermieter&amp;next=%2fabrechnung"} {
-		if !strings.Contains(strings.ToLower(w.Body.String()), strings.ToLower(s)) {
-			t.Errorf("403-Seite ohne %q", s)
-		}
+	if !strings.Contains(w.Body.String(), "Nur für Vermieter:innen") {
+		t.Error("403-Seite ohne Überschrift")
+	}
+	if strings.Contains(w.Body.String(), "login=1") {
+		t.Error("403-Seite bietet Angemeldeten die Anmeldung an")
 	}
 
 	w = getMitCookies(t, mux, "/abrechnung", nil)
@@ -319,8 +320,7 @@ func TestGate_JeRolle(t *testing.T) {
 
 // The Mieter sees the same as a visitor who is not logged in until the
 // Berechtigungen exist, but is logged in: Abmelden in the nav, no "Anmelden"
-// next to it, no Abrechnung link. The login overlay stays for the button
-// "Als Vermieter:in anmelden" of the page without permission.
+// next to it and no login overlay, no Abrechnung link.
 func TestMieter_SichtUndNavigation(t *testing.T) {
 	mux := rollenMux(t, "geheim", "mieter")
 	mieter := loginCookies(t, mux, "mieter_wohnung1", "mieter")
@@ -329,8 +329,8 @@ func TestMieter_SichtUndNavigation(t *testing.T) {
 	if !strings.Contains(body, `id="logout-link"`) || strings.Contains(body, `class="login-open"`) {
 		t.Error("Mieter sieht nicht allein Abmelden")
 	}
-	if !strings.Contains(body, `id="login-overlay"`) {
-		t.Error("Anmeldefenster fehlt, der Weg als Vermieter:in wäre tot")
+	if strings.Contains(body, `id="login-overlay"`) {
+		t.Error("Anmeldefenster für Angemeldete, das nichts mehr öffnet")
 	}
 	if strings.Contains(body, `>Abrechnung</a>`) || strings.Contains(body, labelMiete) || strings.Contains(body, "<strong>Wohnung 1</strong>") {
 		t.Error("Mieter sieht Vermieter-Inhalte")
