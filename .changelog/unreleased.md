@@ -68,6 +68,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Dashboard: „Monatsübersicht“ ist eine Überschrift wie „Jahressummen“, die Pfeile zum Wechsel des Jahres stehen mittig daneben. (#649)
 - Stammdaten: Die Erklärung zum Wohnungsstatus steht direkt am Feld, „Speichern“ steht am Ende der Seite. (#649)
 - Dashboard: Summen, Guthaben und Nachzahlung zählen dieselben Posten wie die Jahresabrechnung, bei Vermietung wie diese erst ab dem Einzugsmonat. Den nicht vereinbarten Betrag nennt die Jahreskarte nur den Vermieter:innen. (#653)
+- Stammdaten: Die Abschnitte stehen in neuer Reihenfolge: Wohnungen, Vermieter:innen und Objekt, Mietverhältnisse, Heizung und Warmwasser, Jahresabrechnung, Reihenfolge der Kostenpositionen, Berechtigungen. (#647)
 
 ## Fehlerkorrekturen
 

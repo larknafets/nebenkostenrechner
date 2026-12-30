@@ -4,11 +4,13 @@
 
 <style>
   /* Flex, not grid: a grid item cannot stick beyond its own row, "Speichern" has to (#604). */
-  .stammdaten-form { display: flex; flex-direction: column; gap: 1rem; }
+  .stammdaten-stapel, .stammdaten-form { display: flex; flex-direction: column; gap: 1rem; }
   /* An opened section does not stretch its closed neighbour. */
   .stammdaten-form .grid { align-items: start; }
   /* A header and its help "?" stay on one line (#632). */
   table.kostenpositionen th { white-space: nowrap; }</style>
+{{/* The sections stand in the order of the page (#647); those after the form reach it by form="stammdaten-form". */}}
+<div class="stammdaten-stapel">
 <form method="post" action="{{.Base}}/stammdaten" id="stammdaten-form" class="dirty-form stammdaten-form" data-fehler-overlay autocomplete="off">
   <input type="hidden" name="stand" value="{{.Stand}}">
   <div class="grid grid-2">
@@ -46,94 +48,10 @@
     <div class="field"><label for="f-kontoinhaber">Kontoinhaber (optional, sonst die Vermieter:innen)</label><input id="f-kontoinhaber" type="text" name="kontoinhaber" value="{{.Haus.Kontoinhaber}}"></div>
   </details>
   {{end}}
-
-  <details class="klapp panel">
-    <summary><h3>Heizung und Warmwasser</h3></summary>
-    <p class="muted">Der Mietvertrag legt die Verteilung für das ganze Jahr fest. Der Wert gilt für alle Monate, auch rückwirkend, und wirkt auf Dashboard, Verlauf und Abrechnung.</p>
-    <div class="field">
-      {{$h := hilfe "Heizung/Warmwasser-Gewichtung" "Teilt die Stromkosten der Wärmepumpe (Heizung und Warmwasser) auf die beiden Wohnungen auf." "Die erste Zahl ist der Anteil, der nach den Wärmemengenzählern verteilt wird, die zweite der Anteil nach der Wohnungsgröße."}}
-      <div class="hilfe-zeile"><label id="gewichtung-titel">Heizung/Warmwasser-Gewichtung (Wärmeverbrauch / Wohnungsgröße)</label>{{template "hilfe-knopf" $h}}</div>
-      {{template "hilfe-text" $h}}
-      <div class="radio-options" role="radiogroup" aria-labelledby="gewichtung-titel">
-        {{range .GewichtungOpts}}
-        <label class="radio-option"><input type="radio" name="heizung_gewichtung" value="{{.Value}}" {{if .Selected}}checked{{end}} {{if not $.Vermieter}}disabled{{end}}> {{.Label}}</label>
-        {{end}}
-      </div>
-    </div>
-  </details>
-
-  <details class="klapp panel">
-    <summary><h3>Jahresabrechnung</h3></summary>
-    <p class="muted">Gilt für alle Monate und Jahre, in der Jahresabrechnung und auf dem Dashboard.</p>
-    <div class="field">
-      {{$h := hilfe "Stromverbrauch weiterberechnen" "Gilt für eine vermietete Wohnung: ohne Häkchen steht ihr Strom nicht in der Abrechnung und zählt auch auf dem Dashboard nicht." "Bei Eigennutzung steht der Strom immer in der Abrechnung."}}
-      <div class="hilfe-zeile"><label><input type="checkbox" name="strom_weiterberechnen" value="1" {{if .Haus.StromWeiterberechnen}}checked{{end}} {{if not .Vermieter}}disabled{{end}}> Stromverbrauch weiterberechnen (ohne Wallbox)</label>{{template "hilfe-knopf" $h}}</div>
-      {{template "hilfe-text" $h}}
-    </div>
-    <h3>Kostenpositionen</h3>
-    {{/* Once per column at its header, the text above the table */}}
-    {{$abrechnung := hilfe "In der Abrechnung" "Nur angehakte Kostenpositionen stehen in der Jahresabrechnung und zählen in ihrem Ergebnis und auf dem Dashboard."}}
-    {{$steuer := hilfe "Für die Steuer" "Legt fest, wie eine Kostenposition in der Steuerübersicht zählt, die Abrechnung ändert sich nicht." "Nach Wohnfläche: mit dem Flächenanteil der vermieteten Wohnungen." "Wie in der Abrechnung: mit dem, was nach der Berechnungslogik auf die vermieteten Wohnungen entfällt." "Nicht abziehbar: zählt nicht."}}
-    {{template "hilfe-text" $abrechnung}}
-    {{if .Vermieter}}{{template "hilfe-text" $steuer}}{{end}}
-    <table class="kostenpositionen" role="table">
-      <thead role="rowgroup">
-        <tr role="row"><th role="columnheader">Kostenposition</th><th role="columnheader">In der Abrechnung {{template "hilfe-knopf" $abrechnung}}</th>{{if .Vermieter}}<th role="columnheader">Für die Steuer {{template "hilfe-knopf" $steuer}}</th>{{end}}</tr>
-      </thead>
-      <tbody role="rowgroup">
-        {{range $i, $kp := .Kostenpositionen}}
-        {{if eq $i $.TrennerAb}}<tr role="row"><th role="rowheader" class="nicht-vereinbart" colspan="{{if $.Vermieter}}3{{else}}2{{end}}" scope="rowgroup">{{template "nichtVereinbart"}}</th></tr>{{end}}
-        <tr role="row">
-          <td role="cell">{{.Label}}</td>
-          <td role="cell"><input type="checkbox" name="umlagefaehig_{{.ID}}" value="1" {{if .Umlagefaehig}}checked{{end}} {{if not $.Vermieter}}disabled{{end}} aria-label="{{.Label}}: In der Abrechnung"></td>
-          {{if $.Vermieter}}<td role="cell" data-l="Für die Steuer"><select name="steuer_{{.ID}}" aria-label="{{.Label}}: Für die Steuer">
-            {{$gewaehlt := .Steuer}}{{range $.SteuerOptionen}}<option value="{{.Wert}}" {{if eq .Wert $gewaehlt}}selected{{end}}>{{.Label}}</option>{{end}}
-          </select></td>{{end}}
-        </tr>
-        {{end}}
-      </tbody>
-    </table>
-  </details>
-
-  {{if .Vermieter}}
-  <details class="klapp panel" id="berechtigungen">
-    {{$h := hilfe "Berechtigungen" "Was Nicht angemeldete und die Mieter:innen sehen und tun dürfen." "Bei den Wohnungen entscheidet, ob eine Mieter:in ihre eigene oder eine fremde Wohnung betrachtet." "Miete, Einmalzahlung und die Zeile Sonderkosten der Jahreskarte sehen Mieter:innen höchstens für die eigene Wohnung." "Auf der Seite Sonderkosten zählt für die Einträge einer Wohnung dagegen ihr Recht „Wohnung 1“ oder „Wohnung 2“, auch als fremde Wohnung." "Die Vermieter:innen dürfen immer alles." "Nur die Vermieter:innen dürfen: Fixkosten erfassen, ändern und löschen, Sonderkosten korrigieren und löschen, Abrechnung, personenbezogene Stammdaten, Stammdaten und Berechtigungen ändern, vollständige Ablesungen korrigieren, Ablesungen löschen, CSV-Export und -Import."}}
-    <summary><h3>Berechtigungen</h3>{{template "hilfe-knopf" $h}}{{template "hilfe-text" $h}}</summary>
-    <input type="hidden" name="berechtigung_zelle" value="nicht_angemeldet">
-    <input type="hidden" name="berechtigung_zelle" value="angemeldet_eigene">
-    <input type="hidden" name="berechtigung_zelle" value="angemeldet_fremde">
-    <table class="berechtigungen">
-      <thead>
-        <tr><th rowspan="2">Recht</th><th rowspan="2">Nicht angemeldet</th><th colspan="2">Angemeldet</th></tr>
-        <tr><th>eigene Wohnung</th><th>fremde Wohnung</th></tr>
-      </thead>
-      <tbody>
-        {{range .Berechtigungen}}
-        {{if .NeueGruppe}}<tr class="gruppe"><th colspan="4" scope="colgroup">{{.Gruppe}}</th></tr>{{end}}
-        <tr>
-          <td>{{.Label}}</td>
-          <td><input type="checkbox" name="recht_nicht_angemeldet_{{.Recht}}" value="1" {{if .NichtAngemeldet}}checked{{end}} aria-label="{{.Label}}, nicht angemeldet"></td>
-          {{if .Wohnung}}
-          <td><input type="checkbox" name="recht_angemeldet_eigene_{{.Recht}}" value="1" {{if .Eigene}}checked{{end}} aria-label="{{.Label}}, angemeldet, eigene Wohnung"></td>
-          {{if .HatFremde}}
-          <td><input type="checkbox" name="recht_angemeldet_fremde_{{.Recht}}" value="1" {{if .Fremde}}checked{{end}} aria-label="{{.Label}}, angemeldet, fremde Wohnung"></td>
-          {{else}}
-          <td class="muted" title="nur für die eigene Wohnung">&ndash;</td>
-          {{end}}
-          {{else}}
-          <td><input type="checkbox" name="recht_angemeldet_eigene_{{.Recht}}" value="1" {{if .Eigene}}checked{{end}} aria-label="{{.Label}}, angemeldet, gilt für jede Wohnung"></td>
-          <td class="muted" title="nicht einzeln einstellbar">&ndash;</td>
-          {{end}}
-        </tr>
-        {{end}}
-      </tbody>
-    </table>
-  </details>
-  {{end}}
 </form>
 
 {{if .Mietverhaeltnisse}}
-<details class="klapp panel" id="mietverhaeltnisse" style="margin-top:1rem"{{if or .Angelegt .FixkostenPruefen}} open{{end}}>
+<details class="klapp panel" id="mietverhaeltnisse"{{if or .Angelegt .FixkostenPruefen}} open{{end}}>
   <summary><h3>Mietverhältnisse</h3></summary>
   {{with .Angelegt}}<p class="dashboard-hinweis" role="status">Mietverhältnis angelegt. Ändere jetzt das Kennwort der Mieter:innen von {{.Wohnung}} und gib das neue erst ab {{.Einzug}} weiter, denn bis zum Auszugsmonat läuft das bisherige Mietverhältnis. Die App ändert keine Kennwörter.</p>{{end}}
   {{with .FixkostenPruefen}}<p class="dashboard-hinweis" id="fixkosten-pruefen" role="status">Für diese Monate sind schon Abschlag, Miete oder Einmalzahlung gespeichert, sie gehören jetzt zu diesem Mietverhältnis. Bitte prüfe sie in den Fixkosten, die App ändert und löscht keine Beträge: {{range $i, $m := .}}{{if $i}}, {{end}}<a href="{{$.Base}}/fixkosten/{{$m.ID}}">{{$m.Label}}</a>{{end}}.</p>{{end}}
@@ -165,10 +83,58 @@
 </details>
 {{end}}
 
+  <details class="klapp panel">
+    <summary><h3>Heizung und Warmwasser</h3></summary>
+    <p class="muted">Der Mietvertrag legt die Verteilung für das ganze Jahr fest. Der Wert gilt für alle Monate, auch rückwirkend, und wirkt auf Dashboard, Verlauf und Abrechnung.</p>
+    <div class="field">
+      {{$h := hilfe "Heizung/Warmwasser-Gewichtung" "Teilt die Stromkosten der Wärmepumpe (Heizung und Warmwasser) auf die beiden Wohnungen auf." "Die erste Zahl ist der Anteil, der nach den Wärmemengenzählern verteilt wird, die zweite der Anteil nach der Wohnungsgröße."}}
+      <div class="hilfe-zeile"><label id="gewichtung-titel">Heizung/Warmwasser-Gewichtung (Wärmeverbrauch / Wohnungsgröße)</label>{{template "hilfe-knopf" $h}}</div>
+      {{template "hilfe-text" $h}}
+      <div class="radio-options" role="radiogroup" aria-labelledby="gewichtung-titel">
+        {{range .GewichtungOpts}}
+        <label class="radio-option"><input form="stammdaten-form" type="radio" name="heizung_gewichtung" value="{{.Value}}" {{if .Selected}}checked{{end}} {{if not $.Vermieter}}disabled{{end}}> {{.Label}}</label>
+        {{end}}
+      </div>
+    </div>
+  </details>
+
+  <details class="klapp panel">
+    <summary><h3>Jahresabrechnung</h3></summary>
+    <p class="muted">Gilt für alle Monate und Jahre, in der Jahresabrechnung und auf dem Dashboard.</p>
+    <div class="field">
+      {{$h := hilfe "Stromverbrauch weiterberechnen" "Gilt für eine vermietete Wohnung: ohne Häkchen steht ihr Strom nicht in der Abrechnung und zählt auch auf dem Dashboard nicht." "Bei Eigennutzung steht der Strom immer in der Abrechnung."}}
+      <div class="hilfe-zeile"><label><input form="stammdaten-form" type="checkbox" name="strom_weiterberechnen" value="1" {{if .Haus.StromWeiterberechnen}}checked{{end}} {{if not .Vermieter}}disabled{{end}}> Stromverbrauch weiterberechnen (ohne Wallbox)</label>{{template "hilfe-knopf" $h}}</div>
+      {{template "hilfe-text" $h}}
+    </div>
+    <h3>Kostenpositionen</h3>
+    {{/* Once per column at its header, the text above the table */}}
+    {{$abrechnung := hilfe "In der Abrechnung" "Nur angehakte Kostenpositionen stehen in der Jahresabrechnung und zählen in ihrem Ergebnis und auf dem Dashboard."}}
+    {{$steuer := hilfe "Für die Steuer" "Legt fest, wie eine Kostenposition in der Steuerübersicht zählt, die Abrechnung ändert sich nicht." "Nach Wohnfläche: mit dem Flächenanteil der vermieteten Wohnungen." "Wie in der Abrechnung: mit dem, was nach der Berechnungslogik auf die vermieteten Wohnungen entfällt." "Nicht abziehbar: zählt nicht."}}
+    {{template "hilfe-text" $abrechnung}}
+    {{if .Vermieter}}{{template "hilfe-text" $steuer}}{{end}}
+    <table class="kostenpositionen" role="table">
+      <thead role="rowgroup">
+        <tr role="row"><th role="columnheader">Kostenposition</th><th role="columnheader">In der Abrechnung {{template "hilfe-knopf" $abrechnung}}</th>{{if .Vermieter}}<th role="columnheader">Für die Steuer {{template "hilfe-knopf" $steuer}}</th>{{end}}</tr>
+      </thead>
+      <tbody role="rowgroup">
+        {{range $i, $kp := .Kostenpositionen}}
+        {{if eq $i $.TrennerAb}}<tr role="row"><th role="rowheader" class="nicht-vereinbart" colspan="{{if $.Vermieter}}3{{else}}2{{end}}" scope="rowgroup">{{template "nichtVereinbart"}}</th></tr>{{end}}
+        <tr role="row">
+          <td role="cell">{{.Label}}</td>
+          <td role="cell"><input form="stammdaten-form" type="checkbox" name="umlagefaehig_{{.ID}}" value="1" {{if .Umlagefaehig}}checked{{end}} {{if not $.Vermieter}}disabled{{end}} aria-label="{{.Label}}: In der Abrechnung"></td>
+          {{if $.Vermieter}}<td role="cell" data-l="Für die Steuer"><select form="stammdaten-form" name="steuer_{{.ID}}" aria-label="{{.Label}}: Für die Steuer">
+            {{$gewaehlt := .Steuer}}{{range $.SteuerOptionen}}<option value="{{.Wert}}" {{if eq .Wert $gewaehlt}}selected{{end}}>{{.Label}}</option>{{end}}
+          </select></td>{{end}}
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </details>
+
 {{if .Vermieter}}
-<details class="klapp panel" id="reihenfolge" style="margin-top:1rem">
+<details class="klapp panel" id="reihenfolge">
   <summary><h3>Reihenfolge der Kostenpositionen</h3></summary>
-  <p class="muted">Gilt für Fixkosteneingabe, Fixkosten-Anzeige und Abrechnung. Verschieben speichert sofort, ungespeicherte Änderungen im Formular oben gehen dabei verloren.</p>
+  <p class="muted">Gilt für Fixkosteneingabe, Fixkosten-Anzeige und Abrechnung. Verschieben speichert sofort, ungespeicherte Änderungen an den anderen Stammdaten gehen dabei verloren.</p>
   {{range $i, $kp := .Kostenpositionen}}
   {{if eq $i $.TrennerAb}}<h4 class="nicht-vereinbart">{{template "nichtVereinbart"}}</h4>{{end}}
   <div class="reihenfolge-zeile">
@@ -182,11 +148,51 @@
   </div>
   {{end}}
 </details>
+{{end}}
+
+  {{if .Vermieter}}
+  <details class="klapp panel" id="berechtigungen">
+    {{$h := hilfe "Berechtigungen" "Was Nicht angemeldete und die Mieter:innen sehen und tun dürfen." "Bei den Wohnungen entscheidet, ob eine Mieter:in ihre eigene oder eine fremde Wohnung betrachtet." "Miete, Einmalzahlung und die Zeile Sonderkosten der Jahreskarte sehen Mieter:innen höchstens für die eigene Wohnung." "Auf der Seite Sonderkosten zählt für die Einträge einer Wohnung dagegen ihr Recht „Wohnung 1“ oder „Wohnung 2“, auch als fremde Wohnung." "Die Vermieter:innen dürfen immer alles." "Nur die Vermieter:innen dürfen: Fixkosten erfassen, ändern und löschen, Sonderkosten korrigieren und löschen, Abrechnung, personenbezogene Stammdaten, Stammdaten und Berechtigungen ändern, vollständige Ablesungen korrigieren, Ablesungen löschen, CSV-Export und -Import."}}
+    <summary><h3>Berechtigungen</h3>{{template "hilfe-knopf" $h}}{{template "hilfe-text" $h}}</summary>
+    <input form="stammdaten-form" type="hidden" name="berechtigung_zelle" value="nicht_angemeldet">
+    <input form="stammdaten-form" type="hidden" name="berechtigung_zelle" value="angemeldet_eigene">
+    <input form="stammdaten-form" type="hidden" name="berechtigung_zelle" value="angemeldet_fremde">
+    <table class="berechtigungen">
+      <thead>
+        <tr><th rowspan="2">Recht</th><th rowspan="2">Nicht angemeldet</th><th colspan="2">Angemeldet</th></tr>
+        <tr><th>eigene Wohnung</th><th>fremde Wohnung</th></tr>
+      </thead>
+      <tbody>
+        {{range .Berechtigungen}}
+        {{if .NeueGruppe}}<tr class="gruppe"><th colspan="4" scope="colgroup">{{.Gruppe}}</th></tr>{{end}}
+        <tr>
+          <td>{{.Label}}</td>
+          <td><input form="stammdaten-form" type="checkbox" name="recht_nicht_angemeldet_{{.Recht}}" value="1" {{if .NichtAngemeldet}}checked{{end}} aria-label="{{.Label}}, nicht angemeldet"></td>
+          {{if .Wohnung}}
+          <td><input form="stammdaten-form" type="checkbox" name="recht_angemeldet_eigene_{{.Recht}}" value="1" {{if .Eigene}}checked{{end}} aria-label="{{.Label}}, angemeldet, eigene Wohnung"></td>
+          {{if .HatFremde}}
+          <td><input form="stammdaten-form" type="checkbox" name="recht_angemeldet_fremde_{{.Recht}}" value="1" {{if .Fremde}}checked{{end}} aria-label="{{.Label}}, angemeldet, fremde Wohnung"></td>
+          {{else}}
+          <td class="muted" title="nur für die eigene Wohnung">&ndash;</td>
+          {{end}}
+          {{else}}
+          <td><input form="stammdaten-form" type="checkbox" name="recht_angemeldet_eigene_{{.Recht}}" value="1" {{if .Eigene}}checked{{end}} aria-label="{{.Label}}, angemeldet, gilt für jede Wohnung"></td>
+          <td class="muted" title="nicht einzeln einstellbar">&ndash;</td>
+          {{end}}
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </details>
+  {{end}}
+
+{{if .Vermieter}}
 {{/* Below the last section, so no part of the page looks left over (#649). */}}
-<div class="btn-row speichern-leiste" style="margin-top:1rem">
+<div class="btn-row speichern-leiste">
   <button type="submit" form="stammdaten-form" class="primary dirty-save" disabled>Speichern</button>
 </div>
 {{end}}
+</div>
 
 <script>
   // Bewohner:innen gibt es nur bei Eigennutzung, Mieter:innen stehen unten.
@@ -212,17 +218,19 @@
       save.disabled = false;
       // Moving reloads the page and drops what is unsaved, so it asks first (#604).
       document.querySelectorAll(".reihenfolge-aktionen").forEach(function (f) {
-        f.setAttribute("data-bestaetigen", "Die ungespeicherten Änderungen im Formular gehen beim Verschieben verloren.");
+        f.setAttribute("data-bestaetigen", "Die ungespeicherten Änderungen an den Stammdaten gehen beim Verschieben verloren.");
       });
       // Saving a Mietverhältnis reloads the page too. The button has a name, so
       // the confirmed form still reaches the error overlay.
       document.querySelectorAll(".mietverhaeltnis-form").forEach(function (f) {
-        f.setAttribute("data-bestaetigen", "Die ungespeicherten Änderungen im Formular oben gehen dabei verloren.");
+        f.setAttribute("data-bestaetigen", "Die ungespeicherten Änderungen an den Stammdaten gehen dabei verloren.");
         f.setAttribute("data-bestaetigen-titel", "Ungespeicherte Änderungen");
         f.setAttribute("data-bestaetigen-knopf", "Trotzdem speichern");
       });
     }
-    ["input", "change"].forEach(function (ev) { form.addEventListener(ev, merke); });
+    ["input", "change"].forEach(function (ev) {
+      document.addEventListener(ev, function (e) { if (e.target.form === form) merke(); });
+    });
     window.addEventListener("pageshow", function () { if (geaendert(form)) merke(); });
   });
   // After a move or a Mietverhältnis the page comes back with the section in

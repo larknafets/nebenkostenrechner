@@ -46,8 +46,17 @@ func formularWerte(t *testing.T, body, start string) url.Values {
 		t.Fatalf("Formular %q fehlt", start)
 	}
 	rest, _, _ = strings.Cut(rest, "</form>")
+	felder := reFeld.FindAllStringSubmatch(rest, -1)
+	// Some fields of the Stammdaten form stand outside of it.
+	if strings.HasPrefix(start, `stammdaten-form"`) {
+		for _, m := range reFeld.FindAllStringSubmatch(body, -1) {
+			if attribute(m[2] + m[4] + m[7])["form"] == "stammdaten-form" {
+				felder = append(felder, m)
+			}
+		}
+	}
 	werte := url.Values{}
-	for _, m := range reFeld.FindAllStringSubmatch(rest, -1) {
+	for _, m := range felder {
 		a := attribute(m[2] + m[4] + m[7])
 		if _, aus := a["disabled"]; aus || a["name"] == "" {
 			continue
@@ -259,7 +268,7 @@ func TestFixkostenDetail_LogikUnterDemNamen(t *testing.T) {
 func TestStammdaten_AbschnitteZugeklappt(t *testing.T) {
 	mux, _, cookies := vermieterDemo(t)
 	body := seite(t, mux, cookies, "/stammdaten")
-	want := []string{"Wohnung 1", "Wohnung 2", "Vermieter:innen und Objekt", "Heizung und Warmwasser", "Jahresabrechnung", "Berechtigungen", "Mietverhältnisse", "Reihenfolge der Kostenpositionen"}
+	want := []string{"Wohnung 1", "Wohnung 2", "Vermieter:innen und Objekt", "Mietverhältnisse", "Heizung und Warmwasser", "Jahresabrechnung", "Reihenfolge der Kostenpositionen", "Berechtigungen"}
 	if got := koepfe(body, "klapp panel"); !slices.Equal(got, want) {
 		t.Errorf("zugeklappte Abschnitte = %q, want %q", got, want)
 	}
@@ -271,8 +280,8 @@ func TestStammdaten_AbschnitteZugeklappt(t *testing.T) {
 	// "Speichern" stands outside its form and reaches it by the id (#649).
 	mustContain(t, body, `class="btn-row speichern-leiste"`, `data-bestaetigen-knopf="Trotzdem verschieben"`,
 		`id="stammdaten-form"`, `<button type="submit" form="stammdaten-form" class="primary dirty-save" disabled>`)
-	if strings.Index(body, `form="stammdaten-form"`) < strings.Index(body, `id="reihenfolge"`) {
-		t.Error(`"Speichern" steht vor der Reihenfolge, nicht am Ende der Seite`)
+	if strings.Index(body, `class="btn-row speichern-leiste"`) < strings.Index(body, `id="berechtigungen"`) {
+		t.Error(`"Speichern" steht vor den Berechtigungen, nicht am Ende der Seite`)
 	}
 }
 
@@ -286,6 +295,10 @@ func TestStammdatenSpeichern_UnveraendertAendertNichts(t *testing.T) {
 		t.Fatal(err)
 	}
 	form := formularWerte(t, seite(t, mux, cookies, "/stammdaten"), `stammdaten-form" data-fehler-overlay autocomplete="off">`)
+	// Without these the save would change nothing and prove nothing.
+	if len(form["berechtigung_zelle"]) != 3 || form.Get("heizung_gewichtung") == "" {
+		t.Fatalf("Felder außerhalb des Formulars fehlen: %v", form)
+	}
 	vorher := dbAbzug(t, db)
 	rechte, err := store.GetBerechtigungen(db)
 	if err != nil {
