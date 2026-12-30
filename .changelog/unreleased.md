@@ -45,7 +45,7 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Vor dem Update
 
-**Vor dem Update:** Das Dashboard zeigt auch für vergangene Monate andere Werte: Es zählt nur noch, was in der Jahresabrechnung steht, bei Vermietung erst ab dem Einzugsmonat der Mieter:innen. Auch die Abrechnung eines Einzugsjahres ändert sich. Guthaben und Nachzahlung laufen je Mietverhältnis ab 0, Monate im Leerstand haben keinen Saldo. (#653, #656)
+**Vor dem Update:** Die Datenbank wird auf Mietverhältnisse umgestellt, das lässt sich nicht rückgängig machen: Eine ältere Version zeigt Name, Zustellanschrift und Einzugsmonat vermieteter Wohnungen danach nicht mehr. Das Dashboard zeigt auch für vergangene Monate andere Werte: Es zählt nur noch, was in der Jahresabrechnung steht, bei Vermietung erst ab dem Einzugsmonat der Mieter:innen. Auch die Abrechnung eines Einzugsjahres ändert sich. Guthaben und Nachzahlung laufen je Mietverhältnis ab 0, Monate im Leerstand haben keinen Saldo. (#653, #656)
 
 ## Neue Funktionen
 
