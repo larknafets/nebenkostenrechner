@@ -53,6 +53,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Stammdaten: Je Wohnung lassen sich mehrere Mietverhältnisse mit Name, Zustellanschrift, Einzugs- und Auszugsmonat anlegen, ändern und löschen. Name und Anschrift einer vermieteten Wohnung stehen dort, nach dem Anlegen erinnert die Seite an das Kennwort der Mieter:innen. (#655)
 - Abrechnung: Jedes Mietverhältnis eines Jahres wird einzeln gewählt und abgerechnet, mit eigenem Namen, Zeitraum und Übertrag, auch nach dem Auszug und wenn die Wohnung heute auf „Eigennutzung“ steht. (#657)
 - Fixkosten: Ob es Nebenkostenabschlag, Miete und Einmalzahlung gibt, entscheiden je Monat die Mietverhältnisse, auch bei heutiger Eigennutzung, im Leerstand fehlen die Felder. Vorbelegt wird nur aus demselben Mietverhältnis. Im CSV folgt die Einmalzahlung derselben Regel. Nach dem Speichern eines Mietverhältnisses nennt die Seite die Monate mit schon gespeicherten Beträgen, die ihm neu zufallen, geändert wird daran nichts. (#658)
+- Steuerübersicht: Die Hinweise richten sich nach den Mietverhältnissen, Leerstand gilt nicht mehr als fehlende Miete. Miete oder Abschlag außerhalb eines Mietverhältnisses wird eigens genannt. (#659)
 
 ## Verbesserungen
 
@@ -72,5 +73,5 @@ Keep every section, an empty one included. Do not change the headings.
 ## Wartung
 
 - Werte vergangener Jahre ändern sich rückwirkend: auf dem Dashboard alle Positionen ohne „In der Abrechnung“ und nicht weiterberechneter Strom, auf Dashboard und Abrechnung die Monate vor dem Einzug. (#653)
-- Beim Update werden Name, Zustellanschrift und „Mieter:innen seit“ jeder vermieteten Wohnung zu ihrem laufenden Mietverhältnis, ohne Eintrag bei „Mieter:innen seit“ beginnt es mit der Erfassung. Eine ältere Version zeigt diese Angaben danach nicht mehr. (#655)
+- Beim Update werden Name, Zustellanschrift und Einzugsmonat jeder vermieteten Wohnung zu ihrem laufenden Mietverhältnis, ohne Einzugsmonat beginnt es mit der Erfassung. Eine ältere Version zeigt diese Angaben danach nicht mehr. (#655)
 - Guthaben und Nachzahlung vergangener Monate ändern sich, wo Mietverhältnisse eingetragen sind: Jedes beginnt bei 0, Leerstandsmonate haben keinen Saldo. Die Jahreskarte zählt nur die Monate des Mietverhältnisses zum gewählten Monat. (#656)

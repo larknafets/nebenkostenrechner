@@ -43,7 +43,7 @@ var steuerHilfen = map[string]string{
 		"Wie viel davon zählt, bestimmt „Für die Steuer“ in den Stammdaten.",
 	"Nicht berücksichtigt": "Zählt in keiner Summe, der Grund steht in jeder Zeile. " +
 		"Wallbox-Kosten ohne Zuordnung stammen aus Monaten mit mindestens einer vermieteten Wohnung.",
-	"Hinweise": "Monate, die du prüfen solltest: ohne Miete und Abschlag, ohne Fixkosteneingabe oder mit Miete oder Abschlag vor „Mieter:innen seit“.",
+	"Hinweise": "Monate, die du prüfen solltest: ohne Miete und Abschlag, ohne Fixkosteneingabe oder mit Miete oder Abschlag außerhalb eines Mietverhältnisses. Leerstand zählt nicht als fehlende Miete.",
 }
 
 // steuerHilfenNur checks that the page has exactly the help of the blocks in

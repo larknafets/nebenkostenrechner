@@ -228,19 +228,13 @@ Ein leerer Auszugsmonat heißt ohne Ende; höchstens eines je Wohnung ist so, un
 Das **laufende** Mietverhältnis ist das, in dessen Zeitraum der heutige Kalendermonat liegt.
 Hat eine Wohnung mindestens eines, gehört jeder Monat zu höchstens einem; ein Monat ohne Mietverhältnis ist bei Status "Vermietung" **Leerstand**, bei "Eigennutzung" Eigennutzung.
 Ohne jedes Mietverhältnis zählen alle Monate wie ohne diese Unterscheidung.
+Vor dem Einzug zählt für die Mieter:innen nichts, auf dem Dashboard wie in der **Jahresabrechnung**.
 Im Code `store.Monatsbesitz`, die eine Regel dafür.
 Die Felder Nebenkostenabschlag, **Miete** und **Einmalzahlung** gibt es in den Monaten eines Mietverhältnisses, auch bei heutiger Eigennutzung, nicht im Leerstand und nicht in der Eigennutzung; ohne jedes Mietverhältnis bei Status Vermietung (`store.FixkostenMietfelder`).
 Abschlag und Miete sind nur aus demselben Mietverhältnis vorbelegt, in seinem ersten Monat leer.
 Nach dem Speichern eines Mietverhältnisses nennt die Seite die Monate mit schon gespeicherten Beträgen, die ihm neu zufallen; geändert oder gelöscht wird nichts.
 Solange eines läuft, lässt sich die Wohnung nicht auf "Eigennutzung" stellen, und für eine Wohnung in Eigennutzung wird kein laufendes gespeichert.
 _Avoid_: Mietvertrag (der Vertrag, nicht der Zeitraum in der App), Mieterwechsel (das Ereignis)
-
-**Mieter:innen seit**:
-Der Einzugsmonat der Mieter:innen einer vermieteten Wohnung: der des laufenden **Mietverhältnisses**, läuft keines, der eines erst beginnenden ohne Auszugsmonat.
-Kein eigenes Feld.
-Ohne ein solches Mietverhältnis zählt die Wohnung "ab Erfassungsbeginn".
-Davor zählt für diese Mieter:innen nichts, auf dem Dashboard wie in der **Jahresabrechnung**: Die Abrechnung des Einzugsjahres beginnt beim Einzug, der **Übertrag Vorjahre** auch.
-_Avoid_: Mietbeginn, Einzugsdatum (es ist nur ein Monat)
 
 **Bezahlt am**:
 Ein optionales Datum je Sonderkosten-Eintrag: wann die Rechnung bezahlt wurde.
@@ -273,7 +267,9 @@ Sonderkosten zählen im **Steuerjahr** ihres Eintrags (Jahr von **Bezahlt am**, 
 Einträge **Schon in den Fixkosten enthalten** stehen mit diesem Grund unter **Nicht berücksichtigt**, gleich was bei "Für die Steuer" gewählt ist.
 Nicht umlegbare Einträge stehen einzeln (Zahlungsdatum, Art, Betrag, Anteil, abziehbarer Betrag) im Block **Reparaturen und Instandhaltung**, umlegbare einzeln unter **Umgelegte Kosten**.
 Die Zeile **abziehbare Kosten gesamt** addiert die gerundeten Summen der drei Kostenblöcke.
-Am Ende stehen die **Hinweise**: je Wohnung, die heute Status Vermietung hat oder im Jahr vermietet war, die Monate des Jahres ab "Mieter:innen seit" (ohne Einzugsmonat alle erfassten, ebenso in einem Jahr mit Vermietung, wenn er erst nach dem Jahr liegt und damit zu späteren Mieter:innen gehört), die weder Miete noch Abschlag haben (als "sollte vermietet sein" nur, wenn die Wohnung heute vermietet ist und keine späteren Mieter:innen hat), und die Monate mit Miete oder Abschlag vor "Mieter:innen seit" (kann beim Nachtragen aus der Vorbelegung stammen), jeder vergangene Monat ohne Fixkosteneingabe (ab dem frühesten "Mieter:innen seit" der im Jahr oder heute vermieteten Wohnungen, bei früher erfasster Miete ohne diese Grenze, nie vor dem Monat nach der ersten Ablesung), danach feste Hinweise (Verbrauch aus Zählerständen, nicht enthaltene Kosten, Reparaturen voll im Zahlungsjahr, keine Steuerberatung).
+Am Ende stehen die **Hinweise**: je Wohnung die erfassten Monate eines **Mietverhältnisses** ohne Miete und Abschlag ("sollte vermietet sein", gleich welcher Wohnungsstatus heute gilt) und die Monate mit Miete oder Abschlag außerhalb eines Mietverhältnisses, jeder vergangene Monat ohne Fixkosteneingabe, der bei einer Wohnung zu einem Mietverhältnis gehört (nie vor dem Monat nach der ersten Ablesung), danach feste Hinweise (Verbrauch aus Zählerständen, nicht enthaltene Kosten, Reparaturen voll im Zahlungsjahr, keine Steuerberatung).
+Leerstand ist so keine fehlende Miete.
+Für eine Wohnung ohne jedes Mietverhältnis zählt jeder Monat, wenn sie heute Status Vermietung hat oder im Jahr vermietet war (als "sollte vermietet sein" nur bei Status Vermietung heute).
 Jede Zeile ist auf den Cent gerundet, Summen addieren die gerundeten Zeilen; es gibt keine Zeile "Einnahmen minus Kosten" und keine Zeilennummern der Anlage V.
 _Avoid_: Steuerbescheinigung, Anlage V (die Übersicht füllt sie nicht aus)
 
