@@ -101,22 +101,27 @@ func handleExportFixkostenCSV() http.HandlerFunc {
 			http.Error(w, "apartments: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
+		mietverhaeltnisse, err := store.Mietverhaeltnisse(db)
+		if err != nil {
+			http.Error(w, "mietverhaeltnisse: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
 		RunCSVExport(w, "fixkosten.csv", buildFixkostenCsvHeader(), details, func(f *store.FixkostenEingabeDetails) []string {
-			return formatFixkostenCSVRow(f, apartments)
+			return formatFixkostenCSVRow(f, apartments, mietverhaeltnisse)
 		})
 	}
 }
 
-func formatFixkostenCSVRow(f *store.FixkostenEingabeDetails, apartments []store.Apartment) []string {
+func formatFixkostenCSVRow(f *store.FixkostenEingabeDetails, apartments []store.Apartment, mietverhaeltnisse []store.Mietverhaeltnis) []string {
 	row := make([]string, 0, len(fixkostenCsvHeader))
 	row = append(row, f.Monat)
 	for _, kd := range store.KostenpositionDefaults {
 		w := f.Werte[kd.ID]
 		row = append(row, w.Logik, w.Typ, formatCSVZahl(w.Wert))
 	}
-	// The one rule "does not count for an owner-occupied apartment" (#557).
+	// The one rule when an Einmalzahlung counts (#557, #658).
 	wirksam := *f
-	wirksam.Einmalzahlung = store.WirksameEinmalzahlung(f, apartments)
+	wirksam.Einmalzahlung = store.WirksameEinmalzahlung(f, apartments, mietverhaeltnisse)
 	wohnungszellen := func(nachPreisen bool) {
 		for _, w := range store.Wohnungsfelder {
 			if w.CSVNachPreisen != nachPreisen {

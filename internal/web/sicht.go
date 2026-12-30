@@ -203,13 +203,13 @@ type fixkostenDetailSicht struct {
 }
 
 // FixkostenDetail trims one month of the Fixkostenreihe.
-func (s sicht) FixkostenDetail(m calc.FixkostenMonat) fixkostenDetailSicht {
+func (s sicht) FixkostenDetail(m calc.FixkostenMonat, mietverhaeltnisse []store.Mietverhaeltnis) fixkostenDetailSicht {
 	eingabe, erg := m.Eingabe, m.Ergebnis
 	d := fixkostenDetailSicht{Positionen: make([]fixkostenDetailPosition, len(erg.Positionen))}
 	for i, p := range erg.Positionen {
 		d.Positionen[i] = fixkostenDetailPosition{Label: p.Label, LogikLabel: calc.LogikLabels[p.Logik]}
 	}
-	wirksam := store.WirksameEinmalzahlung(eingabe, s.Wohnungen)
+	wirksam := store.WirksameEinmalzahlung(eingabe, s.Wohnungen, mietverhaeltnisse)
 	for _, ap := range s.Wohnungen {
 		// Only the row of a visible apartment, matched by id (#541).
 		w := fixkostenDetailApartment{

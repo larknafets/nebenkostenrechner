@@ -348,7 +348,7 @@ func Berechne(d BerechnungsDaten, jahr int, bereich Monatsbereich, apartmentID i
 	for _, m := range f.monate {
 		if fm, ok := f.fixkosten[m]; ok {
 			ab.Vorauszahlungen += fm.Eingabe.Abschlag[apartmentID]
-			ez := store.WirksameEinmalzahlung(fm.Eingabe, apartments)[apartmentID]
+			ez := store.WirksameEinmalzahlung(fm.Eingabe, apartments, d.Pruef.Mietverhaeltnisse)[apartmentID]
 			ab.Einmalzahlungen += ez
 			ab.HatEinmalzahlungen = ab.HatEinmalzahlungen || ez != 0
 		}
@@ -503,7 +503,7 @@ func faltMonate(d BerechnungsDaten, von, bis time.Time, apartmentID int64, s sto
 	var fixkosten []calc.MonatsFixkosten
 	for _, m := range f.monate {
 		if fm, ok := f.fixkosten[m]; ok {
-			fixkosten = append(fixkosten, calc.MonatsFixkosten{Monat: m, Ergebnis: fm.Ergebnis, Abschlag: fm.Eingabe.Abschlag, Einmalzahlung: store.WirksameEinmalzahlung(fm.Eingabe, d.Pruef.Apartments)})
+			fixkosten = append(fixkosten, calc.MonatsFixkosten{Monat: m, Ergebnis: fm.Ergebnis, Abschlag: fm.Eingabe.Abschlag, Einmalzahlung: store.WirksameEinmalzahlung(fm.Eingabe, d.Pruef.Apartments, d.Pruef.Mietverhaeltnisse)})
 		}
 	}
 	// Like Umlagefähig of a Kostenposition, a Sonderkosten entry counts by its

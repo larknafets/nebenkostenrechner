@@ -226,7 +226,7 @@ func buildDashboardVerlauf(apartmentID int64, apartmentName string, periodenKost
 					Farbe: kat.Farbe, Label: kat.Label, Kosten: kat.Kosten, Verbrauch: kat.Verbrauch, Einheit: kat.Einheit,
 					Verbrauch2: kat.Verbrauch2, Einheit2: kat.Einheit2,
 				}
-				if kat.Kind == kategorieKindStrom && !posten.Strom {
+				if kat.Kind == kategorieKindStrom && !posten.ZaehltStrom(key) {
 					seg.Kosten, seg.NurMenge = 0, true
 				}
 				dm.VerbrauchSegmente = append(dm.VerbrauchSegmente, seg)

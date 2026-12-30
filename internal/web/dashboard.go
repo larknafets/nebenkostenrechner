@@ -139,7 +139,7 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 		periodenKosten = append(periodenKosten, periodKosten{ReadingDate: a.Period.ReadingDate, Monat: a.Period.Monat, K: a.Kosten})
 	}
 
-	fixkostenListe := alleFixkostenKosten(reihe, apartments)
+	fixkostenListe := alleFixkostenKosten(reihe, apartments, ds.Mietverhaeltnisse)
 
 	// Months of the counting Ablesungen (the Teilstand is already out, see
 	// above and the rule in calc), the Fixkosteneingaben and the Sonderkosten;

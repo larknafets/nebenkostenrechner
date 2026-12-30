@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/larknafets/nebenkostenrechner/internal/calc"
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
@@ -191,4 +192,32 @@ func TestAbrechnungVorschlagLaufendesMietverhaeltnis(t *testing.T) {
 	k = kasten()
 	mustContain(t, k, "im Monat", "Es läuft kein Mietverhältnis.")
 	mustNotContain(t, k, "Stand Oktober 2026")
+}
+
+// A former Mietverhältnis of an apartment in Eigennutzung has the same balance
+// on the Dashboard as in its Abrechnung: both with the rules of Vermietung, the
+// Einmalzahlung counted and no Strom without its flag (#658).
+func TestAbrechnungFruehesMietverhaeltnisWieDashboard(t *testing.T) {
+	mux, db := abrechnungWechselDB(t)
+	saveStammdaten(t, db, func(s *store.StammdatenSave) { s.Flags.StromWeiterberechnen = false })
+	if _, err := db.Exec(`UPDATE mietverhaeltnisse SET auszug = '2025-04-01' WHERE auszug = ''`); err != nil {
+		t.Fatal(err)
+	}
+	setStatus(t, db, 2, store.StatusEigennutzung)
+	vorzeit := abrechnungMvID(t, db, "Viktoria Vorzeit")
+
+	body := seite(t, mux, nil, "/dashboard")
+	dashboard := wechselVerlauf(t, body, 2)
+	for _, c := range []struct{ jahr, monat string }{{"2024", "Dez 2024"}, {"2025", "Jan 2025"}} {
+		_, abrechnung := getAbrechnung(t, mux, "?wohnung=2&jahr="+c.jahr+"&mietverhaeltnis="+vorzeit, nil)
+		if got, want := deZahl(t, dashboard[c.monat].saldo), abrechnungErgebnis(t, abrechnung); got != want {
+			t.Errorf("%s: Saldo %.2f auf dem Dashboard, %.2f in der Abrechnung", c.monat, got, want)
+		}
+	}
+	mustContain(t, body, "173,71")
+
+	// The card of the apartment counts the same Strom as its months.
+	karte := wechselKarte(t, seite(t, mux, nil, "/dashboard?jahr=2024"))
+	summe := calc.Round2(dashboard["Okt 2024"].kosten + dashboard["Nov 2024"].kosten + dashboard["Dez 2024"].kosten)
+	mustContain(t, karte, `<div class="stat-value">`+formatEuroDE(summe)+`&nbsp;€`)
 }

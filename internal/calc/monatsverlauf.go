@@ -33,6 +33,9 @@ type MonatsFixkosten struct {
 // Abrechnung shows (Wohnungsstatus, Umlagefähig, #653).
 type Posten struct {
 	Strom, PVGutschrift bool
+	// OhneStrom reports the months whose electricity does not count although
+	// Strom is set, nil none.
+	OhneStrom func(monat string) bool
 	// Fixkosten reports whether the Kostenposition with the given key counts,
 	// nil counts all.
 	Fixkosten func(key string) bool
@@ -44,6 +47,11 @@ type Posten struct {
 	// count: an extra item beside the Fixkosten, summed into the month's
 	// Fixkosten. The Wohnungsstatus does not decide, nil counts none.
 	Sonderkosten []MonatsSonderkosten
+}
+
+// ZaehltStrom reports whether the electricity of monat counts.
+func (p Posten) ZaehltStrom(monat string) bool {
+	return p.Strom && (p.OhneStrom == nil || !p.OhneStrom(monat))
 }
 
 // ZaehltFix reports whether the Kostenposition with the given key counts.
@@ -91,7 +99,7 @@ func Monatswerte(apartmentID int64, kosten []MonatsKosten, fixkosten []MonatsFix
 		anteil := k.Kosten.Anteil(apartmentID)
 		w.HatVerbrauch = true
 		w.Verbrauch += anteil.HeizungKosten + anteil.WasserKosten + anteil.WallboxKosten
-		if p.Strom {
+		if p.ZaehltStrom(k.Monat) {
 			w.Verbrauch += anteil.StromKosten
 		}
 		if p.PVGutschrift {

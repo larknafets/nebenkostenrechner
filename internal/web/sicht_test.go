@@ -139,7 +139,7 @@ func TestSicht_BeschnitteneDatenJeRolle(t *testing.T) {
 					t.Errorf("Liste: Spalten %v, Summen %+v, want %v / %v", l.Spalten, l.Eingaben, spalten, summen)
 				}
 				m, _ := reihe.Eingabe(eingabeID)
-				d := s.FixkostenDetail(m)
+				d := s.FixkostenDetail(m, nil)
 				if !slices.Equal(d.Spalten, spalten) || !slices.EqualFunc(d.Summen, summen, approx) {
 					t.Errorf("Detail: Spalten %v, Summen %v, want %v / %v", d.Spalten, d.Summen, spalten, summen)
 				}

@@ -767,7 +767,7 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 		var trennerAb int
 		erg.Positionen, trennerAb = vereinbartZuerst(erg.Positionen, func(p calc.FixkostenPosition) bool { return vereinbart[p.Key] })
 		fixkosten.Ergebnis = &erg
-		detail := sichtFuer(z.Zugriff(r), apartments).FixkostenDetail(fixkosten)
+		detail := sichtFuer(z.Zugriff(r), apartments).FixkostenDetail(fixkosten, ds.Mietverhaeltnisse)
 
 		v := calc.KostenAus(ds)
 		hinweise := fixkostenHinweiseNachAenderung(v, r.URL.Query(), eingabe.Monat)

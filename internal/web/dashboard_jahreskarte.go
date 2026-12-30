@@ -146,16 +146,15 @@ func buildJahresCard(apartmentID int64, apartmentName string, apartmentQM, apart
 	for i, pk := range periodenKosten {
 		kosten[i] = calc.MonatsKosten{Monat: pk.Monat, Kosten: pk.K}
 	}
-	summe := calc.SummeVerbrauch(calc.Verbrauchsmonate(apartmentID, kosten), func(monat string) bool {
+	monate := calc.Verbrauchsmonate(apartmentID, kosten)
+	imJahr := func(monat string) bool {
 		y, ok := store.Abrechnungsmonat(monat).Jahr()
 		return ok && y == jahr
-	})
-	strom, wallbox, heizung, wasser, gutschrift := summe.Strom, summe.Wallbox, summe.Heizung, summe.Wasser, summe.PVGutschrift
-	verbrauch := summe.Verbrauch
-	if !posten.Strom {
-		strom = 0
-		verbrauch = calc.Round2(wallbox + heizung + wasser)
 	}
+	summe := calc.SummeVerbrauch(monate, imJahr)
+	strom := calc.SummeVerbrauch(monate, func(monat string) bool { return imJahr(monat) && posten.ZaehltStrom(monat) }).Strom
+	wallbox, heizung, wasser, gutschrift := summe.Wallbox, summe.Heizung, summe.Wasser, summe.PVGutschrift
+	verbrauch := calc.Round2(strom + wallbox + heizung + wasser)
 	brutto := calc.Round2(verbrauch + fix)
 	gesamt := calc.Round2(brutto - gutschrift)
 

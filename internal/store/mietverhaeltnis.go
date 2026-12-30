@@ -103,6 +103,15 @@ func Monatsbesitz(alle []Mietverhaeltnis, a Apartment, monat string) (Monatsart,
 	return MonatEigennutzung, Mietverhaeltnis{}
 }
 
+// FixkostenMietfelder reports whether monat of the apartment has the Abschlag,
+// Miete and Einmalzahlung fields and follows the rules of Vermietung: every
+// month of a Mietverhaeltnis whatever the Wohnungsstatus today, without any
+// Mietverhaeltnis by that status, no other month (#658).
+func FixkostenMietfelder(alle []Mietverhaeltnis, a Apartment, monat string) bool {
+	art, _ := Monatsbesitz(alle, a, monat)
+	return art == MonatImMietverhaeltnis || art == MonatOhneMietverhaeltnisse && a.Vermietet()
+}
+
 // aktuellesMietverhaeltnis is the one Apartment takes name, address and Einzug
 // from: the running one, else the one without an end that has yet to start, so
 // that nothing counts before an announced move-in (#653). Zero if neither.

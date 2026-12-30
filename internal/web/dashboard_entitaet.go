@@ -19,11 +19,15 @@ func findApartment(apartments []store.Apartment, id int64) store.Apartment {
 }
 
 // dashboardPosten are the items that count for the apartment: the same as in
-// its Jahresabrechnung (#653).
+// its Jahresabrechnung (#653). The months of a Mietverhaeltnis follow the rules
+// of Vermietung also in Eigennutzung (#658).
 func dashboardPosten(dd dashboardData, a store.Apartment) calc.Posten {
 	p := abr.Posten(dd.Kostenpositionen, store.NewWohnungsregeln(a, dd.Haus))
 	p.FixkostenJeLogik = true
 	p.Sonderkosten = dd.Sonderkosten[a.ID]
+	if !a.Vermietet() && !dd.Haus.StromWeiterberechnen {
+		p.OhneStrom = func(monat string) bool { return store.FixkostenMietfelder(dd.Mietverhaeltnisse, a, monat) }
+	}
 	return p
 }
 

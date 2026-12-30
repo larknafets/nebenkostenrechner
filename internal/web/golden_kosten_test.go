@@ -114,7 +114,7 @@ func TestKostenDemodatenGolden(t *testing.T) {
 	if err != nil {
 		t.Fatalf("LoadFixkostenreihe: %v", err)
 	}
-	liste := alleFixkostenKosten(reihe, dash.Apartments)
+	liste := alleFixkostenKosten(reihe, dash.Apartments, dash.Mietverhaeltnisse)
 	dumpValue(&sb, "Fixkosten-Liste", reflect.ValueOf(&liste).Elem(), 0)
 
 	got := sb.String()
