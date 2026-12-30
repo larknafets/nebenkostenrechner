@@ -18,7 +18,7 @@ Vorausgesetzt werden Hauptzähler für die Gemeinschaft und Zwischenzähler für
 - **Dashboard:** Jahreskarten je Wohnung, für Wärmepumpe, Wallboxen und PV-Anlage, dazu die Monatsübersicht mit Saldo.
 - **Jahresabrechnung:** Je Wohnung, auch für einen Teilzeitraum, mit Anlagen, druckbar als PDF.
 - **Steuerübersicht:** Arbeitshilfe zum Abtippen der Anlage V für Vermieter:innen, keine Steuerberatung.
-- **Stammdaten:** Wohnungen, Namen, Anschriften, IBAN, Heizungsgewichtung, Kostenpositionen und Berechtigungen.
+- **Stammdaten:** Wohnungen, Mietverhältnisse je Wohnung, Namen, Anschriften, IBAN, Heizungsgewichtung, Kostenpositionen und Berechtigungen.
 - **CSV:** Export und Import von Ablesungen, Fixkosten und Sonderkosten ([Regeln](docs/csv.md)).
 - **Hilfe:** Fragezeichen erklären Auswahlen und berechnete Zahlen direkt an Ort und Stelle.
 

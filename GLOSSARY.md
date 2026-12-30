@@ -195,12 +195,14 @@ Eines der vier Zahlenfelder je Wohnung einer **Fixkosteneingabe**: Personen, Abs
 Jedes ist im Code einmal beschrieben (samt Regel für einen leeren Wert); Formular, CSV, Fehlertexte und Speichern folgen daraus.
 
 **Stammdaten** (`/stammdaten`):
-Die Seite für Werte, die sich selten ändern und nicht Teil einer monatlichen Erfassung sind: Wohnungsgröße/Flurstücksgröße je Wohnung, Wohnungsstatus, Angaben zu Mieter:innen und Vermieter:innen, das Umlagefähig-Flag und die Auswahl "Für die Steuer" je Kostenposition und das Flag "Stromverbrauch weiterberechnen" (aktuelle Einzelwerte).
+Die Seite für Werte, die sich selten ändern und nicht Teil einer monatlichen Erfassung sind: Wohnungsgröße/Flurstücksgröße je Wohnung, Wohnungsstatus, **Mietverhältnisse**, Angaben zu Bewohner:innen und Vermieter:innen, das Umlagefähig-Flag und die Auswahl "Für die Steuer" je Kostenposition und das Flag "Stromverbrauch weiterberechnen" (aktuelle Einzelwerte).
 Name der Mieter:innen bzw. Bewohner:innen, Zustellanschrift, Vermieter:innen, Objektanschrift und IBAN sind personenbezogen: sie sind nur für die Vermieter:innen sichtbar und änderbar (ohne gesetztes Kennwort der Vermieter:innen haben alle diese Rolle).
 Änderungen wirken sofort auf alle Monate, nicht eingefroren wie ein Ablesungs- oder Fixkosteneingabe-Wert.
 
 **Wohnungsstatus**:
 Je Wohnung "Vermietung" oder "Eigennutzung" (Stammdaten, Startwert Wohnung 1 Eigennutzung, Wohnung 2 Vermietung).
+Name und Anschrift kommen bei Vermietung aus dem **Mietverhältnis**, bei Eigennutzung aus den Angaben zu den Bewohner:innen der Wohnung.
+Auf "Eigennutzung" lässt sich eine Wohnung erst stellen, wenn kein Mietverhältnis mehr läuft.
 Steuert die Jahresabrechnung (Block der Mieter:innen, Rechtshinweise, Pflichtfelder und welche Posten darin stehen) und auf dem Dashboard die Bubble "Vermietet" oder "Eigennutzung", **Guthaben / Nachzahlung** der Jahreskarte (nur bei Vermietung) und wie in der Abrechnung, welche Posten zählen.
 Nie die Kostenberechnung oder die Heizungs-Gewichtung.
 Welche Posten in der Abrechnung einer Wohnung stehen und auf dem Dashboard zählen:
@@ -215,14 +217,22 @@ Die PV-Gutschrift folgt ihrer Zuordnung zu Wohnung 1, unabhängig vom Status bei
 Kein Personenbezug, deshalb auch ohne Anmeldung sichtbar (nicht änderbar).
 _Avoid_: Vermietungsstatus, Nutzungsart
 
+**Mietverhältnis**:
+Wer eine Wohnung von welchem Monat bis zu welchem gemietet hat: Name, Zustellanschrift, **Einzugsmonat** und Auszugsmonat.
+Je Wohnung beliebig viele, gepflegt unter "Mietverhältnisse" in den Stammdaten; personenbezogen, nur die Vermieter:innen sehen und ändern sie.
+Ganze Monate, die App teilt keinen Monat: Der Auszugsmonat ist der letzte, eine Schlusszahlung wird in ihm erfasst.
+Der Einzugsmonat ist Pflicht, Name und Anschrift erst für die **Jahresabrechnung**.
+Ein leerer Auszugsmonat heißt ohne Ende; höchstens eines je Wohnung ist so, und Mietverhältnisse einer Wohnung überschneiden sich nicht.
+Das **laufende** Mietverhältnis ist das, in dessen Zeitraum der heutige Kalendermonat liegt.
+Solange eines läuft, lässt sich die Wohnung nicht auf "Eigennutzung" stellen, und für eine Wohnung in Eigennutzung wird kein laufendes gespeichert.
+_Avoid_: Mietvertrag (der Vertrag, nicht der Zeitraum in der App), Mieterwechsel (das Ereignis)
+
 **Mieter:innen seit**:
-Ein Monat-Feld je Wohnung in den Stammdaten: der Monat, in dem die aktuellen Mieter:innen eingezogen sind.
-Nur bei Wohnungsstatus "Vermietung" sichtbar und wirksam, dann ein Pflichtfeld.
-Leer ist es nur in Datenbanken von früher, bis zum nächsten Speichern der Stammdaten: Das heißt "ab Erfassungsbeginn".
-Ein einzelner aktueller Wert wie der Mietername, nicht historisiert; als Angabe zu den Mieter:innen personenbezogen und nur für die Vermieter:innen sichtbar und änderbar.
+Der Einzugsmonat der Mieter:innen einer vermieteten Wohnung: der des laufenden **Mietverhältnisses**, läuft keines, der eines erst beginnenden ohne Auszugsmonat.
+Kein eigenes Feld.
+Ohne ein solches Mietverhältnis zählt die Wohnung "ab Erfassungsbeginn".
 Davor zählt für die Wohnung nichts, auf dem Dashboard wie in der **Jahresabrechnung**: Die Abrechnung des Einzugsjahres beginnt beim Einzug, der **Übertrag Vorjahre** auch.
-Wer die Abrechnung der früheren Mieter:innen noch braucht, erstellt und sichert sie vor dem Umschreiben als PDF.
-_Avoid_: Mietbeginn, Einzugsdatum (das Feld hat nur den Monat)
+_Avoid_: Mietbeginn, Einzugsdatum (es ist nur ein Monat)
 
 **Bezahlt am**:
 Ein optionales Datum je Sonderkosten-Eintrag: wann die Rechnung bezahlt wurde.
