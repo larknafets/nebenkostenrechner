@@ -605,3 +605,106 @@ func TestSichtgrenze_AblesungAlteLueckeBleibtVerborgen(t *testing.T) {
 		}
 	}
 }
+
+// sichtNachfolge ends the running Mietverhaeltnis of Wohnung 2 with the current
+// month and records the next one for the successor: tenancy, Fixkosten,
+// Ablesung and Sonderkosten. It returns their Fixkosteneingabe and Ablesung.
+func sichtNachfolge(t *testing.T, db *sql.DB) (fixkosten, ablesung string) {
+	t.Helper()
+	fremdBeende(t, db, monatAb(0)+"-01")
+	naechster := monatAb(1) + "-01"
+	if _, err := store.SaveMietverhaeltnis(db, store.Mietverhaeltnis{ApartmentID: 2, Name: "Paul Danach", Einzug: naechster}); err != nil {
+		t.Fatalf("SaveMietverhaeltnis: %v", err)
+	}
+	werte := map[int64]store.FixkostenPositionWert{}
+	for _, kd := range store.KostenpositionDefaults {
+		werte[kd.ID] = store.FixkostenPositionWert{Logik: kd.Logik, Typ: kd.Typ}
+	}
+	eingabe, err := store.CreateFixkostenEingabe(db, store.FixkostenInput{
+		Monat:             naechster,
+		Personen:          map[int64]float64{1: 2, 2: 2},
+		Werte:             werte,
+		Abschlag:          map[int64]float64{2: 777.17},
+		Miete:             map[int64]float64{2: 1888.81},
+		Einmalzahlung:     map[int64]float64{2: 299.29},
+		Strompreis:        store.Float64(0.3333),
+		FrischwasserPreis: store.Float64(2),
+		AbwasserPreis:     store.Float64(3),
+		EinspeisungPreis:  store.Float64(0.08),
+	})
+	if err != nil {
+		t.Fatalf("CreateFixkostenEingabe: %v", err)
+	}
+	staende := map[string]float64{}
+	for i, key := range store.MeterKeys {
+		staende[key] = float64(77077 + 2000*i)
+	}
+	id, err := store.CreatePeriod(db, store.PeriodInput{ReadingDate: naechster, Monat: naechster, Readings: staende})
+	if err != nil {
+		t.Fatalf("CreatePeriod: %v", err)
+	}
+	if _, err := store.CreateSonderkosten(db, store.Sonderkosten{Monat: naechster, Betreff: "Nachfolge-Dach", Art: store.ArtReparatur, Betrag: 353.53, Objekt: store.ObjektWohnung2, Umlegbar: true}); err != nil {
+		t.Fatalf("CreateSonderkosten: %v", err)
+	}
+	return strconv.FormatInt(eingabe, 10), strconv.FormatInt(id, 10)
+}
+
+// The own apartment ends with the running Mietverhaeltnis: after an announced
+// Auszug no page of the route table carries anything of the successor's month.
+// The values of the whole house stay.
+func TestSichtgrenze_RoutentabelleNachAuszug(t *testing.T) {
+	mux, db, cookies := sichtMux(t)
+	_, fixkostenNeu := sichtIDs(t, db)
+	_, ablesungenNeu := sichtAblesungIDs(t, db)
+	fixkosten, ablesung := sichtNachfolge(t, db)
+	ids := fremdIDs(nil, append(fixkostenNeu, fixkosten), nil, append(ablesungenNeu, ablesung))
+	nachfolge := []string{"777,17", "1.888,81", "299,29", "353,53", "Nachfolge-Dach", "Paul Danach"}
+
+	for pfad, body := range fremdSeiten(t, mux, cookies, "mieter2", ids) {
+		for _, nicht := range nachfolge {
+			if strings.Contains(body, nicht) {
+				t.Errorf("%s: contains %q of the successor", pfad, nicht)
+			}
+		}
+		if strings.HasPrefix(pfad, "/fixkosten/"+fixkosten) || strings.HasPrefix(pfad, "/ablesungen/"+ablesung) {
+			for _, nicht := range fremdZeilen {
+				if strings.Contains(body, nicht) {
+					t.Errorf("%s: contains %q in the successor's month", pfad, nicht)
+				}
+			}
+		}
+	}
+	label := store.MonatLabel(monatAb(1) + "-01")
+	body := seite(t, mux, cookies["mieter2"], "/dashboard")
+	if _, ok := wechselVerlauf(t, body, 2)[germanPeriodLabelShort(monatAb(1)+"-01")]; ok {
+		t.Errorf("Monatsübersicht of Wohnung 2 has %s", label)
+	}
+	mustContain(t, wechselKarte(t, body), "Keine Werte für "+label+".")
+	mustNotContain(t, wechselKarte(t, body), "stat-value", "Guthaben", "Nachzahlung")
+	// The house values and the own month still running.
+	mustContain(t, seite(t, mux, cookies["mieter2"], "/fixkosten/"+fixkosten), "0,3333")
+	mustContain(t, seite(t, mux, cookies["mieter2"], "/fixkosten/"+fixkostenNeu[0]), "<td>Wohnung 2</td>")
+	// Missing a value proves something only if the Vermieter's pages have it.
+	var vermieter strings.Builder
+	for _, body := range fremdSeiten(t, mux, cookies, "vermieter", ids) {
+		vermieter.WriteString(body)
+	}
+	mustContain(t, vermieter.String(), nachfolge...)
+
+	// No entry of the own apartment in the successor's month, one of the house.
+	for _, c := range []struct {
+		objekt, monat string
+		want          int
+	}{
+		{store.ObjektWohnung2, monatAb(1), http.StatusForbidden},
+		{store.ObjektWohnung2, monatAb(0), http.StatusFound},
+		{store.ObjektHaus, monatAb(1), http.StatusFound},
+	} {
+		form := gueltigesSonderkostenForm()
+		form.Set("objekt", c.objekt)
+		form.Set("monat", c.monat)
+		if code := postSonderkosten(t, mux, cookies["mieter2"], form).Code; code != c.want {
+			t.Errorf("Erfassen %s %s: %d, want %d", c.objekt, c.monat, code, c.want)
+		}
+	}
+}

@@ -292,10 +292,7 @@ type sonderkostenSicht struct {
 func (s sicht) Sonderkosten(alle []store.Sonderkosten) sonderkostenSicht {
 	k := sonderkostenSicht{z: s.z, grenze: s.grenze}
 	k.Eintraege = slices.DeleteFunc(sonderkostenSichtbareAus(s.z, alle), func(e store.Sonderkosten) bool {
-		if id, ok := sonderkostenWohnung(e.Objekt); ok {
-			return !s.grenze.zeigtWohnung(id, e.Monat)
-		}
-		return !s.grenze.zeigt(e.Monat)
+		return !s.grenze.zeigtObjekt(e.Objekt, e.Monat)
 	})
 	k.Objekte = sonderkostenObjekteFuer(k.objektSichtbar)
 	k.ErfassbareObjekte = sonderkostenObjekteFuer(func(o string) bool { return sonderkostenErfassbar(s.z, o) })

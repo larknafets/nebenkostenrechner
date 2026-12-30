@@ -11,8 +11,9 @@ import (
 type sichtgrenze struct {
 	ab     string // first month that shows, "" = from the start
 	nichts bool   // no month shows
-	// fremd narrows single apartments with Mietverhaeltnisse for a viewer who
-	// does not live in them (mitFremden). A nil func: no month at all.
+	// fremd narrows single apartments with Mietverhaeltnisse to what is not
+	// foreign to the viewer: the own apartment to the running one (sichtgrenze),
+	// the others as mitFremden says. A nil func: no month at all.
 	fremd map[int64]func(monat string) bool
 }
 
@@ -23,15 +24,23 @@ func (g sichtgrenze) zeigt(monat string) bool { return !g.nichts && monat >= g.a
 // zeigtWohnung reports whether data of the apartment in monat may leave the
 // server.
 func (g sichtgrenze) zeigtWohnung(id int64, monat string) bool {
-	nur, fremd := g.fremd[id]
-	return g.zeigt(monat) && (!fremd || nur != nil && nur(monat))
+	nur, begrenzt := g.fremd[id]
+	return g.zeigt(monat) && (!begrenzt || nur != nil && nur(monat))
+}
+
+// zeigtObjekt is zeigt for Sonderkosten of the Objekt.
+func (g sichtgrenze) zeigtObjekt(objekt, monat string) bool {
+	if id, ok := sonderkostenWohnung(objekt); ok {
+		return g.zeigtWohnung(id, monat)
+	}
+	return g.zeigt(monat)
 }
 
 // wohnungFremdLeer reports whether nothing of the apartment shows at all: it is
 // not the viewer's and stands empty.
 func (g sichtgrenze) wohnungFremdLeer(id int64) bool {
-	nur, fremd := g.fremd[id]
-	return fremd && nur == nil
+	nur, begrenzt := g.fremd[id]
+	return begrenzt && nur == nil
 }
 
 // mitFremden adds to g the limits of the apartments z does not live in (#662):
@@ -43,7 +52,9 @@ func (g sichtgrenze) mitFremden(z Zugriff, apartments []store.Apartment, alle []
 		return g
 	}
 	heute := uhr().Format("2006-01") + "-01"
-	g.fremd = map[int64]func(string) bool{}
+	if g.fremd == nil {
+		g.fremd = map[int64]func(string) bool{}
+	}
 	for _, a := range apartments {
 		if z.Rolle == store.RolleMieter && a.ID == z.Wohnung {
 			continue
@@ -70,14 +81,16 @@ func (g sichtgrenze) mitFremden(z Zugriff, apartments []store.Apartment, alle []
 }
 
 // sichtgrenze of z. A Mieter whose apartment has a running Mietverhaeltnis sees
-// nothing from before it, with Mietverhaeltnisse but none running no month at
-// all. Everybody else, and a Mieter of an apartment without any, sees all.
+// nothing from before it and, of that apartment, nothing after its Auszug
+// either (the values of the house stay). With Mietverhaeltnisse but none running
+// they see no month at all. Everybody else, and a Mieter of an apartment without
+// any, sees all.
 func (z Zugriff) sichtgrenze(alle []store.Mietverhaeltnis) sichtgrenze {
 	if z.Rolle != store.RolleMieter {
 		return sichtgrenze{}
 	}
 	if m, ok := store.LaufendesMietverhaeltnis(alle, z.Wohnung, uhr().Format("2006-01")+"-01"); ok {
-		return sichtgrenze{ab: m.Einzug}
+		return sichtgrenze{ab: m.Einzug, fremd: map[int64]func(string) bool{z.Wohnung: m.Enthaelt}}
 	}
 	return sichtgrenze{nichts: slices.ContainsFunc(alle, func(m store.Mietverhaeltnis) bool { return m.ApartmentID == z.Wohnung })}
 }

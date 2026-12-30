@@ -261,7 +261,7 @@ func handleSonderkostenSpeichern(z *Zugang) http.HandlerFunc {
 		// No entry in a month the viewer does not see (#647). An unreadable
 		// month is left to the validation, which saves nothing.
 		grenze := z.Zugriff(r).sichtgrenze(mietverhaeltnisse)
-		if monat, err := parseFixkostenMonat(r.PostFormValue("monat")); grenze.nichts || err == nil && !grenze.zeigt(monat) {
+		if monat, err := parseFixkostenMonat(r.PostFormValue("monat")); grenze.nichts || err == nil && !grenze.zeigtObjekt(r.FormValue("objekt"), monat) {
 			http.Error(w, "Für diesen Monat darfst du keine Sonderkosten erfassen.", http.StatusForbidden)
 			return
 		}
