@@ -495,8 +495,8 @@ func TestBerechneAbrechnung_Uebertrag(t *testing.T) {
 			t.Fatalf("ladeAbrechnungDaten: %v", err)
 		}
 		erg, err := abr.Berechne(d, 2026, dezember, 2)
-		if err != nil || erg.Abrechnung != nil || !strings.Contains(strings.Join(maengelTexte(erg.Pruefung), " "), "Mieter:innen seit Februar 2027") {
-			t.Errorf("err %v, Maengel %v, want none billed with a note naming Februar 2027", err, maengelTexte(erg.Pruefung))
+		if err != nil || erg.Abrechnung != nil || !strings.Contains(strings.Join(maengelTexte(erg.Pruefung), " "), "Wohnung 2 hat in diesem Jahr kein Mietverhältnis") {
+			t.Errorf("err %v, Maengel %v, want none billed with a note that 2026 has no Mietverhältnis", err, maengelTexte(erg.Pruefung))
 		}
 	})
 

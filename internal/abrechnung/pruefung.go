@@ -6,6 +6,7 @@ package abrechnung
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -117,7 +118,41 @@ type Daten struct {
 	// calc whether a month is complete instead of counting itself.
 	Eingaben   []*store.FixkostenEingabeDetails
 	Apartments []store.Apartment
-	Haus       store.Haus
+	// Mietverhaeltnisse are all tenancies. An apartment with some is settled
+	// for one of them, see AbrechnungMit.
+	Mietverhaeltnisse []store.Mietverhaeltnis
+	Haus              store.Haus
+}
+
+// AbrechnungMietverhaeltnisse are the tenancies of the apartment that touch
+// jahr, oldest first: each has its own Jahresabrechnung (#657).
+func AbrechnungMietverhaeltnisse(alle []store.Mietverhaeltnis, apartmentID int64, jahr int) []store.Mietverhaeltnis {
+	januar, dezember := fmt.Sprintf("%d-01-01", jahr), fmt.Sprintf("%d-12-01", jahr)
+	var out []store.Mietverhaeltnis
+	for _, m := range alle {
+		if m.ApartmentID == apartmentID && m.Einzug <= dezember && (m.Auszug == "" || m.Auszug >= januar) {
+			out = append(out, m)
+		}
+	}
+	return out
+}
+
+// AbrechnungMit returns d for the Jahresabrechnung of m: its apartment is
+// rented by m, whatever its Wohnungsstatus is today.
+func AbrechnungMit(d Daten, m store.Mietverhaeltnis) Daten {
+	d.Apartments = slices.Clone(d.Apartments)
+	for i := range d.Apartments {
+		if a := &d.Apartments[i]; a.ID == m.ApartmentID {
+			a.Status = store.StatusVermietet
+			a.MieterName, a.MieterAnschrift, a.MieterSeit = m.Name, m.Anschrift, m.Einzug
+		}
+	}
+	return d
+}
+
+// AbrechnungHatMietverhaeltnisse reports whether the apartment has any tenancy.
+func (d Daten) AbrechnungHatMietverhaeltnisse(apartmentID int64) bool {
+	return slices.ContainsFunc(d.Mietverhaeltnisse, func(m store.Mietverhaeltnis) bool { return m.ApartmentID == apartmentID })
 }
 
 // Pruefe applies the rules to already loaded data. It
@@ -159,7 +194,7 @@ func Pruefe(d Daten, jahr int, bereich Monatsbereich, apartmentID int64) (Pruefu
 	}
 
 	var res Pruefung
-	zeitraum, ablesungVon, fixkostenVon, ok := bestimmeZeitraum(d.Periods, apartment.Einzug(), jahr, bereich, &res)
+	zeitraum, ablesungVon, fixkostenVon, ok := bestimmeZeitraum(d, *apartment, jahr, bereich, &res)
 	if !ok {
 		return res, nil
 	}
@@ -255,11 +290,13 @@ func PruefeMonate(d Daten, ablesungVon, letzter, fixkostenVon time.Time) []Mange
 	return maengel
 }
 
-// bestimmeZeitraum derives the billing period of jahr from the Ablesungen.
+// bestimmeZeitraum derives the billing period of jahr from the Ablesungen,
+// within the months of the Mietverhaeltnis apartment is settled for.
 // It also returns the first month needing an Ablesung and the first month
 // needing a Fixkosteneingabe. ok is false if the year has no period; the
 // reason is then already appended to res.
-func bestimmeZeitraum(periods []*store.LatestPeriod, einzug string, jahr int, bereich Monatsbereich, res *Pruefung) (z Zeitraum, ablesungVon, fixkostenVon time.Time, ok bool) {
+func bestimmeZeitraum(d Daten, apartment store.Apartment, jahr int, bereich Monatsbereich, res *Pruefung) (z Zeitraum, ablesungVon, fixkostenVon time.Time, ok bool) {
+	periods := d.Periods
 	if len(periods) == 0 {
 		res.Maengel = append(res.Maengel, Mangel{
 			Art:    MangelKeinZeitraum,
@@ -289,6 +326,34 @@ func bestimmeZeitraum(periods []*store.LatestPeriod, einzug string, jahr int, be
 		return z, ablesungVon, fixkostenVon, false
 	}
 
+	if apartment.Vermietet() && d.AbrechnungHatMietverhaeltnisse(apartment.ID) && len(AbrechnungMietverhaeltnisse(d.Mietverhaeltnisse, apartment.ID, jahr)) == 0 {
+		res.Maengel = append(res.Maengel, Mangel{
+			Art:  MangelKeinZeitraum,
+			Text: fmt.Sprintf("Für %d gibt es nichts abzurechnen: %s hat in diesem Jahr kein Mietverhältnis", jahr, apartment.Name),
+		})
+		return z, ablesungVon, fixkostenVon, false
+	}
+	// The Mietverhaeltnis settled for is the one starting at the Einzug: those of
+	// an apartment never overlap. Zero without one.
+	mietzeit := store.Mietverhaeltnis{Einzug: apartment.Einzug()}
+	for _, m := range d.Mietverhaeltnisse {
+		if m.ApartmentID == apartment.ID && m.Einzug == mietzeit.Einzug {
+			mietzeit.Auszug = m.Auszug
+		}
+	}
+	nichtsImMietverhaeltnis := Mangel{
+		Art:  MangelKeinZeitraum,
+		Text: "Für den gewählten Zeitraum gibt es nichts abzurechnen, er liegt außerhalb des Mietverhältnisses (" + mietzeit.Zeitraum() + ")",
+	}
+	// A move-out ends the period (#657).
+	if bis, err := time.Parse("2006-01-02", mietzeit.Auszug); err == nil && bis.Year() <= jahr {
+		if bis.Year() < jahr || int(bis.Month()) < bereich.Von {
+			res.Maengel = append(res.Maengel, nichtsImMietverhaeltnis)
+			return z, ablesungVon, fixkostenVon, false
+		}
+		bereich.Bis = min(bereich.Bis, int(bis.Month()))
+	}
+
 	if jahr == firstMonat.Year() && int(firstMonat.Month()) > bereich.Bis {
 		res.Maengel = append(res.Maengel, Mangel{
 			Art:  MangelKeinZeitraum,
@@ -299,12 +364,9 @@ func bestimmeZeitraum(periods []*store.LatestPeriod, einzug string, jahr int, be
 
 	// A move-in after the start of recording narrows the period, as on the
 	// Dashboard (#653).
-	if seit, err := time.Parse("2006-01-02", einzug); err == nil && seit.After(firstMonat) {
+	if seit, err := time.Parse("2006-01-02", mietzeit.Einzug); err == nil && seit.After(firstMonat) {
 		if seit.Year() > jahr || seit.Year() == jahr && int(seit.Month()) > bereich.Bis {
-			res.Maengel = append(res.Maengel, Mangel{
-				Art:  MangelKeinZeitraum,
-				Text: "Für den gewählten Zeitraum gibt es nichts abzurechnen: Mieter:innen seit " + store.MonatLabel(einzug),
-			})
+			res.Maengel = append(res.Maengel, nichtsImMietverhaeltnis)
 			return z, ablesungVon, fixkostenVon, false
 		}
 		if seit.Year() == jahr {

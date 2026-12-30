@@ -137,10 +137,19 @@
         {{range .Apartments}}<option value="{{.ID}}" {{if eq .ID $.ApartmentID}}selected{{end}}>{{.Name}} ({{if .Vermietet}}Vermietung{{else}}Eigennutzung{{end}})</option>{{end}}
       </select>
     </div>
+    {{with .Mietverhaeltnisse}}
+    <div class="field" style="max-width:360px">
+      <label for="f-mietverhaeltnis">Mietverhältnis</label>
+      <select id="f-mietverhaeltnis" name="mietverhaeltnis">
+        {{range .}}<option value="{{.ID}}" {{if eq .ID $.MietverhaeltnisID}}selected{{end}}>{{.Text}}</option>{{end}}
+      </select>
+    </div>
+    {{end}}
+    {{if .OhneMietverhaeltnis}}<p class="muted">{{.Apartment.Name}} hat in diesem Jahr kein Mietverhältnis.</p>{{end}}
     <div class="field">
-      {{$h := hilfe "Abweichender Zeitraum" "Grenzt die Abrechnung auf volle Monate des Jahres ein." "Auch bei einem Wechsel mitten im Monat wird kein Monat geteilt." "Bei Vermietung beginnt die Abrechnung frühestens im Monat von „Mieter:innen seit“."}}
+      {{$h := hilfe "Abweichender Zeitraum" "Grenzt die Abrechnung auf volle Monate des Jahres ein." "Auch bei einem Wechsel mitten im Monat wird kein Monat geteilt." "Bei Vermietung bleibt die Abrechnung innerhalb des gewählten Mietverhältnisses."}}
       <div class="hilfe-zeile">
-        <label><input type="checkbox" name="teil" value="1" {{if .Teilzeitraum}}checked{{end}} onchange="document.getElementById('zeitraum-felder').hidden=!this.checked"> Abweichender Zeitraum (z. B. Wechsel der Mietpartei)</label>
+        <label><input type="checkbox" name="teil" value="1" {{if .Teilzeitraum}}checked{{end}} onchange="document.getElementById('zeitraum-felder').hidden=!this.checked"> Abweichender Zeitraum</label>
         {{template "hilfe-knopf" $h}}
       </div>
       {{template "hilfe-text" $h}}
@@ -204,7 +213,7 @@
 {{end}}
 
 <div class="panel abrechnung" style="margin-top:1rem">
-  {{if .Eigennutzung}}<div class="abr-banner">Interne Übersicht, keine Nebenkostenabrechnung</div>{{end}}
+  {{if .Eigennutzung}}<div class="abr-banner">Interne Übersicht, keine Nebenkostenabrechnung{{if .Mietverhaeltnisse}}. Monate eines Mietverhältnisses zählen nicht mit.{{end}}</div>{{end}}
 
   <h2>{{$ab.Zeitraum.Titel}}</h2>
   <p class="muted">Objekt: <span style="white-space:pre-line">{{.Haus.ObjektAnschrift}}</span><br>

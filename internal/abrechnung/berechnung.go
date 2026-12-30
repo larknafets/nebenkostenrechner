@@ -206,8 +206,8 @@ type Monatsverlauf struct {
 
 // Uebertrag is the "Übertrag Vorjahre" of the Monatsverlauf: the
 // balance (Abschlag minus costs) of the months from the start month (the
-// later of "Mieter seit" and the start of the recording) up to the month
-// before the period.
+// later of the Einzug of the Mietverhaeltnis and the start of the recording)
+// up to the month before the period.
 type Uebertrag struct {
 	// Vorhanden is true if the table shows the row. It does not if there is
 	// nothing to carry in (no month before the period, e.g. the first
@@ -219,8 +219,7 @@ type Uebertrag struct {
 	// ("YYYY-MM-01").
 	Von, Bis string
 	// Hinweis explains why there is no Übertrag although there could be one:
-	// a Mangel in a month before the period, or a "Mieter seit" after the
-	// start of the period.
+	// a Mangel in a month before the period.
 	Hinweis string
 	// NichtBerechenbar is true if a Mangel in a month before the period
 	// stops the carry-over (Hinweis names it). The Endsaldo, and so the
@@ -477,11 +476,18 @@ type monatsfaltung struct {
 // faltMonate folds the months von to bis (first of month, both included) for
 // apartmentID. The Jahressaldo, the Monatsverlauf and the Übertrag Vorjahre
 // all read the same Wohnungsregeln s, so they count exactly the items the
-// Abrechnung shows (#228).
+// Abrechnung shows (#228). The internal overview of an apartment in
+// Eigennutzung leaves out the months of its tenancies: each has its own
+// Abrechnung and balance, as on the Dashboard (#657).
 func faltMonate(d BerechnungsDaten, von, bis time.Time, apartmentID int64, s store.Wohnungsregeln) monatsfaltung {
 	f := monatsfaltung{imBereich: map[string]bool{}}
 	for m := von; !m.After(bis); m = m.AddDate(0, 1, 0) {
 		key := m.Format("2006-01-02")
+		// shortcut: the Zählerstände and the Verbrauch of the Anhang span a
+		// tenancy inside the period; split them if that ever happens.
+		if _, vermietet := store.LaufendesMietverhaeltnis(d.Pruef.Mietverhaeltnisse, apartmentID, key); vermietet && !s.Vermietung() {
+			continue
+		}
 		f.monate = append(f.monate, key)
 		f.imBereich[key] = true
 	}
@@ -548,8 +554,8 @@ func fixkostenJeMonat(reihe *calc.Fixkostenreihe, monate []string) map[string]ca
 
 // berechneUebertrag calculates the "Übertrag Vorjahre" for the period z: the
 // balance of all months from the start month up to the month before the
-// period. The start month is the later of "Mieter seit" (only for a rented
-// apartment) and the month of the first Ablesung. Months of the period itself
+// period. The start month is the later of the Einzug of the Mietverhaeltnis
+// (only for a rented apartment) and the month of the first Ablesung. Months of the period itself
 // are not part of it. If a month before the period has a Mangel of the
 // Abrechnungsprüfung the carry-over cannot be calculated and the result says
 // why instead of a wrong number. The month range and the first month needing

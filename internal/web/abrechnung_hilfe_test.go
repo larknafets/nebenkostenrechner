@@ -10,7 +10,7 @@ import (
 // The Fragezeichen of Abrechnung and Steuerübersicht (#638).
 
 const hilfeZeitraum = "Grenzt die Abrechnung auf volle Monate des Jahres ein. " +
-	"Auch bei einem Wechsel mitten im Monat wird kein Monat geteilt. Bei Vermietung beginnt die Abrechnung frühestens im Monat von „Mieter:innen seit“."
+	"Auch bei einem Wechsel mitten im Monat wird kein Monat geteilt. Bei Vermietung bleibt die Abrechnung innerhalb des gewählten Mietverhältnisses."
 
 func TestAbrechnung_HilfeZumAbweichendenZeitraum(t *testing.T) {
 	const label = "Abweichender Zeitraum"
@@ -20,7 +20,7 @@ func TestAbrechnung_HilfeZumAbweichendenZeitraum(t *testing.T) {
 	}
 	// A tap must not reach the checkbox through its label, and the text prints
 	// neither open nor closed.
-	mustContain(t, body, "(z. B. Wechsel der Mietpartei)</label>\n        <button type=\"button\" class=\"hilfe-knopf\"",
+	mustContain(t, body, "Abweichender Zeitraum</label>\n        <button type=\"button\" class=\"hilfe-knopf\"",
 		"@media print { .hilfe-knopf, .hilfe-text { display: none !important; } }")
 
 	// The Steuerübersicht has no Zeitraum, so no help for it.

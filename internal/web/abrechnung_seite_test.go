@@ -71,6 +71,10 @@ func demoMux(t *testing.T) *http.ServeMux {
 	}
 	// The demo rents out both Wohnungen; these tests need the Eigennutzung path.
 	setStatus(t, db, 1, store.StatusEigennutzung)
+	// Its Mietverhältnis goes too: its months would not be Eigennutzung.
+	if _, err := db.Exec(`DELETE FROM mietverhaeltnisse WHERE apartment_id = 1`); err != nil {
+		t.Fatal(err)
+	}
 	return NewMux(db, openTestDB(t), "", "")
 }
 
