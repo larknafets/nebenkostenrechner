@@ -213,10 +213,11 @@ func (s sicht) FixkostenDetail(m calc.FixkostenMonat, mietverhaeltnisse []store.
 	for _, ap := range s.Wohnungen {
 		// Only the row of a visible apartment, matched by id (#541).
 		w := fixkostenDetailApartment{
-			Name:      ap.Name,
-			Personen:  eingabe.Personen[ap.ID],
-			Abschlag:  eingabe.Abschlag[ap.ID],
-			Vermietet: store.NewWohnungsregelnOhneHaus(ap).Vermietung() && s.z.Darf(store.RechtMiete, ap.ID),
+			Name:     ap.Name,
+			Personen: eingabe.Personen[ap.ID],
+			Abschlag: eingabe.Abschlag[ap.ID],
+			// A rented apartment shows what a Leerstand still has stored.
+			Vermietet: (ap.Vermietet() || store.FixkostenMietfelder(mietverhaeltnisse, ap, eingabe.Monat)) && s.z.Darf(store.RechtMiete, ap.ID),
 		}
 		if w.Vermietet {
 			w.Miete, w.MieteErfasst = eingabe.Miete[ap.ID]

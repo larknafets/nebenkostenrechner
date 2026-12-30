@@ -96,11 +96,12 @@ var templateFuncs = template.FuncMap{
 	// from the completing EditReadings - "index" alone silently returns the
 	// zero value for a missing key, which couldn't distinguish "not
 	// recorded" from an actual 0.
-	"inputNumber":      inputNumber,
-	"inc":              func(i int) int { return i + 1 },
-	"lueckenWarnungJS": lueckenWarnungScript,
-	"vorbelegungJS":    vorbelegungScript,
-	"hasReading":       func(m map[string]float64, k string) bool { _, ok := m[k]; return ok },
+	"inputNumber":           inputNumber,
+	"inc":                   func(i int) int { return i + 1 },
+	"lueckenWarnungJS":      lueckenWarnungScript,
+	"vorbelegungJS":         vorbelegungScript,
+	"fixkostenMietfelderJS": fixkostenMietfelderScript,
+	"hasReading":            func(m map[string]float64, k string) bool { _, ok := m[k]; return ok },
 	// logikOptions is a zero-arg func rather than a per-page data field -
 	// it's a fixed, package-global list (see fixkosten.go), so the
 	// shared "monatsverlauf-wohnung-body" partial (monatsverlauf.html)

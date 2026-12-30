@@ -16,6 +16,7 @@ func TestStammdaten_Hilfen(t *testing.T) {
 	for label, want := range map[string]string{
 		"Wohnungsstatus": "Vermietung: mit Nebenkostenabschlag, Miete, Einmalzahlung und Guthaben oder Nachzahlung auf der Jahreskarte. " +
 			"Eigennutzung: ohne diese, statt der Abrechnung eine interne Übersicht. " +
+			"Die Monate eines Mietverhältnisses zählen auch bei Eigennutzung als vermietet. " +
 			"Die Aufteilung der Kosten bleibt gleich.",
 		"Heizung/Warmwasser-Gewichtung": "Teilt die Stromkosten der Wärmepumpe (Heizung und Warmwasser) auf die beiden Wohnungen auf. " +
 			"Die erste Zahl ist der Anteil, der nach den Wärmemengenzählern verteilt wird, die zweite der Anteil nach der Wohnungsgröße.",

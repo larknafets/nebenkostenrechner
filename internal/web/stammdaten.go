@@ -323,6 +323,7 @@ func handleStammdatenForm(z *Zugang) http.HandlerFunc {
 		// Loaded for the Vermieter only: personal data.
 		var mietverhaeltnisse []mietverhaeltnisWohnung
 		var angelegt *mietverhaeltnisAngelegt
+		var pruefen []fixkostenListItem
 		if nav.Personenbezug() {
 			alle, err := store.Mietverhaeltnisse(db)
 			if err != nil {
@@ -330,6 +331,10 @@ func handleStammdatenForm(z *Zugang) http.HandlerFunc {
 				return
 			}
 			mietverhaeltnisse, angelegt = mietverhaeltnisSeite(apartments, alle, r.URL.Query().Get("angelegt"))
+			if pruefen, err = fixkostenPruefHinweis(db, alle, r.URL.Query()); err != nil {
+				http.Error(w, "fixkosten eingaben: "+err.Error(), http.StatusInternalServerError)
+				return
+			}
 		}
 
 		data := struct {
@@ -348,6 +353,8 @@ func handleStammdatenForm(z *Zugang) http.HandlerFunc {
 			// Mietverhaeltnisse per apartment, nil without Personenbezug.
 			Mietverhaeltnisse []mietverhaeltnisWohnung
 			Angelegt          *mietverhaeltnisAngelegt
+			// FixkostenPruefen are the months to check after saving one.
+			FixkostenPruefen []fixkostenListItem
 		}{
 			navData:          nav,
 			Stand:            marke,
@@ -363,6 +370,7 @@ func handleStammdatenForm(z *Zugang) http.HandlerFunc {
 
 			Mietverhaeltnisse: mietverhaeltnisse,
 			Angelegt:          angelegt,
+			FixkostenPruefen:  pruefen,
 		}
 
 		if err := stammdatenTemplate.ExecuteTemplate(w, "layout", data); err != nil {

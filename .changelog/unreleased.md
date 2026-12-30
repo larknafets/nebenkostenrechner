@@ -52,6 +52,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Abrechnung: Für vermietete Wohnungen schlägt die Seite aus dem letzten abgeschlossenen Jahr den neuen Nebenkostenabschlag vor, auch bei Einzug im Lauf des Jahres, und nennt den Monat, ab dem er gilt, bei Guthaben entsprechend später. Nur am Bildschirm, gespeichert oder geändert wird nichts. (#651)
 - Stammdaten: Je Wohnung lassen sich mehrere Mietverhältnisse mit Name, Zustellanschrift, Einzugs- und Auszugsmonat anlegen, ändern und löschen. Name und Anschrift einer vermieteten Wohnung stehen dort, nach dem Anlegen erinnert die Seite an das Kennwort der Mieter:innen. (#655)
 - Abrechnung: Jedes Mietverhältnis eines Jahres wird einzeln gewählt und abgerechnet, mit eigenem Namen, Zeitraum und Übertrag, auch nach dem Auszug und wenn die Wohnung heute auf „Eigennutzung“ steht. (#657)
+- Fixkosten: Ob es Nebenkostenabschlag, Miete und Einmalzahlung gibt, entscheiden je Monat die Mietverhältnisse, auch bei heutiger Eigennutzung, im Leerstand fehlen die Felder. Vorbelegt wird nur aus demselben Mietverhältnis. Im CSV folgt die Einmalzahlung derselben Regel. Nach dem Speichern eines Mietverhältnisses nennt die Seite die Monate mit schon gespeicherten Beträgen, die ihm neu zufallen, geändert wird daran nichts. (#658)
 
 ## Verbesserungen
 

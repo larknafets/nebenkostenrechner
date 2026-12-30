@@ -1,9 +1,12 @@
 package web
 
 import (
+	"cmp"
+	"database/sql"
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strconv"
 
 	"github.com/larknafets/nebenkostenrechner/internal/store"
@@ -31,6 +34,24 @@ type mietverhaeltnisAngelegt struct {
 
 func mietverhaeltnisStand(m store.Mietverhaeltnis) string {
 	return marke("mietverhaeltnis", m.ID, fmt.Appendf(nil, "%#v", m))
+}
+
+// fixkostenPruefHinweis are the months to check after saving a Mietverhältnis,
+// nil if the request follows no save or none has amounts.
+func fixkostenPruefHinweis(db *sql.DB, alle []store.Mietverhaeltnis, q url.Values) ([]fixkostenListItem, error) {
+	gespeichert := cmp.Or(q.Get("angelegt"), q.Get("geaendert"))
+	for _, m := range alle {
+		if strconv.FormatInt(m.ID, 10) != gespeichert {
+			continue
+		}
+		eingaben, err := store.AllFixkostenEingabenDetails(db)
+		if err != nil {
+			return nil, err
+		}
+		vorher := store.Mietverhaeltnis{Einzug: q.Get("vorher_einzug"), Auszug: q.Get("vorher_auszug")}
+		return fixkostenPruefMonate(eingaben, m, vorher), nil
+	}
+	return nil, nil
 }
 
 // mietverhaeltnisSeite builds the section per apartment. angelegt is the query
@@ -119,6 +140,7 @@ func handleMietverhaeltnisSpeichern() http.HandlerFunc {
 		}
 		speicherSperre.Lock()
 		defer speicherSperre.Unlock()
+		var vorher store.Mietverhaeltnis // zero for a new one
 		if roh := r.PathValue("id"); roh != "" {
 			id, err := strconv.ParseInt(roh, 10, 64)
 			if err != nil || id <= 0 {
@@ -134,6 +156,7 @@ func handleMietverhaeltnisSpeichern() http.HandlerFunc {
 			for _, alt := range alle {
 				if alt.ID == id {
 					aktuell = mietverhaeltnisStand(alt)
+					vorher = alt
 				}
 			}
 			if aktuell == "" {
@@ -153,11 +176,13 @@ func handleMietverhaeltnisSpeichern() http.HandlerFunc {
 			mietverhaeltnisAntwort(w, err)
 			return
 		}
-		ziel := requestBase(r) + "/stammdaten"
-		if m.ID == 0 {
-			ziel += "?angelegt=" + strconv.FormatInt(id, 10)
+		// The target page lists the months that fell to it, see
+		// fixkostenPruefHinweis.
+		query := url.Values{"angelegt": {strconv.FormatInt(id, 10)}}
+		if m.ID != 0 {
+			query = url.Values{"geaendert": {strconv.FormatInt(id, 10)}, "vorher_einzug": {vorher.Einzug}, "vorher_auszug": {vorher.Auszug}}
 		}
-		http.Redirect(w, r, ziel+"#mietverhaeltnisse", http.StatusFound)
+		http.Redirect(w, r, requestBase(r)+"/stammdaten?"+query.Encode()+"#mietverhaeltnisse", http.StatusFound)
 	}
 }
 

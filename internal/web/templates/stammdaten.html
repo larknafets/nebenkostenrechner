@@ -18,7 +18,7 @@
       <div class="field"><label for="f-qm_{{.ID}}">Wohnungsgröße (m²)</label><input id="f-qm_{{.ID}}" type="number" step="any" name="qm_{{.ID}}" value="{{.QM}}" required {{if not $.Vermieter}}disabled{{end}}></div>
       <div class="field"><label for="f-flurstueck_groesse_{{.ID}}">Flurstücksgröße (m²)</label><input id="f-flurstueck_groesse_{{.ID}}" type="number" step="any" name="flurstueck_groesse_{{.ID}}" value="{{.FlurstueckGroesse}}" required {{if not $.Vermieter}}disabled{{end}}></div>
       <div class="field">
-        {{$h := hilfe "Wohnungsstatus" "Vermietung: mit Nebenkostenabschlag, Miete, Einmalzahlung und Guthaben oder Nachzahlung auf der Jahreskarte." "Eigennutzung: ohne diese, statt der Abrechnung eine interne Übersicht." "Die Aufteilung der Kosten bleibt gleich."}}
+        {{$h := hilfe "Wohnungsstatus" "Vermietung: mit Nebenkostenabschlag, Miete, Einmalzahlung und Guthaben oder Nachzahlung auf der Jahreskarte." "Eigennutzung: ohne diese, statt der Abrechnung eine interne Übersicht." "Die Monate eines Mietverhältnisses zählen auch bei Eigennutzung als vermietet." "Die Aufteilung der Kosten bleibt gleich."}}
         <div class="hilfe-zeile"><label for="f-status_{{.ID}}">Wohnungsstatus</label>{{template "hilfe-knopf" $h}}</div>
         <select id="f-status_{{.ID}}" name="status_{{.ID}}" {{if not $.Vermieter}}disabled{{end}}>
           <option value="vermietet" {{if .Vermietet}}selected{{end}}>Vermietung</option>
@@ -133,9 +133,10 @@
 </form>
 
 {{if .Mietverhaeltnisse}}
-<details class="klapp panel" id="mietverhaeltnisse" style="margin-top:1rem"{{if .Angelegt}} open{{end}}>
+<details class="klapp panel" id="mietverhaeltnisse" style="margin-top:1rem"{{if or .Angelegt .FixkostenPruefen}} open{{end}}>
   <summary><h3>Mietverhältnisse</h3></summary>
   {{with .Angelegt}}<p class="dashboard-hinweis" role="status">Mietverhältnis angelegt. Ändere jetzt das Kennwort der Mieter:innen von {{.Wohnung}} und gib das neue erst ab {{.Einzug}} weiter, denn bis zum Auszugsmonat läuft das bisherige Mietverhältnis. Die App ändert keine Kennwörter.</p>{{end}}
+  {{with .FixkostenPruefen}}<p class="dashboard-hinweis" id="fixkosten-pruefen" role="status">Für diese Monate sind schon Abschlag, Miete oder Einmalzahlung gespeichert, sie gehören jetzt zu diesem Mietverhältnis. Bitte prüfe sie in den Fixkosten, die App ändert und löscht keine Beträge: {{range $i, $m := .}}{{if $i}}, {{end}}<a href="{{$.Base}}/fixkosten/{{$m.ID}}">{{$m.Label}}</a>{{end}}.</p>{{end}}
   {{range .Mietverhaeltnisse}}
   <h4>{{.Wohnung}}</h4>
   {{range .Eintraege}}
