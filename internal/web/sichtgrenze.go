@@ -28,14 +28,6 @@ func (g sichtgrenze) zeigtWohnung(id int64, monat string) bool {
 	return g.zeigt(monat) && (!begrenzt || nur != nil && nur(monat))
 }
 
-// zeigtObjekt is zeigt for Sonderkosten of the Objekt.
-func (g sichtgrenze) zeigtObjekt(objekt, monat string) bool {
-	if id, ok := sonderkostenWohnung(objekt); ok {
-		return g.zeigtWohnung(id, monat)
-	}
-	return g.zeigt(monat)
-}
-
 // wohnungFremdLeer reports whether nothing of the apartment shows at all: it is
 // not the viewer's and stands empty.
 func (g sichtgrenze) wohnungFremdLeer(id int64) bool {

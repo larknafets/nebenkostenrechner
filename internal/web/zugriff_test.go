@@ -30,21 +30,20 @@ func logAufnehmen(t *testing.T) *bytes.Buffer {
 	return &buf
 }
 
-func TestZugriff_DarfErfuelltPersonenbezug(t *testing.T) {
+func TestZugriff_DarfErfuellt(t *testing.T) {
 	mieterMit := matrixAus{b: berechtigtMit(store.RolleMieter, store.RechtFixkostenAnsehen)}
 	tests := []struct {
-		name     string
-		rolle    store.Rolle
-		m        matrixAus
-		darf     bool
-		nurV     bool
-		personen bool
+		name  string
+		rolle store.Rolle
+		m     matrixAus
+		darf  bool
+		nurV  bool
 	}{
-		{"Vermieter ohne Matrix", RolleVermieter, matrixAus{}, true, true, true},
-		{"Mieter mit dem Recht", store.RolleMieter, mieterMit, true, false, false},
-		{"Mieter ohne das Recht", store.RolleMieter, matrixAus{b: berechtigtMit(store.RolleMieter)}, false, false, false},
-		{"Nicht angemeldet, Recht nur für Mieter", store.RolleNichtAngemeldet, mieterMit, false, false, false},
-		{"Nicht angemeldet, auch mit gesetzter Zelle", store.RolleNichtAngemeldet, matrixAus{b: berechtigtMit(store.RolleNichtAngemeldet, store.RechtFixkostenAnsehen)}, false, false, false},
+		{"Vermieter ohne Matrix", RolleVermieter, matrixAus{}, true, true},
+		{"Mieter mit dem Recht", store.RolleMieter, mieterMit, true, false},
+		{"Mieter ohne das Recht", store.RolleMieter, matrixAus{b: berechtigtMit(store.RolleMieter)}, false, false},
+		{"Nicht angemeldet, Recht nur für Mieter", store.RolleNichtAngemeldet, mieterMit, false, false},
+		{"Nicht angemeldet, auch mit gesetzter Zelle", store.RolleNichtAngemeldet, matrixAus{b: berechtigtMit(store.RolleNichtAngemeldet, store.RechtFixkostenAnsehen)}, false, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -61,9 +60,6 @@ func TestZugriff_DarfErfuelltPersonenbezug(t *testing.T) {
 			if !z.Erfuellt(Offen) {
 				t.Error("Erfuellt(Offen) = false")
 			}
-			if got := z.Personenbezug(); got != tt.personen {
-				t.Errorf("Personenbezug = %v, want %v", got, tt.personen)
-			}
 		})
 	}
 }
@@ -78,12 +74,12 @@ func TestZugriff_NullwertFordertNurVermieter(t *testing.T) {
 }
 
 func TestZugriff_KannFelderFolgenDerMatrix(t *testing.T) {
-	z := zugriffFuer(store.RolleMieter, matrixAus{b: berechtigtMit(store.RolleMieter, store.RechtAblesungenAnsehen, store.RechtStammdatenAnsehen)})
-	if !z.KannAblesungenAnsehen || z.KannAblesungAnlegen || z.KannFixkostenAnsehen || !z.KannStammdatenAnsehen {
-		t.Errorf("Kann* = %v %v %v %v", z.KannAblesungenAnsehen, z.KannAblesungAnlegen, z.KannFixkostenAnsehen, z.KannStammdatenAnsehen)
+	z := zugriffFuer(store.RolleMieter, matrixAus{b: berechtigtMit(store.RolleMieter, store.RechtAblesungenAnsehen)})
+	if !z.KannAblesungenAnsehen || z.KannAblesungAnlegen || z.KannFixkostenAnsehen {
+		t.Errorf("Kann* = %v %v %v", z.KannAblesungenAnsehen, z.KannAblesungAnlegen, z.KannFixkostenAnsehen)
 	}
 	v := zugriffFuer(RolleVermieter, matrixAus{})
-	if !v.KannAblesungenAnsehen || !v.KannAblesungAnlegen || !v.KannFixkostenAnsehen || !v.KannStammdatenAnsehen {
+	if !v.KannAblesungenAnsehen || !v.KannAblesungAnlegen || !v.KannFixkostenAnsehen {
 		t.Error("the Vermieter has every right")
 	}
 }
@@ -194,7 +190,7 @@ func TestZugriff_MatrixWirdProRequestEinmalGeladen(t *testing.T) {
 func TestZugriff_LadefehlerSperrtAlleRechte(t *testing.T) {
 	logbuf := logAufnehmen(t)
 	z := zugriffFuer(store.RolleMieter, matrixAus{err: errors.New("db weg")})
-	if z.Darf(store.RechtFixkostenAnsehen, 0) || z.KannAblesungenAnsehen || z.KannFixkostenAnsehen || z.KannStammdatenAnsehen {
+	if z.Darf(store.RechtFixkostenAnsehen, 0) || z.KannAblesungenAnsehen || z.KannFixkostenAnsehen {
 		t.Error("a load error must leave no right")
 	}
 	if z.Fehler() == nil {
@@ -278,7 +274,7 @@ func TestNavData_LadefehlerRendertOhneRechte(t *testing.T) {
 	logbuf := logAufnehmen(t)
 	zugang := NewZugang(festeRolle{rolle: store.RolleMieter, sitz: true}, matrixAus{err: errors.New("db weg")})
 	nav := zugang.NavData(neueAnfrage(http.MethodGet, "/"))
-	if nav.Vermieter || nav.KannAblesungenAnsehen || nav.KannAblesungAnlegen || nav.KannFixkostenAnsehen || nav.KannStammdatenAnsehen {
+	if nav.Vermieter || nav.KannAblesungenAnsehen || nav.KannAblesungAnlegen || nav.KannFixkostenAnsehen {
 		t.Errorf("nav carries rights despite the load error: %+v", nav.Zugriff)
 	}
 	if nav.ShowLoginEntry || !nav.ShowLogoutEntry {

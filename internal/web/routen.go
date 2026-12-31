@@ -52,7 +52,7 @@ func routen(z *Zugang, version, buildDate string) []route {
 		{http.MethodGet, "/berechnungslogik", Angemeldet, handleBerechnungslogik(z)},
 		{http.MethodGet, "/abrechnung", NurVermieter, handleAbrechnung(z, func() int { return time.Now().Year() })},
 
-		{http.MethodGet, "/stammdaten", Braucht(store.RechtStammdatenAnsehen), handleStammdatenForm(z)},
+		{http.MethodGet, "/stammdaten", NurVermieter, handleStammdatenForm(z)},
 		{http.MethodPost, "/stammdaten", NurVermieter, handleUpdateStammdaten()},
 		{http.MethodPost, "/stammdaten/mietverhaeltnisse", NurVermieter, handleMietverhaeltnisSpeichern()},
 		{http.MethodPost, "/stammdaten/mietverhaeltnisse/{id}", NurVermieter, handleMietverhaeltnisSpeichern()},
@@ -68,8 +68,8 @@ func routen(z *Zugang, version, buildDate string) []route {
 		{http.MethodPost, "/fixkosten/{id}", NurVermieter, handleUpdateFixkosten()},
 		{http.MethodPost, "/fixkosten/{id}/loeschen", NurVermieter, handleDeleteFixkosten()},
 
-		{http.MethodGet, "/sonderkosten", Braucht(store.RechtSonderkostenAnsehen), handleSonderkostenListe(z)},
-		{http.MethodPost, "/sonderkosten", Braucht(store.RechtSonderkostenErfassen), handleSonderkostenSpeichern(z)},
+		{http.MethodGet, "/sonderkosten", NurVermieter, handleSonderkostenListe(z)},
+		{http.MethodPost, "/sonderkosten", NurVermieter, handleSonderkostenSpeichern()},
 		{http.MethodPost, "/sonderkosten/{id}", NurVermieter, handleSonderkostenKorrigieren()},
 		{http.MethodPost, "/sonderkosten/{id}/loeschen", NurVermieter, handleSonderkostenLoeschen()},
 		{http.MethodGet, "/sonderkosten/export.csv", NurVermieter, handleSonderkostenExport()},

@@ -22,10 +22,7 @@ func TestGetBerechtigungen_Defaults(t *testing.T) {
 		RechtPVAnlage:                {false, false, false},
 		RechtAblesungenAnsehen:       {true, true, false},
 		RechtAblesungAnlegen:         {true, true, false},
-		RechtStammdatenAnsehen:       {true, true, false},
 		RechtFixkostenAnsehen:        {true, true, false},
-		RechtSonderkostenAnsehen:     {false, false, false},
-		RechtSonderkostenErfassen:    {false, false, false},
 	}
 	if len(Rechte) != len(want) {
 		t.Fatalf("%d Rechte, want %d", len(Rechte), len(want))
@@ -54,8 +51,8 @@ func TestRechte_SortenWohnungUndHaus(t *testing.T) {
 			}
 		}
 	}
-	if n != 9 {
-		t.Errorf("%d Haus-Rechte, want 9", n)
+	if n != 6 {
+		t.Errorf("%d Haus-Rechte, want 6", n)
 	}
 }
 
@@ -159,12 +156,12 @@ func TestRechte_SonderkostenJahreskarte(t *testing.T) {
 func TestGetBerechtigungen_GespeicherteHaekchenBleiben(t *testing.T) {
 	db := openTestDB(t)
 	keys := []string{"wohnung1", "wohnung2", "waermepumpe", "wallboxen", "pv_anlage",
-		"ablesungen_ansehen", "ablesung_anlegen", "stammdaten_ansehen", "fixkosten_ansehen",
-		"miete", "einmalzahlung", "sonderkosten_ansehen", "sonderkosten_erfassen"}
+		"ablesungen_ansehen", "ablesung_anlegen", "fixkosten_ansehen",
+		"miete", "einmalzahlung"}
 	for _, k := range keys {
 		// The opposite of the default in the cell eigene.
 		if _, err := db.Exec(`INSERT INTO berechtigungen (recht, rolle, erlaubt) VALUES (?, 'angemeldet_eigene', ?)`,
-			k, k == "wallboxen" || k == "pv_anlage" || k == "sonderkosten_ansehen" || k == "sonderkosten_erfassen"); err != nil {
+			k, k == "wallboxen" || k == "pv_anlage"); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -173,7 +170,7 @@ func TestGetBerechtigungen_GespeicherteHaekchenBleiben(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, k := range keys {
-		want := k == "wallboxen" || k == "pv_anlage" || k == "sonderkosten_ansehen" || k == "sonderkosten_erfassen"
+		want := k == "wallboxen" || k == "pv_anlage"
 		if got := b.Erlaubt(ZelleEigene, Recht(k)); got != want {
 			t.Errorf("%s = %v, want %v", k, got, want)
 		}

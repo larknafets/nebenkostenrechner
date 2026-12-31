@@ -51,7 +51,7 @@ func TestStammdaten_BerechtigungenNurFuerDenVermieter(t *testing.T) {
 	if n := strings.Count(voll, `name="recht_angemeldet_fremde_`); n != 2 {
 		t.Errorf("%d Zeilen Angemeldet fremde, want 2 (nur die Wohnungen)", n)
 	}
-	for _, haus := range []string{"wallboxen", "waermepumpe", "stammdaten_ansehen"} {
+	for _, haus := range []string{"wallboxen", "waermepumpe"} {
 		if strings.Contains(voll, `name="recht_angemeldet_fremde_`+haus+`"`) {
 			t.Errorf("Haus-Recht %s hat eine Zelle fremde", haus)
 		}
@@ -69,10 +69,9 @@ func TestStammdaten_BerechtigungenNurFuerDenVermieter(t *testing.T) {
 		}
 	}
 
-	for name, cookies := range map[string][]*http.Cookie{"Mieter": mieter} {
-		if strings.Contains(stammdatenSeite(t, mux, cookies), `id="berechtigungen"`) {
-			t.Errorf("%s sieht die Berechtigungen", name)
-		}
+	w := getMitCookies(t, mux, "/stammdaten", mieter)
+	if w.Code != http.StatusForbidden || strings.Contains(w.Body.String(), `id="berechtigungen"`) {
+		t.Errorf("Mieter: status %d, want 403 ohne die Berechtigungen", w.Code)
 	}
 }
 
@@ -238,7 +237,6 @@ func TestRechte_RoutenJeRolleUndRecht(t *testing.T) {
 	}{
 		{store.RechtAblesungenAnsehen, []string{"/ablesungen", "/ablesungen/" + pid}},
 		{store.RechtAblesungAnlegen, []string{"/ablesungen/neu"}},
-		{store.RechtStammdatenAnsehen, []string{"/stammdaten"}},
 		{store.RechtFixkostenAnsehen, []string{"/fixkosten", "/fixkosten/" + fid}},
 	} {
 		for _, pfad := range c.pfade {
@@ -277,7 +275,7 @@ func TestRechte_DashboardVermieter(t *testing.T) {
 func TestRechte_NavigationUndButtons(t *testing.T) {
 	mux, db := rechteMux(t)
 	cookies := rollenCookies(t, mux)
-	for _, recht := range []store.Recht{store.RechtAblesungenAnsehen, store.RechtFixkostenAnsehen, store.RechtStammdatenAnsehen, store.RechtAblesungAnlegen} {
+	for _, recht := range []store.Recht{store.RechtAblesungenAnsehen, store.RechtFixkostenAnsehen, store.RechtAblesungAnlegen} {
 		setzeRecht(t, db, store.RolleMieter, recht, false)
 	}
 	body := getMitCookies(t, mux, "/dashboard", cookies["mieter"]).Body.String()
@@ -412,9 +410,6 @@ func TestStammdaten_BerechtigungenInDreiGruppen(t *testing.T) {
 		"Ablesungen ansehen (Liste, Detail)",
 		"Ablesungen erfassen (neu, Teilstand vervollständigen)",
 		"Fixkosten ansehen (Liste, Detail)",
-		"Sonderkosten ansehen (Liste, Summen)",
-		"Sonderkosten erfassen (neuer Eintrag)",
-		"Stammdaten ansehen (ohne Personenbezug)",
 	} {
 		i := strings.Index(rest, ">"+want+"<")
 		if i < 0 {
@@ -424,6 +419,12 @@ func TestStammdaten_BerechtigungenInDreiGruppen(t *testing.T) {
 	}
 	if n := strings.Count(body, `class="gruppe"`); n != 3 {
 		t.Errorf("%d Zwischenüberschriften, want 3", n)
+	}
+	// Gone with #672: both pages are for the Vermieter:innen alone.
+	for _, weg := range []string{"Sonderkosten ansehen", "Sonderkosten erfassen", "Stammdaten ansehen", "sonderkosten_ansehen", "sonderkosten_erfassen", "stammdaten_ansehen"} {
+		if strings.Contains(body, weg) {
+			t.Errorf("%q steht noch auf der Seite", weg)
+		}
 	}
 	if !strings.Contains(body, "Miete, Einmalzahlung und die Zeile Sonderkosten der Jahreskarte") {
 		t.Error("Erklärtext nennt Sonderkosten nicht neben Miete und Einmalzahlung")

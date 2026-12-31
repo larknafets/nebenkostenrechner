@@ -154,12 +154,9 @@ func TestStammdaten_FlagsAnzeigenUndSpeichern(t *testing.T) {
 	}
 }
 
-// TestStammdaten_MieterUndVermieterNurAngemeldet verifies Issue #164: the
-// tenant, landlord, address and IBAN fields are shown to logged-in users
-// only (the server does not even send the values otherwise), the
-// Wohnungsstatus is visible to everyone but only editable when logged in,
-// and the POST handler saves everything.
-func TestStammdaten_MieterUndVermieterNurAngemeldet(t *testing.T) {
+// The POST handler saves tenant, landlord, address and IBAN (#164), the page
+// shows them to the Vermieter. Everybody else is refused at the route.
+func TestStammdaten_VermieterSpeichertUndSieht(t *testing.T) {
 	db := openTestDB(t)
 
 	form := url.Values{
@@ -209,29 +206,6 @@ func TestStammdaten_MieterUndVermieterNurAngemeldet(t *testing.T) {
 		if !strings.Contains(w.Body.String(), want) {
 			t.Errorf("GET /stammdaten (logged in) does not contain %q", want)
 		}
-	}
-
-	// A Mieter:in: personal data is gone,
-	// the status is visible but disabled.
-	req = httptest.NewRequest(http.MethodGet, "/stammdaten", nil)
-	w = httptest.NewRecorder()
-	handleStammdatenForm(zugangMit(store.RolleMieter, store.RechtStammdatenAnsehen))(w, requestWithDB(req, db))
-	if w.Code != http.StatusOK {
-		t.Fatalf("GET (Mieter:in) status = %d", w.Code)
-	}
-	body := w.Body.String()
-	for _, secret := range secrets {
-		if strings.Contains(body, secret) {
-			t.Errorf("GET /stammdaten (Mieter:in) leaks %q", secret)
-		}
-	}
-	for _, field := range []string{`name="mieter_name_`, `name="vermieter_name"`, `name="iban"`, `name="kontoinhaber"`} {
-		if strings.Contains(body, field) {
-			t.Errorf("GET /stammdaten (Mieter:in) renders the field %s", field)
-		}
-	}
-	if !strings.Contains(body, `<select id="f-status_2" name="status_2" disabled>`) || !strings.Contains(body, `value="vermietet" selected`) {
-		t.Error("GET /stammdaten (Mieter:in) does not show the Wohnungsstatus as a disabled select")
 	}
 }
 

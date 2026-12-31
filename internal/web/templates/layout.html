@@ -284,9 +284,9 @@ document.addEventListener("click", function (e) {
 {{define "navEintraege"}}{{if .Angemeldet}}<li><a href="{{.Base}}/dashboard"{{if eq .Aktuell "dashboard"}} aria-current="page"{{end}}>Dashboard</a></li>
 {{if .KannAblesungenAnsehen}}<li><a href="{{.Base}}/ablesungen"{{if or (eq .Aktuell "ablesungen") (eq .Aktuell "ablesungen-detail")}} aria-current="page"{{end}}>Ablesungen</a></li>{{end}}
 {{if .KannFixkostenAnsehen}}<li><a href="{{.Base}}/fixkosten"{{if or (eq .Aktuell "fixkosten") (eq .Aktuell "fixkosten-detail")}} aria-current="page"{{end}}>Fixkosten</a></li>{{end}}
-{{if .KannSonderkostenAnsehen}}<li><a href="{{.Base}}/sonderkosten"{{if eq .Aktuell "sonderkosten"}} aria-current="page"{{end}}>Sonderkosten</a></li>{{end}}
-{{if .KannStammdatenAnsehen}}<li><a href="{{.Base}}/stammdaten"{{if eq .Aktuell "stammdaten"}} aria-current="page"{{end}}>Stammdaten</a></li>{{end}}
-{{if .Vermieter}}<li><a href="{{.Base}}/abrechnung"{{if eq .Aktuell "abrechnung"}} aria-current="page"{{end}}>Abrechnung</a></li>{{end}}
+{{if .Vermieter}}<li><a href="{{.Base}}/sonderkosten"{{if eq .Aktuell "sonderkosten"}} aria-current="page"{{end}}>Sonderkosten</a></li>
+<li><a href="{{.Base}}/stammdaten"{{if eq .Aktuell "stammdaten"}} aria-current="page"{{end}}>Stammdaten</a></li>
+<li><a href="{{.Base}}/abrechnung"{{if eq .Aktuell "abrechnung"}} aria-current="page"{{end}}>Abrechnung</a></li>{{end}}
 <li><a href="{{.Base}}/berechnungslogik"{{if eq .Aktuell "berechnungslogik"}} aria-current="page"{{end}}>Wie wird gerechnet?</a></li>{{end}}{{end}}
 {{define "nav"}}{{if .IsDemoSession}}<div class="demo-banner no-print">Demo-Modus: geteilte Vorführumgebung mit Testdaten - Änderungen wirken sich nie auf echte Daten aus.</div>{{end}}
 <nav>

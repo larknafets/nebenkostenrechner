@@ -1,9 +1,7 @@
 package web
 
 import (
-	"net/http"
 	"regexp"
-	"slices"
 	"strings"
 	"testing"
 
@@ -37,13 +35,9 @@ func divMit(s, marke string) string {
 }
 
 func TestSonderkosten_Hilfen(t *testing.T) {
-	mux, db := sonderkostenMux(t,
+	mux, _ := sonderkostenMux(t,
 		store.Sonderkosten{Monat: "2026-10-01", Betreff: "Pumpe", Art: store.ArtReparatur, Betrag: 100, Objekt: store.ObjektHaus, Umlegbar: true, Logik: store.LogikWohneinheit},
 		store.Sonderkosten{Monat: "2026-10-01", Betreff: "Beleg", Art: store.ArtWartung, Betrag: 50, Objekt: store.ObjektHaus, InFixkosten: true})
-	for _, z := range store.Zellen {
-		setzeZelle(t, db, z, store.RechtSonderkostenAnsehen, true)
-		setzeZelle(t, db, z, store.RechtSonderkostenErfassen, true)
-	}
 	texte := map[string]string{
 		"Schon in den Fixkosten enthalten": "Für eine Rechnung, deren Betrag schon als Kostenposition in den Fixkosten steht. " +
 			"Der Eintrag ist nur ein Beleg: Er zählt in den Summen dieser Seite, nicht in Dashboard, Abrechnung und Steuer.",
@@ -60,50 +54,36 @@ func TestSonderkosten_Hilfen(t *testing.T) {
 		"Bezahlt am": "Wann die Rechnung bezahlt wurde. Das Jahr dieses Datums ist das Steuerjahr des Eintrags, ohne Datum zählt das Jahr des Abrechnungsmonats. " +
 			"Abrechnung, Dashboard und Saldo bleiben beim Abrechnungsmonat.",
 	}
-	nurVermieter := []string{"Schon in den Fixkosten enthalten", "Für die Steuer", "Bezahlt am"}
 	// Each help stands in the box the script hides together with its field.
 	kaesten := map[string]string{"Umlegbar": "sk-umlegbar-feld", "Berechnungslogik": "sk-logik-feld", "Für die Steuer": `class="sk-steuer"`}
 
-	for rolle, cookies := range map[string][]*http.Cookie{
-		"vermieter": loginCookies(t, mux, "vermieter", "geheim"),
-		"mieter":    loginCookies(t, mux, "mieter_wohnung1", "mieter"),
-	} {
-		body := seite(t, mux, cookies, "/sonderkosten?jahr=2026")
-		masken := reSkMaske.FindAllString(body, -1)
-		// "Neue Sonderkosten", and for the Vermieter one per entry.
-		wantMasken := 1
-		if rolle == "vermieter" {
-			wantMasken = 3
-		}
-		if len(masken) != wantMasken {
-			t.Fatalf("%s: %d Masken, want %d", rolle, len(masken), wantMasken)
-		}
-		for label, want := range texte {
-			sichtbar := rolle == "vermieter" || !slices.Contains(nurVermieter, label)
-			je := 0
-			if sichtbar {
-				je = 1
-			}
-			if got := hilfen(t, body, label); len(got) != je*wantMasken {
-				t.Errorf("%s: %d Hilfen %q, want %d", rolle, len(got), label, je*wantMasken)
-			}
-			for i, maske := range masken {
-				// hilfen looks up the text in the mask alone: it is the own one.
-				got := hilfen(t, maske, label)
-				if len(got) != je || (je == 1 && got[0] != want) {
-					t.Errorf("%s: Maske %d: Hilfe %q = %q, want %q", rolle, i, label, got, want)
-				}
-				if marke := kaesten[label]; marke != "" && sichtbar && len(hilfen(t, divMit(maske, marke), label)) != 1 {
-					t.Errorf("%s: Maske %d: Hilfe %q bleibt sichtbar, wenn das Feld ausgeblendet ist", rolle, i, label)
-				}
-			}
-		}
-		// The text stands behind the Fragezeichen only, not below the field too.
-		if n := strings.Count(body, "Der Eintrag ist nur ein Beleg"); rolle == "vermieter" && n != wantMasken {
-			t.Errorf("%s: Beleg-Text %d-mal, want %d", rolle, n, wantMasken)
-		}
-		keineHilfeImLabel(t, rolle, body)
-		// The warnings about the Art stay visible.
-		mustContain(t, body, `<p class="muted sk-hinweis" data-art="reparatur" hidden>Hinweis: Reparaturen sind in der Regel keine umlegbaren Betriebskosten. Bitte vor dem Umlegen prüfen.</p>`)
+	body := seite(t, mux, loginCookies(t, mux, "vermieter", "geheim"), "/sonderkosten?jahr=2026")
+	masken := reSkMaske.FindAllString(body, -1)
+	// "Neue Sonderkosten" and one per entry.
+	const wantMasken = 3
+	if len(masken) != wantMasken {
+		t.Fatalf("%d Masken, want %d", len(masken), wantMasken)
 	}
+	for label, want := range texte {
+		if got := hilfen(t, body, label); len(got) != wantMasken {
+			t.Errorf("%d Hilfen %q, want %d", len(got), label, wantMasken)
+		}
+		for i, maske := range masken {
+			// hilfen looks up the text in the mask alone: it is the own one.
+			got := hilfen(t, maske, label)
+			if len(got) != 1 || got[0] != want {
+				t.Errorf("Maske %d: Hilfe %q = %q, want %q", i, label, got, want)
+			}
+			if marke := kaesten[label]; marke != "" && len(hilfen(t, divMit(maske, marke), label)) != 1 {
+				t.Errorf("Maske %d: Hilfe %q bleibt sichtbar, wenn das Feld ausgeblendet ist", i, label)
+			}
+		}
+	}
+	// The text stands behind the Fragezeichen only, not below the field too.
+	if n := strings.Count(body, "Der Eintrag ist nur ein Beleg"); n != wantMasken {
+		t.Errorf("Beleg-Text %d-mal, want %d", n, wantMasken)
+	}
+	keineHilfeImLabel(t, "vermieter", body)
+	// The warnings about the Art stay visible.
+	mustContain(t, body, `<p class="muted sk-hinweis" data-art="reparatur" hidden>Hinweis: Reparaturen sind in der Regel keine umlegbaren Betriebskosten. Bitte vor dem Umlegen prüfen.</p>`)
 }

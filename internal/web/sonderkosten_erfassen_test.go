@@ -107,10 +107,9 @@ func TestSonderkostenErfassen_PersonenMitFixkosteneingabe(t *testing.T) {
 	}
 }
 
-func TestSonderkostenErfassen_MaskeUndHinweisNurMitRecht(t *testing.T) {
-	mux, db := sonderkostenMux(t)
+func TestSonderkostenErfassen_MaskeUndHinweise(t *testing.T) {
+	mux, _ := sonderkostenMux(t)
 	vermieter := loginCookies(t, mux, "vermieter", "geheim")
-	mieter := loginCookies(t, mux, "mieter_wohnung1", "mieter")
 
 	body := getMitCookies(t, mux, "/sonderkosten?jahr=2026", vermieter).Body.String()
 	for _, want := range []string{
@@ -127,27 +126,6 @@ func TestSonderkostenErfassen_MaskeUndHinweisNurMitRecht(t *testing.T) {
 	}
 	if strings.Count(body, "Hinweis: ") != 4 {
 		t.Error("Wartung bekommt keinen Hinweis, es sind genau vier Hinweistexte erwartet")
-	}
-
-	// Mieter ohne das Recht "erfassen": Seite ohne Button und Maske, POST abgelehnt.
-	setzeRecht(t, db, store.RolleMieter, store.RechtSonderkostenAnsehen, true)
-	if b := getMitCookies(t, mux, "/sonderkosten?jahr=2026", mieter).Body.String(); strings.Contains(b, "Neue Sonderkosten") || strings.Contains(b, `name="betreff"`) {
-		t.Error("Mieter ohne Recht sieht Button oder Maske")
-	}
-	if w := postSonderkosten(t, mux, mieter, gueltigesSonderkostenForm()); w.Code != http.StatusForbidden {
-		t.Errorf("POST ohne Recht: status %d, want 403", w.Code)
-	}
-	if alle, _ := store.AllSonderkosten(db); len(alle) != 0 {
-		t.Error("POST ohne Recht hat gespeichert")
-	}
-
-	// Mit dem Recht sieht der Mieter die Maske und darf speichern.
-	setzeRecht(t, db, store.RolleMieter, store.RechtSonderkostenErfassen, true)
-	if b := getMitCookies(t, mux, "/sonderkosten?jahr=2026", mieter).Body.String(); !strings.Contains(b, "Neue Sonderkosten") {
-		t.Error("Mieter mit Recht sieht den Button nicht")
-	}
-	if w := postSonderkosten(t, mux, mieter, gueltigesSonderkostenForm()); w.Code != http.StatusFound {
-		t.Errorf("POST mit Recht: status %d", w.Code)
 	}
 }
 

@@ -17,27 +17,24 @@
     {{range .Apartments}}
     <details class="klapp panel">
       <summary><h3>{{.Name}}</h3></summary>
-      <div class="field"><label for="f-qm_{{.ID}}">Wohnungsgröße (m²)</label><input id="f-qm_{{.ID}}" type="number" step="any" name="qm_{{.ID}}" value="{{.QM}}" required {{if not $.Vermieter}}disabled{{end}}></div>
-      <div class="field"><label for="f-flurstueck_groesse_{{.ID}}">Flurstücksgröße (m²)</label><input id="f-flurstueck_groesse_{{.ID}}" type="number" step="any" name="flurstueck_groesse_{{.ID}}" value="{{.FlurstueckGroesse}}" required {{if not $.Vermieter}}disabled{{end}}></div>
+      <div class="field"><label for="f-qm_{{.ID}}">Wohnungsgröße (m²)</label><input id="f-qm_{{.ID}}" type="number" step="any" name="qm_{{.ID}}" value="{{.QM}}" required></div>
+      <div class="field"><label for="f-flurstueck_groesse_{{.ID}}">Flurstücksgröße (m²)</label><input id="f-flurstueck_groesse_{{.ID}}" type="number" step="any" name="flurstueck_groesse_{{.ID}}" value="{{.FlurstueckGroesse}}" required></div>
       <div class="field">
         {{$h := hilfe "Wohnungsstatus" "Vermietung: mit Nebenkostenabschlag, Miete, Einmalzahlung und Guthaben oder Nachzahlung auf der Jahreskarte." "Eigennutzung: ohne diese, statt der Abrechnung eine interne Übersicht." "Die Monate eines Mietverhältnisses zählen auch bei Eigennutzung als vermietet." "Die Aufteilung der Kosten bleibt gleich."}}
         <div class="hilfe-zeile"><label for="f-status_{{.ID}}">Wohnungsstatus</label>{{template "hilfe-knopf" $h}}</div>
-        <select id="f-status_{{.ID}}" name="status_{{.ID}}" {{if not $.Vermieter}}disabled{{end}}>
+        <select id="f-status_{{.ID}}" name="status_{{.ID}}">
           <option value="vermietet" {{if .Vermietet}}selected{{end}}>Vermietung</option>
           <option value="eigennutzung" {{if not .Vermietet}}selected{{end}}>Eigennutzung</option>
         </select>
         {{template "hilfe-text" $h}}
       </div>
-      {{if $.Personenbezug}}
       <div class="field bewohner" {{if .Vermietet}}hidden{{end}}><label for="f-mieter_name_{{.ID}}">Name der Bewohner:innen</label><input id="f-mieter_name_{{.ID}}" type="text" name="mieter_name_{{.ID}}" value="{{if not .Vermietet}}{{.MieterName}}{{end}}"></div>
       <div class="field bewohner" {{if .Vermietet}}hidden{{end}}><label for="f-mieter_anschrift_{{.ID}}">Zustellanschrift</label><textarea id="f-mieter_anschrift_{{.ID}}" name="mieter_anschrift_{{.ID}}" rows="3">{{if not .Vermietet}}{{.MieterAnschrift}}{{end}}</textarea></div>
       <p class="muted klein mieter" {{if not .Vermietet}}hidden{{end}}>Name, Zustellanschrift und Einzugsmonat der Mieter:innen stehen unten bei den Mietverhältnissen.</p>
-      {{end}}
     </details>
     {{end}}
   </div>
 
-  {{if .Personenbezug}}
   <details class="klapp panel">
     <summary><h3>Vermieter:innen und Objekt</h3></summary>
     <p class="muted">Erscheinen im Kopf der Jahresabrechnung. Die IBAN ist optional und erscheint nur bei einer Nachzahlung.</p>
@@ -47,10 +44,8 @@
     <div class="field"><label for="f-iban">IBAN (optional)</label><input id="f-iban" type="text" name="iban" value="{{.Haus.IBAN}}"></div>
     <div class="field"><label for="f-kontoinhaber">Kontoinhaber (optional, sonst die Vermieter:innen)</label><input id="f-kontoinhaber" type="text" name="kontoinhaber" value="{{.Haus.Kontoinhaber}}"></div>
   </details>
-  {{end}}
 </form>
 
-{{if .Mietverhaeltnisse}}
 <details class="klapp panel" id="mietverhaeltnisse"{{if or .Angelegt .FixkostenPruefen}} open{{end}}>
   <summary><h3>Mietverhältnisse</h3></summary>
   {{with .Angelegt}}<p class="dashboard-hinweis" role="status">Mietverhältnis angelegt. {{if .OhneKennwort}}Für die Mieter:innen von {{.Wohnung}} ist kein Kennwort gesetzt. Ohne Kennwort kann sich jede Person, die die App erreicht, als diese Mieter:in anmelden. Setze ein Kennwort und gib es erst ab {{.Einzug}} weiter{{else}}Ändere jetzt das Kennwort der Mieter:innen von {{.Wohnung}} und gib das neue erst ab {{.Einzug}} weiter{{end}}, denn bis zum Auszugsmonat läuft das bisherige Mietverhältnis. Die App ändert keine Kennwörter.</p>{{end}}
@@ -81,7 +76,6 @@
   </details>
   {{end}}
 </details>
-{{end}}
 
   <details class="klapp panel">
     <summary><h3>Heizung und Warmwasser</h3></summary>
@@ -92,7 +86,7 @@
       {{template "hilfe-text" $h}}
       <div class="radio-options" role="radiogroup" aria-labelledby="gewichtung-titel">
         {{range .GewichtungOpts}}
-        <label class="radio-option"><input form="stammdaten-form" type="radio" name="heizung_gewichtung" value="{{.Value}}" {{if .Selected}}checked{{end}} {{if not $.Vermieter}}disabled{{end}}> {{.Label}}</label>
+        <label class="radio-option"><input form="stammdaten-form" type="radio" name="heizung_gewichtung" value="{{.Value}}" {{if .Selected}}checked{{end}}> {{.Label}}</label>
         {{end}}
       </div>
     </div>
@@ -103,42 +97,41 @@
     <p class="muted">Gilt für alle Monate und Jahre, in der Jahresabrechnung und auf dem Dashboard.</p>
     <div class="field">
       {{$h := hilfe "Stromverbrauch weiterberechnen" "Gilt für eine vermietete Wohnung: ohne Häkchen steht ihr Strom nicht in der Abrechnung und zählt auch auf dem Dashboard nicht." "Bei Eigennutzung steht der Strom immer in der Abrechnung."}}
-      <div class="hilfe-zeile"><label><input form="stammdaten-form" type="checkbox" name="strom_weiterberechnen" value="1" {{if .Haus.StromWeiterberechnen}}checked{{end}} {{if not .Vermieter}}disabled{{end}}> Stromverbrauch weiterberechnen (ohne Wallbox)</label>{{template "hilfe-knopf" $h}}</div>
+      <div class="hilfe-zeile"><label><input form="stammdaten-form" type="checkbox" name="strom_weiterberechnen" value="1" {{if .Haus.StromWeiterberechnen}}checked{{end}}> Stromverbrauch weiterberechnen (ohne Wallbox)</label>{{template "hilfe-knopf" $h}}</div>
       {{template "hilfe-text" $h}}
     </div>
     <h3>Kostenpositionen</h3>
-    {{if .Vermieter}}<p class="muted">Die Pfeile ändern die Reihenfolge für Fixkosteneingabe, Fixkosten-Anzeige und Abrechnung. Gespeichert wird alles mit „Speichern“ unten.</p>{{end}}
+    <p class="muted">Die Pfeile ändern die Reihenfolge für Fixkosteneingabe, Fixkosten-Anzeige und Abrechnung. Gespeichert wird alles mit „Speichern“ unten.</p>
     {{/* Once per column at its header, the text above the table */}}
     {{$abrechnung := hilfe "In der Abrechnung" "Nur angehakte Kostenpositionen stehen in der Jahresabrechnung und zählen in ihrem Ergebnis und auf dem Dashboard."}}
     {{$steuer := hilfe "Für die Steuer" "Legt fest, wie eine Kostenposition in der Steuerübersicht zählt, die Abrechnung ändert sich nicht." "Nach Wohnfläche: mit dem Flächenanteil der vermieteten Wohnungen." "Wie in der Abrechnung: mit dem, was nach der Berechnungslogik auf die vermieteten Wohnungen entfällt." "Nicht abziehbar: zählt nicht."}}
     {{template "hilfe-text" $abrechnung}}
-    {{if .Vermieter}}{{template "hilfe-text" $steuer}}{{end}}
+    {{template "hilfe-text" $steuer}}
     <table class="kostenpositionen" role="table">
       <thead role="rowgroup">
-        <tr role="row"><th role="columnheader">Kostenposition</th><th role="columnheader">In der Abrechnung {{template "hilfe-knopf" $abrechnung}}</th>{{if .Vermieter}}<th role="columnheader">Für die Steuer {{template "hilfe-knopf" $steuer}}</th><th role="columnheader" class="pfeile">Reihenfolge</th>{{end}}</tr>
+        <tr role="row"><th role="columnheader">Kostenposition</th><th role="columnheader">In der Abrechnung {{template "hilfe-knopf" $abrechnung}}</th><th role="columnheader">Für die Steuer {{template "hilfe-knopf" $steuer}}</th><th role="columnheader" class="pfeile">Reihenfolge</th></tr>
       </thead>
       <tbody role="rowgroup">
         {{range $i, $kp := .Kostenpositionen}}
-        {{if eq $i $.TrennerAb}}<tr role="row"><th role="rowheader" class="nicht-vereinbart" colspan="{{if $.Vermieter}}4{{else}}2{{end}}" scope="rowgroup">{{template "nichtVereinbart"}}</th></tr>{{end}}
+        {{if eq $i $.TrennerAb}}<tr role="row"><th role="rowheader" class="nicht-vereinbart" colspan="4" scope="rowgroup">{{template "nichtVereinbart"}}</th></tr>{{end}}
         <tr role="row">
           <td role="cell">{{.Label}}</td>
-          <td role="cell"><input form="stammdaten-form" type="checkbox" name="umlagefaehig_{{.ID}}" value="1" {{if .Umlagefaehig}}checked{{end}} {{if not $.Vermieter}}disabled{{end}} aria-label="{{.Label}}: In der Abrechnung"></td>
-          {{if $.Vermieter}}<td role="cell" data-l="Für die Steuer"><select form="stammdaten-form" name="steuer_{{.ID}}" aria-label="{{.Label}}: Für die Steuer">
+          <td role="cell"><input form="stammdaten-form" type="checkbox" name="umlagefaehig_{{.ID}}" value="1" {{if .Umlagefaehig}}checked{{end}} aria-label="{{.Label}}: In der Abrechnung"></td>
+          <td role="cell" data-l="Für die Steuer"><select form="stammdaten-form" name="steuer_{{.ID}}" aria-label="{{.Label}}: Für die Steuer">
             {{$gewaehlt := .Steuer}}{{range $.SteuerOptionen}}<option value="{{.Wert}}" {{if eq .Wert $gewaehlt}}selected{{end}}>{{.Label}}</option>{{end}}
           </select></td>
           <td role="cell" class="pfeile"><input form="stammdaten-form" type="hidden" name="reihenfolge" value="{{$kp.ID}}"><span class="reihenfolge-aktionen">
             <button class="icon-btn" type="button" data-richtung="hoch" aria-label="{{$kp.Label}} nach oben" title="Nach oben" {{if or (eq $i 0) (eq $i $.TrennerAb)}}disabled{{end}}>{{template "pfeil-hoch"}}</button>
             <button class="icon-btn" type="button" data-richtung="runter" aria-label="{{$kp.Label}} nach unten" title="Nach unten" {{if or (eq $i $.LetzterIndex) (eq (inc $i) $.TrennerAb)}}disabled{{end}}>{{template "pfeil-runter"}}</button>
-          </span></td>{{end}}
+          </span></td>
         </tr>
         {{end}}
       </tbody>
     </table>
   </details>
 
-{{if .Vermieter}}
   <details class="klapp panel" id="berechtigungen">
-    {{$h := hilfe "Berechtigungen" "Was die Mieter:innen sehen und tun dürfen." "Die Spalte „Nicht angemeldet“ wirkt nicht mehr: Ohne Anmeldung sieht und ändert niemand etwas." "Bei den Wohnungen entscheidet, ob eine Mieter:in ihre eigene oder eine fremde Wohnung betrachtet." "Miete, Einmalzahlung und die Zeile Sonderkosten der Jahreskarte sehen Mieter:innen höchstens für die eigene Wohnung." "Auf der Seite Sonderkosten zählt für die Einträge einer Wohnung dagegen ihr Recht „Wohnung 1“ oder „Wohnung 2“, auch als fremde Wohnung." "Die Vermieter:innen dürfen immer alles." "Nur die Vermieter:innen dürfen: Fixkosten erfassen, ändern und löschen, Sonderkosten korrigieren und löschen, Abrechnung, personenbezogene Stammdaten, Stammdaten und Berechtigungen ändern, vollständige Ablesungen korrigieren, Ablesungen löschen, CSV-Export und -Import."}}
+    {{$h := hilfe "Berechtigungen" "Was die Mieter:innen sehen und tun dürfen." "Die Spalte „Nicht angemeldet“ wirkt nicht mehr: Ohne Anmeldung sieht und ändert niemand etwas." "Bei den Wohnungen entscheidet, ob eine Mieter:in ihre eigene oder eine fremde Wohnung betrachtet." "Miete, Einmalzahlung und die Zeile Sonderkosten der Jahreskarte sehen Mieter:innen höchstens für die eigene Wohnung." "Die Vermieter:innen dürfen immer alles." "Nur die Vermieter:innen sehen die Seiten Sonderkosten, Stammdaten und Abrechnung." "Nur sie dürfen: Fixkosten erfassen, ändern und löschen, vollständige Ablesungen korrigieren, Ablesungen löschen, CSV-Export und -Import."}}
     <summary><h3>Berechtigungen</h3>{{template "hilfe-knopf" $h}}{{template "hilfe-text" $h}}</summary>
     <input form="stammdaten-form" type="hidden" name="berechtigung_zelle" value="nicht_angemeldet">
     <input form="stammdaten-form" type="hidden" name="berechtigung_zelle" value="angemeldet_eigene">
@@ -170,14 +163,11 @@
       </tbody>
     </table>
   </details>
-  {{end}}
 
-{{if .Vermieter}}
 {{/* Below the last section, so no part of the page looks left over (#649). */}}
 <div class="btn-row speichern-leiste">
   <button type="submit" form="stammdaten-form" name="speichern" value="1" class="primary dirty-save" disabled>Speichern</button>
 </div>
-{{end}}
 </div>
 
 <script>

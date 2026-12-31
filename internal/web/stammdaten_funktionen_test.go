@@ -135,7 +135,7 @@ func TestStammdatenAusFormular_Berechtigungen(t *testing.T) {
 	gespeichert := func() store.Berechtigungen {
 		return store.Berechtigungen{
 			store.ZelleNichtAngemeldet: {store.RechtAblesungenAnsehen: true, store.RechtFixkostenAnsehen: true},
-			store.ZelleEigene:          {store.RechtAblesungenAnsehen: true, store.RechtStammdatenAnsehen: true, store.RechtWohnung1: true},
+			store.ZelleEigene:          {store.RechtAblesungenAnsehen: true, store.RechtWaermepumpe: true, store.RechtWohnung1: true},
 			store.ZelleFremde:          {store.RechtWohnung1: true},
 		}
 	}
@@ -173,19 +173,19 @@ func TestStammdatenAusFormular_Berechtigungen(t *testing.T) {
 			"nicht genannte Zellen behalten ihre Werte",
 			url.Values{
 				"berechtigung_zelle": {"nicht_angemeldet"},
-				"recht_nicht_angemeldet_" + string(store.RechtStammdatenAnsehen): {"1"},
+				"recht_nicht_angemeldet_" + string(store.RechtWaermepumpe): {"1"},
 			},
 			func(b store.Berechtigungen) bool {
-				return b.Erlaubt(store.ZelleNichtAngemeldet, store.RechtStammdatenAnsehen) &&
+				return b.Erlaubt(store.ZelleNichtAngemeldet, store.RechtWaermepumpe) &&
 					!b.Erlaubt(store.ZelleNichtAngemeldet, store.RechtFixkostenAnsehen) &&
 					b.Erlaubt(store.ZelleEigene, store.RechtAblesungenAnsehen) &&
-					b.Erlaubt(store.ZelleEigene, store.RechtStammdatenAnsehen) &&
+					b.Erlaubt(store.ZelleEigene, store.RechtWaermepumpe) &&
 					b.Erlaubt(store.ZelleFremde, store.RechtWohnung1)
 			},
 		},
 		{
 			"unbekannte Zelle wird ignoriert",
-			url.Values{"berechtigung_zelle": {"admin"}, "recht_admin_" + string(store.RechtStammdatenAnsehen): {"1"}},
+			url.Values{"berechtigung_zelle": {"admin"}, "recht_admin_" + string(store.RechtFixkostenAnsehen): {"1"}},
 			func(b store.Berechtigungen) bool { _, da := b["admin"]; return !da && len(b) == 3 },
 		},
 	}
@@ -226,49 +226,6 @@ func TestStammdatenFehler(t *testing.T) {
 			status, text, _ := stammdatenFehler(c.err, c.roh)
 			if status != c.status || text != c.text {
 				t.Errorf("= %d %q, want %d %q", status, text, c.status, c.text)
-			}
-		})
-	}
-}
-
-func TestStammdatenSicht(t *testing.T) {
-	wohnungen := []store.Apartment{
-		{ID: 1, Name: "EG", QM: 100, FlurstueckGroesse: 600, Status: store.StatusVermietet, MieterName: "M", MieterAnschrift: "A", MieterSeit: "2026-01-01"},
-	}
-	haus := store.Haus{
-		StromWeiterberechnen: true, HeizungWaermeGewichtung: 0.6,
-		VermieterName: "V", VermieterAnschrift: "VA", ObjektAnschrift: "OA", IBAN: "DE00", Kontoinhaber: "K",
-	}
-	cases := []struct {
-		name  string
-		rolle store.Rolle
-		sehen bool
-	}{
-		{"Vermieter", RolleVermieter, true},
-		{"Mieter", store.RolleMieter, false},
-		{"nicht angemeldet", store.RolleNichtAngemeldet, false},
-	}
-	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
-			z := NewZugang(festeRolle{rolle: c.rolle, sitz: true}, matrixAus{b: berechtigtMit(c.rolle, store.RechtStammdatenAnsehen)}).
-				Zugriff(neueAnfrage(http.MethodGet, "/stammdaten"))
-			w, h := stammdatenSicht(z, wohnungen, haus)
-			if c.sehen {
-				if !reflect.DeepEqual(w, wohnungen) || h != haus {
-					t.Errorf("Vermieter sees a changed view: %+v %+v", w, h)
-				}
-				return
-			}
-			wantW := store.Apartment{ID: 1, Name: "EG", QM: 100, FlurstueckGroesse: 600, Status: store.StatusVermietet}
-			if len(w) != 1 || w[0] != wantW {
-				t.Errorf("Wohnung = %+v, want %+v", w[0], wantW)
-			}
-			wantH := store.Haus{StromWeiterberechnen: true, HeizungWaermeGewichtung: 0.6}
-			if h != wantH {
-				t.Errorf("Haus = %+v, want %+v", h, wantH)
-			}
-			if wohnungen[0].MieterName != "M" || haus.IBAN != "DE00" {
-				t.Error("the arguments were modified")
 			}
 		})
 	}

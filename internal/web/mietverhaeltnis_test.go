@@ -209,20 +209,15 @@ func TestMietverhaeltnis_Eigennutzung(t *testing.T) {
 // route table (TestRouten_Verdrahtung).
 func TestMietverhaeltnis_NurVermieter(t *testing.T) {
 	mux, db, c := vermieterDemo(t)
-	for _, zelle := range []store.Zelle{store.ZelleNichtAngemeldet, store.ZelleEigene} {
-		setzeZelle(t, db, zelle, store.RechtStammdatenAnsehen, true)
-	}
+	alteHaekchen(t, db)
 	if !strings.Contains(seite(t, mux, c, "/stammdaten"), "Erika Beispiel") {
 		t.Fatal("Vermieter: the demo Mietverhältnis is not listed")
 	}
-	for name, cookies := range map[string][]*http.Cookie{"Mieter": loginCookies(t, mux, "mieter_wohnung1", "mieter")} {
-		body := seite(t, mux, cookies, "/stammdaten")
-		for _, geheim := range []string{"Erika Beispiel", "Max Mustermann", `id="mietverhaeltnisse"`, "Beispielweg"} {
-			if strings.Contains(body, geheim) {
-				t.Errorf("%s sees %q", name, geheim)
-			}
-		}
+	w := getMitCookies(t, mux, "/stammdaten", loginCookies(t, mux, "mieter_wohnung1", "mieter"))
+	if w.Code != http.StatusForbidden {
+		t.Errorf("Mieter: status %d, want 403", w.Code)
 	}
+	mustNotContain(t, w.Body.String(), "Erika Beispiel", "Max Mustermann", `id="mietverhaeltnisse"`, "Beispielweg")
 }
 
 // A delete button of an outdated page deletes nothing: the Mietverhältnis

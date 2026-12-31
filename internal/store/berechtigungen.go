@@ -12,19 +12,16 @@ import (
 type Recht string
 
 const (
-	RechtWohnung1             Recht = "wohnung1"
-	RechtWohnung2             Recht = "wohnung2"
-	RechtWaermepumpe          Recht = "waermepumpe"
-	RechtWallboxen            Recht = "wallboxen"
-	RechtPVAnlage             Recht = "pv_anlage"
-	RechtAblesungenAnsehen    Recht = "ablesungen_ansehen"
-	RechtAblesungAnlegen      Recht = "ablesung_anlegen"
-	RechtStammdatenAnsehen    Recht = "stammdaten_ansehen"
-	RechtFixkostenAnsehen     Recht = "fixkosten_ansehen"
-	RechtMiete                Recht = "miete"
-	RechtEinmalzahlung        Recht = "einmalzahlung"
-	RechtSonderkostenAnsehen  Recht = "sonderkosten_ansehen"
-	RechtSonderkostenErfassen Recht = "sonderkosten_erfassen"
+	RechtWohnung1          Recht = "wohnung1"
+	RechtWohnung2          Recht = "wohnung2"
+	RechtWaermepumpe       Recht = "waermepumpe"
+	RechtWallboxen         Recht = "wallboxen"
+	RechtPVAnlage          Recht = "pv_anlage"
+	RechtAblesungenAnsehen Recht = "ablesungen_ansehen"
+	RechtAblesungAnlegen   Recht = "ablesung_anlegen"
+	RechtFixkostenAnsehen  Recht = "fixkosten_ansehen"
+	RechtMiete             Recht = "miete"
+	RechtEinmalzahlung     Recht = "einmalzahlung"
 	// RechtSonderkostenJahreskarte shows the row Sonderkosten of the
 	// Jahreskarte, for the own apartment only.
 	RechtSonderkostenJahreskarte Recht = "sonderkosten_jahreskarte"
@@ -100,9 +97,6 @@ var Rechte = []RechtInfo{
 	{RechtAblesungenAnsehen, "Ablesungen ansehen (Liste, Detail)", GruppeSeiten, false, false, true, true, false},
 	{RechtAblesungAnlegen, "Ablesungen erfassen (neu, Teilstand vervollständigen)", GruppeSeiten, false, false, true, true, false},
 	{RechtFixkostenAnsehen, "Fixkosten ansehen (Liste, Detail)", GruppeSeiten, false, false, true, true, false},
-	{RechtSonderkostenAnsehen, "Sonderkosten ansehen (Liste, Summen)", GruppeSeiten, false, false, false, false, false},
-	{RechtSonderkostenErfassen, "Sonderkosten erfassen (neuer Eintrag)", GruppeSeiten, false, false, false, false, false},
-	{RechtStammdatenAnsehen, "Stammdaten ansehen (ohne Personenbezug)", GruppeSeiten, false, false, true, true, false},
 }
 
 // IstWohnungsRecht reports whether recht is a Wohnungs-Recht.

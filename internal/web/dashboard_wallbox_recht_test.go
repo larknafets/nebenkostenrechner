@@ -68,7 +68,6 @@ func TestDashboard_OhneDashboardRechtBleibtHinweis(t *testing.T) {
 	ohneKarte := []store.Recht{
 		store.RechtMiete, store.RechtSonderkostenJahreskarte, store.RechtEinmalzahlung,
 		store.RechtAblesungenAnsehen, store.RechtFixkostenAnsehen,
-		store.RechtSonderkostenAnsehen, store.RechtSonderkostenErfassen, store.RechtStammdatenAnsehen,
 	}
 	for _, r := range wallboxRollen {
 		for _, c := range []struct {

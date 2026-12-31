@@ -155,11 +155,6 @@ type Zugriff struct {
 	KannAblesungenAnsehen bool
 	KannAblesungAnlegen   bool
 	KannFixkostenAnsehen  bool
-	// Sonderkosten: the menu item needs ansehen, the "Neue Sonderkosten" button
-	// (ticket #404) erfassen. Correcting, deleting and CSV stay with the Vermieter.
-	KannSonderkostenAnsehen  bool
-	KannSonderkostenErfassen bool
-	KannStammdatenAnsehen    bool
 
 	lade *matrixLauf
 }
@@ -172,8 +167,7 @@ type Zugriff struct {
 // "Nicht angemeldet" holds (#671). The
 // Vermieter may do everything and triggers no query. The Vermieter flag is
 // decided once, in bauen; Darf is the only place that turns it into a Recht,
-// Erfuellt (NurVermieter) and Personenbezug read the flag for what is no
-// Recht.
+// Erfuellt (NurVermieter) reads the flag for what is no Recht.
 func (z Zugriff) Darf(recht store.Recht, wohnung int64) bool {
 	if z.Vermieter {
 		return true
@@ -222,10 +216,6 @@ func (z Zugriff) Erfuellt(a Anspruch) bool {
 	}
 	return z.Vermieter
 }
-
-// Personenbezug reports whether names, addresses and bank details may be
-// shown: only for the Vermieter (Issue #164).
-func (z Zugriff) Personenbezug() bool { return z.Vermieter }
 
 // Sichtbar reports whether the Zugriff may see e on the Dashboard: the
 // Vermieter everything, the others what the right for e grants in the cell of
@@ -278,9 +268,6 @@ func (z *Zugang) bauen(r *http.Request) Zugriff {
 	zg.KannAblesungenAnsehen = zg.Darf(store.RechtAblesungenAnsehen, 0)
 	zg.KannAblesungAnlegen = zg.Darf(store.RechtAblesungAnlegen, 0)
 	zg.KannFixkostenAnsehen = zg.Darf(store.RechtFixkostenAnsehen, 0)
-	zg.KannSonderkostenAnsehen = zg.Darf(store.RechtSonderkostenAnsehen, 0)
-	zg.KannSonderkostenErfassen = zg.Darf(store.RechtSonderkostenErfassen, 0)
-	zg.KannStammdatenAnsehen = zg.Darf(store.RechtStammdatenAnsehen, 0)
 	return zg
 }
 

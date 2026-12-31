@@ -15192,9 +15192,6 @@ Dashboard:
     KannAblesungenAnsehen: false
     KannAblesungAnlegen: false
     KannFixkostenAnsehen: false
-    KannSonderkostenAnsehen: false
-    KannSonderkostenErfassen: false
-    KannStammdatenAnsehen: false
     lade: nil
 Fixkosten-Liste: [39]
   [0]:

@@ -38,27 +38,6 @@ func TestStammdaten_TabelleKostenpositionenFuerVermieter(t *testing.T) {
 	}
 }
 
-// Only the Vermieter sees the column: it is not in the page source for anybody
-// else, not even with the right "Stammdaten ansehen".
-func TestStammdaten_SteuerauswahlNurFuerVermieterSichtbar(t *testing.T) {
-	mux, db := rechteMux(t)
-	for _, z := range store.Zellen {
-		setzeZelle(t, db, z, store.RechtStammdatenAnsehen, true)
-	}
-	mieter := loginCookies(t, mux, "mieter_wohnung1", "mieter")
-	for name, cookies := range map[string][]*http.Cookie{"Mieter": mieter} {
-		body := stammdatenSeite(t, mux, cookies)
-		if !strings.Contains(body, "In der Abrechnung") {
-			t.Errorf("%s: Spalte „In der Abrechnung“ fehlt", name)
-		}
-		for _, verboten := range []string{"Für die Steuer", "steuer_", "Nicht abziehbar", "nicht_abziehbar", "Nach Wohnfläche"} {
-			if strings.Contains(body, verboten) {
-				t.Errorf("%s: %q steht im Quelltext der Stammdaten", name, verboten)
-			}
-		}
-	}
-}
-
 func TestStammdaten_VermieterSetztSteuerauswahlUndSieBleibt(t *testing.T) {
 	mux, db := rechteMux(t)
 	vermieter := loginCookies(t, mux, "vermieter", "geheim")

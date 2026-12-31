@@ -18,7 +18,7 @@ import (
 
 // fremdVorzeit are the values of Wohnung 2 from before its running
 // Mietverhaeltnis. The house values of those months stay (Grundgebuehr,
-// Strompreis, Vorzeit-Turm).
+// Strompreis).
 var fremdVorzeit = []string{
 	"Viktoria Vorzeit", "Altweg 71",
 	"611,13", "613,17", "617,19", "619,23", "627,27",
@@ -113,6 +113,7 @@ func TestFremd_Routentabelle(t *testing.T) {
 	for _, body := range fremdSeiten(t, mux, cookies, "vermieter", ids) {
 		vermieter.WriteString(body)
 	}
+	vermieter.WriteString(sichtNurVermieterSeiten(t, mux, cookies))
 	mustContain(t, vermieter.String(), fremdVorzeit...)
 	mustContain(t, vermieter.String(), "<td>Wohnung 2</td>", "<th>Wohnung 2</th>", "Strom Wohnung 2")
 
@@ -159,8 +160,7 @@ func TestFremd_LaufendesMietverhaeltnis(t *testing.T) {
 			mustNotContain(t, k, "stat-value", "Guthaben", "Nachzahlung", `class="amount"`, "Kein Mietverhältnis")
 		}
 
-		// The house: an entry, the price and the meters of a former month.
-		mustContain(t, seite(t, mux, cookies[rolle], "/sonderkosten?jahr=alle"), "Vorzeit-Turm")
+		// The house: the price and the meters of a former month.
 		mustContain(t, seite(t, mux, cookies[rolle], "/fixkosten/"+alt[0]), "0,31", "Je Wohneinheit")
 		mustContain(t, seite(t, mux, cookies[rolle], "/ablesungen/"+alteAblesungen[0]), "Strom Netzbezug", "Wärmepumpe")
 	}
@@ -213,7 +213,6 @@ func TestFremd_Leerstand(t *testing.T) {
 			t.Errorf("%s: %d cards of apartments, want Wohnung 1 alone", rolle, n)
 		}
 		mustContain(t, seiten["/dashboard"], `data-wohnung="1"`)
-		mustContain(t, seiten["/sonderkosten?jahr=alle"], "Vorzeit-Turm")
 	}
 	mustContain(t, seite(t, mux, cookies["vermieter"], "/dashboard"), `data-wohnung="2"`)
 
@@ -245,7 +244,6 @@ func TestFremd_Eigennutzung(t *testing.T) {
 		mustContain(t, wechselKarte(t, seite(t, mux, cookies[rolle], "/dashboard?bis=2025-03-01")), "Keine Werte für März 2025.")
 		mustNotContain(t, seite(t, mux, cookies[rolle], maerz), fremdZeilen...)
 		mustContain(t, seite(t, mux, cookies[rolle], april), "<td>Wohnung 2</td>")
-		mustNotContain(t, seite(t, mux, cookies[rolle], "/sonderkosten?jahr=alle"), "Vorzeit-Schloss", "Vorzeit-Dach")
 		// The not umlegbar amount of January 2025 stays off the card too.
 		mustNotContain(t, body, "431,43")
 		mustNotContain(t, seite(t, mux, cookies[rolle], "/dashboard?bis=2025-04-01"), "431,43")
@@ -271,7 +269,6 @@ func TestFremd_LetztesMietverhaeltnisGeloescht(t *testing.T) {
 	body := seite(t, mux, cookies["mieter1"], oktober)
 	mustContain(t, body, "611,13", "<td>Wohnung 2</td>")
 	mustNotContain(t, body, "1.311,31") // the Miete stays with the apartment
-	mustContain(t, seite(t, mux, cookies["mieter1"], "/sonderkosten?jahr=alle"), "Vorzeit-Schloss")
 }
 
 // The handover reading counts to the last month of the former tenants, so the
@@ -327,19 +324,6 @@ func TestFremd_Wallbox(t *testing.T) {
 		}
 	}
 	mustContain(t, seite(t, mux, cookies["vermieter"], "/dashboard"), "Wallbox 1", "Wallbox 2")
-}
-
-// The other apartment records no Sonderkosten for Wohnung 2.
-func TestFremd_SonderkostenErfassen(t *testing.T) {
-	mux, _, cookies := sichtMux(t)
-	for _, monat := range []string{"2025-01", "2025-03"} {
-		form := gueltigesSonderkostenForm()
-		form.Set("monat", monat)
-		form.Set("objekt", store.ObjektWohnung2)
-		if w := postSonderkosten(t, mux, cookies["mieter1"], form); w.Code != http.StatusForbidden {
-			t.Errorf("mieter1, %s: %d, want 403", monat, w.Code)
-		}
-	}
 }
 
 // The rule is the same for Wohnung 1, with its Rest rows of the Ablesung.

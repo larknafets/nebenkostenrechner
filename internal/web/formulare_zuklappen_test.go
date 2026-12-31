@@ -368,18 +368,6 @@ func TestSonderkosten_EinmalAufklappen(t *testing.T) {
 	if beschrieben != 1 {
 		t.Errorf("%d Einträge mit Beschreibung, want 1", beschrieben)
 	}
-
-	// Without the Vermieter:innen only an entry with a description opens.
-	for _, z := range store.Zellen {
-		setzeZelle(t, db, z, store.RechtSonderkostenAnsehen, true)
-	}
-	mieter := seite(t, mux, loginCookies(t, mux, "mieter_wohnung1", "mieter"), "/sonderkosten?jahr=alle")
-	mustContain(t, mieter, `<div class="panel sk-karte">`)
-	mustNotContain(t, mieter, "data-sk-korrigieren>", "/loeschen")
-	offen := muster.FindAllStringSubmatch(mieter, -1)
-	if len(offen) != 1 || offen[0][1] != "Beschreibung" || !strings.Contains(offen[0][2], "Dichtung getauscht") {
-		t.Errorf("%d Einträge zum Aufklappen für die Mieter:in, want 1 mit Beschreibung", len(offen))
-	}
 }
 
 // A field outside its form that does not name it is dropped by the browser:

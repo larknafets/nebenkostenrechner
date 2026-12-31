@@ -98,6 +98,13 @@ func sichtAblesungIDs(t *testing.T, db *sql.DB) (verborgen, sichtbar []string) {
 	return verborgen, sichtbar
 }
 
+// sichtNurVermieterSeiten are the pages of the Vermieter alone that carry the
+// entries and tenancies the positive controls look for.
+func sichtNurVermieterSeiten(t *testing.T, mux *http.ServeMux, cookies map[string][]*http.Cookie) string {
+	t.Helper()
+	return seite(t, mux, cookies["vermieter"], "/stammdaten") + seite(t, mux, cookies["vermieter"], "/sonderkosten?jahr=alle")
+}
+
 // sichtRoute says how TestSichtgrenze_Routentabelle treats a route that is not
 // for the Vermieter alone.
 type sichtRoute struct {
@@ -123,18 +130,10 @@ var sichtRouten = map[string]sichtRoute{
 		"/dashboard", "/dashboard?jahr=2024", "/dashboard?jahr=2025", "/dashboard?bis=2025-01-01",
 		"/dashboard?bis=2025-02-01", "/dashboard?jahr=2024&bis=2024-11-01", "/dashboard?bis=2025-03-01",
 	}},
-	"GET /stammdaten": {pfade: []string{
-		"/stammdaten", "/stammdaten?angelegt=1", "/stammdaten?geaendert=1&vorher_einzug=2024-10-01&vorher_auszug=2024-10-01",
-	}},
 	"GET /fixkosten": {pfade: []string{
 		"/fixkosten", "/fixkosten?imported=2", "/fixkosten?geloescht=2024-12-01", "/fixkosten?geloescht=2025-01-01",
 	}},
 	"GET /fixkosten/{id}": {pfade: []string{"/fixkosten/{id}", "/fixkosten/{id}?alt=2024-12-01", "/fixkosten/{id}?alt=2025-01-01"}},
-	"GET /sonderkosten": {pfade: []string{
-		"/sonderkosten", "/sonderkosten?jahr=2024", "/sonderkosten?jahr=2025", "/sonderkosten?jahr=alle",
-		"/sonderkosten?jahr=2025&art=reparatur&objekt=wohnung2", "/sonderkosten?jahr=alle&objekt=haus",
-	}},
-	"POST /sonderkosten": {sonst: "TestSichtgrenze_SonderkostenErfassen"},
 
 	"GET /ablesungen":      {pfade: []string{"/ablesungen", "/ablesungen?gespeichert=1", "/ablesungen?imported=2"}},
 	"GET /ablesungen/neu":  {pfade: []string{"/ablesungen/neu"}},
@@ -222,6 +221,7 @@ func TestSichtgrenze_Routentabelle(t *testing.T) {
 			t.Errorf("sichtRouten names %s, which the route table has not", name)
 		}
 	}
+	vermieter.WriteString(sichtNurVermieterSeiten(t, mux, cookies))
 	// What is missed above is on a page of the Vermieter, or missing it proves
 	// nothing. December has no Fixkosteneingabe here.
 	for _, want := range sichtVorzeit() {
@@ -240,7 +240,7 @@ var reSichtHilfeID = regexp.MustCompile(`hilfe-\d+`)
 // A page of the Mieter is the same whether the months before the move-in exist
 // or not: nothing of them shapes a sum, a balance, a bar or a scale.
 func TestSichtgrenze_WieOhneVorzeit(t *testing.T) {
-	seiten := []string{"/dashboard", "/dashboard?bis=2025-03-01", "/fixkosten", "/sonderkosten?jahr=alle"}
+	seiten := []string{"/dashboard", "/dashboard?bis=2025-03-01", "/fixkosten"}
 	mux, db, cookies := sichtMux(t)
 	sichtSonderkosten(t, db, "2025-03-01", "Neu-Zaun", 30)
 	lies := func() []string {
@@ -307,14 +307,14 @@ func TestSichtgrenze_OhneEigenesMietverhaeltnis(t *testing.T) {
 	mux, db, cookies := sichtMux(t)
 	var alles strings.Builder
 	verborgen, sichtbar := sichtIDs(t, db)
-	pfade := []string{"/dashboard?jahr=2024", "/dashboard", "/fixkosten", "/sonderkosten?jahr=alle"}
+	pfade := []string{"/dashboard?jahr=2024", "/dashboard", "/fixkosten"}
 	for _, id := range append(verborgen, sichtbar...) {
 		pfade = append(pfade, "/fixkosten/"+id)
 	}
 	for _, p := range pfade {
 		alles.WriteString(seite(t, mux, cookies["mieter1"], p))
 	}
-	mustContain(t, alles.String(), "Okt 2024", "Vorzeit-Turm", "43,43")
+	mustContain(t, alles.String(), "Okt 2024", "43,43")
 	mustNotContain(t, alles.String(), "Vorzeit-Schloss", "611,13")
 }
 
@@ -339,7 +339,7 @@ func TestSichtgrenze_LoeschenUndKeinLaufendes(t *testing.T) {
 
 	loesche("Nora Neu")
 	verborgen, sichtbar := sichtIDs(t, db)
-	for _, p := range []string{"/dashboard", "/dashboard?jahr=2024", "/fixkosten", "/sonderkosten?jahr=alle"} {
+	for _, p := range []string{"/dashboard", "/dashboard?jahr=2024", "/fixkosten"} {
 		body := seite(t, mux, cookies["mieter2"], p)
 		for _, m := range wechselMonate {
 			for _, nicht := range []string{store.MonatLabel(m.monat), germanPeriodLabelShort(m.monat), m.monat[:7]} {
@@ -359,52 +359,11 @@ func TestSichtgrenze_LoeschenUndKeinLaufendes(t *testing.T) {
 			t.Errorf("/fixkosten/%s: %d, want 404", id, w.Code)
 		}
 	}
-	mustNotContain(t, seite(t, mux, cookies["mieter2"], "/sonderkosten"), "Neue Sonderkosten")
-	form := gueltigesSonderkostenForm()
-	form.Set("monat", monatAb(0))
-	if w := postSonderkosten(t, mux, cookies["mieter2"], form); w.Code != http.StatusForbidden {
-		t.Errorf("Erfassen without a running Mietverhältnis: %d, want 403", w.Code)
-	}
 
 	loesche("Viktoria Vorzeit")
 	mustContain(t, seite(t, mux, cookies["mieter2"], "/dashboard?jahr=2024"), "Okt 2024")
 	for _, id := range verborgen {
 		seite(t, mux, cookies["mieter2"], "/fixkosten/"+id)
-	}
-	mustContain(t, seite(t, mux, cookies["mieter2"], "/sonderkosten?jahr=2024"), "Vorzeit-Schloss", "Neue Sonderkosten")
-}
-
-// A Mieter records no Sonderkosten in a month before the move-in.
-func TestSichtgrenze_SonderkostenErfassen(t *testing.T) {
-	mux, db, cookies := sichtMux(t)
-	mustContain(t, seite(t, mux, cookies["mieter2"], "/sonderkosten"), "Neue Sonderkosten")
-	erfasse := func(rolle, monat string) int {
-		t.Helper()
-		form := gueltigesSonderkostenForm()
-		form.Set("monat", monat)
-		return postSonderkosten(t, mux, cookies[rolle], form).Code
-	}
-	anzahl := func() int {
-		t.Helper()
-		alle, err := store.AllSonderkosten(db)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return len(alle)
-	}
-	vorher := anzahl()
-	for _, monat := range []string{"2024-11", "2025-02"} {
-		if code := erfasse("mieter2", monat); code != http.StatusForbidden {
-			t.Errorf("Mieter, %s: %d, want 403", monat, code)
-		}
-	}
-	if n := anzahl(); n != vorher {
-		t.Errorf("%d entries created before the move-in", n-vorher)
-	}
-	for _, c := range []struct{ rolle, monat string }{{"mieter2", "2025-03"}, {"mieter1", "2024-11"}, {"vermieter", "2024-11"}} {
-		if code := erfasse(c.rolle, c.monat); code != http.StatusFound {
-			t.Errorf("%s, %s: %d, want saved", c.rolle, c.monat, code)
-		}
 	}
 }
 
@@ -689,22 +648,7 @@ func TestSichtgrenze_RoutentabelleNachAuszug(t *testing.T) {
 	for _, body := range fremdSeiten(t, mux, cookies, "vermieter", ids) {
 		vermieter.WriteString(body)
 	}
+	vermieter.WriteString(sichtNurVermieterSeiten(t, mux, cookies))
 	mustContain(t, vermieter.String(), nachfolge...)
 
-	// No entry of the own apartment in the successor's month, one of the house.
-	for _, c := range []struct {
-		objekt, monat string
-		want          int
-	}{
-		{store.ObjektWohnung2, monatAb(1), http.StatusForbidden},
-		{store.ObjektWohnung2, monatAb(0), http.StatusFound},
-		{store.ObjektHaus, monatAb(1), http.StatusFound},
-	} {
-		form := gueltigesSonderkostenForm()
-		form.Set("objekt", c.objekt)
-		form.Set("monat", c.monat)
-		if code := postSonderkosten(t, mux, cookies["mieter2"], form).Code; code != c.want {
-			t.Errorf("Erfassen %s %s: %d, want %d", c.objekt, c.monat, code, c.want)
-		}
-	}
 }

@@ -9,7 +9,7 @@ import (
 
 // The page is written for tenants and is the same for everyone (#633).
 func TestBerechnungslogik_FuerMieter(t *testing.T) {
-	mux, c := skSichtbarMux(t)
+	mux, _, c := sichtMux(t)
 	for _, wer := range []string{"mieter1", "vermieter"} {
 		body := getMitCookies(t, mux, "/berechnungslogik", c[wer]).Body.String()
 		for _, thema := range []string{"Strom und PV", "Wallboxen", "Heizung und Warmwasser", "Wasser",
