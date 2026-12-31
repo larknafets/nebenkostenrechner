@@ -66,8 +66,10 @@ Keep every section, an empty one included. Do not change the headings.
 - Mieter:innen sehen nur das laufende Mietverhältnis ihrer Wohnung. Läuft keines, auch wenn nie eines eingetragen war, sehen sie keine Werte, Ablesungen erfassen geht weiter. Wo auf dem Dashboard keine Karte steht, fehlen auch der Hinweis auf fehlende Fixkosten und die Zeitleiste. (#674)
 - Berechtigungen: Das Recht „Einmalzahlung“ entfällt. Mieter:innen sehen die Einmalzahlung ihrer Wohnung jetzt immer, auf dem Dashboard und bei den Fixkosten, auch wenn das Häkchen dafür abgewählt war. (#679)
 - Berechtigungen: Das Recht „Wohnung anzeigen“ entfällt, die Hilfe der Seite ist kürzer. Mieter:innen mit laufendem Mietverhältnis sehen ihre Wohnung immer. Ohne eines steht auf dem Dashboard „Für deine Wohnung ist kein laufendes Mietverhältnis eingetragen.“ (#680)
-- Dashboard: Vermieter:innen wählen auf der Jahreskarte je Wohnung „passend zum gewählten Monat“ (wie bisher), „alles“ oder ein Mietverhältnis, auch ein beendetes, und sehen es außerhalb des gezeigten Zeitraums mit seinem letzten Jahr. „alles“ zählt jeden Monat des Jahres, Guthaben oder Nachzahlung nur die Mietverhältnisse. Die andere Wohnung und die Monatsübersicht bleiben, gespeichert wird die Wahl nicht. (#676, #677)
+- Dashboard: Vermieter:innen wählen auf der Jahreskarte je Wohnung „passend zum gewählten Monat“ (wie bisher) oder ein Mietverhältnis, auch ein beendetes, und sehen es außerhalb des gezeigten Zeitraums mit seinem letzten Jahr. Die andere Wohnung und die Monatsübersicht bleiben, gespeichert wird die Wahl nicht. (#676)
+- Dashboard: In der Auswahl auf der Jahreskarte zählt „alles“ jeden Monat des Jahres, Guthaben oder Nachzahlung nur die Mietverhältnisse. (#677)
 - Dashboard: In der Monatsübersicht einer Wohnung sehen Vermieter:innen Trennzeilen mit Namen für Einzug, Auszug und Mieterwechsel. (#678)
+- Dashboard: Vermieter:innen sehen frühere und heutige Mietverhältnisse nebeneinander: je Wohnung wählen sie auf der Jahreskarte „alles“ oder ein Mietverhältnis, und die Monatsübersicht kennzeichnet Einzug, Auszug und Mieterwechsel. Ohne Wahl bleiben die Karten wie bisher, für Mieter:innen ändert sich nichts. (#676, #677, #678)
 
 ## Verbesserungen
 
