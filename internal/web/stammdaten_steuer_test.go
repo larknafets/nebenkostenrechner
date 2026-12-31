@@ -38,27 +38,6 @@ func TestStammdaten_TabelleKostenpositionenFuerVermieter(t *testing.T) {
 	}
 }
 
-// Only the Vermieter sees the column: it is not in the page source for anybody
-// else, not even with the right "Stammdaten ansehen".
-func TestStammdaten_SteuerauswahlNurFuerVermieterSichtbar(t *testing.T) {
-	mux, db := rechteMux(t)
-	for _, z := range store.Zellen {
-		setzeZelle(t, db, z, store.RechtStammdatenAnsehen, true)
-	}
-	mieter := loginCookies(t, mux, "mieter_wohnung1", "mieter")
-	for name, cookies := range map[string][]*http.Cookie{"Mieter": mieter, "nicht angemeldet": nil} {
-		body := stammdatenSeite(t, mux, cookies)
-		if !strings.Contains(body, "In der Abrechnung") {
-			t.Errorf("%s: Spalte „In der Abrechnung“ fehlt", name)
-		}
-		for _, verboten := range []string{"Für die Steuer", "steuer_", "Nicht abziehbar", "nicht_abziehbar", "Nach Wohnfläche"} {
-			if strings.Contains(body, verboten) {
-				t.Errorf("%s: %q steht im Quelltext der Stammdaten", name, verboten)
-			}
-		}
-	}
-}
-
 func TestStammdaten_VermieterSetztSteuerauswahlUndSieBleibt(t *testing.T) {
 	mux, db := rechteMux(t)
 	vermieter := loginCookies(t, mux, "vermieter", "geheim")
@@ -106,7 +85,7 @@ func TestStammdaten_MitgeschickteSteuerauswahlAnderer(t *testing.T) {
 	before := steuerWerte(t, db)
 	form := stammdatenForm(url.Values{"status_1": {"vermietet"}, "steuer_1": {store.SteuerNichtAbziehbar}})
 	mieter := loginCookies(t, mux, "mieter_wohnung1", "mieter")
-	for name, cookies := range map[string][]*http.Cookie{"Mieter": mieter, "nicht angemeldet": nil} {
+	for name, cookies := range map[string][]*http.Cookie{"Mieter": mieter} {
 		if w := postPfad(t, mux, cookies, "/stammdaten", form); w.Code == http.StatusFound && !strings.Contains(w.Header().Get("Location"), "login") {
 			t.Errorf("%s: POST angenommen (Status %d)", name, w.Code)
 		}
@@ -118,14 +97,14 @@ func TestStammdaten_MitgeschickteSteuerauswahlAnderer(t *testing.T) {
 
 func TestStammdatenAusFormular_Steuerauswahl(t *testing.T) {
 	form := gueltigesFormular(url.Values{"steuer_10": {"abrechnung"}})
-	got, err := stammdatenAusFormular(form, testWohnungen, testPositionen, nil)
+	got, err := stammdatenAusFormular(form, testWohnungen, testPositionen)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if want := map[int64]string{10: "abrechnung"}; !reflect.DeepEqual(got.Flags.Steuer, want) {
 		t.Errorf("Steuer = %v, want %v (11 fehlt im Formular und bleibt unberührt)", got.Flags.Steuer, want)
 	}
-	_, err = stammdatenAusFormular(gueltigesFormular(url.Values{"steuer_10": {"quatsch"}}), testWohnungen, testPositionen, nil)
+	_, err = stammdatenAusFormular(gueltigesFormular(url.Values{"steuer_10": {"quatsch"}}), testWohnungen, testPositionen)
 	if status, _, _ := stammdatenFehler(err, ""); err == nil || status != http.StatusBadRequest {
 		t.Errorf("ungültige Steuerauswahl: err = %v, status %d, want 400", err, status)
 	}

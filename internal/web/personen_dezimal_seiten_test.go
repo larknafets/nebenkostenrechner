@@ -52,7 +52,7 @@ func TestFixkosten_PersonenDezimal_Kostenanteil(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/fixkosten/"+id, nil)
 	req.SetPathValue("id", id)
 	w := httptest.NewRecorder()
-	handleFixkostenDetail(newZugang("", nil))(w, requestWithDB(req, db))
+	handleFixkostenDetail(vermieterZugang())(w, requestWithDB(req, db))
 	mustContain(t, w.Body.String(), "38,46&nbsp;€", "61,54&nbsp;€")
 }
 
@@ -91,7 +91,7 @@ func TestAbrechnungSeite_Anlage3_PersonenDezimal(t *testing.T) {
 			t.Fatalf("%s: %v", q, err)
 		}
 	}
-	mux := NewMux(db, openTestDB(t), "", "")
+	mux := vermieterMux(t, db, openTestDB(t), "", "")
 	_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=1", nil)
 
 	i := strings.Index(body, `id="anlage-personen"`)
@@ -113,7 +113,7 @@ func TestPersonenDezimal_VorbelegungAusVorperiode(t *testing.T) {
 		}
 		req := httptest.NewRequest(http.MethodGet, "/fixkosten/neu", nil)
 		w := httptest.NewRecorder()
-		handleFixkostenForm(newZugang("", nil))(w, requestWithDB(req, db))
+		handleFixkostenForm(vermieterZugang())(w, requestWithDB(req, db))
 		if w.Code != http.StatusOK {
 			t.Fatalf("status = %d (body: %s)", w.Code, w.Body.String())
 		}

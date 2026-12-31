@@ -6,37 +6,45 @@ import (
 	"testing"
 )
 
-// Tests for #290: pin the anonymous Dashboard (LOGIN_PASSWORD set, no login).
-// Only Wohnung 2 is visible; Wohnung 1, Wallboxen, PV-Anlage and
-// Mieteinnahmen are reserved for logged-in users. The tests document the
-// behaviour as it is today and are the safety net for the status rework.
+// Tests for #290: pin the restricted Dashboard. Without a login there is none
+// any more (#671): the Mieter of Wohnung 2 without the right Miete sees what
+// the anonymous view showed. Wohnung 1, Wallboxen, PV-Anlage and
+// Mieteinnahmen stay out.
 
-func anonymesDashboardSetup(t *testing.T) (anon, eingeloggt string) {
+// mieterOhneMiete is the Mieter of Wohnung 2 with the default rights, the
+// right Miete taken away.
+func mieterOhneMiete() *Zugang {
+	b := store.DefaultBerechtigungen()
+	b[store.RechtMiete] = false
+	return NewZugang(festeRolle{rolle: store.RolleMieter, wohnung: 2}, matrixAus{b: b})
+}
+
+func eingeschraenktesDashboardSetup(t *testing.T) (mieter, vermieter string) {
 	t.Helper()
 	db := openTestDB(t)
+	mietet(t, db, 2)
 	wallboxPVAblesungen(t, db, true)
 	wallboxMonat(t, db, 2, nil, store.WallboxGetrennt)
 	mieteEingabe(t, db, "2026-11-01", map[int64]float64{1: 300, 2: 712.34})
 
-	anon = dashboardHTMLMitAuth(t, db, newZugang("geheim", nil))
-	// Without LOGIN_PASSWORD everyone counts as logged in.
-	eingeloggt = dashboardHTMLMitAuth(t, db, newZugang("", nil))
-	return anon, eingeloggt
+	mieter = dashboardHTMLMitAuth(t, db, mieterOhneMiete())
+	vermieter = dashboardHTMLMitAuth(t, db, vermieterZugang())
+	return mieter, vermieter
 }
 
-func TestDashboard_AnonymNurWohnung2(t *testing.T) {
-	anon, _ := anonymesDashboardSetup(t)
+func TestDashboard_MieterNurEigeneWohnung(t *testing.T) {
+	mieter, _ := eingeschraenktesDashboardSetup(t)
 
-	if !strings.Contains(anon, "<strong>Wohnung 2</strong>") {
-		t.Fatal("Wohnung 2 fehlt für Anonyme")
+	if !strings.Contains(mieter, "<strong>Wohnung 2</strong>") {
+		t.Fatal("Wohnung 2 fehlt für die Mieter:in")
 	}
-	if !strings.Contains(anon, "<strong>Wärmepumpe</strong>") {
-		t.Error("Wärmepumpe fehlt für Anonyme")
+	if !strings.Contains(mieter, "<strong>Wärmepumpe</strong>") {
+		t.Error("Wärmepumpe fehlt für die Mieter:in")
 	}
 	// The Wärmepumpe has a tab and a Monatsverlauf panel, too (#305).
 	for _, s := range []string{`<option value="waermepumpe">Wärmepumpe</option>`, `<div class="wohnung-panel" data-wohnung="waermepumpe">`} {
-		if !strings.Contains(anon, s) {
-			t.Errorf("%q fehlt für Anonyme", s)
+		if !strings.Contains(mieter, s) {
+			t.Errorf("%q fehlt für die Mieter:in", s)
 		}
 	}
 	// The bare text "Wohnung 1" also occurs in the static Fixkosten legend,
@@ -45,14 +53,14 @@ func TestDashboard_AnonymNurWohnung2(t *testing.T) {
 		"<strong>Wohnung 1</strong>", `data-wohnung="1"`, `<option value="1">`,
 		"Wallboxen", "PV-Anlage", labelMiete, "712,34",
 	} {
-		if strings.Contains(anon, s) {
-			t.Errorf("%q im HTML ohne Login", s)
+		if strings.Contains(mieter, s) {
+			t.Errorf("%q im HTML der Mieter:in", s)
 		}
 	}
 }
 
 func TestDashboard_EingeloggtZeigtAlles(t *testing.T) {
-	_, voll := anonymesDashboardSetup(t)
+	_, voll := eingeschraenktesDashboardSetup(t)
 
 	for _, s := range []string{
 		"<strong>Wohnung 1</strong>", "<strong>Wohnung 2</strong>",

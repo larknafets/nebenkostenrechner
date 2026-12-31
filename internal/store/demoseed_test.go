@@ -90,8 +90,7 @@ func TestResetDemoData_SetztDieMatrixZurueck(t *testing.T) {
 		t.Fatal(err)
 	}
 	b := DefaultBerechtigungen()
-	b[ZelleFremde][RechtWohnung2] = true
-	b[ZelleEigene][RechtWohnung1] = false
+	b[RechtWaermepumpe] = false
 	if err := SaveStammdaten(db, StammdatenSave{HeizungWaermeGewichtung: 0.7, Berechtigungen: b}); err != nil {
 		t.Fatal(err)
 	}
@@ -109,7 +108,7 @@ func TestResetDemoData_SetztDieMatrixZurueck(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.Erlaubt(ZelleFremde, RechtWohnung2) || !got.Erlaubt(ZelleEigene, RechtWohnung1) {
+	if !got[RechtWaermepumpe] {
 		t.Error("die Matrix ist nach dem Zurücksetzen nicht die Standard-Matrix")
 	}
 }

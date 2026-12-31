@@ -134,16 +134,15 @@ func TestFixkostenFormular_UnvollstaendigeEingabeLaesstSichVervollstaendigen(t *
 }
 
 func TestFixkostenDetail_ZeigtPreiseUndHaekchen(t *testing.T) {
-	// The switches belong to Wohnung 1, so every role needs its Wohnungsrecht
-	// to see them (#542).
+	// The switches belong to Wohnung 1, so a Mieter has to be of it (#542).
 	zugaenge := map[string]*Zugang{
-		"nicht angemeldet": zugangMit(store.RolleNichtAngemeldet, store.RechtWohnung1, store.RechtWallboxen),
-		"mieter":           zugangMit(store.RolleMieter, store.RechtFixkostenAnsehen, store.RechtWohnung1, store.RechtWallboxen),
-		"vermieter":        zugangMit(RolleVermieter),
+		"mieter":    zugangBeziehung(1, []store.Recht{store.RechtFixkostenAnsehen, store.RechtWallboxen}),
+		"vermieter": zugangMit(RolleVermieter),
 	}
 	for name, z := range zugaenge {
 		t.Run(name, func(t *testing.T) {
 			db := openTestDB(t)
+			mietet(t, db, 1)
 			voll := seedFixkostenInput("2026-08-01")
 			voll.Strompreis, voll.FrischwasserPreis = store.Float64(0.31), store.Float64(1.9)
 			voll.AbwasserPreis, voll.EinspeisungPreis = store.Float64(2.4), store.Float64(0.0786)
@@ -310,7 +309,7 @@ func TestFixkostenDetail_PreiseInReihenfolgeStromEinspeisungFrischwasserAbwasser
 	if err != nil {
 		t.Fatal(err)
 	}
-	body := fixkostenDetailHTML(t, db, newZugang("", nil), id)
+	body := fixkostenDetailHTML(t, db, vermieterZugang(), id)
 	assertReihenfolge(t, body, func(l string) string { return ">" + l + "</td>" },
 		[]string{"Strompreis", "Einspeisung", "Frischwasser", "Abwasser"})
 }

@@ -102,7 +102,7 @@ func TestBuildFixkostenPositionRows_OhneVorherigeEingabe(t *testing.T) {
 // them - an unchecked checkbox is absent from the form and means "No".
 func TestStammdaten_FlagsAnzeigenUndSpeichern(t *testing.T) {
 	db := openTestDB(t)
-	a := newZugang("", nil)
+	a := vermieterZugang()
 
 	req := httptest.NewRequest(http.MethodGet, "/stammdaten", nil)
 	w := httptest.NewRecorder()
@@ -154,12 +154,9 @@ func TestStammdaten_FlagsAnzeigenUndSpeichern(t *testing.T) {
 	}
 }
 
-// TestStammdaten_MieterUndVermieterNurAngemeldet verifies Issue #164: the
-// tenant, landlord, address and IBAN fields are shown to logged-in users
-// only (the server does not even send the values otherwise), the
-// Wohnungsstatus is visible to everyone but only editable when logged in,
-// and the POST handler saves everything.
-func TestStammdaten_MieterUndVermieterNurAngemeldet(t *testing.T) {
+// The POST handler saves tenant, landlord, address and IBAN (#164), the page
+// shows them to the Vermieter. Everybody else is refused at the route.
+func TestStammdaten_VermieterSpeichertUndSieht(t *testing.T) {
 	db := openTestDB(t)
 
 	form := url.Values{
@@ -183,7 +180,7 @@ func TestStammdaten_MieterUndVermieterNurAngemeldet(t *testing.T) {
 
 	form = mvForm("2", "  Erika Beispiel \n", "2025-01", "")
 	form.Set("anschrift", "Beispielweg 1\r\nWohnung 2\r\n12345 Musterstadt")
-	mvAnlegen(t, NewMux(db, openTestDB(t), "", ""), nil, form)
+	mvAnlegen(t, vermieterMux(t, db, openTestDB(t), "", ""), nil, form)
 
 	apartments, err := store.Apartments(db)
 	if err != nil {
@@ -198,10 +195,10 @@ func TestStammdaten_MieterUndVermieterNurAngemeldet(t *testing.T) {
 
 	secrets := []string{"Erika Beispiel", "Max Mustermann", "Hauptstraße 5", "DE00 1234 5678", "Max und Erika Beispielkonto", "12345 Musterstadt"}
 
-	// Logged in (no LOGIN_PASSWORD configured): everything is visible.
+	// Logged in as Vermieter:in: everything is visible.
 	req := httptest.NewRequest(http.MethodGet, "/stammdaten", nil)
 	w := httptest.NewRecorder()
-	handleStammdatenForm(newZugang("", nil))(w, requestWithDB(req, db))
+	handleStammdatenForm(vermieterZugang())(w, requestWithDB(req, db))
 	if w.Code != http.StatusOK {
 		t.Fatalf("GET (logged in) status = %d", w.Code)
 	}
@@ -209,29 +206,6 @@ func TestStammdaten_MieterUndVermieterNurAngemeldet(t *testing.T) {
 		if !strings.Contains(w.Body.String(), want) {
 			t.Errorf("GET /stammdaten (logged in) does not contain %q", want)
 		}
-	}
-
-	// Not logged in (LOGIN_PASSWORD set, no cookie): personal data is gone,
-	// the status is visible but disabled.
-	req = httptest.NewRequest(http.MethodGet, "/stammdaten", nil)
-	w = httptest.NewRecorder()
-	handleStammdatenForm(newZugang("geheim", nil))(w, requestWithDB(req, db))
-	if w.Code != http.StatusOK {
-		t.Fatalf("GET (not logged in) status = %d", w.Code)
-	}
-	body := w.Body.String()
-	for _, secret := range secrets {
-		if strings.Contains(body, secret) {
-			t.Errorf("GET /stammdaten (not logged in) leaks %q", secret)
-		}
-	}
-	for _, field := range []string{`name="mieter_name_`, `name="vermieter_name"`, `name="iban"`, `name="kontoinhaber"`} {
-		if strings.Contains(body, field) {
-			t.Errorf("GET /stammdaten (not logged in) renders the field %s", field)
-		}
-	}
-	if !strings.Contains(body, `<select id="f-status_2" name="status_2" disabled>`) || !strings.Contains(body, `value="vermietet" selected`) {
-		t.Error("GET /stammdaten (not logged in) does not show the Wohnungsstatus as a disabled select")
 	}
 }
 
@@ -290,7 +264,7 @@ func TestStammdaten_HeizungGewichtung(t *testing.T) {
 
 	req := httptest.NewRequest(http.MethodGet, "/stammdaten", nil)
 	w := httptest.NewRecorder()
-	handleStammdatenForm(newZugang("", nil))(w, requestWithDB(req, db))
+	handleStammdatenForm(vermieterZugang())(w, requestWithDB(req, db))
 	body := w.Body.String()
 	for _, want := range []string{`name="heizung_gewichtung" value="0.7" `, `name="heizung_gewichtung" value="0.6" checked`, `name="heizung_gewichtung" value="0.5" `, "60 % / 40 %"} {
 		if !strings.Contains(body, want) {
@@ -394,7 +368,7 @@ func TestValidateFixkostenMonateEindeutig(t *testing.T) {
 // (#663), which Fixkosteneingabe shares.
 func TestStammdaten_ReihenfolgeSpeichern(t *testing.T) {
 	db := openTestDB(t)
-	a := newZugang("", nil)
+	a := vermieterZugang()
 
 	seite := func(h http.HandlerFunc, path string) string {
 		t.Helper()
@@ -454,7 +428,7 @@ func TestStammdaten_ReihenfolgeSpeichern(t *testing.T) {
 // disabled.
 func TestStammdaten_ReihenfolgeDarstellung(t *testing.T) {
 	db := openTestDB(t)
-	a := newZugang("", nil)
+	a := vermieterZugang()
 
 	w := httptest.NewRecorder()
 	handleStammdatenForm(a)(w, requestWithDB(httptest.NewRequest(http.MethodGet, "/stammdaten", nil), db))

@@ -135,35 +135,6 @@ func TestSonderkosten_KarteBadgeZeile(t *testing.T) {
 	}
 }
 
-func TestSonderkosten_Rechte(t *testing.T) {
-	mux, db := sonderkostenMux(t, beispielSonderkosten...)
-	mieter := loginCookies(t, mux, "mieter_wohnung1", "mieter")
-
-	if w := getMitCookies(t, mux, "/sonderkosten?jahr=2026", mieter); w.Code == http.StatusOK {
-		t.Error("Mieter ohne Recht sieht die Seite")
-	}
-	if strings.Contains(getMitCookies(t, mux, "/dashboard", mieter).Body.String(), `/sonderkosten"`) {
-		t.Error("Menüpunkt ohne Recht sichtbar")
-	}
-
-	b := store.DefaultBerechtigungen()
-	b[store.ZelleEigene][store.RechtSonderkostenAnsehen] = true
-	if err := store.SaveStammdaten(db, store.StammdatenSave{HeizungWaermeGewichtung: 0.7, Berechtigungen: b}); err != nil {
-		t.Fatalf("SaveStammdaten: %v", err)
-	}
-
-	w := getMitCookies(t, mux, "/sonderkosten?jahr=2026", mieter)
-	if w.Code != http.StatusOK {
-		t.Fatalf("Mieter mit Recht: status %d", w.Code)
-	}
-	body := w.Body.String()
-	for _, want := range []string{"Meier GmbH", "RE-412"} {
-		if !strings.Contains(body, want) {
-			t.Errorf("Mieter mit Recht sieht %q nicht", want)
-		}
-	}
-}
-
 // The Jahr filter next to the Art filter lists every year with entries.
 func TestSonderkosten_JahrFilterListetJahreMitEintraegen(t *testing.T) {
 	mux, _ := sonderkostenMux(t, beispielSonderkosten...)

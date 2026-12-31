@@ -12,7 +12,7 @@ import (
 )
 
 // Tests for #551: the Ablesungen (list and detail) show data of an apartment
-// only to a viewer who may see that apartment, per relation (Gast, own
+// only to a viewer who may see that apartment, per relation (no own apartment, own
 // apartment, foreign apartment, Vermieter). House data stays with the house
 // rights.
 
@@ -20,6 +20,7 @@ import (
 // apartments apart and returns the id of the newer one.
 func sichtbarkeitAblesungen(t *testing.T, db *sql.DB) int64 {
 	t.Helper()
+	mietet(t, db, 1, 2)
 	vor := seedPeriodInputAt("2026-10-01")
 	vor.Readings[store.MeterKeyWallboxWohnung1] = 10
 	vor.Readings[store.MeterKeyWallboxWohnung2] = 20
@@ -42,26 +43,10 @@ func sichtbarkeitAblesungen(t *testing.T, db *sql.DB) int64 {
 	return id
 }
 
-// zugangBeziehung builds a Zugang for one relation: the Gast (cell Nicht
-// angemeldet) or the Mieter of apartment wohnung, with the rights of the own
-// cell (the Gast's only cell) and of the cell "fremde Wohnung".
-func zugangBeziehung(rolle store.Rolle, wohnung int64, eigene, fremde []store.Recht) *Zugang {
-	b := store.Berechtigungen{
-		store.ZelleNichtAngemeldet: {},
-		store.ZelleEigene:          {},
-		store.ZelleFremde:          {},
-	}
-	zelle := store.ZelleEigene
-	if rolle == store.RolleNichtAngemeldet {
-		zelle = store.ZelleNichtAngemeldet
-	}
-	for _, r := range eigene {
-		b[zelle][r] = true
-	}
-	for _, r := range fremde {
-		b[store.ZelleFremde][r] = true
-	}
-	return NewZugang(festeRolle{rolle: rolle, wohnung: wohnung, sitz: rolle != store.RolleNichtAngemeldet}, matrixAus{b: b})
+// zugangBeziehung builds a Zugang for the Mieter of apartment wohnung, with
+// these rights.
+func zugangBeziehung(wohnung int64, rechte []store.Recht) *Zugang {
+	return NewZugang(festeRolle{rolle: store.RolleMieter, wohnung: wohnung}, matrixAus{b: berechtigtMit(rechte...)})
 }
 
 func ablesungGet(t *testing.T, z *Zugang, db *sql.DB, pfad, id string, h func(*Zugang) http.HandlerFunc) string {
@@ -99,16 +84,11 @@ func TestAblesungDetail_NurSichtbareWohnungenJeBeziehung(t *testing.T) {
 		// wallboxen: the viewer has the right "Wallboxen" (#574).
 		wallboxen bool
 	}{
-		{"Gast ohne Wohnungsrecht", zugangBeziehung(store.RolleNichtAngemeldet, 0, ablesungen, nil), false, false, false},
-		{"Gast mit Wohnung 2", zugangBeziehung(store.RolleNichtAngemeldet, 0, mit(store.RechtWohnung2), nil), false, true, false},
-		{"Mieter Wohnung 1, eigene Zelle", zugangBeziehung(store.RolleMieter, 1, mit(store.RechtWohnung1), nil), true, false, false},
-		{"Mieter Wohnung 1, fremde Zelle Wohnung 2", zugangBeziehung(store.RolleMieter, 1, ablesungen, []store.Recht{store.RechtWohnung2}), false, true, false},
-		{"Mieter Wohnung 2, eigene Zelle", zugangBeziehung(store.RolleMieter, 2, mit(store.RechtWohnung2), nil), false, true, false},
-		{"Mieter Wohnung 2, fremde Zelle Wohnung 1", zugangBeziehung(store.RolleMieter, 2, ablesungen, []store.Recht{store.RechtWohnung1}), true, false, false},
-		{"Mieter Wohnung 1, eigene und fremde", zugangBeziehung(store.RolleMieter, 1, mit(store.RechtWohnung1), []store.Recht{store.RechtWohnung2}), true, true, false},
-		{"Mieter Wohnung 1, eigene und fremde, mit Wallboxen", zugangBeziehung(store.RolleMieter, 1, mit(store.RechtWohnung1, store.RechtWallboxen), []store.Recht{store.RechtWohnung2}), true, true, true},
-		{"Mieter Wohnung 2, mit Wallboxen", zugangBeziehung(store.RolleMieter, 2, mit(store.RechtWohnung2, store.RechtWallboxen), nil), false, true, true},
-		{"Vermieter", NewZugang(festeRolle{rolle: RolleVermieter, sitz: true}, matrixAus{}), true, true, true},
+		{"Mieter Wohnung 1", zugangBeziehung(1, mit()), true, false, false},
+		{"Mieter Wohnung 2", zugangBeziehung(2, mit()), false, true, false},
+		{"Mieter Wohnung 1, mit Wallboxen", zugangBeziehung(1, mit(store.RechtWallboxen)), true, false, true},
+		{"Mieter Wohnung 2, mit Wallboxen", zugangBeziehung(2, mit(store.RechtWallboxen)), false, true, true},
+		{"Vermieter", NewZugang(festeRolle{rolle: RolleVermieter}, matrixAus{}), true, true, true},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			db := openTestDB(t)
@@ -163,9 +143,8 @@ func TestAblesungDetail_NurSichtbareWohnungenJeBeziehung(t *testing.T) {
 func TestAblesungListe_ZeigtKeineWohnungsdaten(t *testing.T) {
 	recht := []store.Recht{store.RechtAblesungenAnsehen}
 	for _, z := range []*Zugang{
-		zugangBeziehung(store.RolleNichtAngemeldet, 0, recht, nil),
-		zugangBeziehung(store.RolleMieter, 1, recht, nil),
-		zugangBeziehung(store.RolleMieter, 2, recht, nil),
+		zugangBeziehung(1, recht),
+		zugangBeziehung(2, recht),
 	} {
 		db := openTestDB(t)
 		sichtbarkeitAblesungen(t, db)
@@ -185,7 +164,7 @@ func TestAblesungListe_ZeigtKeineWohnungsdaten(t *testing.T) {
 // source included, names the Zwischenzähler Wallboxen, the cost row "Wallboxen"
 // or the charge point of Wohnung 1 (#574).
 func TestAblesungDetail_OhneWallboxenKeineAngabeZuWohnung1(t *testing.T) {
-	z := zugangBeziehung(store.RolleMieter, 2, []store.Recht{store.RechtAblesungenAnsehen, store.RechtWohnung2}, nil)
+	z := zugangBeziehung(2, []store.Recht{store.RechtAblesungenAnsehen})
 	db := openTestDB(t)
 	id := sichtbarkeitAblesungen(t, db)
 	body := ablesungGet(t, z, db, "/ablesungen/"+strconv.FormatInt(id, 10), strconv.FormatInt(id, 10), handleAblesungDetail)

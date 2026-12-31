@@ -281,13 +281,13 @@ document.addEventListener("click", function (e) {
      crumbBack, where every page showed the same 4 links regardless of
      where you were). .Aktuell is one of "dashboard"/"ablesungen"/
      "fixkosten"/"stammdaten"/"berechnungslogik", set by each handler. */}}
-{{define "navEintraege"}}<li><a href="{{.Base}}/dashboard"{{if eq .Aktuell "dashboard"}} aria-current="page"{{end}}>Dashboard</a></li>
+{{define "navEintraege"}}{{if .Angemeldet}}<li><a href="{{.Base}}/dashboard"{{if eq .Aktuell "dashboard"}} aria-current="page"{{end}}>Dashboard</a></li>
 {{if .KannAblesungenAnsehen}}<li><a href="{{.Base}}/ablesungen"{{if or (eq .Aktuell "ablesungen") (eq .Aktuell "ablesungen-detail")}} aria-current="page"{{end}}>Ablesungen</a></li>{{end}}
 {{if .KannFixkostenAnsehen}}<li><a href="{{.Base}}/fixkosten"{{if or (eq .Aktuell "fixkosten") (eq .Aktuell "fixkosten-detail")}} aria-current="page"{{end}}>Fixkosten</a></li>{{end}}
-{{if .KannSonderkostenAnsehen}}<li><a href="{{.Base}}/sonderkosten"{{if eq .Aktuell "sonderkosten"}} aria-current="page"{{end}}>Sonderkosten</a></li>{{end}}
-{{if .KannStammdatenAnsehen}}<li><a href="{{.Base}}/stammdaten"{{if eq .Aktuell "stammdaten"}} aria-current="page"{{end}}>Stammdaten</a></li>{{end}}
-{{if .Vermieter}}<li><a href="{{.Base}}/abrechnung"{{if eq .Aktuell "abrechnung"}} aria-current="page"{{end}}>Abrechnung</a></li>{{end}}
-<li><a href="{{.Base}}/berechnungslogik"{{if eq .Aktuell "berechnungslogik"}} aria-current="page"{{end}}>Wie wird gerechnet?</a></li>{{end}}
+{{if .Vermieter}}<li><a href="{{.Base}}/sonderkosten"{{if eq .Aktuell "sonderkosten"}} aria-current="page"{{end}}>Sonderkosten</a></li>
+<li><a href="{{.Base}}/stammdaten"{{if eq .Aktuell "stammdaten"}} aria-current="page"{{end}}>Stammdaten</a></li>
+<li><a href="{{.Base}}/abrechnung"{{if eq .Aktuell "abrechnung"}} aria-current="page"{{end}}>Abrechnung</a></li>{{end}}
+<li><a href="{{.Base}}/berechnungslogik"{{if eq .Aktuell "berechnungslogik"}} aria-current="page"{{end}}>Wie wird gerechnet?</a></li>{{end}}{{end}}
 {{define "nav"}}{{if .IsDemoSession}}<div class="demo-banner no-print">Demo-Modus: geteilte Vorführumgebung mit Testdaten - Änderungen wirken sich nie auf echte Daten aus.</div>{{end}}
 <nav>
 <ul><li><a href="{{.Base}}/dashboard" class="marke"><strong>Nebenkostenrechner</strong></a> {{with .RollenName}}<small class="rolle muted">{{.}}</small>{{end}}</li></ul>
@@ -313,7 +313,7 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
     <form method="post" action="{{.Base}}/login" id="login-form">
       <input type="hidden" name="next" id="login-next">
       <div class="field"><label for="login-rolle">Anmelden als</label>
-        <select name="rolle" id="login-rolle">{{range .LoginOptionen}}<option value="{{.Wert}}"{{if .Echt}} data-echt{{end}}{{if .Gewaehlt}} selected{{end}}>{{.Label}}</option>{{end}}</select></div>
+        <select name="rolle" id="login-rolle">{{range .LoginOptionen}}<option value="{{.Wert}}"{{if .Echt}} data-echt{{end}}{{if .Kennwort}} data-kennwort{{end}}{{if .Gewaehlt}} selected{{end}}>{{.Label}}</option>{{end}}</select></div>
       <div class="field" id="login-password-field"><label for="login-password">Kennwort</label><input type="password" name="password" id="login-password" autocomplete="current-password"></div>
       <div class="login-error" id="login-error" hidden>Falsches Kennwort.</div>
       <div class="login-error" id="login-gesperrt" hidden>Zu viele fehlgeschlagene Anmeldungen, bitte eine Minute warten.</div>
@@ -329,7 +329,6 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
 <script>
 (function () {
   var overlay = document.getElementById("login-overlay");
-  var openLinks = document.querySelectorAll(".login-open");
   var cancelBtn = document.getElementById("login-cancel");
   var errorBox = document.getElementById("login-error");
   var nextField = document.getElementById("login-next");
@@ -338,11 +337,14 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   var rolleField = document.getElementById("login-rolle");
   var submitBtn = document.getElementById("login-submit");
 
-  // A role without a password only offers the button "Demo".
+  // The password field only for a role with a password, "Anmelden" only for a
+  // role with a real login.
   function applyRolle() {
-    var echt = rolleField.options[rolleField.selectedIndex].hasAttribute("data-echt");
-    pwWrap.hidden = !echt;
-    pwField.disabled = !echt;
+    var gewaehlt = rolleField.options[rolleField.selectedIndex];
+    var echt = gewaehlt.hasAttribute("data-echt");
+    var kennwort = gewaehlt.hasAttribute("data-kennwort");
+    pwWrap.hidden = !kennwort;
+    pwField.disabled = !kennwort;
     submitBtn.hidden = !echt;
     submitBtn.disabled = !echt;
   }
@@ -373,13 +375,14 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
     overlay.hidden = true;
   }
 
-  openLinks.forEach(function (a) {
-    a.addEventListener("click", function (e) {
-      e.preventDefault();
-      var menu = a.closest("details");
-      if (menu) menu.open = false;
-      open();
-    });
+  // On the document: the button of the Dashboard comes after this script.
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest(".login-open");
+    if (!a) return;
+    e.preventDefault();
+    var menu = a.closest("details");
+    if (menu) menu.open = false;
+    open();
   });
   cancelBtn.addEventListener("click", close);
   overlay.addEventListener("click", function (e) { if (e.target === overlay) close(); });
@@ -591,9 +594,10 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .logik-sonderkosten { background: var(--logik-sonderkosten); }
   .stat-kategorien { margin-top: .4rem; display: flex; flex-wrap: wrap; gap: .1rem .75rem; }
   .stat-kategorien span { font-weight: normal; }
-  .berechtigungen th, .berechtigungen td { text-align: center; font-size: .9rem; }
-  .berechtigungen th:first-child, .berechtigungen td:first-child { text-align: left; }
-  .berechtigungen tr.gruppe th { background: var(--accent-soft); color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+  /* Berechtigungen: a list, one line per right, each a 44 px tap target (#673). */
+  .rechte-titel { font-size: 1rem; }
+  .rechte legend { width: 100%; padding: .25rem .5rem; background: var(--accent-soft); color: var(--accent); font-size: .9rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+  .rechte label { display: flex; align-items: center; min-height: 44px; margin: 0; }
   .stat-wallbox { margin-top: .7rem; padding-top: .7rem; border-top: 1px solid var(--border); }
 
   .wohnung-auswahl { margin: 1.5rem 0 1rem; display: flex; align-items: center; gap: .6rem; }
@@ -806,6 +810,7 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   /* Login/logout entry set apart at the end of the menu: divider above, muted text. */
   header nav details.dropdown li.nav-konto { border-top: 1px solid var(--border); margin-top: .3rem; padding-top: .3rem; }
   header nav details.dropdown li.nav-konto a { color: var(--muted); }
+  header nav details.dropdown li.nav-konto:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
   .nav-icon { vertical-align: -.15em; margin-right: .25rem; }
   .theme-btn { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; margin: 0; border: none; background: transparent; border-radius: 6px; color: var(--muted); cursor: pointer; }
   .theme-btn:hover { background: var(--bg); }
@@ -846,13 +851,12 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
     /* Meant for long words ("Nebenkostenabschlag"). Safari ignores the
        limit and may split shorter header words too. */
     table.letzte { hyphens: auto; hyphenate-limit-chars: 10; }
-    table.letzte :is(th, td), table.berechtigungen :is(th, td) { font-size: .8rem; padding-inline: .25rem; }
+    table.letzte :is(th, td) { font-size: .8rem; padding-inline: .25rem; }
     /* The inline 40 % of the first column is meant for wide screens. */
     table.letzte th:first-child { width: auto !important; }
     table.letzte td > a { white-space: nowrap; }
-    /* Names keep whole words, the checkbox columns take only what they need. */
+    /* Names keep whole words. */
     table.letzte td:first-child { hyphens: manual; }
-    table.berechtigungen thead tr:first-child th:first-child { width: 100%; }
     /* Kostenpositionen: name and checkbox in one line, the tax choice below. */
     table.kostenpositionen, table.kostenpositionen thead, table.kostenpositionen tbody { display: block; }
     table.kostenpositionen tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-bottom: 1px solid var(--border); }
@@ -877,9 +881,5 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
     table.kaskade td { border: 0; padding-block: .1rem; }
     table.kaskade td:first-child { grid-column: 1 / -1; font-weight: 700; }
     table.kaskade td[data-l]::before { display: block; }
-  }
-  /* Narrower phones (375 px): the rights table needs a little less air. */
-  @media screen and (max-width: 389px) {
-    table.berechtigungen :is(th, td) { padding-inline: .15rem; }
   }
 {{end}}

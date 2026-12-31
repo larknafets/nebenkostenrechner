@@ -168,7 +168,7 @@ func TestAbrechnungVorschlagLaufendesMietverhaeltnis(t *testing.T) {
 	if err := store.SeedDemoData(db, time.Date(2026, time.October, 15, 0, 0, 0, 0, time.UTC)); err != nil {
 		t.Fatalf("SeedDemoData: %v", err)
 	}
-	mux := NewMux(db, openTestDB(t), "", "")
+	mux := vermieterMux(t, db, openTestDB(t), "", "")
 	kasten := func() string {
 		t.Helper()
 		_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)

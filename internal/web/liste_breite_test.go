@@ -9,7 +9,7 @@ import (
 
 // Lists, Stammdaten and text pages sit in the narrow column (Ticket #489).
 func TestListenseiten_SchmaleSpalte(t *testing.T) {
-	mux := NewMux(openTestDB(t), openTestDB(t), "", "")
+	mux := vermieterMux(t, openTestDB(t), openTestDB(t), "", "")
 	cookies := demoLoginCookies(t, mux)
 	for _, pfad := range []string{"/ablesungen", "/fixkosten", "/sonderkosten", "/stammdaten", "/berechnungslogik", "/ablesungen/neu", "/fixkosten/neu"} {
 		req := httptest.NewRequest(http.MethodGet, pfad, nil)

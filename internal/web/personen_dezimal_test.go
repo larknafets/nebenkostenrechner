@@ -19,7 +19,7 @@ func TestAblesung_PersonenDezimal_Warmwasseranteil(t *testing.T) {
 	first.Set("reading_date", "2026-10-01")
 	first.Set("monat", "2026-10")
 	w := httptest.NewRecorder()
-	handleCreateAblesung(newZugang("", nil))(w, requestWithDB(formRequest(t, first), db))
+	handleCreateAblesung(vermieterZugang())(w, requestWithDB(formRequest(t, first), db))
 	if w.Code != http.StatusFound {
 		t.Fatalf("first create status = %d (body: %s)", w.Code, w.Body.String())
 	}
@@ -35,7 +35,7 @@ func TestAblesung_PersonenDezimal_Warmwasseranteil(t *testing.T) {
 		second.Set(key, "11")
 	}
 	w = httptest.NewRecorder()
-	handleCreateAblesung(newZugang("", nil))(w, requestWithDB(formRequest(t, second), db))
+	handleCreateAblesung(vermieterZugang())(w, requestWithDB(formRequest(t, second), db))
 	if w.Code != http.StatusFound {
 		t.Fatalf("second create status = %d (body: %s)", w.Code, w.Body.String())
 	}
@@ -89,7 +89,7 @@ func TestFixkosten_PersonenDezimal(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/fixkosten/"+strconv.FormatInt(all[0].ID, 10), nil)
 	req.SetPathValue("id", strconv.FormatInt(all[0].ID, 10))
 	w := httptest.NewRecorder()
-	handleFixkostenDetail(newZugang("", nil))(w, requestWithDB(req, db))
+	handleFixkostenDetail(vermieterZugang())(w, requestWithDB(req, db))
 	if !strings.Contains(w.Body.String(), ">1,25</td>") {
 		t.Errorf("Fixkosten-Detail zeigt 1,25 nicht")
 	}

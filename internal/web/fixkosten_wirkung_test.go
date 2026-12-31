@@ -81,7 +81,7 @@ func TestFixkostenSeiten_DatenstandLadefehlerIstHTTP500(t *testing.T) {
 	if _, err := db.Exec(`DROP TABLE sonderkosten`); err != nil {
 		t.Fatal(err)
 	}
-	z := newZugang("", nil)
+	z := vermieterZugang()
 	for name, call := range map[string]func(http.ResponseWriter, *http.Request){
 		"Detail": func(w http.ResponseWriter, r *http.Request) {
 			r.SetPathValue("id", strconv.FormatInt(id, 10))

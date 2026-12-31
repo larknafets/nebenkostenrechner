@@ -52,7 +52,7 @@ func editWizardBody(t *testing.T, db *sql.DB, id int64) string {
 	req := httptest.NewRequest(http.MethodGet, "/ablesungen/"+strconv.FormatInt(id, 10)+"/bearbeiten", nil)
 	req.SetPathValue("id", strconv.FormatInt(id, 10))
 	w := httptest.NewRecorder()
-	handleEditWizardForm(newZugang("", nil))(w, requestWithDB(req, db))
+	handleEditWizardForm(vermieterZugang())(w, requestWithDB(req, db))
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200 (body: %s)", w.Code, w.Body.String())
 	}
@@ -157,7 +157,7 @@ func TestAblesung_OhnePreiseAnlegenAendernVervollstaendigen(t *testing.T) {
 	form.Set("strompreis", "9")
 	form.Set("personen_1", "7")
 	w := httptest.NewRecorder()
-	handleCreateAblesung(newZugang("", nil))(w, requestWithDB(formRequest(t, form), db))
+	handleCreateAblesung(vermieterZugang())(w, requestWithDB(formRequest(t, form), db))
 	if w.Code != http.StatusFound {
 		t.Fatalf("anlegen: status = %d, want 302 (body: %s)", w.Code, w.Body.String())
 	}
@@ -177,7 +177,7 @@ func TestAblesung_OhnePreiseAnlegenAendernVervollstaendigen(t *testing.T) {
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.SetPathValue("id", strconv.FormatInt(latest.ID, 10))
 	w = httptest.NewRecorder()
-	handleUpdateAblesung(newZugang("", nil))(w, requestWithDB(req, db))
+	handleUpdateAblesung(vermieterZugang())(w, requestWithDB(req, db))
 	if w.Code != http.StatusFound {
 		t.Fatalf("ändern: status = %d, want 302 (body: %s)", w.Code, w.Body.String())
 	}
@@ -185,7 +185,7 @@ func TestAblesung_OhnePreiseAnlegenAendernVervollstaendigen(t *testing.T) {
 	// Complete a Teilstand: a form with only date and month, then the rest.
 	teil := url.Values{"reading_date": {"2026-12-01"}, "monat": {"2026-12"}}
 	w = httptest.NewRecorder()
-	handleCreateAblesung(newZugang("", nil))(w, requestWithDB(formRequest(t, teil), db))
+	handleCreateAblesung(vermieterZugang())(w, requestWithDB(formRequest(t, teil), db))
 	if w.Code != http.StatusFound {
 		t.Fatalf("Teilstand anlegen: status = %d (body: %s)", w.Code, w.Body.String())
 	}
@@ -200,7 +200,7 @@ func TestAblesung_OhnePreiseAnlegenAendernVervollstaendigen(t *testing.T) {
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.SetPathValue("id", strconv.FormatInt(open.ID, 10))
 	w = httptest.NewRecorder()
-	handleUpdateAblesung(newZugang("", nil))(w, requestWithDB(req, db))
+	handleUpdateAblesung(vermieterZugang())(w, requestWithDB(req, db))
 	if w.Code != http.StatusFound {
 		t.Fatalf("vervollständigen: status = %d (body: %s)", w.Code, w.Body.String())
 	}

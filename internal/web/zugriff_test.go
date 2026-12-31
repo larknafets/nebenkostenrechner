@@ -30,21 +30,20 @@ func logAufnehmen(t *testing.T) *bytes.Buffer {
 	return &buf
 }
 
-func TestZugriff_DarfErfuelltPersonenbezug(t *testing.T) {
-	mieterMit := matrixAus{b: berechtigtMit(store.RolleMieter, store.RechtFixkostenAnsehen)}
+func TestZugriff_DarfErfuellt(t *testing.T) {
+	mieterMit := matrixAus{b: berechtigtMit(store.RechtFixkostenAnsehen)}
 	tests := []struct {
-		name     string
-		rolle    store.Rolle
-		m        matrixAus
-		darf     bool
-		nurV     bool
-		personen bool
+		name  string
+		rolle store.Rolle
+		m     matrixAus
+		darf  bool
+		nurV  bool
 	}{
-		{"Vermieter ohne Matrix", RolleVermieter, matrixAus{}, true, true, true},
-		{"Mieter mit dem Recht", store.RolleMieter, mieterMit, true, false, false},
-		{"Mieter ohne das Recht", store.RolleMieter, matrixAus{b: berechtigtMit(store.RolleMieter)}, false, false, false},
-		{"Nicht angemeldet, Recht nur für Mieter", store.RolleNichtAngemeldet, mieterMit, false, false, false},
-		{"Nicht angemeldet mit dem Recht", store.RolleNichtAngemeldet, matrixAus{b: berechtigtMit(store.RolleNichtAngemeldet, store.RechtFixkostenAnsehen)}, true, false, false},
+		{"Vermieter ohne Matrix", RolleVermieter, matrixAus{}, true, true},
+		{"Mieter mit dem Recht", store.RolleMieter, mieterMit, true, false},
+		{"Mieter ohne das Recht", store.RolleMieter, matrixAus{b: berechtigtMit()}, false, false},
+		{"Nicht angemeldet, Recht nur für Mieter", store.RolleNichtAngemeldet, mieterMit, false, false},
+		{"Nicht angemeldet, auch mit gesetzter Zelle", store.RolleNichtAngemeldet, matrixAus{b: berechtigtMit(store.RechtFixkostenAnsehen)}, false, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -61,9 +60,6 @@ func TestZugriff_DarfErfuelltPersonenbezug(t *testing.T) {
 			if !z.Erfuellt(Offen) {
 				t.Error("Erfuellt(Offen) = false")
 			}
-			if got := z.Personenbezug(); got != tt.personen {
-				t.Errorf("Personenbezug = %v, want %v", got, tt.personen)
-			}
 		})
 	}
 }
@@ -78,18 +74,18 @@ func TestZugriff_NullwertFordertNurVermieter(t *testing.T) {
 }
 
 func TestZugriff_KannFelderFolgenDerMatrix(t *testing.T) {
-	z := zugriffFuer(store.RolleMieter, matrixAus{b: berechtigtMit(store.RolleMieter, store.RechtAblesungenAnsehen, store.RechtStammdatenAnsehen)})
-	if !z.KannAblesungenAnsehen || z.KannAblesungAnlegen || z.KannFixkostenAnsehen || !z.KannStammdatenAnsehen {
-		t.Errorf("Kann* = %v %v %v %v", z.KannAblesungenAnsehen, z.KannAblesungAnlegen, z.KannFixkostenAnsehen, z.KannStammdatenAnsehen)
+	z := zugriffFuer(store.RolleMieter, matrixAus{b: berechtigtMit(store.RechtAblesungenAnsehen)})
+	if !z.KannAblesungenAnsehen || z.KannAblesungAnlegen || z.KannFixkostenAnsehen {
+		t.Errorf("Kann* = %v %v %v", z.KannAblesungenAnsehen, z.KannAblesungAnlegen, z.KannFixkostenAnsehen)
 	}
 	v := zugriffFuer(RolleVermieter, matrixAus{})
-	if !v.KannAblesungenAnsehen || !v.KannAblesungAnlegen || !v.KannFixkostenAnsehen || !v.KannStammdatenAnsehen {
+	if !v.KannAblesungenAnsehen || !v.KannAblesungAnlegen || !v.KannFixkostenAnsehen {
 		t.Error("the Vermieter has every right")
 	}
 }
 
 func TestZugriff_Sichtbar(t *testing.T) {
-	m := matrixAus{b: berechtigtMit(store.RolleMieter, store.RechtWohnung1, store.RechtPVAnlage)}
+	m := matrixAus{b: berechtigtMit(store.RechtPVAnlage)}
 	tests := []struct {
 		name  string
 		rolle store.Rolle
@@ -97,35 +93,32 @@ func TestZugriff_Sichtbar(t *testing.T) {
 		want  bool
 	}{
 		{"Vermieter sieht die Wärmepumpe", RolleVermieter, entitaet{Art: entitaetWP}, true},
-		{"Vermieter sieht eine Wohnung ohne Recht", RolleVermieter, wohnungEntitaet(7), true},
-		{"Mieter sieht Wohnung 1", store.RolleMieter, wohnungEntitaet(1), true},
+		{"Vermieter sieht jede Wohnung", RolleVermieter, wohnungEntitaet(7), true},
+		{"Mieter sieht die eigene Wohnung 1 ohne Recht", store.RolleMieter, wohnungEntitaet(1), true},
 		{"Mieter sieht Wohnung 2 nicht", store.RolleMieter, wohnungEntitaet(2), false},
 		{"Mieter sieht PV", store.RolleMieter, entitaet{Art: entitaetPV}, true},
 		{"Mieter sieht die Wärmepumpe nicht", store.RolleMieter, entitaet{Art: entitaetWP}, false},
-		{"Mieter sieht Wohnung ohne Recht nicht", store.RolleMieter, wohnungEntitaet(7), false},
+		{"Mieter sieht eine fremde Wohnung nicht", store.RolleMieter, wohnungEntitaet(7), false},
 		{"Nicht angemeldet sieht PV nicht", store.RolleNichtAngemeldet, entitaet{Art: entitaetPV}, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := zugriffFuer(tt.rolle, m).Sichtbar(tt.e); got != tt.want {
+			z := NewZugang(festeRolle{rolle: tt.rolle, wohnung: 1}, m).Zugriff(neueAnfrage(http.MethodGet, "/"))
+			if got := z.Sichtbar(tt.e); got != tt.want {
 				t.Errorf("Sichtbar = %v, want %v", got, tt.want)
 			}
 		})
 	}
 }
 
-// The cell that applies depends on the relation to the apartment, not on the
-// role alone (#549): a Mieter of Wohnung 1 uses "eigene" for Wohnung 1 and
-// "fremde" for Wohnung 2, the Gast always "Nicht angemeldet", a Haus-Recht
-// the one cell of Angemeldet.
-func TestZugriff_ZelleJeBeziehung(t *testing.T) {
-	m := matrixAus{b: store.Berechtigungen{
-		store.ZelleNichtAngemeldet: {store.RechtWohnung2: true, store.RechtWaermepumpe: true},
-		store.ZelleEigene:          {store.RechtWohnung1: true, store.RechtMiete: true, store.RechtPVAnlage: true},
-		store.ZelleFremde:          {store.RechtWohnung2: true},
-	}}
+// A right on an apartment counts for the own apartment only (#673): a Mieter
+// gets nothing of the other one, a visitor without login nothing at all, a
+// Haus-Recht counts for every Mieter.
+func TestZugriff_NurDieEigeneWohnung(t *testing.T) {
+	m := matrixAus{b: berechtigtMit(
+		store.RechtMiete, store.RechtSonderkostenJahreskarte, store.RechtPVAnlage)}
 	zugriff := func(rolle store.Rolle, wohnung int64) Zugriff {
-		return NewZugang(festeRolle{rolle: rolle, wohnung: wohnung, sitz: true}, m).Zugriff(neueAnfrage(http.MethodGet, "/"))
+		return NewZugang(festeRolle{rolle: rolle, wohnung: wohnung}, m).Zugriff(neueAnfrage(http.MethodGet, "/"))
 	}
 	tests := []struct {
 		name    string
@@ -135,17 +128,15 @@ func TestZugriff_ZelleJeBeziehung(t *testing.T) {
 		fuer    int64
 		want    bool
 	}{
-		{"eigene Wohnung 1", store.RolleMieter, 1, store.RechtWohnung1, 1, true},
-		{"Mieter von Wohnung 2 sieht Wohnung 1 als fremde", store.RolleMieter, 2, store.RechtWohnung1, 1, false},
-		{"Mieter von Wohnung 1 sieht Wohnung 2 als fremde", store.RolleMieter, 1, store.RechtWohnung2, 2, true},
-		{"Mieter von Wohnung 2 sieht Wohnung 2 als eigene", store.RolleMieter, 2, store.RechtWohnung2, 2, false},
+		{"Sonderkosten der eigenen Karte", store.RolleMieter, 2, store.RechtSonderkostenJahreskarte, 2, true},
+		{"Sonderkosten der anderen Karte", store.RolleMieter, 2, store.RechtSonderkostenJahreskarte, 1, false},
+		{"ohne eigene Wohnung keine", store.RolleMieter, 0, store.RechtMiete, 1, false},
 		{"Miete der eigenen Karte", store.RolleMieter, 1, store.RechtMiete, 1, true},
-		{"Miete der fremden Karte", store.RolleMieter, 1, store.RechtMiete, 2, false},
-		{"Haus-Recht gilt für jede Wohnung des Mieters", store.RolleMieter, 2, store.RechtPVAnlage, 0, true},
-		{"Haus-Recht: Wärmepumpe nur Nicht angemeldet", store.RolleMieter, 1, store.RechtWaermepumpe, 0, false},
-		{"Gast folgt Nicht angemeldet", store.RolleNichtAngemeldet, 0, store.RechtWohnung2, 2, true},
-		{"Gast sieht Wohnung 1 nicht", store.RolleNichtAngemeldet, 0, store.RechtWohnung1, 1, false},
-		{"Gast: Miete aus", store.RolleNichtAngemeldet, 0, store.RechtMiete, 2, false},
+		{"Miete der anderen Karte", store.RolleMieter, 1, store.RechtMiete, 2, false},
+		{"Haus-Recht gilt für jeden Mieter", store.RolleMieter, 2, store.RechtPVAnlage, 0, true},
+		{"Haus-Recht ohne Häkchen", store.RolleMieter, 1, store.RechtWaermepumpe, 0, false},
+		{"ohne Anmeldung keine Miete", store.RolleNichtAngemeldet, 0, store.RechtMiete, 2, false},
+		{"ohne Anmeldung kein Haus-Recht", store.RolleNichtAngemeldet, 0, store.RechtPVAnlage, 0, false},
 		{"Vermieter darf alles", RolleVermieter, 0, store.RechtMiete, 2, true},
 	}
 	for _, tt := range tests {
@@ -155,11 +146,17 @@ func TestZugriff_ZelleJeBeziehung(t *testing.T) {
 			}
 		})
 	}
-	if zugriff(store.RolleMieter, 2).Sichtbar(wohnungEntitaet(2)) {
-		t.Error("Mieter von Wohnung 2 sieht die eigene Wohnung 2 trotz Zelle eigene aus")
+	if !zugriff(store.RolleMieter, 2).Sichtbar(wohnungEntitaet(2)) {
+		t.Error("Mieter von Wohnung 2 sieht die eigene Wohnung nicht")
 	}
-	if !zugriff(store.RolleMieter, 1).Sichtbar(wohnungEntitaet(2)) {
-		t.Error("Mieter von Wohnung 1 sieht Wohnung 2 trotz Zelle fremde an nicht")
+	if zugriff(store.RolleMieter, 1).Sichtbar(wohnungEntitaet(2)) {
+		t.Error("Mieter von Wohnung 1 sieht Wohnung 2")
+	}
+	if zugriff(store.RolleMieter, 0).Sichtbar(wohnungEntitaet(0)) {
+		t.Error("Mieter ohne Wohnung sieht eine Wohnung")
+	}
+	if zugriff(store.RolleNichtAngemeldet, 1).Sichtbar(wohnungEntitaet(1)) {
+		t.Error("ohne Anmeldung sichtbar")
 	}
 }
 
@@ -175,7 +172,7 @@ func TestZugriff_VermieterLoestKeineAbfrageAus(t *testing.T) {
 
 func TestZugriff_MatrixWirdProRequestEinmalGeladen(t *testing.T) {
 	var geladen int
-	zugang := NewZugang(festeRolle{rolle: store.RolleMieter}, matrixAus{b: berechtigtMit(store.RolleMieter), geladen: &geladen})
+	zugang := NewZugang(festeRolle{rolle: store.RolleMieter}, matrixAus{b: berechtigtMit(), geladen: &geladen})
 	req := neueAnfrage(http.MethodGet, "/")
 	for i := 0; i < 3; i++ {
 		z := zugang.Zugriff(req)
@@ -194,7 +191,7 @@ func TestZugriff_MatrixWirdProRequestEinmalGeladen(t *testing.T) {
 func TestZugriff_LadefehlerSperrtAlleRechte(t *testing.T) {
 	logbuf := logAufnehmen(t)
 	z := zugriffFuer(store.RolleMieter, matrixAus{err: errors.New("db weg")})
-	if z.Darf(store.RechtFixkostenAnsehen, 0) || z.KannAblesungenAnsehen || z.KannFixkostenAnsehen || z.KannStammdatenAnsehen {
+	if z.Darf(store.RechtFixkostenAnsehen, 0) || z.KannAblesungenAnsehen || z.KannFixkostenAnsehen {
 		t.Error("a load error must leave no right")
 	}
 	if z.Fehler() == nil {
@@ -217,7 +214,7 @@ func gateAnfrage(zugang *Zugang, a Anspruch) (*httptest.ResponseRecorder, bool) 
 }
 
 func TestGate_AntwortenJeRolle(t *testing.T) {
-	granted := matrixAus{b: berechtigtMit(store.RolleMieter, store.RechtFixkostenAnsehen)}
+	granted := matrixAus{b: berechtigtMit(store.RechtFixkostenAnsehen)}
 	braucht := Braucht(store.RechtFixkostenAnsehen)
 	tests := []struct {
 		name     string
@@ -231,7 +228,7 @@ func TestGate_AntwortenJeRolle(t *testing.T) {
 		{"Vermieter, NurVermieter", RolleVermieter, matrixAus{}, NurVermieter, 200, true, ""},
 		{"Vermieter, Recht", RolleVermieter, matrixAus{}, braucht, 200, true, ""},
 		{"Mieter mit Recht", store.RolleMieter, granted, braucht, 200, true, ""},
-		{"Mieter ohne Recht", store.RolleMieter, matrixAus{b: berechtigtMit(store.RolleMieter)}, braucht, 403, false, ""},
+		{"Mieter ohne Recht", store.RolleMieter, matrixAus{b: berechtigtMit()}, braucht, 403, false, ""},
 		{"Mieter, NurVermieter", store.RolleMieter, granted, NurVermieter, 403, false, ""},
 		{"Besucher ohne Recht", store.RolleNichtAngemeldet, granted, braucht, 302, false, "/dashboard?login=1"},
 		{"Besucher, NurVermieter", store.RolleNichtAngemeldet, granted, NurVermieter, 302, false, "/dashboard?login=1"},
@@ -253,14 +250,17 @@ func TestGate_AntwortenJeRolle(t *testing.T) {
 func TestGate_LadefehlerAntwortetMit500(t *testing.T) {
 	logAufnehmen(t)
 	fehler := matrixAus{err: errors.New("db weg")}
-	for _, rolle := range []store.Rolle{store.RolleMieter, store.RolleNichtAngemeldet} {
-		w, erreicht := gateAnfrage(NewZugang(festeRolle{rolle: rolle}, fehler), Braucht(store.RechtFixkostenAnsehen))
-		if w.Code != http.StatusInternalServerError || erreicht {
-			t.Errorf("%s: status %d, erreicht %v, want 500 and no handler", rolle, w.Code, erreicht)
-		}
+	w, erreicht := gateAnfrage(NewZugang(festeRolle{rolle: store.RolleMieter}, fehler), Braucht(store.RechtFixkostenAnsehen))
+	if w.Code != http.StatusInternalServerError || erreicht {
+		t.Errorf("Mieter: status %d, erreicht %v, want 500 and no handler", w.Code, erreicht)
+	}
+	// Without a login nothing is loaded, so the answer stays the login (#671).
+	w, erreicht = gateAnfrage(NewZugang(festeRolle{rolle: store.RolleNichtAngemeldet}, fehler), Braucht(store.RechtFixkostenAnsehen))
+	if w.Code != http.StatusFound || erreicht {
+		t.Errorf("Besucher: status %d, erreicht %v, want 302 and no handler", w.Code, erreicht)
 	}
 	// The Vermieter never loads, so he never fails.
-	w, erreicht := gateAnfrage(NewZugang(festeRolle{rolle: RolleVermieter}, fehler), Braucht(store.RechtFixkostenAnsehen))
+	w, erreicht = gateAnfrage(NewZugang(festeRolle{rolle: RolleVermieter}, fehler), Braucht(store.RechtFixkostenAnsehen))
 	if w.Code != http.StatusOK || !erreicht {
 		t.Errorf("Vermieter: status %d, erreicht %v", w.Code, erreicht)
 	}
@@ -273,9 +273,9 @@ func TestGate_LadefehlerAntwortetMit500(t *testing.T) {
 
 func TestNavData_LadefehlerRendertOhneRechte(t *testing.T) {
 	logbuf := logAufnehmen(t)
-	zugang := NewZugang(festeRolle{rolle: store.RolleMieter, sitz: true}, matrixAus{err: errors.New("db weg")})
+	zugang := NewZugang(festeRolle{rolle: store.RolleMieter}, matrixAus{err: errors.New("db weg")})
 	nav := zugang.NavData(neueAnfrage(http.MethodGet, "/"))
-	if nav.Vermieter || nav.KannAblesungenAnsehen || nav.KannAblesungAnlegen || nav.KannFixkostenAnsehen || nav.KannStammdatenAnsehen {
+	if nav.Vermieter || nav.KannAblesungenAnsehen || nav.KannAblesungAnlegen || nav.KannFixkostenAnsehen {
 		t.Errorf("nav carries rights despite the load error: %+v", nav.Zugriff)
 	}
 	if nav.ShowLoginEntry || !nav.ShowLogoutEntry {
@@ -294,15 +294,14 @@ func TestNavData_Einstiegspunkte(t *testing.T) {
 		logout bool
 		rolle  string
 	}{
-		{"offene App, keine Sitzung", festeRolle{rolle: RolleVermieter}, true, false, ""},
-		{"Vermieter-Sitzung", festeRolle{rolle: RolleVermieter, sitz: true}, false, true, "Vermieter:in"},
-		{"Demo", festeRolle{rolle: RolleVermieter, demo: true, sitz: true}, false, true, "Vermieter:in"},
-		{"Mieter", festeRolle{rolle: store.RolleMieter, sitz: true, wohnung: 2}, false, true, "Mieter:in Wohnung 2"},
+		{"Vermieter-Sitzung", festeRolle{rolle: RolleVermieter}, false, true, "Vermieter:in"},
+		{"Demo", festeRolle{rolle: RolleVermieter, demo: true}, false, true, "Vermieter:in"},
+		{"Mieter", festeRolle{rolle: store.RolleMieter, wohnung: 2}, false, true, "Mieter:in Wohnung 2"},
 		{"Besucher", festeRolle{rolle: store.RolleNichtAngemeldet}, true, false, ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			nav := NewZugang(tt.s, matrixAus{b: berechtigtMit(store.RolleMieter)}).NavData(neueAnfrage(http.MethodGet, "/"))
+			nav := NewZugang(tt.s, matrixAus{b: berechtigtMit()}).NavData(neueAnfrage(http.MethodGet, "/"))
 			if nav.ShowLoginEntry != tt.login || nav.ShowLogoutEntry != tt.logout || nav.IsDemoSession != tt.s.demo {
 				t.Errorf("login %v logout %v demo %v", nav.ShowLoginEntry, nav.ShowLogoutEntry, nav.IsDemoSession)
 			}
@@ -324,14 +323,13 @@ func TestSitzungenCookieAdapter_Rolle(t *testing.T) {
 		cookies []*http.Cookie
 		rolle   store.Rolle
 		demo    bool
-		sitzung bool
 	}{
-		{"ohne Kennwort, ohne Cookie", auth{}, nil, RolleVermieter, false, false},
-		{"mit Kennwort, ohne Cookie", auth{vermieter: "v"}, nil, store.RolleNichtAngemeldet, false, false},
-		{"Vermieter-Cookie", auth{vermieter: "v"}, []*http.Cookie{vermieter}, RolleVermieter, false, true},
-		{"Mieter-Cookie", mieterA, []*http.Cookie{mieter}, store.RolleMieter, false, true},
-		{"Demo-Cookie", auth{vermieter: "v"}, []*http.Cookie{demo}, RolleVermieter, true, true},
-		{"Demo vor Mieter", mieterA, []*http.Cookie{mieter, demo}, RolleVermieter, true, true},
+		{"ohne Kennwort, ohne Cookie", auth{}, nil, store.RolleNichtAngemeldet, false},
+		{"mit Kennwort, ohne Cookie", auth{vermieter: "v"}, nil, store.RolleNichtAngemeldet, false},
+		{"Vermieter-Cookie", auth{vermieter: "v"}, []*http.Cookie{vermieter}, RolleVermieter, false},
+		{"Mieter-Cookie", mieterA, []*http.Cookie{mieter}, store.RolleMieter, false},
+		{"Demo-Cookie", auth{vermieter: "v"}, []*http.Cookie{demo}, RolleVermieter, true},
+		{"Demo vor Mieter", mieterA, []*http.Cookie{mieter, demo}, RolleVermieter, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -339,9 +337,9 @@ func TestSitzungenCookieAdapter_Rolle(t *testing.T) {
 			for _, c := range tt.cookies {
 				req.AddCookie(c)
 			}
-			rolle, demo, sitzung := tt.a.Rolle(req)
-			if rolle != tt.rolle || demo != tt.demo || sitzung != tt.sitzung {
-				t.Errorf("Rolle = %q %v %v, want %q %v %v", rolle, demo, sitzung, tt.rolle, tt.demo, tt.sitzung)
+			rolle, demo := tt.a.Rolle(req)
+			if rolle != tt.rolle || demo != tt.demo {
+				t.Errorf("Rolle = %q %v, want %q %v", rolle, demo, tt.rolle, tt.demo)
 			}
 		})
 	}

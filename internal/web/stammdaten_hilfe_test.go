@@ -4,8 +4,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
 // The Fragezeichen of the Stammdaten (#635).
@@ -27,12 +25,11 @@ func TestStammdaten_Hilfen(t *testing.T) {
 			"Nach Wohnfläche: mit dem Flächenanteil der vermieteten Wohnungen. " +
 			"Wie in der Abrechnung: mit dem, was nach der Berechnungslogik auf die vermieteten Wohnungen entfällt. " +
 			"Nicht abziehbar: zählt nicht.",
-		"Berechtigungen": "Was Nicht angemeldete und die Mieter:innen sehen und tun dürfen. " +
-			"Bei den Wohnungen entscheidet, ob eine Mieter:in ihre eigene oder eine fremde Wohnung betrachtet. " +
-			"Miete, Einmalzahlung und die Zeile Sonderkosten der Jahreskarte sehen Mieter:innen höchstens für die eigene Wohnung. " +
-			"Auf der Seite Sonderkosten zählt für die Einträge einer Wohnung dagegen ihr Recht „Wohnung 1“ oder „Wohnung 2“, auch als fremde Wohnung. " +
-			"Die Vermieter:innen dürfen immer alles. " +
-			"Nur die Vermieter:innen dürfen: Fixkosten erfassen, ändern und löschen, Sonderkosten korrigieren und löschen, Abrechnung, personenbezogene Stammdaten, Stammdaten und Berechtigungen ändern, vollständige Ablesungen korrigieren, Ablesungen löschen, CSV-Export und -Import.",
+		"Berechtigungen": "Miete: Betrag auf der Jahreskarte und in den Fixkosten. " +
+			"Sonderkosten: die Zeile „Sonderkosten“ auf der Jahreskarte, mit dem umgelegten Betrag und dem, den die Vermieter:innen tragen. " +
+			"Wärmepumpe, Wallboxen, PV-Anlage: Jahreskarte und Monatsübersicht, Wallboxen auch in den Ablesungen. " +
+			"Mieter:innen sehen nur ihre eigene Wohnung und das laufende Mietverhältnis. " +
+			"Vermieter:innen dürfen immer alles.",
 	} {
 		mal := 1
 		if label == "Wohnungsstatus" {
@@ -54,32 +51,22 @@ func TestStammdaten_Hilfen(t *testing.T) {
 		`<p class="muted">Gilt für alle Monate und Jahre, in der Jahresabrechnung und auf dem Dashboard.</p>`)
 }
 
-// The help stands where its field or column stands, also at disabled fields.
-func TestStammdaten_HilfeJeRolle(t *testing.T) {
-	mux, db := rechteMux(t)
-	for _, rolle := range []store.Rolle{store.RolleNichtAngemeldet, store.RolleMieter} {
-		setzeRecht(t, db, rolle, store.RechtStammdatenAnsehen, true)
-	}
-	alle := []string{"Wohnungsstatus", "Heizung/Warmwasser-Gewichtung", "Stromverbrauch weiterberechnen", "In der Abrechnung", "Für die Steuer", "Berechtigungen"}
-	nurVermieter := []string{"Für die Steuer", "Berechtigungen"}
-	for rolle, cookies := range rollenCookies(t, mux) {
-		body := seite(t, mux, cookies, "/stammdaten")
-		for _, label := range alle {
-			want := 1
-			if label == "Wohnungsstatus" {
-				want = 2 // one per Wohnung, at its field (#649)
-			}
-			if rolle != "vermieter" && slices.Contains(nurVermieter, label) {
-				want = 0
-			}
-			if got := hilfen(t, body, label); len(got) != want {
-				t.Errorf("%s: %d Hilfen %q, want %d", rolle, len(got), label, want)
-			}
+// The help stands where its field or column stands.
+func TestStammdaten_HilfeAmFeld(t *testing.T) {
+	mux, _ := rechteMux(t)
+	body := seite(t, mux, loginCookies(t, mux, "vermieter", "geheim"), "/stammdaten")
+	for _, label := range []string{"Wohnungsstatus", "Heizung/Warmwasser-Gewichtung", "Stromverbrauch weiterberechnen", "In der Abrechnung", "Für die Steuer", "Berechtigungen"} {
+		want := 1
+		if label == "Wohnungsstatus" {
+			want = 2 // one per Wohnung, at its field (#649)
 		}
-		for _, tag := range reHilfeKnopf.FindAllString(body, -1) {
-			if strings.Contains(tag, "disabled") {
-				t.Errorf("%s: Fragezeichen ist gesperrt: %s", rolle, tag)
-			}
+		if got := hilfen(t, body, label); len(got) != want {
+			t.Errorf("%d Hilfen %q, want %d", len(got), label, want)
+		}
+	}
+	for _, tag := range reHilfeKnopf.FindAllString(body, -1) {
+		if strings.Contains(tag, "disabled") {
+			t.Errorf("Fragezeichen ist gesperrt: %s", tag)
 		}
 	}
 }

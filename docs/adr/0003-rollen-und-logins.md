@@ -32,3 +32,7 @@ Anzeigetexte, README und GLOSSARY gendern die Rollen mit Doppelpunkt (Mieter:in,
 ## Nachtrag: Login je Wohnung
 
 Das Mieter-Login für das ganze Haus und `MIETER_PASSWORD` entfallen, siehe [ADR 0007](0007-mieter-login-je-wohnung.md).
+
+## Nachtrag: Anmeldepflicht
+
+Die offene App und die Rechte für Nicht angemeldete entfallen, siehe [ADR 0009](0009-anmeldepflicht.md).

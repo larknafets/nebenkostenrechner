@@ -1,9 +1,15 @@
 {{define "content"}}
+{{if not .Angemeldet}}
+<div class="btn-row"><button type="button" class="success login-open">Anmelden</button></div>
+{{else}}
 <h1>Dashboard</h1>
 
 {{if not .HasAnyData}}
 {{if .Vermieter}}
 <p class="muted">Noch keine Ablesung oder Fixkosteneingabe erfasst. <a href="{{.Base}}/ablesungen/neu">Ablesung erfassen</a> oder <a href="{{.Base}}/fixkosten/neu">Fixkosteneingabe erfassen</a>.</p>
+{{else if .KeinMietverhaeltnis}}
+<p class="muted">Für deine Wohnung ist kein laufendes Mietverhältnis eingetragen.</p>
+{{if .KannAblesungAnlegen}}<div class="btn-row dash-neu"><a href="{{.Base}}/ablesungen/neu" role="button" class="button success">Neue Ablesung</a></div>{{end}}
 {{else if .KannAblesungAnlegen}}
 <p class="muted">Noch keine Ablesung oder Fixkosteneingabe erfasst. <a href="{{.Base}}/ablesungen/neu">Ablesung erfassen</a>.</p>
 {{else}}
@@ -80,10 +86,7 @@
   {{range .Haus}}{{if not .Card.Leer}}
   <div class="panel stat-card dash-kompakt">
     <div class="muted"><strong>{{.Card.Name}}</strong></div>
-    {{/* Without apartment cards nothing else explains the PV-Anteil. */}}
-    {{$pv := false}}{{if not $.Cards}}{{range .Card.Segmente}}{{if eq .Label "PV-Anteil"}}{{$pv = true}}{{end}}{{end}}{{end}}
-    {{$anteil := hilfe "PV-Anteil" "Grün: gemessener Verbrauch, der nicht dem Netzbezug zugeordnet wurde. Diesen Teil deckte die PV, er kostet nichts."}}
-    <div class="hilfe-zeile"><div class="stat-value"{{if .Card.IstErtrag}} style="color:var(--success)"{{end}}>{{if .Card.IstErtrag}}+{{end}}{{deEUR .Card.GesamtEUR}}&nbsp;€</div>{{if $pv}}{{template "hilfe-knopf" $anteil}}{{end}}</div>{{if $pv}}{{template "hilfe-text" $anteil}}{{end}}
+    <div class="hilfe-zeile"><div class="stat-value"{{if .Card.IstErtrag}} style="color:var(--success)"{{end}}>{{if .Card.IstErtrag}}+{{end}}{{deEUR .Card.GesamtEUR}}&nbsp;€</div></div>
     <div class="stat-bar-track">
       {{range .Card.Segmente}}
       <div class="stat-bar-seg cat-{{.Farbe}}" style="width:{{.ProzentNeuestesGesamt}}%"></div>
@@ -96,16 +99,6 @@
   </div>
   {{end}}{{end}}
 </div>{{end}}
-{{if not .VerlaufAuswahl}}
-{{if .WallboxAusgelassen}}
-<p class="muted">Keine Wallbox-Kosten ohne Zuordnung.</p>
-{{else if .WohnungAusgelassen}}
-<p class="muted">Zurzeit gibt es hier keine Werte zu sehen.</p>
-{{else if not .KannAblesungAnlegen}}
-<p class="muted">Für dich ist hier noch nichts freigegeben. Die Vermieter:innen stellen das in den Stammdaten unter "Berechtigungen" ein.</p>
-{{end}}
-{{end}}
-
 {{if .VerlaufAuswahl}}
 <div class="wohnung-auswahl">
   <h2>Monatsübersicht</h2>
@@ -233,6 +226,7 @@
     if (auswahl) auswahl.addEventListener("change", pingUpdateCheck);
   })();
 </script>
+{{end}}
 {{end}}
 
 {{if .Version}}

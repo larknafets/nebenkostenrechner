@@ -9,14 +9,13 @@ import (
 )
 
 // ablesung_schreibrecht.go decides which meters a Zugriff may write when it
-// creates a reading or completes a Teilstand (#552). Writing does not follow
-// seeing: a Mieter who sees the other apartment ("fremde Wohnung") still
-// writes only the meters of the own apartment and of the house.
+// creates a reading or completes a Teilstand (#552): a Mieter writes only the
+// meters of the own apartment and of the house.
 
 // kannZaehlerSchreiben reports whether z may write the reading of meter key.
 // A house meter (no apartment) is always allowed once the gate let the
 // request through. An apartment meter needs that apartment to be visible and,
-// for anyone but the Vermieter, to be the own one (the Gast has none).
+// for anyone but the Vermieter, to be the own one.
 func (z Zugriff) kannZaehlerSchreiben(key string) bool {
 	m, ok := store.MeterByKey(key)
 	if !ok {

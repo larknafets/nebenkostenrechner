@@ -3,10 +3,8 @@ package web
 import (
 	"errors"
 	"fmt"
-	"maps"
 	"net/http"
 	"net/url"
-	"slices"
 	"strconv"
 	"strings"
 
@@ -95,75 +93,47 @@ func formText(form url.Values, name string) string {
 	return strings.TrimSpace(strings.ReplaceAll(form.Get(name), "\r\n", "\n"))
 }
 
-// berechtigungZeile is one row of the Berechtigungen table on /stammdaten: a
-// right with its checkbox state per cell. A Haus-Recht has one checkbox in the
-// sub-column "eigene Wohnung" that stands for all logged in, and a dash in the
-// sub-column "fremde Wohnung" (Wohnung false), as the spec words it.
-type berechtigungZeile struct {
-	Recht  string
-	Label  string
-	Gruppe string
-	// NeueGruppe is true on the first row of a group: the template puts the
-	// subheading above it.
-	NeueGruppe      bool
-	Wohnung         bool
-	HatFremde       bool
-	NichtAngemeldet bool
-	Eigene          bool
-	Fremde          bool
+// berechtigungGruppe is one group of the list of Berechtigungen on /stammdaten.
+type berechtigungGruppe struct {
+	Titel  string
+	Rechte []berechtigungFeld
 }
 
-func berechtigungZeilen(b store.Berechtigungen) []berechtigungZeile {
-	zeilen := make([]berechtigungZeile, 0, len(store.Rechte))
+// berechtigungFeld is one checkbox of the list.
+type berechtigungFeld struct {
+	Recht, Label string
+	An           bool
+}
+
+func berechtigungGruppen(b store.Berechtigungen) []berechtigungGruppe {
+	var gruppen []berechtigungGruppe
 	for i, info := range store.Rechte {
-		zeilen = append(zeilen, berechtigungZeile{
-			Recht:           string(info.Recht),
-			Label:           info.Label,
-			Gruppe:          string(info.Gruppe),
-			NeueGruppe:      i == 0 || store.Rechte[i-1].Gruppe != info.Gruppe,
-			Wohnung:         info.Wohnung,
-			HatFremde:       info.Hat(store.ZelleFremde),
-			NichtAngemeldet: b.Erlaubt(store.ZelleNichtAngemeldet, info.Recht),
-			Eigene:          b.Erlaubt(store.ZelleEigene, info.Recht),
-			Fremde:          b.Erlaubt(store.ZelleFremde, info.Recht),
-		})
+		if i == 0 || store.Rechte[i-1].Gruppe != info.Gruppe {
+			gruppen = append(gruppen, berechtigungGruppe{Titel: string(info.Gruppe)})
+		}
+		g := &gruppen[len(gruppen)-1]
+		g.Rechte = append(g.Rechte, berechtigungFeld{Recht: string(info.Recht), Label: info.Label, An: b[info.Recht]})
 	}
-	return zeilen
+	return gruppen
 }
 
-// berechtigungenAusFormular overlays the checkboxes of the form onto the saved
-// rights (which it leaves untouched, it works on a copy). The form names the
-// cell columns it contains in the hidden fields "berechtigung_zelle", the
-// other columns keep their saved values. An unchecked checkbox is absent from
-// the form, so a missing field in a shown column means "No". A Haus-Recht has
-// no cell "fremde Wohnung", a field for it is ignored.
-func berechtigungenAusFormular(form url.Values, gespeichert store.Berechtigungen) store.Berechtigungen {
-	neu := make(store.Berechtigungen, len(gespeichert))
-	for zelle, rechte := range gespeichert {
-		neu[zelle] = maps.Clone(rechte)
+// berechtigungenAusFormular are the checkboxes of the form. An unchecked one is
+// absent from the form, so a missing field means "No".
+func berechtigungenAusFormular(form url.Values) store.Berechtigungen {
+	b := make(store.Berechtigungen, len(store.Rechte))
+	for _, info := range store.Rechte {
+		b[info.Recht] = form.Get("recht_"+string(info.Recht)) == "1"
 	}
-	for _, name := range form["berechtigung_zelle"] {
-		zelle := store.Zelle(name)
-		if _, bekannt := neu[zelle]; !bekannt {
-			continue
-		}
-		for _, info := range store.Rechte {
-			if !info.Hat(zelle) {
-				continue
-			}
-			neu[zelle][info.Recht] = form.Get("recht_"+name+"_"+string(info.Recht)) == "1"
-		}
-	}
-	return neu
+	return b
 }
 
 // stammdatenAusFormular turns the submitted /stammdaten form into what the
-// store saves, without HTTP and database: the caller hands in the apartments,
-// the Kostenpositionen and the saved Berechtigungen. Only a form that carries
-// the Berechtigungen table touches them (nil leaves them untouched). Whether
-// a Wohnungsstatus or Gewichtung is allowed is decided by
+// store saves, without HTTP and database: the caller hands in the apartments
+// and the Kostenpositionen. Only a form that carries the list of Berechtigungen
+// (hidden field "berechtigungen") touches them (nil leaves them untouched).
+// Whether a Wohnungsstatus or Gewichtung is allowed is decided by
 // store.SaveStammdaten.
-func stammdatenAusFormular(form url.Values, wohnungen []store.Apartment, kostenpositionen []store.Kostenposition, gespeichert store.Berechtigungen) (store.StammdatenSave, error) {
+func stammdatenAusFormular(form url.Values, wohnungen []store.Apartment, kostenpositionen []store.Kostenposition) (store.StammdatenSave, error) {
 	in := make(map[int64]store.StammdatenInput, len(wohnungen))
 	details := make(map[int64]store.WohnungDetails, len(wohnungen))
 	for _, a := range wohnungen {
@@ -224,8 +194,8 @@ func stammdatenAusFormular(form url.Values, wohnungen []store.Apartment, kostenp
 		reihenfolge = append(reihenfolge, id)
 	}
 	var berechtigungen store.Berechtigungen
-	if len(form["berechtigung_zelle"]) > 0 {
-		berechtigungen = berechtigungenAusFormular(form, gespeichert)
+	if form.Has("berechtigungen") {
+		berechtigungen = berechtigungenAusFormular(form)
 	}
 	return store.StammdatenSave{
 		Berechtigungen:          berechtigungen,
@@ -272,24 +242,6 @@ func stammdatenFehler(err error, rohGewichtung string) (status int, text, feld s
 	return http.StatusInternalServerError, "save: " + err.Error(), ""
 }
 
-// stammdatenSicht is what the viewer of z gets to see on /stammdaten: without
-// Personenbezug the names, addresses, Einzug and bank details are
-// blanked (Issue #164). The Wohnungsstatus is no personal data and stays.
-// The arguments are left untouched.
-func stammdatenSicht(z Zugriff, wohnungen []store.Apartment, haus store.Haus) ([]store.Apartment, store.Haus) {
-	if z.Personenbezug() {
-		return wohnungen, haus
-	}
-	sicht := slices.Clone(wohnungen)
-	for i := range sicht {
-		sicht[i].MieterName = ""
-		sicht[i].MieterAnschrift = ""
-		sicht[i].MieterSeit = ""
-	}
-	haus.VermieterName, haus.VermieterAnschrift, haus.ObjektAnschrift, haus.IBAN, haus.Kontoinhaber = "", "", "", "", ""
-	return sicht, haus
-}
-
 // handleStammdatenForm serves the /stammdaten page (Issue #61): each
 // apartment's current Wohnungsgröße/Flurstücksgröße, editable as live
 // values - not historized per Ablesung like the rest of the monthly form.
@@ -318,12 +270,6 @@ func handleStammdatenForm(z *Zugang) http.HandlerFunc {
 			return
 		}
 
-		nav := z.NavData(r)
-		// Personal data never leaves the server for visitors who are not
-		// logged in (Issue #164) - blanked here instead of relying on the
-		// template alone.
-		apartments, haus = stammdatenSicht(nav.Zugriff, apartments, haus)
-
 		berechtigungen, err := store.GetBerechtigungen(db)
 		if err != nil {
 			http.Error(w, "berechtigungen: "+err.Error(), http.StatusInternalServerError)
@@ -332,27 +278,25 @@ func handleStammdatenForm(z *Zugang) http.HandlerFunc {
 
 		sortiert, trennerAb := vereinbartZuerst(kostenpositionen, inAbrechnung)
 
-		// Loaded for the Vermieter only: personal data.
-		var mietverhaeltnisse []mietverhaeltnisWohnung
-		var angelegt *mietverhaeltnisAngelegt
-		var pruefen []fixkostenListItem
-		if nav.Personenbezug() {
-			alle, err := store.Mietverhaeltnisse(db)
-			if err != nil {
-				http.Error(w, "mietverhaeltnisse: "+err.Error(), http.StatusInternalServerError)
-				return
-			}
-			mietverhaeltnisse, angelegt = mietverhaeltnisSeite(apartments, alle, r.URL.Query().Get("angelegt"))
-			if pruefen, err = fixkostenPruefHinweis(db, alle, r.URL.Query()); err != nil {
-				http.Error(w, "fixkosten eingaben: "+err.Error(), http.StatusInternalServerError)
-				return
-			}
+		alle, err := store.Mietverhaeltnisse(db)
+		if err != nil {
+			http.Error(w, "mietverhaeltnisse: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+		mietverhaeltnisse, angelegt := mietverhaeltnisSeite(apartments, alle, r.URL.Query().Get("angelegt"))
+		if angelegt != nil {
+			angelegt.OhneKennwort = z.login.wohnungOhneKennwort(int(angelegt.ApartmentID))
+		}
+		pruefen, err := fixkostenPruefHinweis(db, alle, r.URL.Query())
+		if err != nil {
+			http.Error(w, "fixkosten eingaben: "+err.Error(), http.StatusInternalServerError)
+			return
 		}
 
 		data := struct {
 			navData
 			Aktuell          string
-			Berechtigungen   []berechtigungZeile
+			Berechtigungen   []berechtigungGruppe
 			Apartments       []store.Apartment
 			Kostenpositionen []store.Kostenposition
 			// TrennerAb is the index of the first one below the divider (#641).
@@ -362,16 +306,16 @@ func handleStammdatenForm(z *Zugang) http.HandlerFunc {
 			GewichtungOpts []heizungGewichtungOption
 			SteuerOptionen []store.Auswahl
 			Stand          string // marker of the shown Stammdaten (#625)
-			// Mietverhaeltnisse per apartment, nil without Personenbezug.
+			// Mietverhaeltnisse per apartment.
 			Mietverhaeltnisse []mietverhaeltnisWohnung
 			Angelegt          *mietverhaeltnisAngelegt
 			// FixkostenPruefen are the months to check after saving one.
 			FixkostenPruefen []fixkostenListItem
 		}{
-			navData:          nav,
+			navData:          z.NavData(r),
 			Stand:            marke,
 			Aktuell:          "stammdaten",
-			Berechtigungen:   berechtigungZeilen(berechtigungen),
+			Berechtigungen:   berechtigungGruppen(berechtigungen),
 			Apartments:       apartments,
 			Kostenpositionen: sortiert,
 			TrennerAb:        trennerAb,
@@ -418,18 +362,8 @@ func handleUpdateStammdaten() http.HandlerFunc {
 			http.Error(w, "kostenpositionen: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
-		// Only a form that carries the Berechtigungen table needs the saved
-		// ones; every other form leaves them alone (nil).
-		var gespeichert store.Berechtigungen
-		if len(r.Form["berechtigung_zelle"]) > 0 {
-			gespeichert, err = store.GetBerechtigungen(db)
-			if err != nil {
-				http.Error(w, "berechtigungen: "+err.Error(), http.StatusInternalServerError)
-				return
-			}
-		}
 
-		save, err := stammdatenAusFormular(r.Form, apartments, kostenpositionen, gespeichert)
+		save, err := stammdatenAusFormular(r.Form, apartments, kostenpositionen)
 		if err == nil {
 			err = store.SaveStammdaten(db, save)
 		}

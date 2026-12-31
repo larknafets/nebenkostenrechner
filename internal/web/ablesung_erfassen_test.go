@@ -44,7 +44,7 @@ func TestWizard_Zuletzt(t *testing.T) {
 		t.Fatalf("CreatePeriod: %v", err)
 	}
 
-	for name, z := range map[string]*Zugang{"Vermieter:in": newZugang("", nil), "Mieter:in 1": mieterZugang(1)} {
+	for name, z := range map[string]*Zugang{"Vermieter:in": vermieterZugang(), "Mieter:in 1": mieterZugang(1)} {
 		t.Run(name, func(t *testing.T) {
 			w := httptest.NewRecorder()
 			handleWizardForm(z)(w, requestWithDB(httptest.NewRequest(http.MethodGet, "/ablesungen/neu", nil), db))

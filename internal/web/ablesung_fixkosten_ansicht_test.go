@@ -67,7 +67,7 @@ func listeBody(t *testing.T, mux *http.ServeMux, cookies []*http.Cookie) string 
 func TestAblesungsliste_BadgeFixkostenFehlen(t *testing.T) {
 	db := openTestDB(t)
 	ablesungenMitOffenemMonat(t, db)
-	body := listeBody(t, NewMux(db, openTestDB(t), "", ""), nil)
+	body := listeBody(t, vermieterMux(t, db, openTestDB(t), "", ""), nil)
 
 	// Only the November row (no Eingabe) carries the badge.
 	if n := strings.Count(body, "unvollständig · Fixkosten fehlen"); n != 1 {
@@ -127,7 +127,7 @@ func TestAblesungsDetail_FixkostenFehlen(t *testing.T) {
 		t.Error("Wohnungstabelle hat noch die Spalte Personen")
 	}
 
-	for name, cookies := range map[string][]*http.Cookie{"Mieter": mieter, "nicht angemeldet": nil} {
+	for name, cookies := range map[string][]*http.Cookie{"Mieter": mieter} {
 		w := getMitCookies(t, mux, pfad, cookies)
 		if w.Code != http.StatusOK {
 			continue // no right to see Ablesungen, nothing to check
@@ -172,7 +172,7 @@ func TestAblesungsDetail_ZeilenAusDerEingabe(t *testing.T) {
 
 func TestAbrechnung_PersonenMonateEineSpalte(t *testing.T) {
 	db := teiljahrDB(t, true)
-	_, body := getAbrechnung(t, NewMux(db, openTestDB(t), "", ""), "?jahr=2026&wohnung=2", nil)
+	_, body := getAbrechnung(t, vermieterMux(t, db, openTestDB(t), "", ""), "?jahr=2026&wohnung=2", nil)
 	if strings.Contains(body, "Ablesung (Warmwasser)") {
 		t.Error("Anlage Personenzahl hat noch die Spalte der Ablesung")
 	}

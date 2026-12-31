@@ -296,7 +296,7 @@ func TestStammdatenSpeichern_UnveraendertAendertNichts(t *testing.T) {
 	}
 	form := formularWerte(t, seite(t, mux, cookies, "/stammdaten"), `stammdaten-form" data-fehler-overlay autocomplete="off">`)
 	// Without these the save would change nothing and prove nothing.
-	if len(form["berechtigung_zelle"]) != 3 || form.Get("heizung_gewichtung") == "" {
+	if form.Get("berechtigungen") == "" || form.Get("recht_miete") == "" || form.Get("heizung_gewichtung") == "" {
 		t.Fatalf("Felder außerhalb des Formulars fehlen: %v", form)
 	}
 	vorher := dbAbzug(t, db)
@@ -367,18 +367,6 @@ func TestSonderkosten_EinmalAufklappen(t *testing.T) {
 	}
 	if beschrieben != 1 {
 		t.Errorf("%d Einträge mit Beschreibung, want 1", beschrieben)
-	}
-
-	// Without the Vermieter:innen only an entry with a description opens.
-	for _, z := range store.Zellen {
-		setzeZelle(t, db, z, store.RechtSonderkostenAnsehen, true)
-	}
-	anonym := seite(t, mux, nil, "/sonderkosten?jahr=alle")
-	mustContain(t, anonym, `<div class="panel sk-karte">`)
-	mustNotContain(t, anonym, "data-sk-korrigieren>", "/loeschen")
-	offen := muster.FindAllStringSubmatch(anonym, -1)
-	if len(offen) != 1 || offen[0][1] != "Beschreibung" || !strings.Contains(offen[0][2], "Dichtung getauscht") {
-		t.Errorf("%d Einträge zum Aufklappen für nicht Angemeldete, want 1 mit Beschreibung", len(offen))
 	}
 }
 

@@ -227,8 +227,7 @@ type StammdatenSave struct {
 	// apartments are touched.
 	Wohnungen map[int64]WohnungDetails
 	Haus      HausDetails
-	// Berechtigungen are the rights of Nicht angemeldet and Mieter; nil leaves
-	// them untouched.
+	// Berechtigungen are the rights of the Mieter; nil leaves them untouched.
 	Berechtigungen Berechtigungen
 	// Reihenfolge are the ids of all Kostenpositionen in the new display
 	// order; nil leaves it.

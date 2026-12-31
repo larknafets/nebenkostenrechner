@@ -26,9 +26,9 @@ func TestAblesungDetail_RechenbloeckeZugeklapptMitErgebnis(t *testing.T) {
 	get := func(z *Zugang) string {
 		return ablesungGet(t, z, db, "/ablesungen/"+id, id, handleAblesungDetail)
 	}
-	rechte := []store.Recht{store.RechtAblesungenAnsehen, store.RechtWohnung1}
+	rechte := []store.Recht{store.RechtAblesungenAnsehen}
 
-	alles := get(zugangBeziehung(store.RolleMieter, 1, append([]store.Recht{store.RechtWallboxen}, rechte...), []store.Recht{store.RechtWohnung2}))
+	alles := get(vermieterZugang())
 	koepfe := blockKoepfe(alles)
 	for _, want := range []string{
 		"Stromverbrauch und PV-Zuteilung PV ", "Stromkosten Wohnung 1: ", "Wasserkosten Wohnung 1: ",
@@ -51,7 +51,7 @@ func TestAblesungDetail_RechenbloeckeZugeklapptMitErgebnis(t *testing.T) {
 	vorBloecken, _, _ := strings.Cut(alles, `<details class="klapp block">`)
 	mustContain(t, vorBloecken, "<th>Zähler</th>")
 
-	nurW1 := blockKoepfe(get(zugangBeziehung(store.RolleMieter, 1, rechte, nil)))
+	nurW1 := blockKoepfe(get(zugangBeziehung(1, rechte)))
 	if nurW1 == "" || strings.Contains(nurW1, "Wohnung 2") {
 		t.Errorf("Überschriften für Wohnung 1: %q", nurW1)
 	}

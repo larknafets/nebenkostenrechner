@@ -81,19 +81,19 @@ func TestDashboard_MieteinnahmenNieBeiEigennutzung(t *testing.T) {
 	}
 }
 
-func TestDashboard_MieteinnahmenNurMitLogin(t *testing.T) {
+func TestDashboard_MieteinnahmenNurMitRecht(t *testing.T) {
 	db := openTestDB(t)
+	mietet(t, db, 2)
 	mieteEingabe(t, db, "2026-01-01", map[int64]float64{2: 712.34})
 
-	anon := dashboardHTMLMitAuth(t, db, newZugang("geheim", nil))
-	if !strings.Contains(anon, "<strong>Wohnung 2</strong>") {
-		t.Fatal("Wohnung 2 fehlt für Anonyme, Test prüft nichts")
+	mieter := dashboardHTMLMitAuth(t, db, mieterOhneMiete())
+	if !strings.Contains(mieter, "<strong>Wohnung 2</strong>") {
+		t.Fatal("Wohnung 2 fehlt für die Mieter:in, Test prüft nichts")
 	}
-	if strings.Contains(anon, labelMiete) || strings.Contains(anon, "712,34") {
-		t.Error("Mieteinnahmen im HTML ohne Login")
+	if strings.Contains(mieter, labelMiete) || strings.Contains(mieter, "712,34") {
+		t.Error("Mieteinnahmen im HTML ohne das Recht")
 	}
-	// Without LOGIN_PASSWORD everyone is logged in.
-	if !strings.Contains(dashboardHTMLMitAuth(t, db, newZugang("", nil)), "712,34") {
-		t.Error("ohne Passwort fehlen die Mieteinnahmen")
+	if !strings.Contains(dashboardHTMLMitAuth(t, db, vermieterZugang()), "712,34") {
+		t.Error("der Vermieter:in fehlen die Mieteinnahmen")
 	}
 }

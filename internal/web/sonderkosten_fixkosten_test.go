@@ -110,12 +110,8 @@ func TestSonderkostenInFixkosten_EintragIstNurEinBeleg(t *testing.T) {
 	}
 }
 
-func TestSonderkostenInFixkosten_MaskeUndRechte(t *testing.T) {
-	mux, db := sonderkostenMux(t, store.Sonderkosten{Monat: "2026-10-01", Betreff: "Beleg", Art: store.ArtWartung, Betrag: 50, Objekt: store.ObjektHaus, InFixkosten: true})
-	for _, z := range store.Zellen {
-		setzeZelle(t, db, z, store.RechtSonderkostenAnsehen, true)
-		setzeZelle(t, db, z, store.RechtSonderkostenErfassen, true)
-	}
+func TestSonderkostenInFixkosten_Maske(t *testing.T) {
+	mux, _ := sonderkostenMux(t, store.Sonderkosten{Monat: "2026-10-01", Betreff: "Beleg", Art: store.ArtWartung, Betrag: 50, Objekt: store.ObjektHaus, InFixkosten: true})
 	v := loginCookies(t, mux, "vermieter", "geheim")
 	body := getMitCookies(t, mux, "/sonderkosten?jahr=2026", v).Body.String()
 	maske := between(body, `id="sk-maske"`, "</form>")
@@ -127,24 +123,6 @@ func TestSonderkostenInFixkosten_MaskeUndRechte(t *testing.T) {
 	}
 	if !strings.Contains(body, `name="in_fixkosten" value="1" checked`) {
 		t.Error("Korrigieren-Maske ohne gesetztes Häkchen")
-	}
-
-	for name, cookies := range map[string][]*http.Cookie{"Mieter": loginCookies(t, mux, "mieter_wohnung1", "mieter"), "nicht angemeldet": nil} {
-		body := getMitCookies(t, mux, "/sonderkosten?jahr=2026", cookies).Body.String()
-		for _, verboten := range []string{`name="in_fixkosten"`, "in den Fixkosten"} {
-			if strings.Contains(body, verboten) {
-				t.Errorf("%s: %q steht im Quelltext", name, verboten)
-			}
-		}
-		if !strings.Contains(text(body), "nicht umlegbar · trägt Vermieter:in") {
-			t.Errorf("%s: Eintrag nicht wie bisher", name)
-		}
-		if w := postSonderkosten(t, mux, cookies, belegForm(url.Values{"monat": {"2026-12"}})); w.Code != http.StatusFound {
-			t.Fatalf("%s: status %d: %s", name, w.Code, w.Body)
-		}
-		if s := letzterEintrag(t, db); s.InFixkosten || !s.Umlegbar {
-			t.Errorf("%s: gespeichert: %+v", name, s)
-		}
 	}
 }
 

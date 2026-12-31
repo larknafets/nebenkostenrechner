@@ -46,11 +46,10 @@ func (dd dashboardData) nur(a store.Apartment, drin func(string) bool) dashboard
 // kartenMonate are the months the Jahreskarte counts. For a rented apartment
 // with Mietverhaeltnisse those of the one the Bis-Monat belongs to, otherwise
 // all. ohne says why the card states no amounts, "" = it does: the Bis-Monat
-// belongs to no Mietverhaeltnis, or the viewer does not see it (#662). Then no
+// belongs to no Mietverhaeltnis, or the viewer does not see it (#674). Then no
 // month counts.
 func (dd dashboardData) kartenMonate(a store.Apartment) (drin func(string) bool, ohne string) {
-	// Not what the viewer does not see: in Eigennutzung that is every month up
-	// to the last Auszug.
+	// Without a Mietverhaeltnis to follow: every month the viewer sees.
 	alle := func(monat string) bool { return dd.grenze.zeigtWohnung(a.ID, monat) }
 	keine := func(string) bool { return false }
 	bis := dd.BisMonat()

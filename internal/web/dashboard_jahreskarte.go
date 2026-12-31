@@ -74,7 +74,7 @@ type dashboardJahresCard struct {
 	Mieteinnahmen *float64
 
 	// Sonderkosten is the row "Sonderkosten" (#591). nil = no row: set only by
-	// addWohnung for a viewer with the right Sonderkosten (Jahreskarte) and an
+	// addWohnung for a viewer with the right "Sonderkosten sehen" and an
 	// apartment that has an entry, so the amount that is not umlegbar never
 	// reaches the template otherwise.
 	Sonderkosten *dashboardSonderkostenZeile

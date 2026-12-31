@@ -85,7 +85,6 @@ func baueSonderkostenListe(alle []store.Sonderkosten, fixMonate []string, f sond
 			NichtBerechenbar: s.BrauchtFixkosteneingabe() && !slices.Contains(fixMonate, s.Monat[:7]),
 			ID:               s.ID, Maske: neueMaske("sk-"+strconv.FormatInt(s.ID, 10), s, s.Monat[:7], formatDecimalDE2(s.Betrag)),
 		}
-		k.Maske.Steuerfelder = true // the Korrigieren form is rendered for the Vermieter only
 		if s.Umlegbar {
 			m.Umlegbar += s.Betrag
 			k.LoeschenZusatz = "Saldo und Abrechnung ändern sich."
@@ -114,30 +113,6 @@ type aufstellungZeile struct {
 	Art     string // label
 	n       int    // entries counted
 	Objekte []float64
-}
-
-// nurObjekte drops the columns of the Objekte for which ok is false, so a
-// hidden Wohnung leaves no 0,00 column. The order of the rest is kept.
-func (a sonderkostenAufstellung) nurObjekte(ok func(objekt string) bool) sonderkostenAufstellung {
-	filter := func(z aufstellungZeile) aufstellungZeile {
-		var objekte []float64
-		for i, o := range store.SonderkostenObjekte {
-			if ok(o.Wert) {
-				objekte = append(objekte, z.Objekte[i])
-			}
-		}
-		z.Objekte = objekte
-		return z
-	}
-	var out sonderkostenAufstellung
-	for _, b := range a.Bloecke {
-		neu := aufstellungBlock{Jahr: b.Jahr, Summe: filter(b.Summe)}
-		for _, z := range b.Zeilen {
-			neu.Zeilen = append(neu.Zeilen, filter(z))
-		}
-		out.Bloecke = append(out.Bloecke, neu)
-	}
-	return out
 }
 
 // baueSonderkostenAufstellung sums the invoice amounts of the entries passing f

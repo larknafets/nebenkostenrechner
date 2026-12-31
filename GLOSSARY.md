@@ -44,10 +44,10 @@ Der eigene Abschnitt der Jahreskarte einer Wohnung auf dem Dashboard mit einem B
 Er erscheint, wenn der Wohnung Wallbox-Kosten zugeordnet sind.
 Jeder Block zeigt auch den PV-Anteil in kWh.
 Welche Box die PV zuerst bekommt, sagt die **PV-Reihenfolge** des Monats: Die andere erhält den Netzbezug-Anteil des Zwischenzählers "Wallboxen" zuerst, was ihr Verbrauch darüber hinaus zeigt, ist PV-Anteil.
-Was keiner Wohnung zugeordnet ist, steht auf keiner Wohnungskarte, sondern nur auf der haus-weiten Karte "Wallboxen" (mit dem Recht "Wallboxen"); ohne solche Kosten gibt es Karte und Monatsübersicht "Wallboxen" nicht.
-Deren Einzelwerte "Wallbox 1" und "Wallbox 2" sieht nur, wer beide Wohnungen sehen darf.
+Was keiner Wohnung zugeordnet ist, steht auf keiner Wohnungskarte, sondern nur auf der haus-weiten Karte "Wallboxen" (mit dem Recht "Wallboxen sehen"); ohne solche Kosten gibt es Karte und Monatsübersicht "Wallboxen" nicht.
+Deren Einzelwerte "Wallbox 1" und "Wallbox 2" sehen nur die Vermieter:innen, weil Mieter:innen nur ihre eigene Wohnung sehen.
 Wohnung 2 hat nur "Wallbox 2", Monate mit der **Wallbox-Zuordnung** "Alle zu Wohnung 1" zählen bei ihr nicht.
-In diesen Monaten ist bei Wohnung 1 "Wallbox 2" ihr Netzbezug-Anteil nach dieser Aufteilung und "Wallbox 1" der Rest; ohne das Recht für Wohnung 2 bleibt dafür ein gemeinsamer Block "Wallboxen".
+In diesen Monaten ist bei Wohnung 1 "Wallbox 2" ihr Netzbezug-Anteil nach dieser Aufteilung und "Wallbox 1" der Rest; für Mieter:innen von Wohnung 1 bleibt dafür ein gemeinsamer Block "Wallboxen".
 Fehlt der Wert, ist der Betrag nicht aufteilbar: ohne jede Aufteilung heißt der Block "Wallboxen", neben aufgeteilten Monaten "Nicht aufgeteilt" mit einem Hinweis auf die Monate.
 Die Wallbox steht dann nicht mehr im Hauptbalken und bei den Chips der Jahreskarte, Gesamt und Saldo enthalten sie weiter.
 Der PV-Anteil kostet nichts und zählt in keine Summe.
@@ -58,7 +58,7 @@ Die Kosten des Zwischenzählers "Wallboxen" (Netzbezug-Anteil mal Strompreis), j
 Der Verbrauch von Wallbox Wohnung 2 ist ihr Einzelzähler, mindestens 0 und höchstens der Zwischenzähler, der von Wallbox Wohnung 1 der Rest.
 Welche der beiden den Netzbezug-Anteil zuerst erhält, folgt aus der **PV-Reihenfolge** des Monats.
 Bei "Keiner Wohnung" und bei "Je Wohnung eine" ohne berechenbaren Verbrauch von Wallbox Wohnung 2 bleibt sie informativ und keiner Wohnung zugeordnet.
-Auf der Ablesung zeigen die Kostenzeile "Wallboxen", die Aufteilungskaskade, der Zwischenzähler "Wallboxen" und die Hinweise zu Wallbox-Mengen nur, wem das Recht "Wallboxen" gegeben ist.
+Auf der Ablesung zeigen die Kostenzeile "Wallboxen", die Aufteilungskaskade, der Zwischenzähler "Wallboxen" und die Hinweise zu Wallbox-Mengen nur, wem das Recht "Wallboxen sehen" gegeben ist.
 Ohne das Recht bleibt der eigene Anteil einer sichtbaren Wohnung als "Wallbox Wohnung N" (statt "davon Wohnung N").
 
 **PV-Gutschrift**:
@@ -125,63 +125,70 @@ Wohnung 1 trägt als Strom-Kostenposition den Rest des Netzbezugs nach Wallboxen
 Ihr Wallbox-Anteil bleibt in der Wallbox-Position, einen PV-Anteil gibt es für sie nicht (kein Zwischenzähler).
 
 **Rolle**:
-Wer die App benutzt: **Nicht angemeldet**, **Mieter:in** oder **Vermieter:in**. Die Vermieter:innen sehen und dürfen alles, für Nicht angemeldete und Mieter:innen bestimmen Häkchen, was sie sehen und tun dürfen; einiges bleibt fest bei den Vermieter:innen.
+Wer die App benutzt: **Mieter:in** einer Wohnung oder **Vermieter:in**.
+Die Vermieter:innen sehen und dürfen alles, für Mieter:innen bestimmen Häkchen, was sie sehen und tun dürfen; einiges bleibt fest bei den Vermieter:innen.
 Im Code und in Umgebungsvariablen bleibt die kurze Form (`Vermieter`, `VERMIETER_PASSWORD`), Anzeigetexte und Doku gendern mit Doppelpunkt.
-Die Rolle ergibt sich aus der Anmeldung. Eine Rolle ist keine Person: Es gibt kein Benutzerkonto, nur ein gemeinsames Kennwort je Rolle.
-_Avoid_: Anonym (heißt Nicht angemeldet), Benutzer, Konto
+Die Rolle ergibt sich allein aus der Anmeldung, ohne sie ist man **ausgeloggt**.
+Eine Rolle ist keine Person: Es gibt kein Benutzerkonto, nur höchstens ein gemeinsames Kennwort je Rolle.
+_Avoid_: Benutzer, Konto
 
-**Nicht angemeldet**:
-Die Rolle einer Person ohne Anmeldung (früher "Anonym"). Sie sieht nur, was für sie freigegeben ist, und darf nur, was für sie freigegeben ist. Fehlt ein Recht, führt die Seite ins Anmelde-Overlay.
+**Ausgeloggt**:
+Der Zustand ohne gültige Anmeldung, keine Rolle und ohne eigene Rechte.
+Das Dashboard zeigt dann nur den Knopf "Anmelden", jede andere Seite und jedes Formular führt zur Anmeldung.
+Im Code `store.RolleNichtAngemeldet`.
+_Avoid_: Nicht angemeldet als Rolle, Anonym, Gast
 
 **Recht (Berechtigung)**:
-Etwas, das die Rollen Nicht angemeldet und Mieter:in nur mit gesetztem Häkchen sehen oder tun dürfen, zum Beispiel "Wohnung 1 ansehen" oder "Ablesungen erfassen".
-Die Häkchen stehen in der Matrix auf der Stammdatenseite (Spalten "Nicht angemeldet" und "Angemeldet", dort "eigene Wohnung" und "fremde Wohnung"), nur die Vermieter:innen ändern sie.
-Die Matrix steht in drei Gruppen mit Zwischenüberschrift: Dashboard, Beträge je Wohnung, Seiten.
+Etwas, das angemeldete Mieter:innen nur mit gesetztem Häkchen sehen oder tun dürfen, zum Beispiel "Miete sehen" oder "Ablesungen erfassen".
+Die Häkchen stehen als Liste auf der Stammdatenseite, eines je Recht, in den Gruppen "Eigene Wohnung", "Ganzes Haus" und "Ablesungen und Fixkosten"; nur die Vermieter:innen ändern sie.
 Siehe **Haus-Recht** und **Wohnungs-Recht**.
-Was dort kein Häkchen hat (Fixkosten ändern, Abrechnung, Berechtigungen ändern, ...), ist den Vermieter:innen fest vorbehalten. Die Vermieter:innen haben immer jedes Recht.
+Was dort kein Häkchen hat (Sonderkosten, Stammdaten, Abrechnung, Fixkosten ändern, ...), ist den Vermieter:innen fest vorbehalten.
+Die eigene Wohnung und ihre Einmalzahlung brauchen kein eigenes Recht.
+Die Vermieter:innen haben immer jedes Recht.
 _Avoid_: Freigabe, Rolle (die Rolle ist, wer jemand ist, das Recht, was er darf)
 
 **Sicht**:
 Die Daten einer Seite, auf den Zugriff einer Rolle zugeschnitten: Was die Rolle nicht sehen darf, steckt gar nicht erst darin.
-Sie gilt für die Seiten Ablesung, Fixkosteneingabe und Sonderkosten (`internal/web/sicht.go`).
+Sie gilt für die Seiten Ablesung und Fixkosteneingabe (`internal/web/sicht.go`).
 Die Handler zeigen die Sicht nur an und kürzen selbst nichts, ein Template, das etwas versteckt, ließe es im HTML stehen.
 Das Dashboard hat eine eigene Ansicht.
 _Avoid_: Filter (die Sicht entsteht nicht durch nachträgliches Ausblenden)
 
 **Sichtgrenze**:
 Die Monate, aus denen ein Zugriff Daten sieht, zusätzlich zu den **Rechten**, nie statt ihnen; Vermieter:innen haben keine.
-Gehört die eigene Wohnung einer angemeldeten Mieter:in zu einem laufenden **Mietverhältnis**, sieht sie nichts von vor dessen Einzugsmonat: keine Wohnung und keine Werte des ganzen Hauses.
-Von der eigenen Wohnung sieht sie nur die Monate dieses Mietverhältnisses, nach einem eingetragenen Auszug also keine späteren, die Werte des ganzen Hauses bleiben.
-Salden, Summen und Balken rechnen für sie nur mit den sichtbaren Monaten, der Saldo der anderen Wohnung beginnt für sie also mit ihrem Einzug.
-Hat ihre Wohnung Mietverhältnisse, aber kein laufendes, sieht sie keine Monatswerte und erfasst keine Sonderkosten.
-Ohne Mietverhältnis der eigenen Wohnung gibt es für Werte des ganzen Hauses keine Sichtgrenze.
-Von einer Wohnung mit Mietverhältnissen, in der sie nicht wohnen, sehen Mieter:innen und Nicht angemeldete nur die Monate des laufenden Mietverhältnisses, im **Leerstand** nichts, bei **Eigennutzung** nur Monate nach dem letzten Auszug.
-Die Werte des ganzen Hauses bleiben dabei sichtbar, die Aufteilung der Wallbox-Kosten auf die Wohnungen zählt als Wert der Wohnungen.
+Angemeldete Mieter:innen sehen nur das laufende **Mietverhältnis** ihrer Wohnung.
+Aus Monaten vor dessen Einzugsmonat sehen sie nichts, weder von der Wohnung noch vom ganzen Haus.
+Nach einem eingetragenen Auszug sehen sie von der Wohnung keine späteren Monate, die Werte des ganzen Hauses bleiben.
+Salden, Summen und Balken rechnen für sie nur mit den sichtbaren Monaten.
+Hat ihre Wohnung kein laufendes Mietverhältnis, auch wenn nie eines eingetragen war, sehen sie keine Monatswerte; Ablesungen erfassen bleibt, wenn das Recht es erlaubt.
 Ein ausgeblendeter Datensatz antwortet wie ein fehlender.
-Gilt auf Dashboard, Ablesungen, Fixkosten und Sonderkosten (`internal/web/sichtgrenze.go`).
+Gilt auf Dashboard, Ablesungen und Fixkosten (`internal/web/sichtgrenze.go`).
 Eine **Ablesung** zählt mit ihrem Abrechnungsmonat, ein **Teilstand** ohne einen mit dem Monat, den das Formular vorbelegen würde.
 Ausnahmen sind die Vergleichswerte im Erfassungsformular und der offene **Teilstand**, den fertig ausfüllen darf, wer Ablesungen erfassen darf.
 
 **Login für Vermieter:innen**:
-Die Anmeldung als Vermieter:in mit dem Kennwort der Vermieter:innen (früher "Login"). Ist dieses Kennwort nicht gesetzt, sind alle angemeldet und die App offen.
+Die Anmeldung als Vermieter:in mit dem Kennwort der Vermieter:innen (früher "Login").
+Ist dieses Kennwort nicht gesetzt, genügt der Knopf "Anmelden".
 Dasselbe Kennwort gilt für das ganze Haus.
 
 **Login für Mieter:innen**:
-Die Anmeldung als Mieter:in einer Wohnung mit dem Kennwort dieser Wohnung (`MIETER_WOHNUNG1_PASSWORD`, `MIETER_WOHNUNG2_PASSWORD`). Jedes Login gehört zu genau einer Wohnung, ein Haus-Login gibt es nicht mehr. Es gibt ihn nur, wenn das Kennwort der Wohnung und das der Vermieter:innen gesetzt sind.
+Die Anmeldung als Mieter:in einer Wohnung mit dem Kennwort dieser Wohnung (`MIETER_WOHNUNG1_PASSWORD`, `MIETER_WOHNUNG2_PASSWORD`), ohne gesetztes Kennwort mit dem Knopf "Anmelden".
+Jedes Login gehört zu genau einer Wohnung, ein Haus-Login gibt es nicht mehr.
+Keine Anmeldung ohne Kennwort gibt es, wenn die App die Kennwörter nicht lesen konnte oder noch das alte `MIETER_PASSWORD` gesetzt ist.
 Nicht zu verwechseln mit den **Angaben zu den Mieter:innen** (Name, Anschrift je Wohnung, siehe Wohnungsstatus).
 
 **Mieter:in Wohnung N**:
-Die Rolle einer Person, die sich mit dem Kennwort von Wohnung 1 oder Wohnung 2 angemeldet hat. Ihre **eigene Wohnung** ist die Wohnung des Logins, die andere ist die **fremde Wohnung**. Ein Browser hat immer genau eine Rolle.
+Die Rolle einer Person, die sich als Mieter:in von Wohnung 1 oder Wohnung 2 angemeldet hat.
+Ihre **eigene Wohnung** ist die Wohnung des Logins, von der anderen sieht sie nichts.
+Ein Browser hat höchstens eine Rolle.
 _Avoid_: Mieter:in (ohne Wohnung), Haus-Login
 
 **Haus-Recht**:
-Ein Recht ohne Bezug zu einer Wohnung (Wärmepumpe, Wallboxen, PV-Anlage, Ablesungen ansehen und erfassen, Fixkosten ansehen, Sonderkosten ansehen und erfassen, Stammdaten ansehen). Die Matrix hat zwei Zellen: Nicht angemeldet und ein Häkchen für alle Angemeldeten, die Unterspalte "fremde Wohnung" ist ein Strich.
+Ein Recht ohne Bezug zu einer Wohnung (Wärmepumpe sehen, Wallboxen sehen, PV-Anlage sehen, Ablesungen sehen, Ablesungen erfassen, Fixkosten sehen), ein Häkchen für alle angemeldeten Mieter:innen.
 
 **Wohnungs-Recht**:
-Ein Recht, das an eine Wohnung hängt (Wohnung 1, Wohnung 2, Miete, Sonderkosten (Jahreskarte), Einmalzahlung).
-Die Matrix hat drei Zellen: Nicht angemeldet, Angemeldet mit eigener Wohnung, Angemeldet mit fremder Wohnung.
-Miete, Sonderkosten (Jahreskarte) und Einmalzahlung haben keine Zelle für die fremde Wohnung: Mieter:innen sehen sie höchstens für die eigene.
-Welche gilt, hängt von der Beziehung der Rolle zur Wohnung des Gegenstands ab.
+Ein Recht, das an eine Wohnung hängt (Miete sehen, Sonderkosten sehen).
+Mieter:innen haben es höchstens für die eigene Wohnung.
 
 ## Heizung & Warmwasser
 
@@ -211,7 +218,7 @@ Jedes ist im Code einmal beschrieben (samt Regel für einen leeren Wert); Formul
 
 **Stammdaten** (`/stammdaten`):
 Die Seite für Werte, die sich selten ändern und nicht Teil einer monatlichen Erfassung sind: Wohnungsgröße/Flurstücksgröße je Wohnung, Wohnungsstatus, **Mietverhältnisse**, Angaben zu Bewohner:innen und Vermieter:innen, das Umlagefähig-Flag und die Auswahl "Für die Steuer" je Kostenposition und das Flag "Stromverbrauch weiterberechnen" (aktuelle Einzelwerte).
-Name der Mieter:innen bzw. Bewohner:innen, Zustellanschrift, Vermieter:innen, Objektanschrift und IBAN sind personenbezogen: sie sind nur für die Vermieter:innen sichtbar und änderbar (ohne gesetztes Kennwort der Vermieter:innen haben alle diese Rolle).
+Name der Mieter:innen bzw. Bewohner:innen, Zustellanschrift, Vermieter:innen, Objektanschrift und IBAN sind personenbezogen: die Seite und damit auch diese Angaben sehen und ändern nur die Vermieter:innen (ohne gesetztes Kennwort kann sich jede Person, die die App erreicht, als Vermieter:in anmelden).
 Änderungen wirken sofort auf alle Monate, nicht eingefroren wie ein Ablesungs- oder Fixkosteneingabe-Wert.
 
 **Wohnungsstatus**:
@@ -230,7 +237,7 @@ Welche Posten in der Abrechnung einer Wohnung stehen und auf dem Dashboard zähl
 
 Sind beide Wohnungen vermietet und das Flag ist aus, steht der Strom in keiner Abrechnung.
 Die PV-Gutschrift folgt ihrer Zuordnung zu Wohnung 1, unabhängig vom Status beider Wohnungen.
-Kein Personenbezug, deshalb auch ohne Anmeldung sichtbar (nicht änderbar).
+Kein Personenbezug: Die Bubble der Jahreskarte sehen auch die Mieter:innen der Wohnung, ändern kann den Status nur die Vermieter:in.
 _Avoid_: Vermietungsstatus, Nutzungsart
 
 **Mietverhältnis**:
@@ -255,7 +262,6 @@ Ein optionales Datum je Sonderkosten-Eintrag: wann die Rechnung bezahlt wurde.
 Es bestimmt das Steuerjahr des Eintrags, ohne Datum zählt das Jahr des Abrechnungsmonats.
 Abrechnung, Dashboard und Saldo bleiben beim Abrechnungsmonat.
 Nur Vermieter:innen sehen und setzen es, wie die Auswahl "Für die Steuer" des Eintrags (Nicht abziehbar als Vorgabe, Ganzes Haus, Wohnung 1, Wohnung 2; an jeder Wohnung steht der heutige Wohnungsstatus).
-Legt jemand anderes einen Eintrag an, wird er mit "Nicht abziehbar" gespeichert.
 Beide Angaben stehen in der Sonderkosten-CSV in den Spalten `bezahlt_am` und `steuer`.
 _Avoid_: Zahlungsdatum, Rechnungsdatum (das ist das Datum auf der Rechnung)
 
@@ -263,7 +269,7 @@ _Avoid_: Zahlungsdatum, Rechnungsdatum (das ist das Datum auf der Rechnung)
 Eine Auswahl je Kostenposition in der Tabelle "Kostenpositionen" der Stammdaten, Spalte "Für die Steuer": Nach Wohnfläche, Wie in der Abrechnung oder Nicht abziehbar.
 Die gleichnamige Auswahl je **Sonderkosten**-Eintrag ist eine eigene: Nicht abziehbar (Vorgabe), Ganzes Haus, Wohnung 1 oder Wohnung 2.
 Sie gilt wie das Häkchen "In der Abrechnung" für alle Jahre und ändert die Abrechnung nicht.
-Nur Vermieter:innen sehen und setzen sie, für alle anderen steht sie nicht auf der Seite.
+Nur Vermieter:innen sehen und setzen sie.
 Vorgabe: die vier Abfallpositionen "Wie in der Abrechnung", PV-Wartung und Streaming-Dienste "Nicht abziehbar", alle anderen "Nach Wohnfläche".
 _Avoid_: steuerlich absetzbar, Steuerflag
 
@@ -322,21 +328,21 @@ Die Regel, nach der eine Kostenposition auf Wohnung 1/2 aufgeteilt wird: Je Wohn
 _Avoid_: Verteilungsschlüssel, Split (das ist die Heizungs-Gewichtung, ein anderer Begriff)
 
 **Sonderkosten**:
-Eine Rechnung, die in keine **Kostenposition** und keine **Ablesung** passt (defekte Heizungspumpe, neue Spülmaschine, Zaun), als Eintrag auf der Seite "Sonderkosten": Abrechnungsmonat, Betreff, optionale Kurzbeschreibung, Art, optionale Firma, optionale Rechnungsnummer, optionales Rechnungsdatum, Betrag (brutto), **Objekt** und das Häkchen **umlegbar**, dazu für Vermieter:innen **Bezahlt am** und die Auswahl "Für die Steuer". Der Betrag fällt voll in den Abrechnungsmonat, er wird nicht durch 12 geteilt. Das Rechnungsdatum ist nur eine Angabe zur Rechnung und bestimmt den Abrechnungsmonat nicht. Sonderkosten sind ein eigener Posten statt einer Pseudo-Kostenposition: Die Kostenpositionen bleiben die feste Liste, siehe ADR 0005.
+Eine Rechnung, die in keine **Kostenposition** und keine **Ablesung** passt (defekte Heizungspumpe, neue Spülmaschine, Zaun), als Eintrag auf der Seite "Sonderkosten": Abrechnungsmonat, Betreff, optionale Kurzbeschreibung, Art, optionale Firma, optionale Rechnungsnummer, optionales Rechnungsdatum, Betrag (brutto), **Objekt** und das Häkchen **umlegbar**, dazu **Bezahlt am** und die Auswahl "Für die Steuer". Der Betrag fällt voll in den Abrechnungsmonat, er wird nicht durch 12 geteilt. Das Rechnungsdatum ist nur eine Angabe zur Rechnung und bestimmt den Abrechnungsmonat nicht. Sonderkosten sind ein eigener Posten statt einer Pseudo-Kostenposition: Die Kostenpositionen bleiben die feste Liste, siehe ADR 0005.
 Umlegbar: Nur Einträge mit Häkchen wirken wie eine weitere Zeile bei den Fixkosten ihres Abrechnungsmonats (Monatssumme, Jahreskarten, Saldo, Jahresabrechnung).
 Die Vermieter:in trägt alle anderen, außer den Einträgen **Schon in den Fixkosten enthalten**.
-Sie stehen in der Sonderkosten-Übersicht und, mit dem Recht "Sonderkosten (Jahreskarte)", als Betrag "trägt Vermieter:in" in der Zeile "Sonderkosten" der Jahreskarte (ohne Einfluss auf Summe, Saldo und Abrechnung).
+Sie stehen in der Sonderkosten-Übersicht und, für Vermieter:innen und mit dem Recht "Sonderkosten sehen", als Betrag "trägt Vermieter:in" in der Zeile "Sonderkosten" der Jahreskarte (ohne Einfluss auf Summe, Saldo und Abrechnung).
 Das Häkchen entscheidet allein, der **Wohnungsstatus** nicht (wie bei **Umlagefähig**), und es ist je Eintrag gesetzt, nicht je Art.
 Objekt: Ganzes Haus, Wohnung 1 oder Wohnung 2. Wohnung 1 und Wohnung 2 legen den ganzen Betrag auf diese Wohnung. Ganzes Haus teilt ihn nach einer **Berechnungslogik** (Je Wohneinheit, Je anteiliges Flurstück, Je anteilige Wohnungsgröße oder Je Anzahl Personen), je Anzahl Personen nur, wenn der Abrechnungsmonat eine **Fixkosteneingabe** hat, sonst ist der Eintrag noch nicht berechenbar und zählt nirgends.
 Jahreskarte: Je Wohnung steht unter "Miete" (bei Eigennutzung nach dem Saldo) die Zeile "X € bereits umgelegt · Y € trägt Vermieter:in" für das Anzeigejahr bis zum gewählten Monat.
-Sie steht nur, wenn es für die Wohnung einen Eintrag gibt, mit beiden Werten und nur mit dem Recht "Sonderkosten (Jahreskarte)".
+Sie steht nur, wenn es für die Wohnung einen Eintrag gibt, mit beiden Werten, und für Mieter:innen nur mit dem Recht "Sonderkosten sehen".
 X ist der umgelegte Anteil der Wohnung wie in den Fixkosten.
 Y sind die nicht umlegbaren Einträge ohne die, die **Schon in den Fixkosten enthalten** sind (eine Wohnung nur mit solchen Einträgen hat die Zeile nicht): Objekt Wohnung 1 oder 2 ganz bei dieser Wohnung, Objekt Ganzes Haus je zur Hälfte (Wohnung 1 auf den Cent gerundet, Wohnung 2 der Rest, zusammen genau der Rechnungsbetrag).
 Ein nicht umlegbarer Eintrag legt keinen Abrechnungsmonat und kein Jahr an und zählt, sobald sein Monat im Dashboard wählbar ist.
 Ein umlegbarer Eintrag mit Objekt Ganzes Haus und Logik Je Anzahl Personen braucht die Fixkosteneingabe seines Abrechnungsmonats, ohne sie ist er nicht berechenbar und zählt nirgends.
 In der Jahresabrechnung steht eine Zeile "Sonderkosten" in der Kostenübersicht und die **Anlage** 9 mit allen Einträgen der abgerechneten Wohnung.
 "Gesamt" der Zeile ist die Summe der Rechnungsbeträge genau dieser Einträge, nicht aller Sonderkosten des Hauses.
-Zugriff über die zwei **Rechte** "Sonderkosten ansehen" und "Sonderkosten erfassen" (neu anlegen), beide standardmäßig aus. Korrigieren, Löschen und der CSV-Export und -Import (Import nur, solange noch keine Sonderkosten existieren) sind den Vermieter:innen fest vorbehalten.
+Die Seite Sonderkosten mit Anlegen, Korrigieren, Löschen sowie CSV-Export und -Import (Import nur, solange noch keine Sonderkosten existieren) ist den Vermieter:innen fest vorbehalten.
 _Avoid_: Umsetzung (heißt jetzt **Objekt**), Sonderposten, Einmalkosten, Sonder-Kostenposition (Sonderkosten sind keine **Kostenposition**: keine feste Struktur, kein Typ, kein Jahreswert, kein Umlagefähig-Flag in den Stammdaten)
 
 **Schon in den Fixkosten enthalten**:
@@ -344,7 +350,7 @@ Ein Häkchen je **Sonderkosten**-Eintrag (Vorgabe aus) für eine Rechnung, deren
 Der Eintrag ist dann nur ein Beleg: Er bleibt in der Liste und in den Summen der Seite Sonderkosten ("Gesamt" und "trägt Vermieter:in"), zählt aber nicht in Abrechnung, Monatsübersicht, Jahreskarte und Steuerübersicht.
 Die Fixkosten ändern sich nicht, die App ordnet den Eintrag keiner Kostenposition zu.
 Er ist nie umlegbar, "Umlegbar", Berechnungslogik und "Für die Steuer" sind in der Maske ausgeblendet, die gespeicherte Auswahl "Für die Steuer" gilt wieder, wenn das Häkchen entfernt wird.
-Nur Vermieter:innen sehen und setzen es, in der Liste steht für sie "schon in den Fixkosten" statt der Zuordnung.
+Nur Vermieter:innen sehen und setzen es, in der Liste steht "schon in den Fixkosten" statt der Zuordnung.
 In der CSV steht es als letzte Spalte `in_fixkosten` (0 oder 1, beim Import darf sie fehlen oder leer sein).
 _Avoid_: Beleg-Eintrag, doppelt erfasst
 
@@ -394,10 +400,7 @@ Im CSV die letzten zwei Spalten `einmalzahlung_1`, `einmalzahlung_2` (nach den P
 Der Export lässt die Zelle eines Monats ohne das Feld leer.
 Der Import liest die Spalten, wenn sie da sind (eine ältere Datei ohne sie bleibt gültig), eine leere Zelle oder 0 löscht eine gespeicherte Einmalzahlung (fehlen die Spalten ganz, bleibt sie), und lehnt einen Wert ungleich 0 für einen Monat ohne das Feld mit der Meldung ab, dass die Stammdaten bzw. die Mietverhältnisse zuerst wiederhergestellt werden müssen.
 Sichtbarkeit: Die Vermieter:in sieht die Einmalzahlung immer.
-Nicht angemeldete und Mieter:innen sehen sie im Fixkosten-Detail und als Balken im Dashboard nur, wenn die Zelle des Wohnungs-Rechts "Einmalzahlung" (Nicht angemeldet, Standard aus, oder eigene Wohnung, Standard an) und das Wohnungsrecht dieser Wohnung an sind.
-Mieter:innen sehen nie die der fremden Wohnung.
-Grenze: Die Wirkung im Saldo (Dashboard) bleibt für jeden sichtbar, der das Dashboard sieht, und wer den Abschlag kennt, kann den Betrag daraus ableiten.
-Die Berechtigung verbirgt nur die direkte Anzeige.
+Angemeldete Mieter:innen sehen die ihrer eigenen Wohnung ohne eigenes Recht: als Balken im Dashboard und im Fixkosten-Detail, wenn "Fixkosten sehen" angehakt ist, in beiden Fällen innerhalb der **Sichtgrenze**.
 _Avoid_: Sonderzahlung, Nachzahlung (so heißt das Ergebnis einer Abrechnung)
 
 **Miete**:
@@ -408,7 +411,7 @@ Wie der Abschlag in den Monaten eines **Mietverhältnisses** erfasst, ohne jedes
 Ein früher gespeicherter Abschlag einer inzwischen eigengenutzten Wohnung zählt weiter, im Leerstand zählt er in keinem Saldo; beim Korrigieren bleibt er unverändert.
 Im CSV immer `abschlag_1`, `abschlag_2`, `miete_1`, `miete_2`, eine leere Zelle heißt nicht erfasst, Export und Import übernehmen jeden Wert.
 Sichtbarkeit: Die Vermieter:in sieht die Miete immer.
-Nicht angemeldete und Mieter:innen sehen sie im Fixkosten-Detail und auf der Jahreskarte nur mit dem Wohnungs-Recht "Miete" (Mieter:innen höchstens für die eigene Wohnung), die Liste der Eingaben und der Monatsverlauf zeigen keine Miete.
+Angemeldete Mieter:innen sehen sie im Fixkosten-Detail und auf der Jahreskarte nur mit dem Wohnungs-Recht "Miete sehen" und nur für die eigene Wohnung, die Liste der Eingaben und der Monatsverlauf zeigen keine Miete.
 Die Steuerübersicht nennt sie "Kaltmiete", wie die Anlage V.
 _Avoid_: Kaltmiete (außerhalb der Steuerübersicht), Mietzahlung
 

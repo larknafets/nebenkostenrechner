@@ -33,7 +33,7 @@ func pruefeHilfen(t *testing.T, fall, body string, alle []string, da ...string) 
 
 func TestDashboard_Hilfen(t *testing.T) {
 	db := demoDB(t)
-	body := dashboardSeite(t, newZugang("", nil), db)
+	body := dashboardSeite(t, vermieterZugang(), db)
 	const (
 		fix = "Fixkosten (lila): die Kostenpositionen mit \"In der Abrechnung\" aus den Fixkosteneingaben des Jahres bis zum gewählten Monat. Bei Vermietung mit Mietverhältnissen zählen nur die Monate des Mietverhältnisses zum gewählten Monat. " +
 			"Jede Position wird nach ihrer Berechnungslogik auf die beiden Wohnungen aufgeteilt. " +
@@ -54,29 +54,20 @@ func TestDashboard_Hilfen(t *testing.T) {
 			t.Errorf("Hilfe %q = %q, want %q", label, got, want)
 		}
 	}
-	// With apartment cards their sum explains the PV-Anteil, not the house cards.
+	// The sum of the apartment cards explains the PV-Anteil, not the house cards.
 	pruefeHilfen(t, "alles sichtbar", body, []string{"PV-Anteil"})
 }
 
 // The help stands where its number stands.
 func TestDashboard_HilfeNurZurSichtbarenZahl(t *testing.T) {
 	db := demoDB(t)
-	gast := func(rechte ...store.Recht) *Zugang {
-		return zugangBeziehung(store.RolleNichtAngemeldet, 0, rechte, nil)
-	}
-	mieter := func(wohnung int64, eigene, fremde []store.Recht) *Zugang {
-		return zugangBeziehung(store.RolleMieter, wohnung, eigene, fremde)
-	}
 	for _, f := range []struct {
 		fall string
 		z    *Zugang
 		da   []string
 	}{
-		{"nicht angemeldet ohne Rechte", gast(), nil},
-		{"nur Wärmepumpe", gast(store.RechtWaermepumpe), []string{"PV-Anteil"}},
-		{"nur PV-Anlage", gast(store.RechtPVAnlage), nil},
-		{"Wohnung 2", mieter(2, []store.Recht{store.RechtWohnung2}, nil), []string{"Summe Wohnung 2", "Saldo Wohnung 2"}},
-		{"fremde Wohnung ohne Recht", mieter(1, nil, []store.Recht{store.RechtAblesungenAnsehen}), nil},
+		{"Wohnung 1 ohne Rechte", zugangBeziehung(1, nil), []string{"Summe Wohnung 1", "Saldo Wohnung 1"}},
+		{"Wohnung 2 mit Haus-Rechten", zugangBeziehung(2, []store.Recht{store.RechtWaermepumpe, store.RechtPVAnlage}), []string{"Summe Wohnung 2", "Saldo Wohnung 2"}},
 	} {
 		pruefeHilfen(t, f.fall, dashboardSeite(t, f.z, db), dashboardHilfen, f.da...)
 	}
@@ -85,6 +76,6 @@ func TestDashboard_HilfeNurZurSichtbarenZahl(t *testing.T) {
 	// Monatsübersicht still shows one and carries the help.
 	setStatus(t, db, 1, store.StatusEigennutzung)
 	setStatus(t, db, 2, store.StatusEigennutzung)
-	pruefeHilfen(t, "Eigennutzung", dashboardSeite(t, newZugang("", nil), db), dashboardHilfen,
+	pruefeHilfen(t, "Eigennutzung", dashboardSeite(t, vermieterZugang(), db), dashboardHilfen,
 		"Summe Wohnung 1", "Saldo Wohnung 1", "Summe Wohnung 2", "Saldo Wohnung 2")
 }

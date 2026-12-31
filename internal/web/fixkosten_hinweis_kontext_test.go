@@ -44,7 +44,7 @@ func TestFixkostenHinweis_AblesungDetailKeineUndUnvollstaendigeEingabe(t *testin
 	if err != nil {
 		t.Fatal(err)
 	}
-	z := newZugang("", nil)
+	z := vermieterZugang()
 	text := "Für Oktober 2026 fehlen die Fixkosten (oder sind unvollständig). Die Ablesung ist noch nicht berechnet, bis die Fixkosten erfasst sind."
 	pruefeHinweisSeite(t, "Ablesung, keine Eingabe", detailBodyMit(t, z, db, id, "?fixkosten_fehlen=1"), text, "/fixkosten/neu", "Fixkosten erfassen")
 
@@ -94,7 +94,7 @@ func TestFixkostenHinweis_NachLoeschenKeineUndUnvollstaendigeEingabe(t *testing.
 	db := openTestDB(t)
 	id := hinweisSeed(t, db)
 	fixkostenPost(t, db, handleDeleteFixkosten(), "/fixkosten/x/loeschen", id, nil)
-	z := newZugang("", nil)
+	z := vermieterZugang()
 	text := "Für Juli 2026 fehlen die Fixkosten (oder sind unvollständig). Die Ablesungen vom 10.07.2026 und 20.07.2026 sind unvollständig, bis sie erfasst ist."
 	pruefeHinweisSeite(t, "Löschen, keine Eingabe", fixkostenListeHTML(t, db, z, "?geloescht=2026-07-01"), text, "/fixkosten/neu", "Fixkosten erfassen")
 

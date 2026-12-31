@@ -53,7 +53,7 @@ func TestFixkostenDetail_MieteNurBeiVermietung(t *testing.T) {
 	db := openTestDB(t)
 	// Wohnung 1 is Eigennutzung: a stored Miete must stay hidden.
 	id := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{1: 555.55, 2: 712.34})
-	body := fixkostenDetailHTML(t, db, newZugang("", nil), id)
+	body := fixkostenDetailHTML(t, db, vermieterZugang(), id)
 
 	if !strings.Contains(body, "<th>Miete</th>") {
 		t.Error("Spalte Miete fehlt")
@@ -71,10 +71,10 @@ func TestFixkostenDetail_MieteNullUndNichtErfasst(t *testing.T) {
 	zero := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{2: 0})
 	old := mieteDetailEingabe(t, db, "2026-02-01", nil)
 
-	if row := apartmentRow(t, fixkostenDetailHTML(t, db, newZugang("", nil), zero), "Wohnung 2"); !strings.HasSuffix(row, "<td>0,00&nbsp;€</td>") {
+	if row := apartmentRow(t, fixkostenDetailHTML(t, db, vermieterZugang(), zero), "Wohnung 2"); !strings.HasSuffix(row, "<td>0,00&nbsp;€</td>") {
 		t.Errorf("erfasste 0 nicht als 0,00 €: %s", row)
 	}
-	row := apartmentRow(t, fixkostenDetailHTML(t, db, newZugang("", nil), old), "Wohnung 2")
+	row := apartmentRow(t, fixkostenDetailHTML(t, db, vermieterZugang(), old), "Wohnung 2")
 	if !strings.HasSuffix(row, "<td>–</td>") {
 		t.Errorf("nicht erfasste Miete nicht als Strich: %s", row)
 	}
@@ -83,7 +83,7 @@ func TestFixkostenDetail_MieteNullUndNichtErfasst(t *testing.T) {
 func TestFixkostenDetail_EigennutzungZelleLeer(t *testing.T) {
 	db := openTestDB(t)
 	id := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{1: 555.55, 2: 712.34})
-	row := apartmentRow(t, fixkostenDetailHTML(t, db, newZugang("", nil), id), "Wohnung 1")
+	row := apartmentRow(t, fixkostenDetailHTML(t, db, vermieterZugang(), id), "Wohnung 1")
 	if !strings.HasSuffix(row, "<td></td>") {
 		t.Errorf("Zelle der Eigennutzung nicht leer: %s", row)
 	}
@@ -92,21 +92,22 @@ func TestFixkostenDetail_EigennutzungZelleLeer(t *testing.T) {
 // zugangMit is a Zugang for rolle that holds exactly rechte. A Mieter is the
 // one of Wohnung 2: Miete and Einmalzahlung exist for the own apartment only.
 func zugangMit(rolle store.Rolle, rechte ...store.Recht) *Zugang {
-	f := festeRolle{rolle: rolle, sitz: rolle != store.RolleNichtAngemeldet}
+	f := festeRolle{rolle: rolle}
 	if rolle == store.RolleMieter {
 		f.wohnung = 2
 	}
-	return NewZugang(f, matrixAus{b: berechtigtMit(rolle, rechte...)})
+	return NewZugang(f, matrixAus{b: berechtigtMit(rechte...)})
 }
 
 // Without the right Miete the amount stays out of the HTML, also for a
-// visitor who sees Wohnung 2 (the default of the Gast).
+// Mieter:in who sees the row of Wohnung 2.
 func TestFixkostenDetail_MieteOhneRechtNichtImHTML(t *testing.T) {
 	db := openTestDB(t)
+	mietet(t, db, 2)
 	id := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{2: 712.34})
-	body := fixkostenDetailHTML(t, db, newZugang("geheim", nil), id)
+	body := fixkostenDetailHTML(t, db, mieterOhneMiete(), id)
 	if strings.Contains(body, "Eingabe korrigieren") {
-		t.Fatal("Anonyme gelten als angemeldet, Test prüft nichts")
+		t.Fatal("Mieter:in gilt als Vermieter:in, Test prüft nichts")
 	}
 	if strings.Contains(body, "712,34") {
 		t.Error("Miete ohne Recht im HTML")
@@ -116,50 +117,42 @@ func TestFixkostenDetail_MieteOhneRechtNichtImHTML(t *testing.T) {
 	}
 }
 
-// Per role (Gast, Mieter), with and without Wohnungsrecht and Recht Miete:
-// the row of an apartment only with its Wohnungsrecht, the Miete only with
-// the right Miete and a visible row. Matching runs through the apartment id
-// (Wohnung 2 = RechtWohnung2), not through the position.
+// For a Mieter:in, with and without Recht Miete: the row of the own apartment
+// only, its Miete only with that right. Matching runs through the apartment id,
+// not through the position.
 func TestFixkostenDetail_WohnungszeileUndMieteJeRolle(t *testing.T) {
-	for _, rolle := range []store.Rolle{store.RolleNichtAngemeldet, store.RolleMieter} {
+	for _, rolle := range []store.Rolle{store.RolleMieter} {
 		for _, tt := range []struct {
-			name         string
-			rechte       []store.Recht
-			zeile2, miet bool
-			zeile1       bool
+			name   string
+			rechte []store.Recht
+			miet   bool
 		}{
-			{"ohne Rechte", nil, false, false, false},
-			{"nur Wohnungsrecht 2", []store.Recht{store.RechtWohnung2}, true, false, false},
-			{"nur Recht Miete, Wohnungsrecht aus", []store.Recht{store.RechtMiete}, false, false, false},
-			{"Wohnungsrecht 2 und Miete", []store.Recht{store.RechtWohnung2, store.RechtMiete}, true, true, false},
-			{"nur Wohnungsrecht 1", []store.Recht{store.RechtWohnung1}, false, false, true},
+			{"ohne Rechte", nil, false},
+			{"mit Recht Miete", []store.Recht{store.RechtMiete}, true},
 		} {
 			t.Run(string(rolle)+" "+tt.name, func(t *testing.T) {
 				db := openTestDB(t)
+				mietet(t, db, 2)
 				id := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{1: 555.55, 2: 712.34})
 				body := fixkostenDetailHTML(t, db, zugangMit(rolle, tt.rechte...), id)
 
-				if got := strings.Contains(body, "<th>Miete</th>"); got != (tt.zeile1 || tt.zeile2) {
-					t.Errorf("Spaltenkopf Miete = %v, want ihn genau mit einer Zeile", got)
+				if !strings.Contains(body, "<th>Miete</th>") {
+					t.Error("Spaltenkopf Miete fehlt trotz sichtbarer Zeile")
 				}
 				has2 := strings.Contains(body, "<tr><td>Wohnung 2</td>")
 				has1 := strings.Contains(body, "<tr><td>Wohnung 1</td>")
-				if has2 != tt.zeile2 || has1 != tt.zeile1 {
-					t.Fatalf("Zeile W1/W2 = %v/%v, want %v/%v", has1, has2, tt.zeile1, tt.zeile2)
+				if !has2 || has1 {
+					t.Fatalf("Zeile W1/W2 = %v/%v, want false/true", has1, has2)
 				}
-				if tt.zeile2 {
-					row := apartmentRow(t, body, "Wohnung 2")
-					if !strings.Contains(row, "90,00") {
-						t.Errorf("Abschlag fehlt: %s", row)
-					}
-					if got := strings.Contains(row, "712,34"); got != tt.miet {
-						t.Errorf("Miete sichtbar = %v, want %v: %s", got, tt.miet, row)
-					}
-				} else if strings.Contains(body, "712,34") || strings.Contains(body, "555,55") {
-					t.Error("Miete einer unsichtbaren Zeile im HTML")
+				row := apartmentRow(t, body, "Wohnung 2")
+				if !strings.Contains(row, "90,00") {
+					t.Errorf("Abschlag fehlt: %s", row)
 				}
-				if !tt.zeile1 && strings.Contains(body, "150,00&nbsp;€</td><td>") {
-					t.Error("Abschlag der unsichtbaren Wohnung 1 im HTML")
+				if got := strings.Contains(row, "712,34"); got != tt.miet {
+					t.Errorf("Miete sichtbar = %v, want %v: %s", got, tt.miet, row)
+				}
+				if strings.Contains(body, "555,55") || strings.Contains(body, "150,00&nbsp;€</td><td>") {
+					t.Error("Beträge der unsichtbaren Wohnung 1 im HTML")
 				}
 			})
 		}
@@ -180,31 +173,17 @@ func TestFixkostenDetail_VermieterSiehtAlles(t *testing.T) {
 // The helper "visible Wohnung by ID" asks Zugriff.Sichtbar, never a position.
 func TestSichtbareWohnungPerID(t *testing.T) {
 	aps := []store.Apartment{{ID: 2, Name: "B"}, {ID: 1, Name: "A"}, {ID: 9, Name: "X"}}
-	z := zugriffFuer(store.RolleMieter, matrixAus{b: berechtigtMit(store.RolleMieter, store.RechtWohnung1)})
+	z := zugangBeziehung(1, nil).Zugriff(neueAnfrage(http.MethodGet, "/"))
 	if a, ok := sichtbareWohnungPerID(z, aps, 1); !ok || a.Name != "A" {
 		t.Errorf("Wohnung 1 = %v, %v", a, ok)
 	}
 	if _, ok := sichtbareWohnungPerID(z, aps, 2); ok {
-		t.Error("Wohnung 2 ohne Recht sichtbar")
+		t.Error("die andere Wohnung 2 sichtbar")
 	}
 	if _, ok := sichtbareWohnungPerID(z, aps, 9); ok {
-		t.Error("Wohnung ohne Recht sichtbar für Mieter")
+		t.Error("fremde Wohnung 9 sichtbar für Mieter")
 	}
 	if _, ok := sichtbareWohnungPerID(zugriffFuer(RolleVermieter, matrixAus{}), aps, 3); ok {
 		t.Error("unbekannte ID gefunden")
-	}
-}
-
-// Without any Wohnungsrecht the table of the apartments is left out, head and all.
-func TestFixkostenDetail_OhneWohnungsrechtKeineKopfzeile(t *testing.T) {
-	db := openTestDB(t)
-	id := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{2: 712.34})
-	// Without the apartments the tables of prices and positions remain.
-	body := fixkostenDetailHTML(t, db, zugangMit(store.RolleMieter), id)
-	if n := strings.Count(body, `<table class="letzte"`); n != 2 || strings.Contains(body, "<th>Nebenkostenabschlag</th>") {
-		t.Errorf("%d Tabellen ohne sichtbare Wohnung, want 2 ohne die der Wohnungen", n)
-	}
-	if body := fixkostenDetailHTML(t, db, zugangMit(store.RolleMieter, store.RechtWohnung2), id); !strings.Contains(body, "<th>Nebenkostenabschlag</th>") {
-		t.Error("Kopfzeile fehlt trotz sichtbarer Wohnung")
 	}
 }

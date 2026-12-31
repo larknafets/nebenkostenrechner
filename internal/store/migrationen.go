@@ -26,8 +26,8 @@ import (
 // sonderkosten (#403), created by schema.sql like mieten, so no step either.
 // Version 7: sonderkosten.umsetzung is renamed to objekt (#453).
 // Version 8: sonderkosten.rechnungsdatum (#454). Version 9: the Berechtigungen
-// of the role mieter are copied into the cells eigene and fremde Wohnung
-// (#549, migrateMieterRechteInZellen). Version 10: table einmalzahlungen (#557),
+// of the role mieter are copied into the cell angemeldet_eigene (#549, #673,
+// migrateMieterRechteInZellen). Version 10: table einmalzahlungen (#557),
 // created by schema.sql like mieten, so no step either. Version 11: haus loses
 // wallbox_weiterberechnen (#567, dropHausWallboxWeiterberechnen). Version 12:
 // kostenpositionen.steuer, sonderkosten.bezahlt_am and sonderkosten.steuer (#593, ensureKostenpositionenSteuerColumn,

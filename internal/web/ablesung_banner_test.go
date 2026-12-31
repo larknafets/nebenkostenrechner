@@ -29,9 +29,10 @@ func detailBodyMit(t *testing.T, z *Zugang, db *sql.DB, id int64, query string) 
 // the link "Fixkosten erfassen" only for the Vermieter (#359).
 func TestAblesung_BannerNachDemSpeichernOhneFixkosten(t *testing.T) {
 	db := openTestDB(t)
+	mietet(t, db, 2)
 	form := vollesFormular()
 	w := httptest.NewRecorder()
-	handleCreateAblesung(newZugang("", nil))(w, requestWithDB(formRequest(t, form), db))
+	handleCreateAblesung(vermieterZugang())(w, requestWithDB(formRequest(t, form), db))
 	if w.Code != http.StatusFound {
 		t.Fatalf("status = %d, want 302 (body: %s)", w.Code, w.Body.String())
 	}
@@ -44,15 +45,15 @@ func TestAblesung_BannerNachDemSpeichernOhneFixkosten(t *testing.T) {
 	}
 
 	const text = "Für November 2026 fehlen die Fixkosten"
-	vermieter := detailBodyMit(t, newZugang("", nil), db, neueste.ID, "?fixkosten_fehlen=1")
+	vermieter := detailBodyMit(t, vermieterZugang(), db, neueste.ID, "?fixkosten_fehlen=1")
 	if !strings.Contains(vermieter, text) || !strings.Contains(vermieter, ">Fixkosten erfassen</a>") {
 		t.Errorf("Vermieter: Banner mit Link fehlt")
 	}
-	mieter := detailBodyMit(t, newZugang("geheim", nil), db, neueste.ID, "?fixkosten_fehlen=1")
+	mieter := detailBodyMit(t, zugangMit(store.RolleMieter, store.RechtAblesungenAnsehen), db, neueste.ID, "?fixkosten_fehlen=1")
 	if !strings.Contains(mieter, text) || strings.Contains(mieter, "Fixkosten erfassen") {
-		t.Errorf("ohne Anmeldung: Banner nur mit Text erwartet")
+		t.Errorf("Mieter:in: Banner nur mit Text erwartet")
 	}
-	if ohne := detailBodyMit(t, newZugang("", nil), db, neueste.ID, ""); strings.Contains(ohne, text) {
+	if ohne := detailBodyMit(t, vermieterZugang(), db, neueste.ID, ""); strings.Contains(ohne, text) {
 		t.Error("Banner ohne frisches Speichern")
 	}
 
@@ -61,14 +62,14 @@ func TestAblesung_BannerNachDemSpeichernOhneFixkosten(t *testing.T) {
 	if _, err := store.CreateFixkostenEingabe(db, fixkostenMitPreisen("2026-11-01")); err != nil {
 		t.Fatalf("CreateFixkostenEingabe: %v", err)
 	}
-	if body := detailBodyMit(t, newZugang("", nil), db, neueste.ID, "?fixkosten_fehlen=1"); strings.Contains(body, text) {
+	if body := detailBodyMit(t, vermieterZugang(), db, neueste.ID, "?fixkosten_fehlen=1"); strings.Contains(body, text) {
 		t.Error("Banner trotz Fixkosteneingabe des Monats")
 	}
 	w = httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodPost, "/ablesungen/"+strconv.FormatInt(neueste.ID, 10), strings.NewReader(mitStand(t, db, store.EintragAblesung, neueste.ID, form).Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.SetPathValue("id", strconv.FormatInt(neueste.ID, 10))
-	handleUpdateAblesung(newZugang("", nil))(w, requestWithDB(req, db))
+	handleUpdateAblesung(vermieterZugang())(w, requestWithDB(req, db))
 	if loc := w.Header().Get("Location"); w.Code != http.StatusFound || strings.Contains(loc, "fixkosten_fehlen") {
 		t.Errorf("Ändern mit Fixkosten: %d %q, want 302 without flag", w.Code, loc)
 	}
@@ -79,7 +80,7 @@ func TestAblesung_BannerNachDemSpeichernOhneFixkosten(t *testing.T) {
 func TestAblesung_AendernOhneFixkostenZeigtBanner(t *testing.T) {
 	db := openTestDB(t)
 	w := httptest.NewRecorder()
-	handleCreateAblesung(newZugang("", nil))(w, requestWithDB(formRequest(t, vollesFormular()), db))
+	handleCreateAblesung(vermieterZugang())(w, requestWithDB(formRequest(t, vollesFormular()), db))
 	neueste, err := store.GetLatestPeriod(db)
 	if err != nil || neueste == nil {
 		t.Fatalf("latest period = %v, %v", neueste, err)
@@ -88,7 +89,7 @@ func TestAblesung_AendernOhneFixkostenZeigtBanner(t *testing.T) {
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.SetPathValue("id", strconv.FormatInt(neueste.ID, 10))
 	w = httptest.NewRecorder()
-	handleUpdateAblesung(newZugang("", nil))(w, requestWithDB(req, db))
+	handleUpdateAblesung(vermieterZugang())(w, requestWithDB(req, db))
 	if loc := w.Header().Get("Location"); w.Code != http.StatusFound || !strings.Contains(loc, "?fixkosten_fehlen=1") {
 		t.Errorf("Ändern ohne Fixkosten: %d %q, want 302 with flag", w.Code, loc)
 	}

@@ -200,12 +200,14 @@ func wechselVerlauf(t *testing.T, body string, wohnung int) map[string]wechselZe
 // wechselKarte is the Jahreskarte of Wohnung 2.
 func wechselKarte(t *testing.T, body string) string {
 	t.Helper()
+	// The Vermieter has the cards of both apartments, a Mieter the own one only:
+	// the last card is the one of Wohnung 2.
 	teile := strings.Split(body, `<div class="panel stat-card">`)
-	if len(teile) != 3 {
-		t.Fatalf("%d Jahreskarten, want 2", len(teile)-1)
-	}
-	karte, _, _ := strings.Cut(teile[2], `<div class="wohnung-auswahl">`)
+	karte, _, _ := strings.Cut(teile[len(teile)-1], `<div class="wohnung-auswahl">`)
 	karte, _, _ = strings.Cut(karte, `<div class="grid dash-haus">`)
+	if len(teile) < 2 || !strings.Contains(karte, "<strong>Wohnung 2</strong>") {
+		t.Fatalf("%d Jahreskarten, keine von Wohnung 2", len(teile)-1)
+	}
 	return karte
 }
 

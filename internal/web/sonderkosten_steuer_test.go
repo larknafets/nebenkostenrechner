@@ -81,53 +81,6 @@ func TestSonderkostenSteuer_VermieterOhneFelderBekommtVorgabe(t *testing.T) {
 	}
 }
 
-func TestSonderkostenSteuer_NurVermieterSiehtDieFelder(t *testing.T) {
-	mux, c := skSichtbarMux(t)
-	for _, wer := range []string{"gast", "mieter1", "mieter2"} {
-		body := getMitCookies(t, mux, "/sonderkosten?jahr=alle", c[wer]).Body.String()
-		if !strings.Contains(body, "Rechnungsdatum") {
-			t.Fatalf("%s: Maske fehlt, Test sagt nichts", wer)
-		}
-		for _, verboten := range []string{"bezahlt am", "Bezahlt am", "bezahlt_am", "Für die Steuer", `name="steuer"`, "nicht_abziehbar", "Nicht abziehbar"} {
-			if strings.Contains(body, verboten) {
-				t.Errorf("%s: %q steht im Quelltext", wer, verboten)
-			}
-		}
-	}
-	if body := getMitCookies(t, mux, "/sonderkosten?jahr=alle", c["vermieter"]).Body.String(); !strings.Contains(body, "Für die Steuer") || !strings.Contains(body, "Bezahlt am") {
-		t.Error("Vermieter:in sieht die Felder nicht")
-	}
-}
-
-// Anybody else's entry is "Nicht abziehbar", whatever the form sent; only the
-// Vermieter makes it deductible.
-func TestSonderkostenSteuer_FremderEintragIstNichtAbziehbar(t *testing.T) {
-	mux, db := sonderkostenMux(t)
-	db2 := db
-	t.Setenv("MIETER_WOHNUNG2_PASSWORD", "mieter2")
-	for _, z := range store.Zellen {
-		setzeZelle(t, db2, z, store.RechtSonderkostenAnsehen, true)
-		setzeZelle(t, db2, z, store.RechtSonderkostenErfassen, true)
-	}
-	for name, cookies := range map[string][]*http.Cookie{"Mieter": loginCookies(t, mux, "mieter_wohnung1", "mieter"), "nicht angemeldet": nil} {
-		f := steuerForm(url.Values{"bezahlt_am": {"2026-11-03"}, "steuer": {"haus"}})
-		if w := postSonderkosten(t, mux, cookies, f); w.Code != http.StatusFound {
-			t.Fatalf("%s: status %d: %s", name, w.Code, w.Body)
-		}
-		if s := letzterEintrag(t, db); s.BezahltAm != "" || s.Steuer != "nicht_abziehbar" {
-			t.Errorf("%s: bezahlt_am=%q steuer=%q, want leer und nicht_abziehbar", name, s.BezahltAm, s.Steuer)
-		}
-	}
-	v := loginCookies(t, mux, "vermieter", "geheim")
-	s := letzterEintrag(t, db)
-	if w := postPfad(t, mux, v, "/sonderkosten/"+strconv.FormatInt(s.ID, 10), steuerForm(url.Values{"steuer": {"haus"}})); w.Code != http.StatusFound {
-		t.Fatalf("Korrigieren status %d", w.Code)
-	}
-	if s := letzterEintrag(t, db); s.Steuer != "haus" {
-		t.Errorf("Vermieter:in macht ihn abziehbar: steuer=%q", s.Steuer)
-	}
-}
-
 // A form without the fields (an old tab) leaves the stored values alone.
 func TestSonderkostenSteuer_FehlendeFelderLassenWerteStehen(t *testing.T) {
 	mux, db := sonderkostenMux(t)

@@ -2,15 +2,16 @@ package web
 
 import (
 	"database/sql"
+	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
-// Tests for #561: the Fixkosten detail page shows the Einmalzahlung of a
-// rented apartment only with the right Einmalzahlung and the Wohnungsrecht of
-// that apartment. The Vermieter always sees it.
+// Tests for #561 and #679: the Fixkosten detail page shows a Mieter:in the
+// Einmalzahlung of the own apartment with its Wohnungsrecht, no right of its
+// own. The Vermieter always sees it.
 
 const einmalzahlungKopf = "<th>Einmalzahlung</th>"
 
@@ -26,19 +27,17 @@ func einmalzahlungDetailEingabe(t *testing.T, db *sql.DB, ez map[int64]float64) 
 }
 
 func TestFixkostenDetail_EinmalzahlungJeRolle(t *testing.T) {
-	for _, rolle := range []store.Rolle{store.RolleNichtAngemeldet, store.RolleMieter} {
+	for _, rolle := range []store.Rolle{store.RolleMieter} {
 		for _, tt := range []struct {
 			name   string
 			rechte []store.Recht
 			sicht  bool
 		}{
-			{"ohne Rechte", nil, false},
-			{"nur Wohnungsrecht 2", []store.Recht{store.RechtWohnung2}, false},
-			{"nur Recht Einmalzahlung, Wohnungsrecht aus", []store.Recht{store.RechtEinmalzahlung}, false},
-			{"Wohnungsrecht 2 und Einmalzahlung", []store.Recht{store.RechtWohnung2, store.RechtEinmalzahlung}, true},
+			{"ohne Rechte", nil, true},
 		} {
 			t.Run(string(rolle)+" "+tt.name, func(t *testing.T) {
 				db := openTestDB(t)
+				mietet(t, db, 2)
 				id := einmalzahlungDetailEingabe(t, db, map[int64]float64{2: 333.21})
 				body := fixkostenDetailHTML(t, db, zugangMit(rolle, tt.rechte...), id)
 				if got := strings.Contains(body, "333,21"); got != tt.sicht {
@@ -81,34 +80,22 @@ func TestFixkostenDetail_OhneEinmalzahlungKeineSpalte(t *testing.T) {
 	}
 }
 
-// The cell follows the relation to the apartment: for Wohnung 2 the Mieter of
-// Wohnung 2 needs "eigene", the Mieter of Wohnung 1 "fremde", the Gast the
-// column Nicht angemeldet.
+// The Einmalzahlung of Wohnung 2 is for the Mieter of Wohnung 2 alone.
 func TestFixkostenDetail_EinmalzahlungJeBeziehung(t *testing.T) {
-	wohnungsrechte := []store.Recht{store.RechtWohnung2, store.RechtEinmalzahlung}
 	for _, tt := range []struct {
 		name  string
-		rolle store.Rolle
 		own   int64
-		zelle store.Zelle
 		sicht bool
 	}{
-		{"Gast mit Zelle Nicht angemeldet", store.RolleNichtAngemeldet, 0, store.ZelleNichtAngemeldet, true},
-		{"Gast mit Zelle eigene", store.RolleNichtAngemeldet, 0, store.ZelleEigene, false},
-		{"eigene Wohnung mit Zelle eigene", store.RolleMieter, 2, store.ZelleEigene, true},
-		{"eigene Wohnung mit Zelle fremde", store.RolleMieter, 2, store.ZelleFremde, false},
-		{"fremde Wohnung mit Zelle fremde", store.RolleMieter, 1, store.ZelleFremde, true},
-		{"fremde Wohnung mit Zelle eigene", store.RolleMieter, 1, store.ZelleEigene, false},
+		{"eigene Wohnung", 2, true},
+		{"andere Wohnung", 1, false},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			db := openTestDB(t)
+			mietet(t, db, 1, 2)
 			id := einmalzahlungDetailEingabe(t, db, map[int64]float64{2: 333.21})
-			zellen := map[store.Zelle][]store.Recht{}
-			for _, z := range store.Zellen {
-				zellen[z] = []store.Recht{store.RechtWohnung2}
-			}
-			zellen[tt.zelle] = wohnungsrechte
-			body := fixkostenDetailHTML(t, db, beziehungsZugang(tt.rolle, tt.own, zellen), id)
+			body := fixkostenDetailHTML(t, db, zugangBeziehung(tt.own, nil), id)
+			mustContain(t, body, "<tr><td>Wohnung "+strconv.FormatInt(tt.own, 10)+"</td>")
 			if got := strings.Contains(body, "333,21"); got != tt.sicht {
 				t.Errorf("Einmalzahlung sichtbar = %v, want %v", got, tt.sicht)
 			}

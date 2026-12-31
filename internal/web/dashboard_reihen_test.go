@@ -49,10 +49,10 @@ func TestDashboard_ReihenUndReiter(t *testing.T) {
 // With one area to pick from the heading stays, the dropdown goes (#649).
 func TestDashboard_MonatsuebersichtMitNurEinemBereich(t *testing.T) {
 	mux, db := rechteMux(t)
-	for _, r := range []store.Recht{store.RechtWohnung1, store.RechtWohnung2, store.RechtWallboxen, store.RechtPVAnlage} {
-		setzeRecht(t, db, store.RolleNichtAngemeldet, r, false)
+	for _, r := range []store.Recht{store.RechtWaermepumpe, store.RechtWallboxen, store.RechtPVAnlage} {
+		setzeRecht(t, db, store.RolleMieter, r, false)
 	}
-	body := getMitCookies(t, mux, "/dashboard", nil).Body.String()
+	body := getMitCookies(t, mux, "/dashboard", loginCookies(t, mux, "mieter_wohnung1", "mieter")).Body.String()
 	mustContain(t, body, "<h2>Monatsübersicht</h2>")
 	if strings.Contains(body, `id="wohnung-select"`) {
 		t.Error("Auswahlfeld bei nur einem Bereich")

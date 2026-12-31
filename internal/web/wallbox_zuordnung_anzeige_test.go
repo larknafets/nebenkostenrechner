@@ -18,6 +18,7 @@ import (
 func anzeigeDB(t *testing.T, z store.WallboxZuordnung) (db *sql.DB, ablesungID, eingabeID int64) {
 	t.Helper()
 	db = openTestDB(t)
+	mietet(t, db, 1) // the apartment of anzeigeZugang
 	ablesungID, err := store.CreatePeriod(db, seedPeriodInputAt("2026-11-01"))
 	if err != nil {
 		t.Fatalf("CreatePeriod: %v", err)
@@ -31,14 +32,14 @@ func anzeigeDB(t *testing.T, z store.WallboxZuordnung) (db *sql.DB, ablesungID, 
 	return db, ablesungID, eingabeID
 }
 
-// anzeigeZugang is a Mieter of Wohnung 1 who sees both apartments, with or
-// without the right "Wallboxen".
+// anzeigeZugang is a Mieter of Wohnung 1, with or without the right
+// "Wallboxen".
 func anzeigeZugang(wallboxen bool) *Zugang {
-	rechte := []store.Recht{store.RechtWohnung1, store.RechtAblesungAnlegen}
+	rechte := []store.Recht{store.RechtAblesungAnlegen}
 	if wallboxen {
 		rechte = append(rechte, store.RechtWallboxen)
 	}
-	return zugangBeziehung(store.RolleMieter, 1, rechte, []store.Recht{store.RechtWohnung2})
+	return zugangBeziehung(1, rechte)
 }
 
 func TestFixkostenDetail_WallboxZuordnung(t *testing.T) {
@@ -116,6 +117,7 @@ func TestAblesungDetail_WallboxNichtZugeordnetNenntZuordnung(t *testing.T) {
 // Without Fixkosten the page says only that they are missing (ADR 0004).
 func TestAblesungDetail_WallboxZuordnungOhneFixkosten(t *testing.T) {
 	db := openTestDB(t)
+	mietet(t, db, 1)
 	if _, err := store.CreatePeriod(db, seedPeriodInputAt("2026-10-01")); err != nil {
 		t.Fatalf("CreatePeriod: %v", err)
 	}

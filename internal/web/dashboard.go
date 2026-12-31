@@ -29,7 +29,7 @@ type dashboardData struct {
 	// Erfassungsbeginn is the month of the first Ablesung, "" without one.
 	Erfassungsbeginn string
 	// sonderkostenAlle are all entries as stored. Only addWohnung reads them,
-	// and only for a viewer with the right Sonderkosten (Jahreskarte): the
+	// and only for a viewer with the right "Sonderkosten sehen": the
 	// amount that is not umlegbar is computed from them then and not before.
 	sonderkostenAlle []store.Sonderkosten
 	// monatsauswahl is the chosen year, month set and Bis-Monat.
@@ -93,7 +93,7 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 	// What the viewer may not see leaves here, before anything is summed or
 	// scaled. The Ablesungen stay whole until their costs are computed: the
 	// first visible month needs the one before it.
-	grenze := w.sicht.sichtgrenze(ds.Mietverhaeltnisse).mitFremden(w.sicht, apartments, ds.Mietverhaeltnisse)
+	grenze := w.sicht.sichtgrenze(ds.Mietverhaeltnisse)
 	miete = nurMonate(miete, grenze.zeigt, mieteMonatKey)
 	sonderkostenAlle := nurMonate(ds.Sonderkosten, grenze.zeigt, func(s store.Sonderkosten) string { return s.Monat })
 
@@ -121,6 +121,10 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 	sonderkosten := map[int64][]calc.MonatsSonderkosten{}
 	var skMonate []string
 	for _, a := range apartments {
+		// The other apartment's entries do not even offer a month (#673).
+		if w.sicht.Rolle == store.RolleMieter && !w.sicht.Sichtbar(wohnungEntitaet(a.ID)) {
+			continue
+		}
 		sonderkosten[a.ID] = nurMonate(calc.SonderkostenMonate(sonderkostenAlle, apartments, reihe, a.ID),
 			func(monat string) bool { return grenze.zeigtWohnung(a.ID, monat) }, skMonat)
 		for _, s := range sonderkosten[a.ID] {
@@ -137,7 +141,7 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 	}
 
 	if len(allPeriods) == 0 && len(fixkostenEingaben) == 0 && len(skMonate) == 0 {
-		return dashboardData{Apartments: apartments, Haus: ds.Haus, Kostenpositionen: ds.Kostenpositionen}, miete, nil, nil
+		return dashboardData{Apartments: apartments, Haus: ds.Haus, Kostenpositionen: ds.Kostenpositionen, grenze: grenze}, miete, nil, nil
 	}
 
 	// Verbrauchskosten newest -> oldest. The very first period ever
@@ -214,32 +218,49 @@ func nurMonate[T any](xs []T, drin func(string) bool, monat func(T) string) []T 
 func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		jahrWunsch, _ := strconv.Atoi(r.URL.Query().Get("jahr"))
-		dd, miete, offen, err := loadDashboardData(dbFromContext(r.Context()), wunsch{jahr: jahrWunsch, bis: r.URL.Query().Get("bis"), sicht: z.Zugriff(r)}, time.Now().Year())
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+		nav := z.NavData(r)
+		// Without a login nothing is read, so the page cannot show it (#671).
+		var (
+			dd    dashboardData
+			miete []mieteMonat
+			offen []calc.OffenerMonat
+		)
+		if nav.Angemeldet() {
+			var err error
+			dd, miete, offen, err = loadDashboardData(dbFromContext(r.Context()), wunsch{jahr: jahrWunsch, bis: r.URL.Query().Get("bis"), sicht: nav.Zugriff}, time.Now().Year())
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+		}
+		latestVersion, updateAvailable, upToDate := checkForUpdate(version)
+
+		if err := nav.Fehler(); err != nil {
+			http.Error(w, "berechtigungen: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
-		nav := z.NavData(r)
-		latestVersion, updateAvailable, upToDate := checkForUpdate(version)
 
 		if !dd.HasAnyData {
 			data := struct {
 				navData
-				Aktuell         string
-				HasAnyData      bool
-				Version         string
-				BuildDate       string
-				UpdateAvailable bool
-				UpToDate        bool
-				LatestVersion   string
+				Aktuell    string
+				HasAnyData bool
+				// KeinMietverhaeltnis: none is running for this Mieter (#674).
+				KeinMietverhaeltnis bool
+				Version             string
+				BuildDate           string
+				UpdateAvailable     bool
+				UpToDate            bool
+				LatestVersion       string
 			}{
-				navData:         nav,
-				Aktuell:         "dashboard",
-				Version:         version,
-				BuildDate:       buildDate,
-				UpdateAvailable: updateAvailable,
-				UpToDate:        upToDate,
-				LatestVersion:   latestVersion,
+				navData:             nav,
+				Aktuell:             "dashboard",
+				KeinMietverhaeltnis: dd.grenze.nichts,
+				Version:             version,
+				BuildDate:           buildDate,
+				UpdateAvailable:     updateAvailable,
+				UpToDate:            upToDate,
+				LatestVersion:       latestVersion,
 			}
 			if err := dashboardTemplate.ExecuteTemplate(w, "layout", data); err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -247,11 +268,6 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 			return
 		}
 		jahr := dd.Jahr
-
-		if err := nav.Fehler(); err != nil {
-			http.Error(w, "berechtigungen: "+err.Error(), http.StatusInternalServerError)
-			return
-		}
 
 		// What the viewer may see is decided in one place (#293, #311).
 		view := sichtbareAnsicht(nav.Zugriff, dd, miete, offen)
@@ -264,48 +280,44 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 		jahrZurueck, jahrVor := dd.JahrLinks()
 		data := struct {
 			navData
-			Aktuell            string
-			FixkostenHinweis   *fixkostenHinweis
-			HasAnyData         bool
-			AnzeigeJahr        int
-			BisZeitleiste      []bisPunkt
-			BisFuell           int
-			JahrZurueck        string
-			JahrVor            string
-			BisLabel           string
-			Cards              []dashboardJahresCard
-			VerlaufSpalten     []dashboardVerlaufSpalte
-			Haus               []sichtbarerSimple
-			VerlaufAuswahl     []verlaufOption
-			WallboxAusgelassen bool
-			WohnungAusgelassen bool
-			Version            string
-			BuildDate          string
-			UpdateAvailable    bool
-			UpToDate           bool
-			LatestVersion      string
+			Aktuell          string
+			FixkostenHinweis *fixkostenHinweis
+			HasAnyData       bool
+			AnzeigeJahr      int
+			BisZeitleiste    []bisPunkt
+			BisFuell         int
+			JahrZurueck      string
+			JahrVor          string
+			BisLabel         string
+			Cards            []dashboardJahresCard
+			VerlaufSpalten   []dashboardVerlaufSpalte
+			Haus             []sichtbarerSimple
+			VerlaufAuswahl   []verlaufOption
+			Version          string
+			BuildDate        string
+			UpdateAvailable  bool
+			UpToDate         bool
+			LatestVersion    string
 		}{
-			navData:            nav,
-			Aktuell:            "dashboard",
-			FixkostenHinweis:   fixkostenFehlenHinweis(kontextDashboard, offen, nil),
-			HasAnyData:         true,
-			AnzeigeJahr:        jahr,
-			BisLabel:           bisLabel(dd.Bis),
-			BisZeitleiste:      bisPunkte,
-			BisFuell:           bisFuell,
-			JahrZurueck:        jahrZurueck,
-			JahrVor:            jahrVor,
-			Cards:              view.Cards,
-			VerlaufSpalten:     view.VerlaufSpalten,
-			Haus:               view.Haus,
-			VerlaufAuswahl:     verlaufAuswahl(view),
-			WallboxAusgelassen: view.WallboxAusgelassen,
-			WohnungAusgelassen: view.WohnungAusgelassen,
-			Version:            version,
-			BuildDate:          buildDate,
-			UpdateAvailable:    updateAvailable,
-			UpToDate:           upToDate,
-			LatestVersion:      latestVersion,
+			navData:          nav,
+			Aktuell:          "dashboard",
+			FixkostenHinweis: fixkostenFehlenHinweis(kontextDashboard, offen, nil),
+			HasAnyData:       true,
+			AnzeigeJahr:      jahr,
+			BisLabel:         bisLabel(dd.Bis),
+			BisZeitleiste:    bisPunkte,
+			BisFuell:         bisFuell,
+			JahrZurueck:      jahrZurueck,
+			JahrVor:          jahrVor,
+			Cards:            view.Cards,
+			VerlaufSpalten:   view.VerlaufSpalten,
+			Haus:             view.Haus,
+			VerlaufAuswahl:   verlaufAuswahl(view),
+			Version:          version,
+			BuildDate:        buildDate,
+			UpdateAvailable:  updateAvailable,
+			UpToDate:         upToDate,
+			LatestVersion:    latestVersion,
 		}
 
 		if err := dashboardTemplate.ExecuteTemplate(w, "layout", data); err != nil {

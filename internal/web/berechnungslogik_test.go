@@ -9,8 +9,8 @@ import (
 
 // The page is written for tenants and is the same for everyone (#633).
 func TestBerechnungslogik_FuerMieter(t *testing.T) {
-	mux, c := skSichtbarMux(t)
-	for _, wer := range []string{"gast", "mieter1", "vermieter"} {
+	mux, _, c := sichtMux(t)
+	for _, wer := range []string{"mieter1", "vermieter"} {
 		body := getMitCookies(t, mux, "/berechnungslogik", c[wer]).Body.String()
 		for _, thema := range []string{"Strom und PV", "Wallboxen", "Heizung und Warmwasser", "Wasser",
 			"Einspeisevergütung", "Fixkosten", "Sonderkosten", "Guthaben und Nachzahlung", "Preise und Personenzahl", "Rundung"} {
@@ -46,12 +46,11 @@ func TestBerechnungslogik_FuerMieter(t *testing.T) {
 func TestBerechnungslogik_LinkZuDenAblesungen(t *testing.T) {
 	t.Setenv("MIETER_WOHNUNG2_PASSWORD", "mieter2")
 	mux, db := sonderkostenMux(t)
+	mieter := loginCookies(t, mux, "mieter_wohnung2", "mieter2")
 	const link = `bei den <a href="/ablesungen">Ablesungen</a>`
 	for _, darf := range []bool{false, true} {
-		for _, z := range store.Zellen {
-			setzeZelle(t, db, z, store.RechtAblesungenAnsehen, darf)
-		}
-		body := getMitCookies(t, mux, "/berechnungslogik", nil).Body.String()
+		setzeRecht(t, db, store.RolleMieter, store.RechtAblesungenAnsehen, darf)
+		body := getMitCookies(t, mux, "/berechnungslogik", mieter).Body.String()
 		if got := strings.Contains(body, link); got != darf {
 			t.Errorf("Recht %v: Link zu den Ablesungen = %v", darf, got)
 		}

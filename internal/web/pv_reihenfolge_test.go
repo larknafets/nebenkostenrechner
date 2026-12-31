@@ -91,6 +91,7 @@ func TestFixkostenFormular_PVReihenfolgeSpeichern(t *testing.T) {
 
 func TestFixkostenDetail_PVReihenfolge(t *testing.T) {
 	db := openTestDB(t)
+	mietet(t, db, 1)
 	in := fixkostenMitPreisen("2026-11-01")
 	in.PVReihenfolge = pvUmgekehrt
 	id, err := store.CreateFixkostenEingabe(db, in)
@@ -131,7 +132,8 @@ func TestAblesungDetail_KaskadeFolgtDerPVReihenfolge(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	zugang := anzeigeZugang(true)
+	// The cascade needs both apartments, so the Vermieter.
+	zugang := vermieterZugang()
 
 	body := detailBodyMit(t, zugang, db, id, "")
 	want := []string{"Netzbezug Gesamt", "1. Wohnung 2", "2. Wärmepumpe", "3. Wallboxen", "4. Wohnung 1 (Rest)"}
@@ -233,6 +235,7 @@ func TestFixkostenFormular_WallboxZuerstAbgelehnt(t *testing.T) {
 // The choice is shown to the same viewers as the other settings.
 func TestFixkostenDetail_WallboxZuerst(t *testing.T) {
 	db := openTestDB(t)
+	mietet(t, db, 1)
 	in := fixkostenMitPreisen("2026-11-01")
 	in.PVWallboxZuerst = store.PVWallbox2
 	id, err := store.CreateFixkostenEingabe(db, in)

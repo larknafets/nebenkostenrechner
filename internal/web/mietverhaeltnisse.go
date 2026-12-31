@@ -31,6 +31,9 @@ type mietverhaeltnisWohnung struct {
 type mietverhaeltnisAngelegt struct {
 	Wohnung string
 	Einzug  string // "Juli 2025"
+	// OhneKennwort: the Mieter of the apartment log in without a password.
+	OhneKennwort bool
+	ApartmentID  int64
 }
 
 func mietverhaeltnisStand(m store.Mietverhaeltnis) string {
@@ -72,7 +75,7 @@ func mietverhaeltnisSeite(apartments []store.Apartment, alle []store.Mietverhael
 			id := strconv.FormatInt(m.ID, 10)
 			w.Eintraege = append(w.Eintraege, mietverhaeltnisMaske{Mietverhaeltnis: m, P: id, Stand: mietverhaeltnisStand(m)})
 			if id == angelegt {
-				hinweis = &mietverhaeltnisAngelegt{Wohnung: a.Name, Einzug: store.MonatLabel(m.Einzug)}
+				hinweis = &mietverhaeltnisAngelegt{Wohnung: a.Name, Einzug: store.MonatLabel(m.Einzug), ApartmentID: a.ID}
 			}
 		}
 		out = append(out, w)

@@ -48,7 +48,7 @@ func TestAnsichten_AblesungenOhneFixkostenEingabe(t *testing.T) {
 			t.Errorf("Detail der Ablesung %d zeigt den Hinweis auf die fehlenden Fixkosten nicht", id)
 		}
 	}
-	if code, _ := getAbrechnung(t, NewMux(db, openTestDB(t), "", ""), "?jahr=2026&wohnung=2", nil); code != http.StatusOK {
+	if code, _ := getAbrechnung(t, vermieterMux(t, db, openTestDB(t), "", ""), "?jahr=2026&wohnung=2", nil); code != http.StatusOK {
 		t.Errorf("Abrechnung status = %d, want 200", code)
 	}
 }

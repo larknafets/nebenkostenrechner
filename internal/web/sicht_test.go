@@ -8,9 +8,9 @@ import (
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
-// Table test of the one place that hands the pages Ablesung,
-// Fixkosteneingabe and Sonderkosten their data already trimmed to the
-// Zugriff (sicht). The pages only render what they get.
+// Table test of the one place that hands the pages Ablesung and
+// Fixkosteneingabe their data already trimmed to the Zugriff (sicht). The
+// pages only render what they get.
 
 type sichtErwartung struct {
 	w1, w2 bool
@@ -21,7 +21,7 @@ type sichtErwartung struct {
 func TestSicht_BeschnitteneDatenJeRolle(t *testing.T) {
 	ablesungen := []store.Recht{store.RechtAblesungenAnsehen}
 	mit := func(r ...store.Recht) []store.Recht { return append(slices.Clone(ablesungen), r...) }
-	vermieter := NewZugang(festeRolle{rolle: RolleVermieter, sitz: true}, matrixAus{})
+	vermieter := NewZugang(festeRolle{rolle: RolleVermieter}, matrixAus{})
 
 	for _, tt := range []struct {
 		name string
@@ -29,29 +29,20 @@ func TestSicht_BeschnitteneDatenJeRolle(t *testing.T) {
 		want sichtErwartung
 	}{
 		{"Vermieter:in", vermieter, sichtErwartung{true, true, true}},
-		{"nur Wohnung 1, ohne Wallboxen", zugangBeziehung(store.RolleMieter, 1, mit(store.RechtWohnung1), nil), sichtErwartung{true, false, false}},
-		{"nur Wohnung 1, mit Wallboxen", zugangBeziehung(store.RolleMieter, 1, mit(store.RechtWohnung1, store.RechtWallboxen), nil), sichtErwartung{true, false, true}},
-		{"nur Wohnung 2, ohne Wallboxen", zugangBeziehung(store.RolleMieter, 2, mit(store.RechtWohnung2), nil), sichtErwartung{false, true, false}},
-		{"nur Wohnung 2, mit Wallboxen", zugangBeziehung(store.RolleMieter, 2, mit(store.RechtWohnung2, store.RechtWallboxen), nil), sichtErwartung{false, true, true}},
+		{"nur Wohnung 1, ohne Wallboxen", zugangBeziehung(1, mit()), sichtErwartung{true, false, false}},
+		{"nur Wohnung 1, mit Wallboxen", zugangBeziehung(1, mit(store.RechtWallboxen)), sichtErwartung{true, false, true}},
+		{"nur Wohnung 2, ohne Wallboxen", zugangBeziehung(2, mit()), sichtErwartung{false, true, false}},
+		{"nur Wohnung 2, mit Wallboxen", zugangBeziehung(2, mit(store.RechtWallboxen)), sichtErwartung{false, true, true}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			db := openTestDB(t)
 			sichtbarkeitAblesungen(t, db)
 			eingabeID := spaltenEingabe(t, db)
-			for _, s := range []store.Sonderkosten{
-				{Monat: "2026-03-01", Betreff: "Haus", Art: store.ArtWartung, Firma: "F", Betrag: 10, Objekt: store.ObjektHaus},
-				{Monat: "2026-03-01", Betreff: "Eins", Art: store.ArtWartung, Firma: "F", Betrag: 20, Objekt: store.ObjektWohnung1},
-				{Monat: "2026-03-01", Betreff: "Zwei", Art: store.ArtWartung, Firma: "F", Betrag: 300, Objekt: store.ObjektWohnung2},
-			} {
-				if _, err := store.CreateSonderkosten(db, s); err != nil {
-					t.Fatalf("CreateSonderkosten: %v", err)
-				}
-			}
 			ds, err := store.LadeDatenstand(db)
 			if err != nil {
 				t.Fatal(err)
 			}
-			s := sichtFuer(tt.z.Zugriff(neueAnfrage("GET", "/")), ds.Apartments, nil)
+			s := sichtFuer(tt.z.Zugriff(neueAnfrage("GET", "/")), ds.Apartments, ds.Mietverhaeltnisse)
 
 			t.Run("Ablesung", func(t *testing.T) {
 				period := ds.Periods[len(ds.Periods)-1]
@@ -156,52 +147,6 @@ func TestSicht_BeschnitteneDatenJeRolle(t *testing.T) {
 					t.Errorf("Detail: %d Häkchen, want %d", len(d.Haekchen), haekchen)
 				}
 			})
-
-			t.Run("Sonderkosten", func(t *testing.T) {
-				alle, err := store.AllSonderkosten(db)
-				if err != nil {
-					t.Fatal(err)
-				}
-				k := s.Sonderkosten(alle)
-				want := []string{"Haus"}
-				objekte := []string{store.ObjektHaus}
-				erfassbar := []string{store.ObjektHaus}
-				if tt.want.w1 {
-					want, objekte = append(want, "Eins"), append(objekte, store.ObjektWohnung1)
-				}
-				if tt.want.w2 {
-					want, objekte = append(want, "Zwei"), append(objekte, store.ObjektWohnung2)
-				}
-				switch {
-				case tt.z.Zugriff(neueAnfrage("GET", "/")).Vermieter:
-					erfassbar = objekte
-				case tt.want.w1:
-					erfassbar = append(erfassbar, store.ObjektWohnung1)
-				case tt.want.w2:
-					erfassbar = append(erfassbar, store.ObjektWohnung2)
-				}
-				var got []string
-				for _, e := range k.Eintraege {
-					got = append(got, e.Betreff)
-				}
-				if !slices.Equal(got, want) {
-					t.Errorf("Einträge = %v, want %v", got, want)
-				}
-				if got := auswahlWerte(k.Objekte); !slices.Equal(got, objekte) {
-					t.Errorf("Objekte = %v, want %v", got, objekte)
-				}
-				if got := auswahlWerte(k.ErfassbareObjekte); !slices.Equal(got, erfassbar) {
-					t.Errorf("erfassbare Objekte = %v, want %v", got, erfassbar)
-				}
-				filter := sonderkostenFilterAus("alle", "", "", sonderkostenJahre(k.Eintraege, 2026), 2026)
-				for _, b := range k.Aufstellung(filter).Bloecke {
-					for _, z := range b.Zeilen {
-						if len(z.Objekte) != len(objekte) {
-							t.Errorf("Aufstellung: %d Objektspalten, want %d", len(z.Objekte), len(objekte))
-						}
-					}
-				}
-			})
 		})
 	}
 }
@@ -216,11 +161,3 @@ func btoi(b bool) int {
 }
 
 func approx(a, b float64) bool { return a-b < 0.005 && b-a < 0.005 }
-
-func auswahlWerte(as []store.Auswahl) []string {
-	var out []string
-	for _, a := range as {
-		out = append(out, a.Wert)
-	}
-	return out
-}

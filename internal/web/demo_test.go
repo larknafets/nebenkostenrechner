@@ -75,7 +75,7 @@ func TestHandleLogin_DemoPassword(t *testing.T) {
 func TestDemoMode_WritesIsolatedFromRealDB(t *testing.T) {
 	realDB := openTestDB(t)
 	demoDB := openTestDB(t)
-	mux := NewMux(realDB, demoDB, "", "")
+	mux := vermieterMux(t, realDB, demoDB, "", "")
 
 	cookies := demoLoginCookies(t, mux)
 
@@ -126,16 +126,16 @@ func TestDemoMode_WritesIsolatedFromRealDB(t *testing.T) {
 		t.Error("Demo-Ansicht zeigt die angelegte Ablesung nicht")
 	}
 
-	// Without a demo session (not logged in, secret == "") the real,
+	// Without a demo session (logged in as Vermieter:in) the real,
 	// still-empty database stays visible.
 	req2 := httptest.NewRequest(http.MethodGet, "/ablesungen", nil)
 	w2 := httptest.NewRecorder()
 	mux.ServeHTTP(w2, req2)
 	if w2.Code != http.StatusOK {
-		t.Fatalf("nicht angemeldete Ansicht: status = %d, want %d", w2.Code, http.StatusOK)
+		t.Fatalf("Vermieter-Ansicht: status = %d, want %d", w2.Code, http.StatusOK)
 	}
 	if strings.Contains(w2.Body.String(), datum.Format("02.01.2006")) {
-		t.Error("nicht angemeldete Ansicht zeigt die im Demo-Modus angelegte Ablesung - Datenbanken sind nicht isoliert")
+		t.Error("Vermieter-Ansicht zeigt die im Demo-Modus angelegte Ablesung - Datenbanken sind nicht isoliert")
 	}
 }
 

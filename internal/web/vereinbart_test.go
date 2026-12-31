@@ -43,7 +43,7 @@ func TestVereinbartZuerst_ReihenfolgeJeBlock(t *testing.T) {
 
 func TestVereinbart_TrennerAufAllenSeiten(t *testing.T) {
 	db := openTestDB(t)
-	a := newZugang("", nil)
+	a := vermieterZugang()
 	id := mieteDetailEingabe(t, db, "2026-01-01", nil)
 	seite := func(h http.HandlerFunc, path string) string {
 		t.Helper()
@@ -94,7 +94,7 @@ func TestVereinbart_TrennerAufAllenSeiten(t *testing.T) {
 func TestVereinbart_PfeileAmBlockrand(t *testing.T) {
 	db := openTestDB(t)
 	w := httptest.NewRecorder()
-	handleStammdatenForm(newZugang("", nil))(w, requestWithDB(httptest.NewRequest(http.MethodGet, "/stammdaten", nil), db))
+	handleStammdatenForm(vermieterZugang())(w, requestWithDB(httptest.NewRequest(http.MethodGet, "/stammdaten", nil), db))
 	body := w.Body.String()
 	for label, aus := range map[string]bool{
 		"Wartungskosten Wärmepumpe nach unten": true, // last above

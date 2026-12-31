@@ -38,8 +38,8 @@ func zeilenAnzahl(t *testing.T, db *sql.DB, rolle string) int {
 
 func TestOpen_Schema8KopiertMieterRechteInZellen(t *testing.T) {
 	path := datenbankImSchema8(t, [][3]any{
-		{"wohnung1", "mieter", 0},           // Wohnungs-Recht aus: eigene und fremde aus
-		{"wohnung2", "mieter", 1},           // Wohnungs-Recht an
+		{"wohnung1", "mieter", 0},           // entfallenes Recht, wird nicht kopiert
+		{"wohnung2", "mieter", 1},           // entfallenes Recht, wird nicht kopiert
 		{"wallboxen", "mieter", 1},          // Haus-Recht in Angemeldet
 		{"ablesungen_ansehen", "mieter", 0}, // Haus-Recht aus
 		{"wohnung2", "nicht_angemeldet", 0}, // bleibt unberührt
@@ -62,51 +62,52 @@ func TestOpen_Schema8KopiertMieterRechteInZellen(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, c := range []struct {
-		zelle Zelle
 		recht Recht
 		want  bool
 	}{
-		{ZelleEigene, RechtWohnung1, false},
-		{ZelleFremde, RechtWohnung1, false},
-		{ZelleEigene, RechtWohnung2, true},
-		{ZelleFremde, RechtWohnung2, true},
-		{ZelleEigene, RechtWallboxen, true},
-		{ZelleFremde, RechtWallboxen, false},
-		{ZelleEigene, RechtAblesungenAnsehen, false},
-		{ZelleNichtAngemeldet, RechtWohnung2, false},
-		{ZelleNichtAngemeldet, RechtWohnung1, true},
-		{ZelleEigene, RechtMiete, true},
-		{ZelleFremde, RechtMiete, false}, // Miete has no cell "fremde"
-		// never saved: the new default
-		{ZelleEigene, RechtFixkostenAnsehen, true},
-		{ZelleFremde, RechtFixkostenAnsehen, false},
+		{RechtWallboxen, true},
+		{RechtAblesungenAnsehen, false},
+		{RechtMiete, true},
+		{RechtFixkostenAnsehen, true}, // never saved: the default
 	} {
-		if got := b.Erlaubt(c.zelle, c.recht); got != c.want {
-			t.Errorf("%s %s = %v, want %v", c.zelle, c.recht, got, c.want)
+		if got := b[c.recht]; got != c.want {
+			t.Errorf("%s = %v, want %v", c.recht, got, c.want)
+		}
+	}
+	// The rows the version before reads, not this one.
+	for _, c := range []struct {
+		rolle, recht string
+		want         bool
+	}{
+		{"nicht_angemeldet", "wohnung2", false},
+		{"nicht_angemeldet", "wohnung1", true},
+	} {
+		var got bool
+		if err := db.QueryRow(`SELECT erlaubt FROM berechtigungen WHERE rolle = ? AND recht = ?`, c.rolle, c.recht).Scan(&got); err != nil || got != c.want {
+			t.Errorf("%s %s = %v (%v), want %v", c.rolle, c.recht, got, err, c.want)
 		}
 	}
 	// The old rows stay (a way back).
 	if n := zeilenAnzahl(t, db, "mieter"); n != 6 {
 		t.Errorf("%d Zeilen der Rolle mieter, want 6 (unverändert)", n)
 	}
-	// A Haus-Recht gets no row in fremde.
-	if n := zeilenAnzahl(t, db, "angemeldet_fremde"); n != 2 {
-		t.Errorf("%d Zeilen in fremde, want 2 (wohnung1, wohnung2)", n)
+	// Nothing goes into the column that is gone (#673, #680).
+	if n := zeilenAnzahl(t, db, "angemeldet_fremde"); n != 0 {
+		t.Errorf("%d Zeilen in fremde, want 0", n)
 	}
 }
 
-// The copy runs once: a restart after the Vermieter switched fremde off (or
-// deleted nothing) changes nothing.
+// The copy runs once: a restart after the Vermieter switched a right off
+// changes nothing.
 func TestOpen_MatrixMigrationLaeuftNurEinmal(t *testing.T) {
-	path := datenbankImSchema8(t, [][3]any{{"wohnung2", "mieter", 1}})
+	path := datenbankImSchema8(t, [][3]any{{"waermepumpe", "mieter", 1}})
 
 	db, err := Open(path)
 	if err != nil {
 		t.Fatal(err)
 	}
 	b := DefaultBerechtigungen()
-	b[ZelleFremde][RechtWohnung2] = false // the Vermieter switches fremde off
-	b[ZelleEigene][RechtWohnung2] = true
+	b[RechtWaermepumpe] = false // the Vermieter switches Wärmepumpe off
 	if err := SaveStammdaten(db, StammdatenSave{HeizungWaermeGewichtung: 0.7, Berechtigungen: b}); err != nil {
 		t.Fatal(err)
 	}
@@ -132,13 +133,10 @@ func TestOpen_MatrixMigrationLaeuftNurEinmal(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.Erlaubt(ZelleFremde, RechtWohnung2) {
-		t.Error("Neustart hat fremde Wohnung 2 wieder eingeschaltet")
+	if got[RechtWaermepumpe] {
+		t.Error("Neustart hat die Wärmepumpe wieder eingeschaltet")
 	}
-	if !got.Erlaubt(ZelleEigene, RechtWohnung2) {
-		t.Error("Neustart hat eigene Wohnung 2 geändert")
-	}
-	if got.Erlaubt(ZelleEigene, RechtWallboxen) {
+	if got[RechtWallboxen] {
 		t.Error("Neustart hat die Mieter-Zeile noch einmal kopiert")
 	}
 }

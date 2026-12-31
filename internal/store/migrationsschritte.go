@@ -862,16 +862,13 @@ func ensureSonderkostenRechnungsdatumColumn(db *sql.DB) error {
 const migrationVersionMatrixZellen = 9
 
 // migrateMieterRechteInZellen copies the saved checkboxes of the role
-// "mieter" into the cells of the Berechtigungsmatrix (#549): a Haus-Recht
-// goes into "Angemeldet" (ZelleEigene), a Wohnungs-Recht with the same value
-// into "eigene" and "fremde", so after the update every Mieter:in sees what
-// was visible before. The values of Nicht angemeldet stay as they are, a
-// right that was never saved gets its new default. The rows of "mieter" stay
-// (a way back), the new version does not read them.
+// "mieter" into the cells of the Berechtigungsmatrix (#549): every right that
+// still exists goes into "angemeldet_eigene". The values of Nicht angemeldet
+// stay as they are, a right that was never saved gets its default. The rows of
+// "mieter" stay, the new version does not read them.
 //
 // The step runs once, for a database below schema version 9, and never
-// overwrites a cell that already has a row (INSERT OR IGNORE): a Vermieter who
-// switched "fremde Wohnung" off keeps it off after the next start. It is the
+// overwrites a cell that already has a row (INSERT OR IGNORE). It is the
 // only step that reads the schema version: copying must not run again after
 // the Vermieter changed a cell.
 func migrateMieterRechteInZellen(db *sql.DB) error {
@@ -914,16 +911,14 @@ func migrateMieterRechteInZellen(db *sql.DB) error {
 	rows.Close()
 
 	for _, g := range alt {
-		for _, zelle := range []Zelle{ZelleEigene, ZelleFremde} {
-			if !istZelle(zelle, g.recht) {
-				continue
-			}
-			if _, err := tx.Exec(
-				`INSERT OR IGNORE INTO berechtigungen (recht, rolle, erlaubt) VALUES (?, ?, ?)`,
-				string(g.recht), string(zelle), g.erlaubt,
-			); err != nil {
-				return fmt.Errorf("copy mieter right %s: %w", g.recht, err)
-			}
+		if _, bekannt := DefaultBerechtigungen()[g.recht]; !bekannt {
+			continue
+		}
+		if _, err := tx.Exec(
+			`INSERT OR IGNORE INTO berechtigungen (recht, rolle, erlaubt) VALUES (?, ?, ?)`,
+			string(g.recht), zelleMieter, g.erlaubt,
+		); err != nil {
+			return fmt.Errorf("copy mieter right %s: %w", g.recht, err)
 		}
 	}
 	return tx.Commit()

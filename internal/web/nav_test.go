@@ -124,7 +124,7 @@ func TestFooterVersion_UpdateDotHidden(t *testing.T) {
 	// Unknown state: no latest version known yet. Sets the shared cache itself
 	// (fresh, so nothing asks GitHub) because a filled cache would make v99 "aktuell".
 	setReleaseCache(t, "")
-	mux := NewMux(openTestDB(t), openTestDB(t), "v99.0.0", "2026-10-01T18:01:25Z")
+	mux := vermieterMux(t, openTestDB(t), openTestDB(t), "v99.0.0", "2026-10-01T18:01:25Z")
 	body := getDashboard(t, mux, nil)
 
 	i := strings.Index(body, `id="update-dot"`)
@@ -164,7 +164,7 @@ func TestFooterVersion_UpdateDotStates(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			setReleaseCache(t, c.latest)
-			mux := NewMux(openTestDB(t), openTestDB(t), c.version, "2026-10-01T18:01:25Z")
+			mux := vermieterMux(t, openTestDB(t), openTestDB(t), c.version, "2026-10-01T18:01:25Z")
 			body := getDashboard(t, mux, nil)
 			i := strings.Index(body, `id="update-dot"`)
 			if i < 0 {
@@ -187,7 +187,7 @@ func TestFooterVersion_UpdateDotStates(t *testing.T) {
 // TestNav_Kopf: the header carries the brand once, the menu for wide and
 // narrow screens, marks the current page and prints nothing.
 func TestNav_Kopf(t *testing.T) {
-	mux := NewMux(openTestDB(t), openTestDB(t), "", "")
+	mux := vermieterMux(t, openTestDB(t), openTestDB(t), "", "")
 	for _, p := range []struct{ pfad, h1 string }{
 		{"/dashboard", "<h1>Dashboard</h1>"},
 		{"/ablesungen", "<h1>Ablesungen</h1>"},
@@ -213,6 +213,7 @@ func TestNav_Kopf(t *testing.T) {
 
 // The theme switch stays one button, last in the nav.
 func TestNav_UmschalterAmEnde(t *testing.T) {
+	t.Setenv("VERMIETER_PASSWORD", "geheim")
 	mux := NewMux(openTestDB(t), openTestDB(t), "", "")
 	body := getDashboard(t, mux, nil)
 	if n := strings.Count(body, `id="theme-toggle-btn"`); n != 1 {
@@ -233,7 +234,7 @@ func TestDashboardVerlauf_KeineAblesungZentriert(t *testing.T) {
 	if err := store.SeedDemoData(db, time.Date(2026, time.October, 15, 0, 0, 0, 0, time.UTC)); err != nil {
 		t.Fatalf("SeedDemoData: %v", err)
 	}
-	body := getDashboard(t, NewMux(db, openTestDB(t), "", ""), nil)
+	body := getDashboard(t, vermieterMux(t, db, openTestDB(t), "", ""), nil)
 
 	if !strings.Contains(body, `data-modus="verbrauch">– keine Ablesung –</span>`) {
 		t.Error(`Monat ohne Ablesung zeigt nicht "– keine Ablesung –"`)
@@ -246,7 +247,7 @@ func TestDashboardVerlauf_KeineAblesungZentriert(t *testing.T) {
 // TestNav_StammdatenVorAbrechnung: the navigation lists Stammdaten before
 // Abrechnung (the Abrechnung entry exists for logged-in users only).
 func TestNav_StammdatenVorAbrechnung(t *testing.T) {
-	body := getDashboard(t, NewMux(openTestDB(t), openTestDB(t), "", ""), nil)
+	body := getDashboard(t, vermieterMux(t, openTestDB(t), openTestDB(t), "", ""), nil)
 
 	stammdaten := strings.Index(body, `/stammdaten">Stammdaten</a>`)
 	abrechnung := strings.Index(body, `/abrechnung">Abrechnung</a>`)
@@ -260,7 +261,7 @@ func TestNav_StammdatenVorAbrechnung(t *testing.T) {
 
 // TestNav_MarkeFuehrtZumDashboard: the brand is the link home on every page (#649).
 func TestNav_MarkeFuehrtZumDashboard(t *testing.T) {
-	mux := NewMux(openTestDB(t), openTestDB(t), "", "")
+	mux := vermieterMux(t, openTestDB(t), openTestDB(t), "", "")
 	for _, pfad := range []string{"/dashboard", "/ablesungen", "/berechnungslogik"} {
 		mustContain(t, getMitCookies(t, mux, pfad, nil).Body.String(),
 			`<a href="/dashboard" class="marke"><strong>Nebenkostenrechner</strong></a>`)
@@ -281,7 +282,7 @@ func TestNav_RolleInDerKopfzeile(t *testing.T) {
 			mustContain(t, getMitCookies(t, mux, pfad, c).Body.String(), `<strong>Nebenkostenrechner</strong></a> <small class="rolle muted">`+rolle+`</small>`)
 		}
 	}
-	if strings.Contains(getMitCookies(t, mux, "/berechnungslogik", nil).Body.String(), `class="rolle muted"`) {
+	if strings.Contains(getMitCookies(t, mux, "/dashboard", nil).Body.String(), `class="rolle muted"`) {
 		t.Error("ohne Anmeldung steht eine Rolle in der Kopfzeile")
 	}
 }

@@ -14,12 +14,13 @@ import (
 // ablesung_schreiben_test.go: writing a reading follows the own apartment and
 // the house, not what a Mieter may see (#552).
 
-// mieterZugang is the Zugang of a Mieter of apartment wohnung with "fremde
-// Wohnung" switched on for both apartments.
+// mieterZugang is the Zugang of a Mieter of apartment wohnung who may record
+// and view readings.
 func mieterZugang(wohnung int64) *Zugang {
-	b := berechtigtMit(store.RolleMieter, store.RechtAblesungAnlegen,
-		store.RechtAblesungenAnsehen, store.RechtWohnung1, store.RechtWohnung2)
-	return NewZugang(festeRolle{rolle: store.RolleMieter, sitz: true, wohnung: wohnung}, matrixAus{b: b})
+	b := berechtigtMit(store.RechtAblesungAnlegen,
+		store.RechtAblesungenAnsehen)
+
+	return NewZugang(festeRolle{rolle: store.RolleMieter, wohnung: wohnung}, matrixAus{b: b})
 }
 
 func teilFormular(werte map[string]string) url.Values {
@@ -31,7 +32,7 @@ func teilFormular(werte map[string]string) url.Values {
 }
 
 func TestAblesungAnlegen_NurEigeneWohnungUndHaus(t *testing.T) {
-	// Mieter 1 sees Wohnung 2 ("fremde" on), but writes only own and house.
+	// Mieter 1 writes only own and house meters.
 	for _, fremd := range []string{"strom_wohnung2", "wasser_wohnung2", "waerme_wohnung2", store.MeterKeyWallboxWohnung2} {
 		t.Run(fremd, func(t *testing.T) {
 			db := openTestDB(t)
@@ -140,25 +141,26 @@ func TestWizard_NurSichtbareZaehler(t *testing.T) {
 		}
 	}
 
-	// Mieter 2 without the right for foreign apartments does not see Wohnung 1.
-	b := berechtigtMit(store.RolleMieter, store.RechtAblesungAnlegen, store.RechtWohnung2)
-	z := NewZugang(festeRolle{rolle: store.RolleMieter, sitz: true, wohnung: 2}, matrixAus{b: b})
+	// Mieter 2 does not see Wohnung 1.
+	b := berechtigtMit(store.RechtAblesungAnlegen)
+	z := NewZugang(festeRolle{rolle: store.RolleMieter, wohnung: 2}, matrixAus{b: b})
 	body = get(z)
 	if strings.Contains(body, `name="waerme_wohnung1"`) {
 		t.Error("Feld waerme_wohnung1 für Mieter 2")
 	}
 }
 
-func TestAblesungAnlegen_GastSchreibtKeineWohnungszaehler(t *testing.T) {
-	b := berechtigtMit(store.RolleNichtAngemeldet, store.RechtAblesungAnlegen,
-		store.RechtAblesungenAnsehen, store.RechtWohnung2)
-	gast := NewZugang(festeRolle{rolle: store.RolleNichtAngemeldet}, matrixAus{b: b})
+func TestAblesungAnlegen_OhneEigeneWohnungKeineWohnungszaehler(t *testing.T) {
+	b := berechtigtMit(store.RechtAblesungAnlegen,
+		store.RechtAblesungenAnsehen)
+
+	ohne := NewZugang(festeRolle{rolle: store.RolleMieter}, matrixAus{b: b})
 	for _, k := range []string{"strom_wohnung2", "wasser_wohnung2", "waerme_wohnung2"} {
 		t.Run(k, func(t *testing.T) {
 			db := openTestDB(t)
 			w := httptest.NewRecorder()
 			form := teilFormular(map[string]string{"strom_gesamt": "5", k: "7"})
-			handleCreateAblesung(gast)(w, requestWithDB(formRequest(t, form), db))
+			handleCreateAblesung(ohne)(w, requestWithDB(formRequest(t, form), db))
 			if w.Code != http.StatusForbidden {
 				t.Fatalf("status = %d, want 403 (body: %s)", w.Code, w.Body.String())
 			}
@@ -170,7 +172,7 @@ func TestAblesungAnlegen_GastSchreibtKeineWohnungszaehler(t *testing.T) {
 }
 
 func TestAblesungAnlegen_VermieterSchreibtWohnungszaehler(t *testing.T) {
-	vermieter := NewZugang(festeRolle{rolle: RolleVermieter, sitz: true}, matrixAus{b: store.Berechtigungen{}})
+	vermieter := NewZugang(festeRolle{rolle: RolleVermieter}, matrixAus{b: store.Berechtigungen{}})
 	db := openTestDB(t)
 	w := httptest.NewRecorder()
 	form := teilFormular(map[string]string{"strom_gesamt": "5", "strom_wohnung2": "7"})

@@ -14,6 +14,7 @@ import (
 // above the panel, and only the Vermieter sees it on a complete Ablesung.
 func TestAblesungDetail_KorrigierenButtonOben(t *testing.T) {
 	db := openTestDB(t)
+	mietet(t, db, 2)
 	id, err := store.CreatePeriod(db, seedPeriodInputAt("2026-11-01"))
 	if err != nil {
 		t.Fatalf("CreatePeriod: %v", err)
@@ -29,7 +30,7 @@ func TestAblesungDetail_KorrigierenButtonOben(t *testing.T) {
 		return w.Body.String()
 	}
 
-	body := get(newZugang("", nil))
+	body := get(vermieterZugang())
 	knopf, panel := strings.Index(body, "Eingabe korrigieren"), strings.Index(body, `<div class="panel">`)
 	if knopf < 0 || knopf > panel {
 		t.Errorf("Vermieter: Eingabe korrigieren at %d, want before the panel at %d", knopf, panel)
@@ -37,15 +38,15 @@ func TestAblesungDetail_KorrigierenButtonOben(t *testing.T) {
 	if strings.Contains(body, "Ablesung korrigieren") {
 		t.Error("alte Beschriftung Ablesung korrigieren noch da")
 	}
-	if strings.Contains(get(newZugang("geheim", nil)), "Eingabe korrigieren") {
-		t.Error("ohne Login steht Eingabe korrigieren bei einer vollständigen Ablesung")
+	if strings.Contains(get(zugangMit(store.RolleMieter, store.RechtAblesungenAnsehen, store.RechtAblesungAnlegen)), "Eingabe korrigieren") {
+		t.Error("Mieter:in: Eingabe korrigieren bei einer vollständigen Ablesung")
 	}
 }
 
 func TestFixkostenDetail_KorrigierenObenLoeschenUnten(t *testing.T) {
 	db := openTestDB(t)
 	id := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{2: 712.34})
-	body := fixkostenDetailHTML(t, db, newZugang("", nil), id)
+	body := fixkostenDetailHTML(t, db, vermieterZugang(), id)
 	knopf, panel := strings.Index(body, "Eingabe korrigieren"), strings.Index(body, `<div class="panel">`)
 	if knopf < 0 || knopf > panel {
 		t.Errorf("Eingabe korrigieren at %d, want before the panel at %d", knopf, panel)
@@ -64,7 +65,7 @@ func TestAblesungDetail_LoeschenFragtImBestaetigungsOverlay(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/ablesungen/"+strconv.FormatInt(id, 10), nil)
 	req.SetPathValue("id", strconv.FormatInt(id, 10))
 	w := httptest.NewRecorder()
-	handleAblesungDetail(newZugang("", nil))(w, requestWithDB(req, db))
+	handleAblesungDetail(vermieterZugang())(w, requestWithDB(req, db))
 	body := w.Body.String()
 	if !strings.Contains(body, `data-bestaetigen="Ablesung vom`) {
 		t.Error("Löschen-Rückfrage der Ablesung fehlt")

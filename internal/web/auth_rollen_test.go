@@ -10,8 +10,8 @@ import (
 	"testing"
 )
 
-// Tests for the roles Nicht angemeldet, Mieter and Vermieter and their two
-// logins (ADR 0003).
+// Tests for the roles Mieter and Vermieter, their two logins and the visitor
+// without one (ADR 0003, ADR 0009).
 
 // rollenMux builds the mux with a Vermieter password and the password of
 // Wohnung 1 (the Mieter of Wohnung 1 logs in as "mieter_wohnung1").
@@ -49,11 +49,11 @@ func TestLoginOptionen(t *testing.T) {
 		echt      []string
 		gewaehlt  string
 	}{
-		{"ohne Kennwörter: nur Demo", "", [2]string{}, nil, "vermieter"},
+		{"ohne Kennwörter und ohne Anmeldung ohne Kennwort: nur Demo", "", [2]string{}, nil, "vermieter"},
 		{"nur Vermieter", "v", [2]string{}, []string{"vermieter"}, "vermieter"},
 		{"beide Wohnungen", "v", [2]string{"a", "b"}, []string{"mieter_wohnung1", "mieter_wohnung2", "vermieter"}, "mieter_wohnung1"},
 		{"nur Wohnung 2", "v", [2]string{"", "b"}, []string{"mieter_wohnung2", "vermieter"}, "mieter_wohnung2"},
-		{"Wohnungen ohne Vermieter: ignoriert", "", [2]string{"a", "b"}, nil, "vermieter"},
+		{"Wohnungen ohne Vermieter gelten auch", "", [2]string{"a", "b"}, []string{"mieter_wohnung1", "mieter_wohnung2"}, "mieter_wohnung1"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			var alle, echt []string
@@ -87,7 +87,7 @@ func TestKennwoerterLaden(t *testing.T) {
 		{"alle", map[string]string{"VERMIETER_PASSWORD": "v", "MIETER_WOHNUNG1_PASSWORD": "a", "MIETER_WOHNUNG2_PASSWORD": "b"}, "v", [2]string{"a", "b"}},
 		{"nur Wohnung 2", map[string]string{"VERMIETER_PASSWORD": "v", "MIETER_WOHNUNG2_PASSWORD": "b"}, "v", [2]string{"", "b"}},
 		{"nur Vermieter", map[string]string{"VERMIETER_PASSWORD": "v"}, "v", [2]string{}},
-		{"Wohnungen ohne Vermieter werden ignoriert", map[string]string{"MIETER_WOHNUNG1_PASSWORD": "a", "MIETER_WOHNUNG2_PASSWORD": "b"}, "", [2]string{}},
+		{"Wohnungen ohne Vermieter gelten auch", map[string]string{"MIETER_WOHNUNG1_PASSWORD": "a", "MIETER_WOHNUNG2_PASSWORD": "b"}, "", [2]string{"a", "b"}},
 		{"altes MIETER_PASSWORD wird nicht gelesen", map[string]string{"VERMIETER_PASSWORD": "v", "MIETER_PASSWORD": "m"}, "v", [2]string{}},
 		{"altes LOGIN_PASSWORD wird nicht gelesen", map[string]string{"LOGIN_PASSWORD": "alt"}, "", [2]string{}},
 	} {
@@ -95,7 +95,8 @@ func TestKennwoerterLaden(t *testing.T) {
 			for _, k := range kennwortVariablen {
 				t.Setenv(k, c.env[k])
 			}
-			v, m := ladeKennwoerter()
+			a := ladeKennwoerter()
+			v, m := a.vermieter, a.mieter
 			if v != c.wantVermieter || m != c.wantMieter {
 				t.Errorf("ladeKennwoerter() = %q, %q, want %q, %q", v, m, c.wantVermieter, c.wantMieter)
 			}
@@ -134,7 +135,7 @@ func TestKennwoerterLaden_WarntBeiAltemMieterPasswort(t *testing.T) {
 
 func TestKennwoerterLaden_WarntBeiWohnungOhneVermieter(t *testing.T) {
 	got := logVon(t, map[string]string{"MIETER_WOHNUNG2_PASSWORD": "b"})
-	if !strings.Contains(got, "MIETER_WOHNUNG2_PASSWORD ohne VERMIETER_PASSWORD wird ignoriert") {
+	if !strings.Contains(got, "MIETER_WOHNUNG2_PASSWORD schützt nichts, solange kein VERMIETER_PASSWORD gesetzt ist") {
 		t.Errorf("Log ohne Warnung: %q", got)
 	}
 }
@@ -187,8 +188,8 @@ func TestLoginFormular_ZeigtAuswahlJeNachKennwoertern(t *testing.T) {
 	body := getMitCookies(t, mux, "/dashboard", nil).Body.String()
 	for _, s := range []string{
 		`<select name="rolle" id="login-rolle">`,
-		`<option value="mieter_wohnung1" data-echt selected>Mieter:in Wohnung 1</option>`, `<option value="mieter_wohnung2" data-echt>Mieter:in Wohnung 2</option>`,
-		`<option value="vermieter" data-echt>Vermieter:in</option>`,
+		`<option value="mieter_wohnung1" data-echt data-kennwort selected>Mieter:in Wohnung 1</option>`, `<option value="mieter_wohnung2" data-echt data-kennwort>Mieter:in Wohnung 2</option>`,
+		`<option value="vermieter" data-echt data-kennwort>Vermieter:in</option>`,
 	} {
 		if !strings.Contains(body, s) {
 			t.Errorf("Login-Formular ohne %q", s)
@@ -197,8 +198,8 @@ func TestLoginFormular_ZeigtAuswahlJeNachKennwoertern(t *testing.T) {
 
 	nurWohnung2 := wohnungenMux(t, "geheim", "", "zwei")
 	body = getMitCookies(t, nurWohnung2, "/dashboard", nil).Body.String()
-	// Wohnung 1 stays in the list for the demo, without the mark for a real login.
-	for _, s := range []string{`<option value="mieter_wohnung1">`, `<option value="mieter_wohnung2" data-echt selected>`} {
+	// Wohnung 1 has no password: a login with the button, without a password field.
+	for _, s := range []string{`<option value="mieter_wohnung1" data-echt>`, `<option value="mieter_wohnung2" data-echt data-kennwort selected>`} {
 		if !strings.Contains(body, s) {
 			t.Errorf("nur Wohnung 2 mit Kennwort: %q fehlt", s)
 		}
@@ -242,14 +243,13 @@ func TestLogin_MieterUndVermieter(t *testing.T) {
 	}
 }
 
-// A wrong password, a Wohnung without password and an unknown value give the
-// same answer and no cookie.
+// A wrong password and an unknown value give the same answer and no cookie.
 func TestLogin_FalschesKennwortOderRolle(t *testing.T) {
-	mux := wohnungenMux(t, "geheim", "eins", "")
+	mux := wohnungenMux(t, "geheim", "eins", "zwei")
 	for _, c := range []struct{ name, rolle, password string }{
 		{"Wohnung mit Vermieter-Kennwort", "mieter_wohnung1", "geheim"},
 		{"Wohnung mit Kennwort der anderen Wohnung", "mieter_wohnung2", "eins"},
-		{"Wohnung ohne Kennwort, leeres Kennwort", "mieter_wohnung2", ""},
+		{"Wohnung mit leerem Kennwort", "mieter_wohnung2", ""},
 		{"Vermieter mit Wohnungskennwort", "vermieter", "eins"},
 		{"falsches Kennwort", "vermieter", "falsch"},
 		{"altes Haus-Login", "mieter", "eins"},
@@ -318,9 +318,8 @@ func TestGate_JeRolle(t *testing.T) {
 	}
 }
 
-// The Mieter sees the same as a visitor who is not logged in until the
-// Berechtigungen exist, but is logged in: Abmelden in the nav, no "Anmelden"
-// next to it and no login overlay, no Abrechnung link.
+// The Mieter is logged in: Abmelden in the nav, no "Anmelden" next to it and
+// no login overlay, no Abrechnung link.
 func TestMieter_SichtUndNavigation(t *testing.T) {
 	mux := rollenMux(t, "geheim", "mieter")
 	mieter := loginCookies(t, mux, "mieter_wohnung1", "mieter")
@@ -373,8 +372,8 @@ func TestSitzung_KennwortwechselMeldetNurDieseWohnungAb(t *testing.T) {
 }
 
 // A cookie of one Wohnung never counts for the other, even with equal
-// passwords, and a cookie for a Wohnung without password or Vermieter
-// password is invalid. The old house cookie makes nobody a Mieter.
+// passwords, and a cookie for a Wohnung without login is invalid. The old
+// house cookie makes nobody a Mieter.
 func TestSitzung_CookieGiltNurFuerSeineWohnung(t *testing.T) {
 	gleich := auth{vermieter: "v", mieter: [2]string{"gleich", "gleich"}}
 	get := func(a auth, cookies ...*http.Cookie) (string, int64) {
@@ -401,7 +400,7 @@ func TestSitzung_CookieGiltNurFuerSeineWohnung(t *testing.T) {
 		for n := 1; n <= anzahlWohnungen; n++ {
 			for _, secret := range []string{"", "eins", "zwei", (auth{vermieter: "v", mieter: [2]string{"eins", "zwei"}}).wohnungKind(n).secret} {
 				c := &http.Cookie{Name: wohnungCookieName(n), Value: signSession(secret, farFuture())}
-				if a.mieter[n-1] != "" && a.vermieter != "" && secret == a.wohnungKind(n).secret {
+				if a.mieter[n-1] != "" && secret == a.wohnungKind(n).secret {
 					continue // the one valid cookie
 				}
 				if kind, _ := get(a, c); kind != sitzungKeine {

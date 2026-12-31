@@ -140,9 +140,9 @@ func TestDemoMieter_TraegtWohnungImZugriff(t *testing.T) {
 	for _, a := range []auth{{vermieter: "v", mieter: [2]string{"a", "b"}}, {}} {
 		for n := 1; n <= anzahlWohnungen; n++ {
 			r := demoMieterRequest(n)
-			rolle, demo, sitz := a.Rolle(r)
-			if rolle != store.RolleMieter || !demo || !sitz {
-				t.Errorf("Wohnung %d: Rolle %v demo %v Sitzung %v", n, rolle, demo, sitz)
+			rolle, demo := a.Rolle(r)
+			if rolle != store.RolleMieter || !demo {
+				t.Errorf("Wohnung %d: Rolle %v demo %v", n, rolle, demo)
 			}
 			if got := a.Wohnung(r); got != int64(n) {
 				t.Errorf("Wohnung = %d, want %d", got, n)

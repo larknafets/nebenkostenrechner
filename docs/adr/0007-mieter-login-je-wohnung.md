@@ -26,3 +26,7 @@ ADR 0003 kennt ein Mieter-Login für das ganze Haus. Beide Mietparteien melden s
 - Empfohlen ist ein eigenes Kennwort je Rolle, damit ein Kennwortwechsel nur eine Rolle abmeldet und keine Mietpartei das Kennwort der anderen kennt.
 - Der Zugriff (`Zugriff`) trägt die Wohnung des Logins, `Sichtbar` und `Darf` entscheiden je Beziehung zur Wohnung der Karte oder Zeile.
 - Die Kennwörter bleiben einfache gemeinsame Geheimnisse je Wohnung ohne Benutzerkonten.
+
+## Nachtrag: Anmeldepflicht
+
+Die Zellen "Nicht angemeldet" und "fremde Wohnung" und die Bindung an `VERMIETER_PASSWORD` entfallen, siehe [ADR 0009](0009-anmeldepflicht.md).

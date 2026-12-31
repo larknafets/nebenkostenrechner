@@ -38,7 +38,11 @@ func mvListe(t *testing.T, db *sql.DB) []store.Mietverhaeltnis {
 func mvUmgebung(t *testing.T) (*http.ServeMux, *sql.DB) {
 	t.Helper()
 	db := openTestDB(t)
-	return NewMux(db, openTestDB(t), "", ""), db
+	// sichtMux sets its own passwords and logs its viewers in itself.
+	if eigenesKennwort() {
+		return NewMux(db, openTestDB(t), "", ""), db
+	}
+	return vermieterMux(t, db, openTestDB(t), "", ""), db
 }
 
 // einzugAm lets the Mietverhältnis of the apartment start with monat.
@@ -64,6 +68,7 @@ func monatAb(n int) string {
 // Several Mietverhältnisse per apartment, and after creating one the page asks
 // to change the password of that apartment (#655).
 func TestMietverhaeltnis_Anlegen(t *testing.T) {
+	t.Setenv("MIETER_WOHNUNG2_PASSWORD", "zwei")
 	mux, db := mvUmgebung(t)
 	mvAnlegen(t, mux, nil, mvForm("2", "Alte Mieterin", "2024-03", "2025-06"))
 	ziel := mvAnlegen(t, mux, nil, mvForm("2", "Neue Mieterin", "2025-07", ""))
@@ -79,7 +84,7 @@ func TestMietverhaeltnis_Anlegen(t *testing.T) {
 		"Kennwort der Mieter:innen von Wohnung 2", "erst ab Juli 2025 weiter",
 		"Alte Mieterin, März 2024 bis Juni 2025", "Neue Mieterin, ab Juli 2025",
 		"Eine Schlusszahlung wird im letzten Monat des Mietverhältnisses erfasst.",
-		"Mietverhältnis löschen?", "können für andere wieder sichtbar werden", "die ganze Vorgeschichte der Wohnung sichtbar")
+		"Mietverhältnis löschen?", "Läuft danach in der Wohnung kein Mietverhältnis, sehen ihre Mieter:innen keine Werte.")
 	mustNotContain(t, seite(t, mux, nil, "/stammdaten"), "Kennwort der Mieter:innen von")
 
 	apartments, err := store.Apartments(db)
@@ -204,20 +209,15 @@ func TestMietverhaeltnis_Eigennutzung(t *testing.T) {
 // route table (TestRouten_Verdrahtung).
 func TestMietverhaeltnis_NurVermieter(t *testing.T) {
 	mux, db, c := vermieterDemo(t)
-	for _, zelle := range []store.Zelle{store.ZelleNichtAngemeldet, store.ZelleEigene} {
-		setzeZelle(t, db, zelle, store.RechtStammdatenAnsehen, true)
-	}
+	alteHaekchen(t, db)
 	if !strings.Contains(seite(t, mux, c, "/stammdaten"), "Erika Beispiel") {
 		t.Fatal("Vermieter: the demo Mietverhältnis is not listed")
 	}
-	for name, cookies := range map[string][]*http.Cookie{"nicht angemeldet": nil, "Mieter": loginCookies(t, mux, "mieter_wohnung1", "mieter")} {
-		body := seite(t, mux, cookies, "/stammdaten")
-		for _, geheim := range []string{"Erika Beispiel", "Max Mustermann", `id="mietverhaeltnisse"`, "Beispielweg"} {
-			if strings.Contains(body, geheim) {
-				t.Errorf("%s sees %q", name, geheim)
-			}
-		}
+	w := getMitCookies(t, mux, "/stammdaten", loginCookies(t, mux, "mieter_wohnung1", "mieter"))
+	if w.Code != http.StatusForbidden {
+		t.Errorf("Mieter: status %d, want 403", w.Code)
 	}
+	mustNotContain(t, w.Body.String(), "Erika Beispiel", "Max Mustermann", `id="mietverhaeltnisse"`, "Beispielweg")
 }
 
 // A delete button of an outdated page deletes nothing: the Mietverhältnis

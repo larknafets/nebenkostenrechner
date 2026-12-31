@@ -2,6 +2,7 @@ package web
 
 import (
 	"database/sql"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -33,27 +34,21 @@ func TestFixkostenDetail_SpaltenSummenEinstellungenJeRolle(t *testing.T) {
 	w1 := []string{"<th>Wohnung 1</th>", "397,25", "5,56", "8,33", "Einspeisevergütung an Wohnung 1 gutschreiben"}
 	w2 := []string{"<th>Wohnung 2</th>", "386,14", "2,78"}
 
-	for _, rolle := range []store.Rolle{store.RolleNichtAngemeldet, store.RolleMieter, RolleVermieter} {
-		for _, tt := range []struct {
-			name   string
-			rechte []store.Recht
-			sieht1 bool
-			sieht2 bool
-		}{
-			{"ohne Wohnungsrechte", nil, false, false},
-			{"nur Wohnung 1", []store.Recht{store.RechtWohnung1}, true, false},
-			{"nur Wohnung 2", []store.Recht{store.RechtWohnung2}, false, true},
-			{"beide Wohnungen", []store.Recht{store.RechtWohnung1, store.RechtWohnung2}, true, true},
-		} {
-			sieht1, sieht2 := tt.sieht1, tt.sieht2
+	for _, rolle := range []store.Rolle{store.RolleMieter, RolleVermieter} {
+		// The Vermieter sees every apartment without a stored right, a Mieter
+		// the own one only (#673, #680): each of the two in turn.
+		for _, wohnung := range []int64{1, 2} {
+			sieht1, sieht2 := wohnung == 1, wohnung == 2
+			z := zugangBeziehung(wohnung, nil)
 			if rolle == RolleVermieter {
-				// The Vermieter sees every apartment without a stored right.
 				sieht1, sieht2 = true, true
+				z = zugangMit(rolle)
 			}
-			t.Run(string(rolle)+" "+tt.name, func(t *testing.T) {
+			t.Run(string(rolle)+" Wohnung "+strconv.FormatInt(wohnung, 10), func(t *testing.T) {
 				db := openTestDB(t)
+				mietet(t, db, wohnung)
 				id := spaltenEingabe(t, db)
-				body := fixkostenDetailHTML(t, db, zugangMit(rolle, tt.rechte...), id)
+				body := fixkostenDetailHTML(t, db, z, id)
 
 				for _, m := range w1 {
 					if got := strings.Contains(body, m); got != sieht1 {

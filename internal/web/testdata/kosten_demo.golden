@@ -15182,19 +15182,15 @@ Dashboard:
   grenze:
     ab: ""
     nichts: false
-    fremd: {0}
+    eigene: nil
   zugriff:
     Rolle: ""
     Vermieter: false
     Demo: false
-    HatSitzung: false
     Wohnung: 0
     KannAblesungenAnsehen: false
     KannAblesungAnlegen: false
     KannFixkostenAnsehen: false
-    KannSonderkostenAnsehen: false
-    KannSonderkostenErfassen: false
-    KannStammdatenAnsehen: false
     lade: nil
 Fixkosten-Liste: [39]
   [0]:

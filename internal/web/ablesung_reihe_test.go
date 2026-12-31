@@ -21,7 +21,7 @@ func TestHandleCreateAblesung_Reihenfolge(t *testing.T) {
 		req := httptest.NewRequest(http.MethodPost, "/ablesungen", strings.NewReader(form.Encode()))
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		w := httptest.NewRecorder()
-		handleCreateAblesung(newZugang("", nil))(w, requestWithDB(req, db))
+		handleCreateAblesung(vermieterZugang())(w, requestWithDB(req, db))
 		return w
 	}
 
@@ -85,7 +85,7 @@ func TestHandleCreateAblesung_OffenerTeilstand(t *testing.T) {
 	req := httptest.NewRequest(http.MethodPost, "/ablesungen", strings.NewReader(form.Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w := httptest.NewRecorder()
-	handleCreateAblesung(newZugang("", nil))(w, requestWithDB(req, db))
+	handleCreateAblesung(vermieterZugang())(w, requestWithDB(req, db))
 
 	if w.Code != http.StatusFound {
 		t.Fatalf("status = %d, want 302 (body: %s)", w.Code, w.Body.String())
@@ -159,7 +159,7 @@ func TestAblesungDetail_VorperiodeAusDemDatenstand(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/ablesungen/999", nil)
 	req.SetPathValue("id", "999")
 	w := httptest.NewRecorder()
-	handleAblesungDetail(newZugang("", nil))(w, requestWithDB(req, db))
+	handleAblesungDetail(vermieterZugang())(w, requestWithDB(req, db))
 	if w.Code != http.StatusNotFound {
 		t.Errorf("unbekannte Id: status = %d, want 404", w.Code)
 	}

@@ -25,7 +25,7 @@ func ablesungSeite(t *testing.T, z *Zugang, db *sql.DB, id int64) string {
 func TestAblesungDetail_Hilfen(t *testing.T) {
 	db := openTestDB(t)
 	id := sichtbarkeitAblesungen(t, db)
-	body := ablesungSeite(t, newZugang("", nil), db, id)
+	body := ablesungSeite(t, vermieterZugang(), db, id)
 	texte := map[string]string{
 		"Stromverbrauch und PV-Zuteilung": "Der Netzbezug wird von oben nach unten verteilt, in umgekehrter PV-Reihenfolge des Monats. " +
 			"Jede Stufe nimmt höchstens so viel, wie noch übrig ist. " +
@@ -65,7 +65,7 @@ func TestAblesungDetail_Hilfen(t *testing.T) {
 
 	// The weighting of the Stammdaten, in heading and help.
 	saveStammdaten(t, db, func(s *store.StammdatenSave) { s.HeizungWaermeGewichtung = 0.6 })
-	body = ablesungSeite(t, newZugang("", nil), db, id)
+	body = ablesungSeite(t, vermieterZugang(), db, id)
 	mustContain(t, body, "Heizungskosten (60/40-Split)")
 	mustNotContain(t, body, "70/30", "70 %")
 	if got := hilfen(t, body, "Heizungskosten"); len(got) != 1 || !strings.Contains(got[0], "60 % nach dem Wärmeverbrauch laut Wärmemengenzählern, 40 % nach der Wohnungsgröße.") {
@@ -81,29 +81,21 @@ func TestAblesungDetail_HilfeNurZurSichtbarenZahl(t *testing.T) {
 		return append([]store.Recht{store.RechtAblesungenAnsehen}, mehr...)
 	}
 	// Stromkosten and Einspeisung stand on the page for everyone who sees it.
-	haus := []string{"Stromkosten", "Einspeisevergütung (PV)"}
-	kosten := append([]string{"Heizungskosten", "Wasserkosten"}, haus...)
+	kosten := []string{"Heizungskosten", "Wasserkosten", "Stromkosten", "Einspeisevergütung (PV)"}
 	for _, f := range []struct {
 		fall string
 		z    *Zugang
 		da   []string
 	}{
-		{"nicht angemeldet ohne Wohnung", zugangBeziehung(store.RolleNichtAngemeldet, 0, rechte(), nil), haus},
-		{"nur eigene Wohnung", zugangBeziehung(store.RolleMieter, 2, rechte(store.RechtWohnung2, store.RechtWallboxen), nil), kosten},
-		{"beide Wohnungen ohne Wallboxen", zugangBeziehung(store.RolleMieter, 1, rechte(store.RechtWohnung1), []store.Recht{store.RechtWohnung2}), kosten},
-		{"beide Wohnungen mit Wallboxen", zugangBeziehung(store.RolleMieter, 1, rechte(store.RechtWohnung1, store.RechtWallboxen), []store.Recht{store.RechtWohnung2}), ablesungHilfen},
+		{"Wohnung 2 mit Wallboxen", zugangBeziehung(2, rechte(store.RechtWallboxen)), kosten},
+		{"Wohnung 1 ohne Wallboxen", zugangBeziehung(1, rechte()), kosten},
+		{"beide Wohnungen mit Wallboxen", vermieterZugang(), ablesungHilfen},
 	} {
 		pruefeHilfen(t, f.fall, ablesungSeite(t, f.z, db, id), ablesungHilfen, f.da...)
 	}
 
-	// Without a Wohnung the page has no Heizungskosten to point to.
-	gast := ablesungSeite(t, zugangBeziehung(store.RolleNichtAngemeldet, 0, rechte(), nil), db, id)
-	if got := hilfen(t, gast, "Stromkosten"); len(got) != 1 || strings.Contains(got[0], "Heizungskosten") {
-		t.Errorf("Hilfe Stromkosten ohne Wohnung = %q", got)
-	}
-
 	// The first Ablesung has no result, so no number to explain.
-	body := ablesungSeite(t, newZugang("", nil), db, id-1)
+	body := ablesungSeite(t, vermieterZugang(), db, id-1)
 	mustNotContain(t, body, `class="hilfe-knopf"`)
 }
 

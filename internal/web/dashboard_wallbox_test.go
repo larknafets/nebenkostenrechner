@@ -358,7 +358,7 @@ func dashboardHTML(t *testing.T, db *sql.DB) string {
 	t.Helper()
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
 	w := httptest.NewRecorder()
-	handleDashboard("v0", "", newZugang("", nil))(w, requestWithDB(req, db))
+	handleDashboard("v0", "", vermieterZugang())(w, requestWithDB(req, db))
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200", w.Code)
 	}
@@ -406,9 +406,9 @@ func TestMonatsverlauf_Waermepumpe(t *testing.T) {
 	if err != nil {
 		t.Fatalf("loadDashboardData: %v", err)
 	}
-	v := sichtbareAnsicht(zugriffMitDefaults(store.RolleNichtAngemeldet), dd, nil, nil)
+	v := sichtbareAnsicht(zugriffMitDefaults(store.RolleMieter), dd, nil, nil)
 	if v.haus("waermepumpe") == nil {
-		t.Fatal("Wärmepumpe fehlt in der anonymen Ansicht")
+		t.Fatal("Wärmepumpe fehlt in der Ansicht der Mieter:in")
 	}
 	if v.haus("waermepumpe").Verlauf.ID != "waermepumpe" || v.haus("waermepumpe").Verlauf.Name != "Wärmepumpe" || len(v.haus("waermepumpe").Verlauf.Eintraege) == 0 {
 		t.Fatalf("Verlauf = %+v, want ID waermepumpe, Name Wärmepumpe und Einträge", v.haus("waermepumpe").Verlauf)
