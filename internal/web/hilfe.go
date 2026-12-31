@@ -22,16 +22,19 @@ func neueHilfe(label string, zeilen ...string) hilfe {
 }
 
 // saldoHilfe is the help of a Saldo on the Dashboard, on the card and in the
-// view "Abschlag".
-func saldoHilfe(wohnung string, gutschrift bool) hilfe {
+// view "Abschlag". zusatz says what the card adds up (#677).
+func saldoHilfe(wohnung string, gutschrift bool, zusatz ...string) hilfe {
 	pv := ""
 	if gutschrift {
 		pv = "Die PV-Gutschrift von Wohnung 1 zählt dazu, in den Monaten mit dem Häkchen in der Fixkosteneingabe."
 	}
-	return neueHilfe("Saldo "+wohnung,
+	zeilen := []string{
 		"Nebenkostenabschläge und Einmalzahlungen minus Kosten, seit Beginn der Erfassung bis zum neuesten oder gewählten Monat.",
 		"Jedes Mietverhältnis beginnt mit seinem ersten Monat bei 0 und endet mit seinem letzten. Ein Leerstand hat keinen Saldo.",
+	}
+	zeilen = append(zeilen, zusatz...)
+	return neueHilfe("Saldo "+wohnung, append(zeilen,
 		pv,
 		"Abschlag und Verbrauch eines Monats zählen erst mit dessen Fixkosteneingabe.",
-		"Es zählen dieselben Posten wie in der Jahresabrechnung.")
+		"Es zählen dieselben Posten wie in der Jahresabrechnung.")...)
 }

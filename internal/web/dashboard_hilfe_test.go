@@ -36,6 +36,7 @@ func TestDashboard_Hilfen(t *testing.T) {
 	body := dashboardSeite(t, vermieterZugang(), db)
 	const (
 		fix = "Fixkosten (lila): die Kostenpositionen mit \"In der Abrechnung\" aus den Fixkosteneingaben des Jahres bis zum gewählten Monat. Bei Vermietung mit Mietverhältnissen zählen nur die Monate des Mietverhältnisses zum gewählten Monat. " +
+			"Ein in der Auswahl der Karte gewähltes Mietverhältnis zählt stattdessen mit seinen Monaten, notfalls mit seinem letzten Jahr. " +
 			"Jede Position wird nach ihrer Berechnungslogik auf die beiden Wohnungen aufgeteilt. " +
 			"Dazu Strom (orange, bei Vermietung nur, wenn er weiterberechnet wird), Heizung und Warmwasser (rot) und Wasser mit Abwasser (blau): aus den Zählerständen und den Preisen des jeweiligen Monats. " +
 			"Zugeordnete Wallbox-Kosten gehören dazu. "

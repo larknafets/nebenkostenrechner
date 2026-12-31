@@ -30,20 +30,33 @@ type dashboardJahresCard struct {
 	HatPVGutschrift bool
 	GesamtEUR       float64
 	// Vorlaeufig is "vorläufig, ohne <Monate>" when the year holds a month
-	// whose Ablesungen wait for their Fixkosten (#364), shown at Gesamt and
-	// Saldo. "" = none.
-	Vorlaeufig string
-	Segmente   []dashboardSegment
+	// whose Ablesungen wait for their Fixkosten (#364), shown at Gesamt. "" =
+	// none. SaldoVorlaeufig is the same at the Saldo, of its own months only.
+	Vorlaeufig      string
+	SaldoVorlaeufig string
+	Segmente        []dashboardSegment
 
-	// Vermietet picks the status badge (Wohnungsstatus). Set by buildEntityView.
+	// Vermietet picks the status badge (Wohnungsstatus). Set by
+	// buildKartenwahlCard.
 	Vermietet bool
 
 	// Ohne says why the card states no amounts (kartenMonate), "" = it does.
 	Ohne string
 
+	// Kartenwahl is the selection of a Mietverhaeltnis, set by addWohnung for the
+	// Vermieter alone (#676). KartenwahlZeitraum names the shown months when they
+	// are not the chosen ones.
+	Kartenwahl         []kartenwahlEintrag
+	KartenwahlZeitraum string
+	// KartenwahlAlles: the card counts every month (#677), the help says so.
+	KartenwahlAlles bool
+	// VerlaufSaldoHilfe: the view "Abschlag" below needs the help of the Saldo,
+	// as the card without a choice has none. Set by buildEntityView.
+	VerlaufSaldoHilfe bool
+
 	// Wallboxen are the apartment's own Wallbox blocks (#304), one bar
 	// "Stromkosten" in EUR and kWh per charger, WallboxHinweis names the
-	// months that could not be split. Set by buildEntityView, the Wallbox no
+	// months that could not be split. Set by buildKartenwahlCard, the Wallbox no
 	// longer sits in Segmente.
 	Wallboxen      []dashboardSimpleCard
 	WallboxHinweis string

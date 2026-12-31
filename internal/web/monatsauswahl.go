@@ -1,6 +1,7 @@
 package web
 
 import (
+	"net/url"
 	"slices"
 	"strconv"
 	"time"
@@ -14,6 +15,8 @@ type wunsch struct {
 	jahr  int
 	bis   string
 	sicht Zugriff
+	// adresse carries the choices of the cards (kartenwahlAus), nil = none.
+	adresse url.Values
 }
 
 // monatsauswahl is the Dashboard's choice of display year, month set and

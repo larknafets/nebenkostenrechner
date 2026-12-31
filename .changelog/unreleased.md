@@ -66,6 +66,10 @@ Keep every section, an empty one included. Do not change the headings.
 - Mieter:innen sehen nur das laufende Mietverhältnis ihrer Wohnung. Läuft keines, auch wenn nie eines eingetragen war, sehen sie keine Werte, Ablesungen erfassen geht weiter. Wo auf dem Dashboard keine Karte steht, fehlen auch der Hinweis auf fehlende Fixkosten und die Zeitleiste. (#674)
 - Berechtigungen: Das Recht „Einmalzahlung“ entfällt. Mieter:innen sehen die Einmalzahlung ihrer Wohnung jetzt immer, auf dem Dashboard und bei den Fixkosten, auch wenn das Häkchen dafür abgewählt war. (#679)
 - Berechtigungen: Das Recht „Wohnung anzeigen“ entfällt, die Hilfe der Seite ist kürzer. Mieter:innen mit laufendem Mietverhältnis sehen ihre Wohnung immer. Ohne eines steht auf dem Dashboard „Für deine Wohnung ist kein laufendes Mietverhältnis eingetragen.“ (#680)
+- Dashboard: Vermieter:innen wählen auf der Jahreskarte je Wohnung „Mieter:in im gewählten Monat“ (wie bisher, bei Eigennutzung „Eigennutzung, ganzes Jahr“) oder ein Mietverhältnis, auch ein beendetes, und sehen es außerhalb des gezeigten Zeitraums mit seinem letzten Jahr. Die andere Wohnung und die Monatsübersicht bleiben, gespeichert wird die Wahl nicht. (#676)
+- Dashboard: In der Auswahl auf der Jahreskarte zählt „Alle Monate zusammen“ jeden Monat des Jahres, Guthaben oder Nachzahlung nur die Mietverhältnisse. (#677)
+- Dashboard: In der Monatsübersicht einer Wohnung sehen Vermieter:innen Trennzeilen mit Namen für Einzug, Auszug und Mieterwechsel. (#678)
+- Dashboard: Vermieter:innen sehen frühere und heutige Mietverhältnisse nebeneinander: je Wohnung wählen sie auf der Jahreskarte „Alle Monate zusammen“ oder ein Mietverhältnis, und die Monatsübersicht kennzeichnet Einzug, Auszug und Mieterwechsel. Ohne Wahl bleiben die Karten wie bisher, für Mieter:innen ändert sich nichts. (#676, #677, #678)
 
 ## Verbesserungen
 
@@ -76,10 +80,11 @@ Keep every section, an empty one included. Do not change the headings.
 - Dashboard: „Monatsübersicht“ ist eine Überschrift wie „Jahressummen“, die Pfeile zum Wechsel des Jahres stehen mittig daneben. (#649)
 - Stammdaten: Die Erklärung zum Wohnungsstatus steht direkt am Feld, „Speichern“ steht am Ende der Seite. (#649)
 - Dashboard: Summen, Guthaben und Nachzahlung zählen dieselben Posten wie die Jahresabrechnung, bei Vermietung wie diese erst ab dem Einzugsmonat. Den nicht vereinbarten Betrag nennt die Jahreskarte nur den Vermieter:innen. (#653)
-- Stammdaten: Die Abschnitte stehen in neuer Reihenfolge: Wohnungen, Vermieter:innen und Objekt, Mietverhältnisse, Heizung und Warmwasser, Jahresabrechnung, Berechtigungen. (#647)
+- Stammdaten: Die Abschnitte stehen in neuer Reihenfolge: Wohnungen, Vermieter:innen und Objekt, Mietverhältnisse, Heizung und Warmwasser, Kosten und Abrechnung, Berechtigungen. (#647)
+- Stammdaten: Der Abschnitt „Jahresabrechnung“ heißt jetzt „Kosten und Abrechnung“, seine Einstellungen gelten auch für das Dashboard.
 - Navigation: Wer angemeldet ist, sieht nur noch „Abmelden“, auch als Mieter:in. Als Vermieter:in weiterarbeiten heißt erst abmelden, dann neu anmelden, auch auf der Seite ohne Berechtigung. (#647)
 - Abrechnung: Ein Wechsel von Art, Jahr, Wohnung oder Mietverhältnis zeigt die Seite sofort neu an. „Anzeigen“ braucht es nur noch für den abweichenden Zeitraum. (#647)
-- Stammdaten: Die Reihenfolge der Kostenpositionen änderst du mit Pfeilen in der Tabelle unter „Jahresabrechnung“, der eigene Abschnitt entfällt. Gespeichert wird sie mit „Speichern“ statt bei jedem Klick. (#663)
+- Stammdaten: Die Reihenfolge der Kostenpositionen änderst du mit Pfeilen in der Tabelle unter „Kosten und Abrechnung“, der eigene Abschnitt entfällt. Gespeichert wird sie mit „Speichern“ statt bei jedem Klick. (#663)
 
 ## Fehlerkorrekturen
 

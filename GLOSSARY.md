@@ -92,7 +92,17 @@ _Avoid_: Auswertungsjahr
 **Bis-Monat**:
 Der Abrechnungsmonat, bis zu dem das Dashboard die Jahressummen des Anzeigejahrs rechnet, vom Januar an gezählt. Zur Wahl stehen die Abrechnungsmonate des Anzeigejahrs mit einer Ablesung oder einer Fixkosteneingabe, ohne Wahl gilt der letzte. Er wirkt auf die Jahreskarten samt Kennzahlen, Miete, Saldo und Personen-Schnitt, nicht auf die Monatsübersicht.
 Bei einer vermieteten Wohnung mit **Mietverhältnissen** zählt die Jahreskarte nur die Monate dessen, zu dem der Bis-Monat (ohne Wahl der jüngste Monat) gehört; gehört er zu keinem, nennt sie das statt der Beträge.
+Eine **Kartenwahl** geht dem vor.
 _Avoid_: Stichmonat, Filtermonat
+
+**Kartenwahl**:
+Die Auswahl auf der Jahreskarte einer Wohnung mit mindestens einem **Mietverhältnis**, nur für Vermieter:innen: "Mieter:in im gewählten Monat" (vorausgewählt, bei Eigennutzung heißt sie "Eigennutzung, ganzes Jahr", siehe **Bis-Monat**), "Alle Monate zusammen" oder ein bestimmtes Mietverhältnis.
+Mit einem Mietverhältnis zählt die Karte dessen Monate im **Anzeigejahr** bis zum Bis-Monat, nach den Regeln der Vermietung, auch bei heutiger Eigennutzung.
+Ohne einen Monat dort zeigt sie sein letztes Jahr mit Daten und nennt den Zeitraum, ohne jeden Monat mit Daten nennt sie das statt der Beträge.
+Mit "Alle Monate zusammen" zählt sie alle Monate der Wohnung im Anzeigejahr bis zum Bis-Monat ohne Trennung, jeden nach seinen eigenen Regeln: Mietverhältnisse, **Leerstand** und Eigennutzung.
+**Guthaben / Nachzahlung** ist dann die Summe der Salden aller Mietverhältnisse mit Monaten in diesem Zeitraum, jeder wie bei seiner eigenen Wahl; ohne ein solches gibt es keinen.
+Sie wirkt nur auf diese Karte, steht in der Adresse und wird nicht gespeichert.
+_Avoid_: Filter, Mieterfilter
 
 **Netzbezug**:
 Die vom Stromnetz bezogene Energiemenge (Zähler `strom_gesamt`) - bereits netto nach PV-Eigenverbrauch, da PV-Eigenverbrauch nie durch diesen Zähler läuft.
@@ -255,6 +265,8 @@ Die Felder Nebenkostenabschlag, **Miete** und **Einmalzahlung** gibt es in den M
 Abschlag und Miete sind nur aus demselben Mietverhältnis vorbelegt, in seinem ersten Monat leer.
 Nach dem Speichern eines Mietverhältnisses nennt die Seite die Monate mit schon gespeicherten Beträgen, die ihm neu zufallen; geändert oder gelöscht wird nichts.
 Solange eines läuft, lässt sich die Wohnung nicht auf "Eigennutzung" stellen, und für eine Wohnung in Eigennutzung wird kein laufendes gespeichert.
+In der Monatsübersicht einer Wohnung sehen die Vermieter:innen zwischen zwei gelisteten Monaten eine **Trennzeile**: "Mieterwechsel: A → B", wenn ein Mietverhältnis unmittelbar auf ein anderes folgt, sonst "Auszug A" und "Einzug B"; an einer Jahresgrenze steht sie im Block des neueren Jahres.
+Mieter:innen und die hausweiten Übersichten haben keine.
 _Avoid_: Mietvertrag (der Vertrag, nicht der Zeitraum in der App), Mieterwechsel (das Ereignis)
 
 **Bezahlt am**:
@@ -478,6 +490,6 @@ Ein **Leerstand** hat keinen Saldo; die Monate der Eigennutzung außerhalb der M
 Auf dem Dashboard beginnt er bei 0 mit der ersten Fixkosteneingabe seines Zeitraums, einen **Übertrag Vorjahre** kennt es nicht.
 Bis zum letzten Monat eines Abrechnungszeitraums stimmt er bei lückenlosen Daten mit dem **Ergebnis** der Jahresabrechnung überein.
 Beide zählen dieselben Posten, siehe **Umlagefähig** und **Wohnungsstatus**.
-Die Jahreskarte zeigt ihn nur für eine vermietete Wohnung, der Monatsverlauf (Reiter "Abschlag") für jede.
+Die Jahreskarte zeigt ihn nur für eine vermietete Wohnung oder mit einer **Kartenwahl** (bei "Alle Monate zusammen" als Summe mehrerer), der Monatsverlauf (Reiter "Abschlag") für jede.
 Positiv heißt Guthaben, negativ Nachzahlung, exakt null Ausgeglichen.
 Im Code der Typ `calc.AbschlagSaldo` (`internal/calc/abschlagsaldo.go`), die Monatswerte und die Monat-für-Monat-Summierung (`calc.Monatswerte`, `calc.Verlauf`, darunter `calc.Saldoverlauf`; `internal/calc/monatsverlauf.go`) gelten für Dashboard und Jahresabrechnung gleich, mit denselben Posten.

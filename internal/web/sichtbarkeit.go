@@ -136,22 +136,29 @@ func (v *ansicht) addWohnung(z Zugriff, dd dashboardData, a store.Apartment, mie
 	dd = dd.nur(a, dd.erfasst).nur(a, zeigt)
 	miete = nurMonate(miete, zeigt, mieteMonatKey)
 	offen = nurMonate(offen, zeigt, offenMonat)
-	drin, _ := dd.kartenMonate(a)
+	s := dd.kartenwahlStand(a)
 	card, verlauf := buildEntityView(dd, offen, a.ID)
-	// The amount that does not count is information for the Vermieter only.
+	// The amount that does not count is information for the Vermieter only, the
+	// Trennzeilen name the tenants (#678).
 	if !z.Vermieter {
 		card.NichtVereinbartEUR = 0
+	} else {
+		verlauf.setzeTrennzeilen(dd.Mietverhaeltnisse)
 	}
 	// Miete (#278, #311, #549): only for a rented apartment and a viewer with
 	// the right for this card, so the rent stays out of the view otherwise.
-	if store.NewWohnungsregelnOhneHaus(a).Vermietung() && z.Darf(store.RechtMiete, a.ID) {
-		summe := mieteinnahmen(a.ID, dd.Jahr, bisMonat(nurMonate(miete, drin, mieteMonatKey), dd.Grenze(), mieteMonatKey))
+	mietDrin, vermietung := s.mietMonate()
+	if vermietung && z.Darf(store.RechtMiete, a.ID) {
+		summe := mieteinnahmen(a.ID, s.Jahr, bisMonat(nurMonate(miete, mietDrin, mieteMonatKey), s.Grenze(), mieteMonatKey))
 		if card.Ohne == "" {
 			card.Mieteinnahmen = &summe
 		}
 	}
 	if z.Darf(store.RechtSonderkostenJahreskarte, a.ID) {
-		card.Sonderkosten = sonderkostenZeile(dd, a, drin)
+		card.Sonderkosten = sonderkostenZeile(s.dashboardData, a, s.drin)
+	}
+	if z.Vermieter {
+		card.Kartenwahl = dd.kartenwahlEintraege(a.ID)
 	}
 	v.Cards = append(v.Cards, card)
 	v.VerlaufSpalten = append(v.VerlaufSpalten, verlauf)
