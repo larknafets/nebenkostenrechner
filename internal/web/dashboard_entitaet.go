@@ -136,6 +136,11 @@ func buildKartenwahlCard(dd dashboardData, offen []calc.OffenerMonat, a store.Ap
 	case s.wohnung.Vermietet():
 		card.Saldo = buildDashboardVerlauf(a.ID, a.Name, bisPK, bisFK, nil, bisPosten, konto).LatestSaldo
 	}
-	card.Vorlaeufig = vorlaeufigText(bisMonat(nurMonate(offen, s.drin, offenMonat), bis, offenMonat), s.Jahr)
+	offenBis := bisMonat(nurMonate(offen, s.drin, offenMonat), bis, offenMonat)
+	card.Vorlaeufig = vorlaeufigText(offenBis, s.Jahr)
+	// An open month outside a Mietverhaeltnis never goes into the Saldo, also
+	// not with "alles".
+	mietDrin, _ := s.mietMonate()
+	card.SaldoVorlaeufig = vorlaeufigText(nurMonate(offenBis, mietDrin, offenMonat), s.Jahr)
 	return card
 }

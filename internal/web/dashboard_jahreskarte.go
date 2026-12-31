@@ -30,10 +30,11 @@ type dashboardJahresCard struct {
 	HatPVGutschrift bool
 	GesamtEUR       float64
 	// Vorlaeufig is "vorläufig, ohne <Monate>" when the year holds a month
-	// whose Ablesungen wait for their Fixkosten (#364), shown at Gesamt and
-	// Saldo. "" = none.
-	Vorlaeufig string
-	Segmente   []dashboardSegment
+	// whose Ablesungen wait for their Fixkosten (#364), shown at Gesamt. "" =
+	// none. SaldoVorlaeufig is the same at the Saldo, of its own months only.
+	Vorlaeufig      string
+	SaldoVorlaeufig string
+	Segmente        []dashboardSegment
 
 	// Vermietet picks the status badge (Wohnungsstatus). Set by
 	// buildKartenwahlCard.

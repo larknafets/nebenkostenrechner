@@ -2,6 +2,7 @@ package web
 
 import (
 	"html"
+	"strings"
 	"testing"
 
 	"github.com/larknafets/nebenkostenrechner/internal/calc"
@@ -119,4 +120,25 @@ func TestKartenwahlAlles_AdresseUndHilfe(t *testing.T) {
 		`Mit "alles" ist es die Summe der Salden aller Mietverhältnisse mit Monaten im gezeigten Zeitraum, ohne Leerstand und Eigennutzung.`)
 	// Without a selection the help stays as it was.
 	mustNotContain(t, html.UnescapeString(kartenwahlKarte(t, body, "Wohnung 1")), `"alles"`)
+}
+
+// The note under the Saldo of "alles" names no open month outside a
+// Mietverhaeltnis, the one under the sum names every open month.
+func TestKartenwahlAlles_Vorlaeufig(t *testing.T) {
+	mux, db := wechselDB(t)
+	// February stands empty, March belongs to Nora Neu.
+	for _, monat := range []string{"2025-02-01", "2025-03-01"} {
+		var id int64
+		if err := db.QueryRow(`SELECT id FROM fixkosten_eingaben WHERE monat = ?`, monat).Scan(&id); err != nil {
+			t.Fatal(err)
+		}
+		if err := store.DeleteFixkostenEingabe(db, id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	karte := kartenwahlKarte(t, seite(t, mux, nil, "/dashboard?kartenwahl2=alles"), "Wohnung 2")
+	summe, saldo, _ := strings.Cut(karte, `<div class="abschlag-value `)
+	mustContain(t, summe, ">vorläufig, ohne Februar 2025 und März 2025</div>")
+	mustContain(t, saldo, ">vorläufig, ohne März 2025</div>")
+	mustNotContain(t, saldo, "Februar 2025")
 }
