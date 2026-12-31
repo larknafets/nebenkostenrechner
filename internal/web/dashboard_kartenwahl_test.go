@@ -64,6 +64,45 @@ func kartenwahlSaldo(t *testing.T, karte string) float64 {
 	return betrag
 }
 
+var (
+	reKartenwahlKosten   = regexp.MustCompile(`<div class="stat-value">([^<]*)&nbsp;€`)
+	reKartenwahlUmgelegt = regexp.MustCompile(`<span class="amount">([^<]*)&nbsp;€</span> bereits umgelegt`)
+	reAbrechnungPosten   = regexp.MustCompile(`<td class="r">(- )?([0-9.,]+)&nbsp;€`)
+	reAbrechnungSonder   = regexp.MustCompile(`(?s)<td data-l="Position">Sonderkosten<br>.*?data-l="Betrag">([^<]*)&nbsp;€`)
+)
+
+// kartenwahlKosten compares the costs of a card with those of the
+// Jahresabrechnung: its sum with Betriebskosten plus Strom (the lines above the
+// Vorauszahlungen), the umgelegte Sonderkosten with their row.
+func kartenwahlKosten(t *testing.T, karte, abrechnung string) {
+	t.Helper()
+	posten := reAbrechnungPosten.FindAllStringSubmatch(between(abrechnung, "<h3>Saldoberechnung</h3>", `data-l="Vorauszahlungen"`), -1)
+	summe := reKartenwahlKosten.FindStringSubmatch(karte)
+	if len(posten) < 2 || summe == nil {
+		t.Fatalf("Kosten fehlen: Abrechnung %q, Karte %q", posten, summe)
+	}
+	var want float64
+	for _, p := range posten {
+		betrag := deZahl(t, p[2])
+		if p[1] != "" {
+			betrag = -betrag
+		}
+		want += betrag
+	}
+	if got := deZahl(t, summe[1]); got != calc.Round2(want) {
+		t.Errorf("Kosten %.2f, want %.2f wie in der Abrechnung", got, calc.Round2(want))
+	}
+	betrag := func(re *regexp.Regexp, s string) float64 {
+		if m := re.FindStringSubmatch(s); m != nil {
+			return deZahl(t, m[1])
+		}
+		return 0
+	}
+	if got, want := betrag(reKartenwahlUmgelegt, karte), betrag(reAbrechnungSonder, abrechnung); got != want {
+		t.Errorf("Sonderkosten %.2f, want %.2f wie in der Abrechnung", got, want)
+	}
+}
+
 func TestKartenwahl_Eintraege(t *testing.T) {
 	mux, db := wechselDB(t)
 	vorzeit, neu := abrechnungMvID(t, db, "Viktoria Vorzeit"), abrechnungMvID(t, db, "Nora Neu")
@@ -111,6 +150,7 @@ func TestKartenwahl_WieAbrechnung(t *testing.T) {
 		if got, want := kartenwahlSaldo(t, karte), abrechnungErgebnis(t, abrechnung); got != want {
 			t.Errorf("%s: Saldo %.2f, want %.2f wie in der Abrechnung", query, got, want)
 		}
+		kartenwahlKosten(t, karte, abrechnung)
 
 		vorher := seite(t, mux, nil, "/dashboard?jahr="+c.jahr)
 		if got, want := kartenwahlKarte(t, body, "Wohnung 1"), kartenwahlKarte(t, vorher, "Wohnung 1"); got != want {
