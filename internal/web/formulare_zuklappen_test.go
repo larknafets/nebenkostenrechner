@@ -296,7 +296,7 @@ func TestStammdatenSpeichern_UnveraendertAendertNichts(t *testing.T) {
 	}
 	form := formularWerte(t, seite(t, mux, cookies, "/stammdaten"), `stammdaten-form" data-fehler-overlay autocomplete="off">`)
 	// Without these the save would change nothing and prove nothing.
-	if form.Get("berechtigungen") == "" || form.Get("recht_wohnung1") == "" || form.Get("heizung_gewichtung") == "" {
+	if form.Get("berechtigungen") == "" || form.Get("recht_miete") == "" || form.Get("heizung_gewichtung") == "" {
 		t.Fatalf("Felder außerhalb des Formulars fehlen: %v", form)
 	}
 	vorher := dbAbzug(t, db)

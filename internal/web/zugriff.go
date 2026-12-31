@@ -159,9 +159,8 @@ type Zugriff struct {
 }
 
 // Darf reports whether the Zugriff may use recht. wohnung is the apartment of
-// the card or row the right is asked for: a right on an apartment (Wohnung 1,
-// Wohnung 2, Miete, Summe der Sonderkosten) counts for the own
-// one only (#673). For a Haus-Recht pass 0. Without a login nothing is granted
+// the card or row the right is asked for: a right on an apartment (Miete, Summe
+// der Sonderkosten) counts for the own one only (#673). For a Haus-Recht pass 0. Without a login nothing is granted
 // (#671). The Vermieter may do everything and triggers no query. The Vermieter
 // flag is decided once, in bauen; Darf is the only place that turns it into a
 // Recht, Erfuellt (NurVermieter) reads the flag for what is no Recht.
@@ -206,15 +205,19 @@ func (z Zugriff) Erfuellt(a Anspruch) bool {
 }
 
 // Sichtbar reports whether the Zugriff may see e on the Dashboard: the
-// Vermieter everything, a Mieter what the right for e grants (of the apartments
-// only the own one), nothing for an entity without a right. Whether e exists at
-// all (the Wallboxen card) is up to the Dashboard.
+// Vermieter everything, a Mieter the own apartment without any right (#680) and
+// of the house what the right for e grants, nothing for an entity without a
+// right. Which months show is the sichtgrenze. Whether e exists at all (the
+// Wallboxen card) is up to the Dashboard.
 func (z Zugriff) Sichtbar(e entitaet) bool {
+	if e.Art == entitaetWohnung {
+		return z.Vermieter || z.Rolle == store.RolleMieter && e.ApartmentID != 0 && e.ApartmentID == z.Wohnung
+	}
 	recht, ok := e.rechtFuer()
 	if !ok {
 		return z.Vermieter
 	}
-	return z.Darf(recht, e.ApartmentID)
+	return z.Darf(recht, 0)
 }
 
 // zugriffCacheKey carries a zugriffCache in the request context (set by

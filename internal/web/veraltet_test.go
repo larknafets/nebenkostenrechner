@@ -100,10 +100,10 @@ func TestVeraltet_Stammdaten(t *testing.T) {
 	// Kostenposition counts as a change.
 	alt := laden()
 	neu := laden()
-	if neu.Get("recht_wohnung1") == "" {
+	if neu.Get("recht_miete") == "" {
 		t.Fatal("kein Recht zum Entziehen")
 	}
-	neu.Del("recht_wohnung1")
+	neu.Del("recht_miete")
 	if w := postRoh(mux, c, "/stammdaten", neu); w.Code != http.StatusFound {
 		t.Fatalf("Recht entziehen: %d %s", w.Code, w.Body.String())
 	}

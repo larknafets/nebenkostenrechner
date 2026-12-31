@@ -186,7 +186,7 @@ func TestWallboxenKarte_EinzelwerteNurMitBeidenWohnungen(t *testing.T) {
 		z    Zugriff
 		want int
 	}{
-		{"Mieter mit Wallboxen und beiden Häkchen", mieterZweiMit(store.RechtWallboxen, store.RechtWohnung1), 0},
+		{"Mieter mit Wallboxen", mieterZweiMit(store.RechtWallboxen), 0},
 		{"Vermieter", vermieterZugriff, 2},
 	} {
 		s := ansichtFuer(t, db, c.z).haus("wallbox")

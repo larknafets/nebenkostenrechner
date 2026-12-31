@@ -95,10 +95,8 @@ func formText(form url.Values, name string) string {
 
 // berechtigungGruppe is one group of the list of Berechtigungen on /stammdaten.
 type berechtigungGruppe struct {
-	Titel string
-	// Wohnungen are the checkboxes of "Wohnung anzeigen", one per apartment.
-	Wohnungen []berechtigungFeld
-	Rechte    []berechtigungFeld
+	Titel  string
+	Rechte []berechtigungFeld
 }
 
 // berechtigungFeld is one checkbox of the list.
@@ -114,12 +112,7 @@ func berechtigungGruppen(b store.Berechtigungen) []berechtigungGruppe {
 			gruppen = append(gruppen, berechtigungGruppe{Titel: string(info.Gruppe)})
 		}
 		g := &gruppen[len(gruppen)-1]
-		feld := berechtigungFeld{Recht: string(info.Recht), Label: info.Label, An: b.Erlaubt(info.Recht)}
-		if info.Recht == store.RechtWohnung1 || info.Recht == store.RechtWohnung2 {
-			g.Wohnungen = append(g.Wohnungen, feld)
-		} else {
-			g.Rechte = append(g.Rechte, feld)
-		}
+		g.Rechte = append(g.Rechte, berechtigungFeld{Recht: string(info.Recht), Label: info.Label, An: b.Erlaubt(info.Recht)})
 	}
 	return gruppen
 }

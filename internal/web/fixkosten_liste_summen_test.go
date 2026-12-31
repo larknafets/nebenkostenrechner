@@ -20,13 +20,10 @@ func TestFixkostenListe_SummenJeRolle(t *testing.T) {
 	cases := []struct {
 		name    string
 		wohnung int64
-		rechte  []store.Recht
 		w1, w2  bool
 	}{
-		{"ohne Wohnungsrecht", 2, nil, false, false},
-		{"nur Häkchen der anderen Wohnung", 2, []store.Recht{store.RechtWohnung1}, false, false},
-		{"Wohnung 1", 1, []store.Recht{store.RechtWohnung1, store.RechtWohnung2}, true, false},
-		{"Wohnung 2", 2, []store.Recht{store.RechtWohnung1, store.RechtWohnung2}, false, true},
+		{"Wohnung 1", 1, true, false},
+		{"Wohnung 2", 2, false, true},
 	}
 	for _, tt := range cases {
 		t.Run(tt.name, func(t *testing.T) {
@@ -35,7 +32,7 @@ func TestFixkostenListe_SummenJeRolle(t *testing.T) {
 			if _, err := store.CreateFixkostenEingabe(db, seedFixkostenInput("2026-01-01")); err != nil {
 				t.Fatal(err)
 			}
-			body := fixkostenListeHTML(t, db, zugangBeziehung(tt.wohnung, tt.rechte), "")
+			body := fixkostenListeHTML(t, db, zugangBeziehung(tt.wohnung, nil), "")
 			if !strings.Contains(body, "<td>Januar 2026</td>") {
 				t.Fatal("Zeile des Monats fehlt")
 			}

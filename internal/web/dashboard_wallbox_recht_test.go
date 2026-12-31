@@ -9,13 +9,12 @@ import (
 )
 
 // dashboard_wallbox_recht_test.go covers what a viewer with only the right
-// "Wallboxen" reads on the Dashboard (#609).
+// "Wallboxen" reads on the Dashboard (#609), next to the own apartment (#680).
 
 const (
-	nichtsFreigegeben         = "noch nichts freigegeben"
-	hinweisKeineOhneZuordnung = "Keine Wallbox-Kosten ohne Zuordnung."
-	karteWallboxen            = "<strong>Wallboxen</strong>"
-	monateWallboxen           = `data-wohnung="wallbox"`
+	eigeneKarte     = "<strong>Wohnung 1</strong>"
+	karteWallboxen  = "<strong>Wallboxen</strong>"
+	monateWallboxen = `data-wohnung="wallbox"`
 )
 
 // dashboardNurMit returns a function that opens the Dashboard over db as rolle
@@ -50,6 +49,7 @@ var wallboxRollen = []struct {
 	{"mieter", store.RolleMieter},
 }
 
+// A Wallbox series without values is left out, the own apartment stays.
 func TestDashboard_NurRechtWallboxenOhneKostenOhneZuordnung(t *testing.T) {
 	for _, r := range wallboxRollen {
 		t.Run(r.name, func(t *testing.T) {
@@ -57,15 +57,14 @@ func TestDashboard_NurRechtWallboxenOhneKostenOhneZuordnung(t *testing.T) {
 			w2 := 15.0
 			wallboxAblesungen(t, db, nil, &w2, false)
 			body := dashboardNurMit(t, db, r.rolle, store.RechtWallboxen)("")
-			mustContain(t, body, hinweisKeineOhneZuordnung)
-			mustNotContain(t, body, nichtsFreigegeben, karteWallboxen, monateWallboxen)
+			mustContain(t, body, eigeneKarte)
+			mustNotContain(t, body, karteWallboxen, monateWallboxen)
 		})
 	}
 }
 
-// Without any right that shows something on the Dashboard the hint stays, also
-// with rights that have no card there.
-func TestDashboard_OhneDashboardRechtBleibtHinweis(t *testing.T) {
+// Rights without a card of their own leave the own apartment alone on the page.
+func TestDashboard_OhneHausRechtNurDieEigeneWohnung(t *testing.T) {
 	ohneKarte := []store.Recht{
 		store.RechtMiete, store.RechtSonderkostenJahreskarte,
 		store.RechtAblesungenAnsehen, store.RechtFixkostenAnsehen,
@@ -80,26 +79,26 @@ func TestDashboard_OhneDashboardRechtBleibtHinweis(t *testing.T) {
 				w2 := 15.0
 				wallboxAblesungen(t, db, nil, &w2, false)
 				body := dashboardNurMit(t, db, r.rolle, c.rechte...)("")
-				mustContain(t, body, nichtsFreigegeben)
-				mustNotContain(t, body, hinweisKeineOhneZuordnung)
+				mustContain(t, body, eigeneKarte)
+				mustNotContain(t, body, "<strong>Wohnung 2</strong>", karteWallboxen, monateWallboxen, keinMietverhaeltnis)
 			})
 		}
 	}
 }
 
-// An empty database has its own text, neither of the two hints.
+// An empty database has its own text.
 func TestDashboard_NurRechtWallboxenLeereDatenbank(t *testing.T) {
 	for _, r := range wallboxRollen {
 		t.Run(r.name, func(t *testing.T) {
 			body := dashboardNurMit(t, openTestDB(t), r.rolle, store.RechtWallboxen)("")
 			mustContain(t, body, "Noch keine Ablesung oder Fixkosteneingabe erfasst.")
-			mustNotContain(t, body, nichtsFreigegeben, hinweisKeineOhneZuordnung)
+			mustNotContain(t, body, keinMietverhaeltnis)
 		})
 	}
 }
 
 // Costs without a Zuordnung only in another year than the selected one: no
-// card, but the Monatsübersicht has them, so no hint.
+// card, but the Monatsübersicht has them.
 func TestDashboard_NurRechtWallboxenKostenInAnderemJahr(t *testing.T) {
 	for _, r := range wallboxRollen {
 		t.Run(r.name, func(t *testing.T) {
@@ -112,11 +111,10 @@ func TestDashboard_NurRechtWallboxenKostenInAnderemJahr(t *testing.T) {
 
 			body := zeige("?jahr=2026")
 			mustContain(t, body, "Jahressummen 2026", monateWallboxen)
-			mustNotContain(t, body, karteWallboxen, nichtsFreigegeben, hinweisKeineOhneZuordnung)
+			mustNotContain(t, body, karteWallboxen)
 
 			body = zeige("?jahr=2027")
 			mustContain(t, body, "Jahressummen 2027", karteWallboxen, monateWallboxen)
-			mustNotContain(t, body, nichtsFreigegeben, hinweisKeineOhneZuordnung)
 		})
 	}
 }
@@ -144,8 +142,8 @@ func TestDashboard_NurRechtWallboxenZurueckZugeordnet(t *testing.T) {
 		}
 	}
 	body := zeige("")
-	mustContain(t, body, hinweisKeineOhneZuordnung)
-	mustNotContain(t, body, karteWallboxen, monateWallboxen, nichtsFreigegeben)
+	mustContain(t, body, eigeneKarte)
+	mustNotContain(t, body, karteWallboxen, monateWallboxen)
 }
 
 func TestDashboard_NurRechtWallboxenFehlenderWertZeigtKarte(t *testing.T) {
@@ -155,13 +153,11 @@ func TestDashboard_NurRechtWallboxenFehlenderWertZeigtKarte(t *testing.T) {
 			wallboxAblesungen(t, db, nil, nil, false)
 			body := dashboardNurMit(t, db, r.rolle, store.RechtWallboxen)("")
 			mustContain(t, body, karteWallboxen, monateWallboxen)
-			mustNotContain(t, body, nichtsFreigegeben, hinweisKeineOhneZuordnung)
 		})
 	}
 }
 
-// "Ablesung anlegen" shows the button "Neue Ablesung", so it is not true that
-// nothing is set; the Wallbox hint needs the right "Wallboxen".
+// "Ablesung anlegen" shows the button "Neue Ablesung".
 func TestDashboard_NurRechtAblesungAnlegenKeinHinweis(t *testing.T) {
 	for _, r := range wallboxRollen {
 		t.Run(r.name, func(t *testing.T) {
@@ -169,8 +165,8 @@ func TestDashboard_NurRechtAblesungAnlegenKeinHinweis(t *testing.T) {
 			w2 := 15.0
 			wallboxAblesungen(t, db, nil, &w2, false)
 			body := dashboardNurMit(t, db, r.rolle, store.RechtAblesungAnlegen)("")
-			mustContain(t, body, "Neue Ablesung")
-			mustNotContain(t, body, nichtsFreigegeben, hinweisKeineOhneZuordnung)
+			mustContain(t, body, "Neue Ablesung", eigeneKarte)
+			mustNotContain(t, body, keinMietverhaeltnis)
 		})
 	}
 }

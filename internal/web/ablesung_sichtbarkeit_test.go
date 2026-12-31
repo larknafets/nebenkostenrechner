@@ -84,13 +84,10 @@ func TestAblesungDetail_NurSichtbareWohnungenJeBeziehung(t *testing.T) {
 		// wallboxen: the viewer has the right "Wallboxen" (#574).
 		wallboxen bool
 	}{
-		{"Mieter Wohnung 1", zugangBeziehung(1, mit(store.RechtWohnung1)), true, false, false},
-		{"Mieter Wohnung 1, nur Häkchen Wohnung 2", zugangBeziehung(1, mit(store.RechtWohnung2)), false, false, false},
-		{"Mieter Wohnung 2", zugangBeziehung(2, mit(store.RechtWohnung2)), false, true, false},
-		{"Mieter Wohnung 2, nur Häkchen Wohnung 1", zugangBeziehung(2, mit(store.RechtWohnung1)), false, false, false},
-		{"Mieter Wohnung 1, beide Häkchen", zugangBeziehung(1, mit(store.RechtWohnung1, store.RechtWohnung2)), true, false, false},
-		{"Mieter Wohnung 1, mit Wallboxen", zugangBeziehung(1, mit(store.RechtWohnung1, store.RechtWohnung2, store.RechtWallboxen)), true, false, true},
-		{"Mieter Wohnung 2, mit Wallboxen", zugangBeziehung(2, mit(store.RechtWohnung2, store.RechtWallboxen)), false, true, true},
+		{"Mieter Wohnung 1", zugangBeziehung(1, mit()), true, false, false},
+		{"Mieter Wohnung 2", zugangBeziehung(2, mit()), false, true, false},
+		{"Mieter Wohnung 1, mit Wallboxen", zugangBeziehung(1, mit(store.RechtWallboxen)), true, false, true},
+		{"Mieter Wohnung 2, mit Wallboxen", zugangBeziehung(2, mit(store.RechtWallboxen)), false, true, true},
 		{"Vermieter", NewZugang(festeRolle{rolle: RolleVermieter, sitz: true}, matrixAus{}), true, true, true},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -167,7 +164,7 @@ func TestAblesungListe_ZeigtKeineWohnungsdaten(t *testing.T) {
 // source included, names the Zwischenzähler Wallboxen, the cost row "Wallboxen"
 // or the charge point of Wohnung 1 (#574).
 func TestAblesungDetail_OhneWallboxenKeineAngabeZuWohnung1(t *testing.T) {
-	z := zugangBeziehung(2, []store.Recht{store.RechtAblesungenAnsehen, store.RechtWohnung2})
+	z := zugangBeziehung(2, []store.Recht{store.RechtAblesungenAnsehen})
 	db := openTestDB(t)
 	id := sichtbarkeitAblesungen(t, db)
 	body := ablesungGet(t, z, db, "/ablesungen/"+strconv.FormatInt(id, 10), strconv.FormatInt(id, 10), handleAblesungDetail)

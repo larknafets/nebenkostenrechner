@@ -151,9 +151,8 @@ func TestDashboard_SonderkostenZeileJeRolle(t *testing.T) {
 		wohn  []store.Recht
 		zeile int // number of rows
 	}{
-		{"Mieter Wohnung 2 ohne Recht", store.RolleMieter, []store.Recht{store.RechtWohnung1, store.RechtWohnung2}, 0},
-		{"Mieter Wohnung 2 mit Recht sieht nur die eigene", store.RolleMieter, []store.Recht{store.RechtWohnung1, store.RechtWohnung2, store.RechtSonderkostenJahreskarte}, 1},
-		{"Recht ohne sichtbare Wohnung", store.RolleMieter, []store.Recht{store.RechtSonderkostenJahreskarte}, 0},
+		{"Mieter Wohnung 2 ohne Recht", store.RolleMieter, nil, 0},
+		{"Mieter Wohnung 2 mit Recht sieht nur die eigene", store.RolleMieter, []store.Recht{store.RechtSonderkostenJahreskarte}, 1},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			db := sonderkostenJahreskarteDB(t, vierArtenSonderkosten()...)

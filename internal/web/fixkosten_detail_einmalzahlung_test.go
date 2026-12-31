@@ -33,9 +33,7 @@ func TestFixkostenDetail_EinmalzahlungJeRolle(t *testing.T) {
 			rechte []store.Recht
 			sicht  bool
 		}{
-			{"ohne Rechte", nil, false},
-			{"nur Wohnungsrecht 1", []store.Recht{store.RechtWohnung1}, false},
-			{"nur Wohnungsrecht 2", []store.Recht{store.RechtWohnung2}, true},
+			{"ohne Rechte", nil, true},
 		} {
 			t.Run(string(rolle)+" "+tt.name, func(t *testing.T) {
 				db := openTestDB(t)
@@ -82,10 +80,8 @@ func TestFixkostenDetail_OhneEinmalzahlungKeineSpalte(t *testing.T) {
 	}
 }
 
-// The Einmalzahlung of Wohnung 2 is for the Mieter of Wohnung 2 alone, also
-// with every box set.
+// The Einmalzahlung of Wohnung 2 is for the Mieter of Wohnung 2 alone.
 func TestFixkostenDetail_EinmalzahlungJeBeziehung(t *testing.T) {
-	rechte := []store.Recht{store.RechtWohnung1, store.RechtWohnung2}
 	for _, tt := range []struct {
 		name  string
 		own   int64
@@ -98,7 +94,7 @@ func TestFixkostenDetail_EinmalzahlungJeBeziehung(t *testing.T) {
 			db := openTestDB(t)
 			mietet(t, db, 1, 2)
 			id := einmalzahlungDetailEingabe(t, db, map[int64]float64{2: 333.21})
-			body := fixkostenDetailHTML(t, db, zugangBeziehung(tt.own, rechte), id)
+			body := fixkostenDetailHTML(t, db, zugangBeziehung(tt.own, nil), id)
 			mustContain(t, body, "<tr><td>Wohnung "+strconv.FormatInt(tt.own, 10)+"</td>")
 			if got := strings.Contains(body, "333,21"); got != tt.sicht {
 				t.Errorf("Einmalzahlung sichtbar = %v, want %v", got, tt.sicht)

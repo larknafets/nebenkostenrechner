@@ -13,7 +13,7 @@ import (
 // Miete.
 
 func TestFixkosten_UnsichtbareWohnungJeBeziehung(t *testing.T) {
-	alle := []store.Recht{store.RechtWohnung1, store.RechtWohnung2, store.RechtMiete}
+	alle := []store.Recht{store.RechtMiete}
 	// Markers that appear in the detail HTML only through one apartment.
 	w1 := []string{"397,25", "5,56", "<th>Wohnung 1</th>", "<tr><td>Wohnung 1</td>"}
 	w2 := []string{"386,14", "2,78", "<th>Wohnung 2</th>", "<tr><td>Wohnung 2</td>"}

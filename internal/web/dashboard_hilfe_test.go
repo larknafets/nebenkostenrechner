@@ -54,26 +54,20 @@ func TestDashboard_Hilfen(t *testing.T) {
 			t.Errorf("Hilfe %q = %q, want %q", label, got, want)
 		}
 	}
-	// With apartment cards their sum explains the PV-Anteil, not the house cards.
+	// The sum of the apartment cards explains the PV-Anteil, not the house cards.
 	pruefeHilfen(t, "alles sichtbar", body, []string{"PV-Anteil"})
 }
 
 // The help stands where its number stands.
 func TestDashboard_HilfeNurZurSichtbarenZahl(t *testing.T) {
 	db := demoDB(t)
-	ohneWohnungsrecht := func(rechte ...store.Recht) *Zugang {
-		return zugangBeziehung(1, rechte)
-	}
 	for _, f := range []struct {
 		fall string
 		z    *Zugang
 		da   []string
 	}{
-		{"ohne Rechte", ohneWohnungsrecht(), nil},
-		{"nur Wärmepumpe", ohneWohnungsrecht(store.RechtWaermepumpe), []string{"PV-Anteil"}},
-		{"nur PV-Anlage", ohneWohnungsrecht(store.RechtPVAnlage), nil},
-		{"Wohnung 2", zugangBeziehung(2, []store.Recht{store.RechtWohnung2}), []string{"Summe Wohnung 2", "Saldo Wohnung 2"}},
-		{"Häkchen nur für die andere Wohnung", zugangBeziehung(1, []store.Recht{store.RechtWohnung2}), nil},
+		{"Wohnung 1 ohne Rechte", zugangBeziehung(1, nil), []string{"Summe Wohnung 1", "Saldo Wohnung 1"}},
+		{"Wohnung 2 mit Haus-Rechten", zugangBeziehung(2, []store.Recht{store.RechtWaermepumpe, store.RechtPVAnlage}), []string{"Summe Wohnung 2", "Saldo Wohnung 2"}},
 	} {
 		pruefeHilfen(t, f.fall, dashboardSeite(t, f.z, db), dashboardHilfen, f.da...)
 	}

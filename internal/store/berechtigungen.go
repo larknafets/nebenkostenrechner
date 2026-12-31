@@ -11,8 +11,6 @@ import (
 type Recht string
 
 const (
-	RechtWohnung1          Recht = "wohnung1"
-	RechtWohnung2          Recht = "wohnung2"
 	RechtWaermepumpe       Recht = "waermepumpe"
 	RechtWallboxen         Recht = "wallboxen"
 	RechtPVAnlage          Recht = "pv_anlage"
@@ -57,8 +55,6 @@ type RechtInfo struct {
 // Rechte lists every configurable right in display order, the one place of
 // the list.
 var Rechte = []RechtInfo{
-	{RechtWohnung1, "Wohnung 1", GruppeWohnung, true, true},
-	{RechtWohnung2, "Wohnung 2", GruppeWohnung, true, true},
 	{RechtMiete, "Miete", GruppeWohnung, true, true},
 	{RechtSonderkostenJahreskarte, "Summe der Sonderkosten", GruppeWohnung, true, false},
 	{RechtWaermepumpe, "Wärmepumpe", GruppeHaus, false, true},
@@ -78,20 +74,6 @@ func IstWohnungsRecht(recht Recht) bool {
 		}
 	}
 	return false
-}
-
-// wohnungRechte maps an apartment id to the right that shows it, next to the
-// rights themselves. An apartment without an entry has no right.
-var wohnungRechte = map[int64]Recht{
-	1: RechtWohnung1,
-	2: RechtWohnung2,
-}
-
-// WohnungRecht returns the right that lets a role see the apartment with the
-// given id; ok is false for an apartment no right exists for.
-func WohnungRecht(apartmentID int64) (recht Recht, ok bool) {
-	recht, ok = wohnungRechte[apartmentID]
-	return recht, ok
 }
 
 // zelleMieter is the value of the column rolle of the saved rights. Rows with

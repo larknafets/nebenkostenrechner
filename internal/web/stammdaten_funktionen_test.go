@@ -137,13 +137,13 @@ func TestStammdatenAusFormular_Berechtigungen(t *testing.T) {
 		extra url.Values
 		want  func(store.Berechtigungen) bool
 	}{
-		{"Formular ohne Liste lässt nil", url.Values{"recht_wohnung1": {"1"}}, func(b store.Berechtigungen) bool { return b == nil }},
+		{"Formular ohne Liste lässt nil", url.Values{"recht_miete": {"1"}}, func(b store.Berechtigungen) bool { return b == nil }},
 		{
 			"jedes Recht nach seinem Häkchen",
 			url.Values{"berechtigungen": {"1"}, "recht_" + string(store.RechtFixkostenAnsehen): {"1"}},
 			func(b store.Berechtigungen) bool {
 				return len(b) == len(store.Rechte) && b.Erlaubt(store.RechtFixkostenAnsehen) &&
-					!b.Erlaubt(store.RechtAblesungenAnsehen) && !b.Erlaubt(store.RechtWohnung1)
+					!b.Erlaubt(store.RechtAblesungenAnsehen) && !b.Erlaubt(store.RechtMiete)
 			},
 		},
 		{

@@ -31,9 +31,6 @@ type ansicht struct {
 	// What a role does not see is not in it. The order is set only in
 	// sichtbareAnsicht.
 	Haus []sichtbarerSimple
-	// WallboxAusgelassen: the viewer may see the Wallbox series, but it is left out
-	// for lack of values (NurMitWert), so an empty view does not mean no right.
-	WallboxAusgelassen bool
 }
 
 // entitaetArt is the kind of one entity of the Dashboard: an apartment or
@@ -87,7 +84,7 @@ func sichtbareWohnungen(z Zugriff, apartments []store.Apartment) []store.Apartme
 }
 
 // rechtFuer is the right that lets a Mieter see e; ok is false for an entity no
-// right exists for.
+// right exists for, such as an apartment (Zugriff.Sichtbar).
 func (e entitaet) rechtFuer() (recht store.Recht, ok bool) {
 	switch e.Art {
 	case entitaetWP:
@@ -96,8 +93,6 @@ func (e entitaet) rechtFuer() (recht store.Recht, ok bool) {
 		return store.RechtWallboxen, true
 	case entitaetPV:
 		return store.RechtPVAnlage, true
-	case entitaetWohnung:
-		return store.WohnungRecht(e.ApartmentID)
 	}
 	return "", false
 }
@@ -121,7 +116,6 @@ func sichtbareAnsicht(z Zugriff, dd dashboardData, miete []mieteMonat, offen []c
 		}
 		s := buildSichtbarerSimple(h.series, dd)
 		if h.series.NurMitWert && len(s.Verlauf.Eintraege) == 0 {
-			v.WallboxAusgelassen = true
 			continue
 		}
 		// Wallbox 1 is the sum less Wallbox 2, so single values need both

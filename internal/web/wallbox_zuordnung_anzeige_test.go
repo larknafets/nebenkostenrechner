@@ -35,7 +35,7 @@ func anzeigeDB(t *testing.T, z store.WallboxZuordnung) (db *sql.DB, ablesungID, 
 // anzeigeZugang is a Mieter of Wohnung 1, with or without the right
 // "Wallboxen".
 func anzeigeZugang(wallboxen bool) *Zugang {
-	rechte := []store.Recht{store.RechtWohnung1, store.RechtAblesungAnlegen}
+	rechte := []store.Recht{store.RechtAblesungAnlegen}
 	if wallboxen {
 		rechte = append(rechte, store.RechtWallboxen)
 	}

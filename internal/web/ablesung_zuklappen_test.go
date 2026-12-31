@@ -26,7 +26,7 @@ func TestAblesungDetail_RechenbloeckeZugeklapptMitErgebnis(t *testing.T) {
 	get := func(z *Zugang) string {
 		return ablesungGet(t, z, db, "/ablesungen/"+id, id, handleAblesungDetail)
 	}
-	rechte := []store.Recht{store.RechtAblesungenAnsehen, store.RechtWohnung1}
+	rechte := []store.Recht{store.RechtAblesungenAnsehen}
 
 	alles := get(vermieterZugang())
 	koepfe := blockKoepfe(alles)

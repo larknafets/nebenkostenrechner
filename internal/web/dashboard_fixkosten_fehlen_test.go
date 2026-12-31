@@ -47,7 +47,7 @@ func zugaengeJeRolle() map[string]*Zugang {
 	return map[string]*Zugang{
 		"vermieter": vermieterZugang(),
 		"mieter": NewZugang(festeRolle{rolle: store.RolleMieter, wohnung: 2, sitz: true},
-			matrixAus{b: berechtigtMit(store.RolleMieter, store.RechtFixkostenAnsehen, store.RechtWohnung2)}),
+			matrixAus{b: berechtigtMit(store.RolleMieter, store.RechtFixkostenAnsehen)}),
 	}
 }
 
@@ -220,12 +220,13 @@ func TestDashboard_JahreskarteNurOffeneMonateDesAnzeigejahres(t *testing.T) {
 }
 
 // Without a card there is neither the hint about missing Fixkosten nor the
-// timeline, and a Mieter with nothing granted reads that sentence only (#674).
+// timeline, and a Mieter without a running Mietverhaeltnis reads that sentence
+// only (#674, #680).
 func TestDashboard_OhneKarteNurDerSatz(t *testing.T) {
 	ohneDaten := []string{"Jahressummen", `class="zeit"`, `class="dashboard-hinweis"`, "Noch keine Ablesung", "Stammdaten"}
 	for _, leer := range []bool{false, true} {
 		db := openTestDB(t)
-		mietet(t, db, 2)
+		mietet(t, db, 1) // the Mieter below is of Wohnung 2
 		if !leer {
 			offeneMonateSetup(t, db)
 			// The setup has what the Mieter below must not get.
@@ -233,10 +234,7 @@ func TestDashboard_OhneKarteNurDerSatz(t *testing.T) {
 		}
 		for _, rechte := range [][]store.Recht{nil, {store.RechtFixkostenAnsehen}} {
 			body := dashboardHTMLMitAuth(t, db, zugangMit(store.RolleMieter, rechte...))
-			if leer && rechte != nil {
-				continue // a right is granted, the database is just empty
-			}
-			mustContain(t, body, "<h1>Dashboard</h1>", nichtsFreigegeben)
+			mustContain(t, body, "<h1>Dashboard</h1>", keinMietverhaeltnis)
 			mustNotContain(t, body, ohneDaten...)
 		}
 	}

@@ -11,8 +11,6 @@ func TestGetBerechtigungen_Defaults(t *testing.T) {
 	}
 	// Written out from the decision, not from Rechte.
 	want := map[Recht]bool{
-		RechtWohnung1:                true,
-		RechtWohnung2:                true,
 		RechtMiete:                   true,
 		RechtSonderkostenJahreskarte: false,
 		RechtWaermepumpe:             true,
@@ -33,7 +31,7 @@ func TestGetBerechtigungen_Defaults(t *testing.T) {
 }
 
 func TestRechte_SortenWohnungUndHaus(t *testing.T) {
-	for _, recht := range []Recht{RechtWohnung1, RechtWohnung2, RechtMiete, RechtSonderkostenJahreskarte} {
+	for _, recht := range []Recht{RechtMiete, RechtSonderkostenJahreskarte} {
 		if !IstWohnungsRecht(recht) {
 			t.Errorf("%s ist kein Wohnungs-Recht", recht)
 		}
@@ -53,7 +51,7 @@ func TestSaveStammdaten_BerechtigungenRoundtrip(t *testing.T) {
 	db := openTestDB(t)
 	b := DefaultBerechtigungen()
 	b[RechtWallboxen] = true
-	b[RechtWohnung2] = false
+	b[RechtMiete] = false
 	if err := SaveStammdaten(db, StammdatenSave{HeizungWaermeGewichtung: 0.7, Berechtigungen: b}); err != nil {
 		t.Fatalf("SaveStammdaten: %v", err)
 	}
@@ -61,11 +59,11 @@ func TestSaveStammdaten_BerechtigungenRoundtrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetBerechtigungen: %v", err)
 	}
-	if !got.Erlaubt(RechtWallboxen) || got.Erlaubt(RechtWohnung2) {
+	if !got.Erlaubt(RechtWallboxen) || got.Erlaubt(RechtMiete) {
 		t.Errorf("gespeicherte Rechte kommen nicht zurück: %+v", got)
 	}
-	if !got.Erlaubt(RechtWohnung1) {
-		t.Error("ungeänderter Wert Wohnung 1 hat sich geändert")
+	if !got.Erlaubt(RechtWaermepumpe) {
+		t.Error("ungeänderter Wert Wärmepumpe hat sich geändert")
 	}
 
 	// Saving again overwrites instead of failing on the primary key.
@@ -103,8 +101,9 @@ func TestGetBerechtigungen_IgnoriertUnbekanntes(t *testing.T) {
 		`INSERT INTO berechtigungen (recht, rolle, erlaubt) VALUES ('wallboxen', 'angemeldet_fremde', 1)`,
 		`INSERT INTO berechtigungen (recht, rolle, erlaubt) VALUES ('wallboxen', 'nicht_angemeldet', 1)`,
 		`INSERT INTO berechtigungen (recht, rolle, erlaubt) VALUES ('wallboxen', 'mieter', 1)`,
-		// The right is gone (#679).
+		// The rights are gone (#679, #680).
 		`INSERT INTO berechtigungen (recht, rolle, erlaubt) VALUES ('einmalzahlung', 'angemeldet_eigene', 0)`,
+		`INSERT INTO berechtigungen (recht, rolle, erlaubt) VALUES ('wohnung1', 'angemeldet_eigene', 0)`,
 	} {
 		if _, err := db.Exec(q); err != nil {
 			t.Fatal(err)
@@ -127,8 +126,8 @@ func TestGetBerechtigungen_IgnoriertUnbekanntes(t *testing.T) {
 	if err := db.QueryRow(`SELECT COUNT(*) FROM berechtigungen WHERE recht = 'wallboxen' AND rolle <> 'angemeldet_eigene' AND erlaubt = 1`).Scan(&n); err != nil || n != 3 {
 		t.Errorf("%d alte Zeilen (%v), want 3 unverändert", n, err)
 	}
-	if err := db.QueryRow(`SELECT COUNT(*) FROM berechtigungen WHERE recht = 'einmalzahlung' AND erlaubt = 0`).Scan(&n); err != nil || n != 1 {
-		t.Errorf("%d Zeilen des entfallenen Rechts (%v), want 1 unverändert", n, err)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM berechtigungen WHERE recht IN ('einmalzahlung', 'wohnung1') AND erlaubt = 0`).Scan(&n); err != nil || n != 2 {
+		t.Errorf("%d Zeilen der entfallenen Rechte (%v), want 2 unverändert", n, err)
 	}
 }
 
@@ -153,7 +152,7 @@ func TestRechte_SonderkostenJahreskarte(t *testing.T) {
 // change (#590). The keys are written out literally.
 func TestGetBerechtigungen_GespeicherteHaekchenBleiben(t *testing.T) {
 	db := openTestDB(t)
-	keys := []string{"wohnung1", "wohnung2", "waermepumpe", "wallboxen", "pv_anlage",
+	keys := []string{"waermepumpe", "wallboxen", "pv_anlage",
 		"ablesungen_ansehen", "ablesung_anlegen", "fixkosten_ansehen",
 		"miete"}
 	for _, k := range keys {

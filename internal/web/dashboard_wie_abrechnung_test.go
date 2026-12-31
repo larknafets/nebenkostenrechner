@@ -105,7 +105,8 @@ func TestDashboard_NichtVereinbartZeile(t *testing.T) {
 	if n := strings.Count(getDashboard(t, mux, nil), zeile); n != 2 {
 		t.Errorf("Vermieter: %d Zeilen, want 2", n)
 	}
-	mieter := dashboardHTMLUnter(t, db, zugangMit(store.RolleMieter, store.RechtWohnung1, store.RechtWohnung2), "")
+	mieter := dashboardHTMLUnter(t, db, zugangMit(store.RolleMieter), "")
+	mustContain(t, mieter, "<strong>Wohnung 2</strong>")
 	if strings.Contains(mieter, zeile) {
 		t.Error("Mieter sieht die Zeile")
 	}

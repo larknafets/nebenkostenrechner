@@ -52,7 +52,7 @@ func TestStammdaten_BerechtigungenNurFuerDenVermieter(t *testing.T) {
 		recht store.Recht
 		an    bool
 	}{
-		{store.RechtWohnung1, true}, {store.RechtWohnung2, true}, {store.RechtMiete, true},
+		{store.RechtMiete, true},
 		{store.RechtSonderkostenJahreskarte, false}, {store.RechtWaermepumpe, true}, {store.RechtWallboxen, false}, {store.RechtPVAnlage, false},
 		{store.RechtAblesungenAnsehen, true}, {store.RechtAblesungAnlegen, true}, {store.RechtFixkostenAnsehen, true},
 	} {
@@ -71,7 +71,7 @@ func TestStammdaten_BerechtigungenNurFuerDenVermieter(t *testing.T) {
 func TestStammdaten_ListeImmerSichtbar(t *testing.T) {
 	mux := rollenMux(t, "geheim", "")
 	vermieter := loginCookies(t, mux, "vermieter", "geheim")
-	mustContain(t, stammdatenSeite(t, mux, vermieter), `name="recht_wohnung1"`, `name="recht_wohnung2"`, `name="recht_fixkosten_ansehen"`)
+	mustContain(t, stammdatenSeite(t, mux, vermieter), `name="recht_miete"`, `name="recht_fixkosten_ansehen"`)
 }
 
 func stammdatenForm(extra url.Values) url.Values {
@@ -99,7 +99,7 @@ func TestStammdaten_BerechtigungenSpeichern(t *testing.T) {
 	}
 
 	// A form without the list leaves the rights alone (and writes none).
-	post(url.Values{"recht_wohnung1": {"1"}})
+	post(url.Values{"recht_miete": {"1"}})
 	var n int
 	if err := db.QueryRow(`SELECT COUNT(*) FROM berechtigungen`).Scan(&n); err != nil || n != 0 {
 		t.Fatalf("Formular ohne Berechtigungen schrieb %d Zeilen (err %v), want 0", n, err)
@@ -108,7 +108,6 @@ func TestStammdaten_BerechtigungenSpeichern(t *testing.T) {
 	// With the list, unchecked boxes are absent and mean "No".
 	post(url.Values{
 		"berechtigungen":  {"1"},
-		"recht_wohnung2":  {"1"},
 		"recht_wallboxen": {"1"},
 		"recht_miete":     {"1"},
 	})
@@ -120,11 +119,9 @@ func TestStammdaten_BerechtigungenSpeichern(t *testing.T) {
 		recht store.Recht
 		want  bool
 	}{
-		{store.RechtWohnung2, true},
-		{store.RechtWohnung1, false}, // default an, abgehakt entfernt
 		{store.RechtWallboxen, true},
 		{store.RechtMiete, true},
-		{store.RechtWaermepumpe, false},
+		{store.RechtWaermepumpe, false}, // default an, abgehakt entfernt
 	} {
 		if got := b.Erlaubt(c.recht); got != c.want {
 			t.Errorf("%s = %v, want %v", c.recht, got, c.want)
@@ -293,12 +290,6 @@ func TestRechte_DashboardMieterJeBeziehung(t *testing.T) {
 		}
 	}
 
-	setzeRecht(t, db, store.RolleMieter, store.RechtWohnung1, false)
-	if body := zeige(); strings.Contains(body, "<strong>Wohnung 1</strong>") || strings.Contains(body, "<strong>Wohnung 2</strong>") {
-		t.Error("eigene Wohnung 1 aus: keine Wohnungskarte erwartet")
-	}
-	setzeRecht(t, db, store.RolleMieter, store.RechtWohnung1, true)
-
 	// Haus-Rechte: one checkbox for every logged in.
 	for _, c := range []struct {
 		recht store.Recht
@@ -338,9 +329,6 @@ func TestStammdaten_BerechtigungenInDreiGruppen(t *testing.T) {
 	for _, want := range []string{
 		">Was angemeldete Mieter:innen sehen und tun dürfen.<",
 		">Eigene Wohnung</legend>",
-		">Wohnung anzeigen<",
-		"> Wohnung 1<",
-		"> Wohnung 2<",
 		"> Miete<",
 		"> Summe der Sonderkosten<",
 		">Ganzes Haus</legend>",
@@ -361,13 +349,13 @@ func TestStammdaten_BerechtigungenInDreiGruppen(t *testing.T) {
 	if n := strings.Count(body, `<fieldset class="rechte">`); n != 3 {
 		t.Errorf("%d Gruppen, want 3", n)
 	}
-	// Gone with #672 (both pages are for the Vermieter:innen alone) and #679
-	// (Mieter:innen always see the Einmalzahlung).
-	for _, weg := range []string{"Sonderkosten ansehen", "Sonderkosten erfassen", "Stammdaten ansehen", "sonderkosten_ansehen", "sonderkosten_erfassen", "stammdaten_ansehen", "> Einmalzahlung<", "recht_einmalzahlung"} {
+	// Gone with #672 (both pages are for the Vermieter:innen alone), #679 and
+	// #680 (Mieter:innen always see the Einmalzahlung and their apartment).
+	for _, weg := range []string{"Sonderkosten ansehen", "Sonderkosten erfassen", "Stammdaten ansehen", "sonderkosten_ansehen", "sonderkosten_erfassen", "stammdaten_ansehen", "> Einmalzahlung<", "recht_einmalzahlung", "Wohnung anzeigen", "recht_wohnung"} {
 		if strings.Contains(body, weg) {
 			t.Errorf("%q steht noch auf der Seite", weg)
 		}
 	}
 	// Where a right takes effect stands in the help, not in its name.
-	mustContain(t, body, "Summe der Sonderkosten: Zeile auf der Jahreskarte.", "Von der anderen Wohnung sehen Mieter:innen nichts.")
+	mustContain(t, body, "Summe der Sonderkosten: Zeile auf der Jahreskarte.", "Mieter:innen sehen nur ihre eigene Wohnung und das laufende Mietverhältnis.")
 }

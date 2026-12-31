@@ -81,25 +81,17 @@ func TestAblesungDetail_HilfeNurZurSichtbarenZahl(t *testing.T) {
 		return append([]store.Recht{store.RechtAblesungenAnsehen}, mehr...)
 	}
 	// Stromkosten and Einspeisung stand on the page for everyone who sees it.
-	haus := []string{"Stromkosten", "Einspeisevergütung (PV)"}
-	kosten := append([]string{"Heizungskosten", "Wasserkosten"}, haus...)
+	kosten := []string{"Heizungskosten", "Wasserkosten", "Stromkosten", "Einspeisevergütung (PV)"}
 	for _, f := range []struct {
 		fall string
 		z    *Zugang
 		da   []string
 	}{
-		{"ohne eigene Wohnung", zugangBeziehung(1, rechte()), haus},
-		{"Wohnung 2 mit Wallboxen", zugangBeziehung(2, rechte(store.RechtWohnung2, store.RechtWallboxen)), kosten},
-		{"Wohnung 1 ohne Wallboxen", zugangBeziehung(1, rechte(store.RechtWohnung1)), kosten},
+		{"Wohnung 2 mit Wallboxen", zugangBeziehung(2, rechte(store.RechtWallboxen)), kosten},
+		{"Wohnung 1 ohne Wallboxen", zugangBeziehung(1, rechte()), kosten},
 		{"beide Wohnungen mit Wallboxen", vermieterZugang(), ablesungHilfen},
 	} {
 		pruefeHilfen(t, f.fall, ablesungSeite(t, f.z, db, id), ablesungHilfen, f.da...)
-	}
-
-	// Without a Wohnung the page has no Heizungskosten to point to.
-	ohne := ablesungSeite(t, zugangBeziehung(1, rechte()), db, id)
-	if got := hilfen(t, ohne, "Stromkosten"); len(got) != 1 || strings.Contains(got[0], "Heizungskosten") {
-		t.Errorf("Hilfe Stromkosten ohne Wohnung = %q", got)
 	}
 
 	// The first Ablesung has no result, so no number to explain.

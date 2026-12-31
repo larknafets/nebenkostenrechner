@@ -14,11 +14,11 @@ import (
 // ablesung_schreiben_test.go: writing a reading follows the own apartment and
 // the house, not what a Mieter may see (#552).
 
-// mieterZugang is the Zugang of a Mieter of apartment wohnung with the boxes
-// of both apartments ticked.
+// mieterZugang is the Zugang of a Mieter of apartment wohnung who may record
+// and view readings.
 func mieterZugang(wohnung int64) *Zugang {
 	b := berechtigtMit(store.RolleMieter, store.RechtAblesungAnlegen,
-		store.RechtAblesungenAnsehen, store.RechtWohnung1, store.RechtWohnung2)
+		store.RechtAblesungenAnsehen)
 	return NewZugang(festeRolle{rolle: store.RolleMieter, sitz: true, wohnung: wohnung}, matrixAus{b: b})
 }
 
@@ -141,7 +141,7 @@ func TestWizard_NurSichtbareZaehler(t *testing.T) {
 	}
 
 	// Mieter 2 does not see Wohnung 1.
-	b := berechtigtMit(store.RolleMieter, store.RechtAblesungAnlegen, store.RechtWohnung2)
+	b := berechtigtMit(store.RolleMieter, store.RechtAblesungAnlegen)
 	z := NewZugang(festeRolle{rolle: store.RolleMieter, sitz: true, wohnung: 2}, matrixAus{b: b})
 	body = get(z)
 	if strings.Contains(body, `name="waerme_wohnung1"`) {
@@ -151,7 +151,7 @@ func TestWizard_NurSichtbareZaehler(t *testing.T) {
 
 func TestAblesungAnlegen_OhneEigeneWohnungKeineWohnungszaehler(t *testing.T) {
 	b := berechtigtMit(store.RolleMieter, store.RechtAblesungAnlegen,
-		store.RechtAblesungenAnsehen, store.RechtWohnung2)
+		store.RechtAblesungenAnsehen)
 	ohne := NewZugang(festeRolle{rolle: store.RolleMieter, sitz: true}, matrixAus{b: b})
 	for _, k := range []string{"strom_wohnung2", "wasser_wohnung2", "waerme_wohnung2"} {
 		t.Run(k, func(t *testing.T) {

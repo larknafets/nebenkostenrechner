@@ -245,23 +245,22 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 				navData
 				Aktuell    string
 				HasAnyData bool
-				// NichtsZuSehen: no right puts a card here, or no Mietverhaeltnis
-				// is running for this Mieter (#674).
-				NichtsZuSehen   bool
-				Version         string
-				BuildDate       string
-				UpdateAvailable bool
-				UpToDate        bool
-				LatestVersion   string
+				// KeinMietverhaeltnis: none is running for this Mieter (#674).
+				KeinMietverhaeltnis bool
+				Version             string
+				BuildDate           string
+				UpdateAvailable     bool
+				UpToDate            bool
+				LatestVersion       string
 			}{
-				navData:         nav,
-				Aktuell:         "dashboard",
-				NichtsZuSehen:   !nav.Vermieter && (dd.grenze.nichts || !siehtEineKarte(nav.Zugriff)),
-				Version:         version,
-				BuildDate:       buildDate,
-				UpdateAvailable: updateAvailable,
-				UpToDate:        upToDate,
-				LatestVersion:   latestVersion,
+				navData:             nav,
+				Aktuell:             "dashboard",
+				KeinMietverhaeltnis: dd.grenze.nichts,
+				Version:             version,
+				BuildDate:           buildDate,
+				UpdateAvailable:     updateAvailable,
+				UpToDate:            upToDate,
+				LatestVersion:       latestVersion,
 			}
 			if err := dashboardTemplate.ExecuteTemplate(w, "layout", data); err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -280,69 +279,52 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 		bisPunkte, bisFuell := dd.Zeitleiste()
 		jahrZurueck, jahrVor := dd.JahrLinks()
 		hinweis := fixkostenFehlenHinweis(kontextDashboard, offen, nil)
-		// Without a card there is nothing the hint or the timeline is about (#674).
-		hatKarte := len(view.Cards) > 0 || slices.ContainsFunc(view.Haus, func(s sichtbarerSimple) bool { return !s.Card.Leer })
-		if !hatKarte {
-			hinweis, bisPunkte = nil, nil
-		}
 		data := struct {
 			navData
-			Aktuell            string
-			FixkostenHinweis   *fixkostenHinweis
-			HasAnyData         bool
-			HatKarte           bool
-			AnzeigeJahr        int
-			BisZeitleiste      []bisPunkt
-			BisFuell           int
-			JahrZurueck        string
-			JahrVor            string
-			BisLabel           string
-			Cards              []dashboardJahresCard
-			VerlaufSpalten     []dashboardVerlaufSpalte
-			Haus               []sichtbarerSimple
-			VerlaufAuswahl     []verlaufOption
-			WallboxAusgelassen bool
-			Version            string
-			BuildDate          string
-			UpdateAvailable    bool
-			UpToDate           bool
-			LatestVersion      string
+			Aktuell          string
+			FixkostenHinweis *fixkostenHinweis
+			HasAnyData       bool
+			AnzeigeJahr      int
+			BisZeitleiste    []bisPunkt
+			BisFuell         int
+			JahrZurueck      string
+			JahrVor          string
+			BisLabel         string
+			Cards            []dashboardJahresCard
+			VerlaufSpalten   []dashboardVerlaufSpalte
+			Haus             []sichtbarerSimple
+			VerlaufAuswahl   []verlaufOption
+			Version          string
+			BuildDate        string
+			UpdateAvailable  bool
+			UpToDate         bool
+			LatestVersion    string
 		}{
-			navData:            nav,
-			Aktuell:            "dashboard",
-			FixkostenHinweis:   hinweis,
-			HasAnyData:         true,
-			HatKarte:           hatKarte,
-			AnzeigeJahr:        jahr,
-			BisLabel:           bisLabel(dd.Bis),
-			BisZeitleiste:      bisPunkte,
-			BisFuell:           bisFuell,
-			JahrZurueck:        jahrZurueck,
-			JahrVor:            jahrVor,
-			Cards:              view.Cards,
-			VerlaufSpalten:     view.VerlaufSpalten,
-			Haus:               view.Haus,
-			VerlaufAuswahl:     verlaufAuswahl(view),
-			WallboxAusgelassen: view.WallboxAusgelassen,
-			Version:            version,
-			BuildDate:          buildDate,
-			UpdateAvailable:    updateAvailable,
-			UpToDate:           upToDate,
-			LatestVersion:      latestVersion,
+			navData:          nav,
+			Aktuell:          "dashboard",
+			FixkostenHinweis: hinweis,
+			HasAnyData:       true,
+			AnzeigeJahr:      jahr,
+			BisLabel:         bisLabel(dd.Bis),
+			BisZeitleiste:    bisPunkte,
+			BisFuell:         bisFuell,
+			JahrZurueck:      jahrZurueck,
+			JahrVor:          jahrVor,
+			Cards:            view.Cards,
+			VerlaufSpalten:   view.VerlaufSpalten,
+			Haus:             view.Haus,
+			VerlaufAuswahl:   verlaufAuswahl(view),
+			Version:          version,
+			BuildDate:        buildDate,
+			UpdateAvailable:  updateAvailable,
+			UpToDate:         upToDate,
+			LatestVersion:    latestVersion,
 		}
 
 		if err := dashboardTemplate.ExecuteTemplate(w, "layout", data); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 		}
 	}
-}
-
-// siehtEineKarte reports whether any right of z puts a card on the Dashboard.
-func siehtEineKarte(z Zugriff) bool {
-	return slices.ContainsFunc([]entitaet{
-		wohnungEntitaet(1), wohnungEntitaet(2),
-		{Art: entitaetWP}, {Art: entitaetWallbox}, {Art: entitaetPV},
-	}, z.Sichtbar)
 }
 
 // bisLabel is the month name for the heading, "" without a limit.

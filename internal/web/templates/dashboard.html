@@ -7,8 +7,9 @@
 {{if not .HasAnyData}}
 {{if .Vermieter}}
 <p class="muted">Noch keine Ablesung oder Fixkosteneingabe erfasst. <a href="{{.Base}}/ablesungen/neu">Ablesung erfassen</a> oder <a href="{{.Base}}/fixkosten/neu">Fixkosteneingabe erfassen</a>.</p>
-{{else if .NichtsZuSehen}}
-{{if .KannAblesungAnlegen}}<div class="btn-row dash-neu"><a href="{{.Base}}/ablesungen/neu" role="button" class="button success">Neue Ablesung</a></div>{{else}}{{template "nichts-freigegeben"}}{{end}}
+{{else if .KeinMietverhaeltnis}}
+<p class="muted">Für deine Wohnung ist kein laufendes Mietverhältnis eingetragen.</p>
+{{if .KannAblesungAnlegen}}<div class="btn-row dash-neu"><a href="{{.Base}}/ablesungen/neu" role="button" class="button success">Neue Ablesung</a></div>{{end}}
 {{else if .KannAblesungAnlegen}}
 <p class="muted">Noch keine Ablesung oder Fixkosteneingabe erfasst. <a href="{{.Base}}/ablesungen/neu">Ablesung erfassen</a>.</p>
 {{else}}
@@ -22,13 +23,13 @@
 {{with .FixkostenHinweis}}<div class="dashboard-hinweis">
   <p>{{.Text}}{{if $.Vermieter}} <a href="{{$.Base}}{{.Pfad}}">{{.LinkText}}</a>{{end}}</p>
 </div>{{end}}
-{{if or .HatKarte .VerlaufAuswahl}}<div class="jahr-kopf">
+<div class="jahr-kopf">
 <h2>Jahressummen {{.AnzeigeJahr}}{{if .BisLabel}} <span class="badge">bis {{.BisLabel}}</span>{{end}}</h2>
 {{if or .JahrZurueck .JahrVor}}<span class="jahr-nav">
   {{if .JahrZurueck}}<a href="{{.JahrZurueck}}" title="Vorjahr" aria-label="Vorjahr">‹</a>{{else}}<span class="aus" aria-hidden="true">‹</span>{{end}}
   {{if .JahrVor}}<a href="{{.JahrVor}}" title="Folgejahr" aria-label="Folgejahr">›</a>{{else}}<span class="aus" aria-hidden="true">›</span>{{end}}
 </span>{{end}}
-</div>{{end}}
+</div>
 {{if gt (len .BisZeitleiste) 1}}
 <nav class="zeit" aria-label="Jahressummen bis Monat" style="--fuell:{{.BisFuell}}%">
   <div class="zeit-linie"></div><div class="zeit-fuell"></div>
@@ -85,10 +86,7 @@
   {{range .Haus}}{{if not .Card.Leer}}
   <div class="panel stat-card dash-kompakt">
     <div class="muted"><strong>{{.Card.Name}}</strong></div>
-    {{/* Without apartment cards nothing else explains the PV-Anteil. */}}
-    {{$pv := false}}{{if not $.Cards}}{{range .Card.Segmente}}{{if eq .Label "PV-Anteil"}}{{$pv = true}}{{end}}{{end}}{{end}}
-    {{$anteil := hilfe "PV-Anteil" "Grün: gemessener Verbrauch, der nicht dem Netzbezug zugeordnet wurde. Diesen Teil deckte die PV, er kostet nichts."}}
-    <div class="hilfe-zeile"><div class="stat-value"{{if .Card.IstErtrag}} style="color:var(--success)"{{end}}>{{if .Card.IstErtrag}}+{{end}}{{deEUR .Card.GesamtEUR}}&nbsp;€</div>{{if $pv}}{{template "hilfe-knopf" $anteil}}{{end}}</div>{{if $pv}}{{template "hilfe-text" $anteil}}{{end}}
+    <div class="hilfe-zeile"><div class="stat-value"{{if .Card.IstErtrag}} style="color:var(--success)"{{end}}>{{if .Card.IstErtrag}}+{{end}}{{deEUR .Card.GesamtEUR}}&nbsp;€</div></div>
     <div class="stat-bar-track">
       {{range .Card.Segmente}}
       <div class="stat-bar-seg cat-{{.Farbe}}" style="width:{{.ProzentNeuestesGesamt}}%"></div>
@@ -101,14 +99,6 @@
   </div>
   {{end}}{{end}}
 </div>{{end}}
-{{if not .VerlaufAuswahl}}
-{{if .WallboxAusgelassen}}
-<p class="muted">Keine Wallbox-Kosten ohne Zuordnung.</p>
-{{else if not .KannAblesungAnlegen}}
-{{template "nichts-freigegeben"}}
-{{end}}
-{{end}}
-
 {{if .VerlaufAuswahl}}
 <div class="wohnung-auswahl">
   <h2>Monatsübersicht</h2>
@@ -252,7 +242,6 @@
 {{end}}
 
 {{/* A Mieter cannot open the Stammdaten, so no pointer there (#674). */}}
-{{define "nichts-freigegeben"}}<p class="muted">Für dich ist hier noch nichts freigegeben.</p>{{end}}
 
 {{/* wallbox-block is one charger's block on a card. */}}
 {{define "wallbox-block"}}<div class="stat-wallbox">

@@ -85,7 +85,7 @@ func TestZugriff_KannFelderFolgenDerMatrix(t *testing.T) {
 }
 
 func TestZugriff_Sichtbar(t *testing.T) {
-	m := matrixAus{b: berechtigtMit(store.RolleMieter, store.RechtWohnung1, store.RechtPVAnlage)}
+	m := matrixAus{b: berechtigtMit(store.RolleMieter, store.RechtPVAnlage)}
 	tests := []struct {
 		name  string
 		rolle store.Rolle
@@ -93,12 +93,12 @@ func TestZugriff_Sichtbar(t *testing.T) {
 		want  bool
 	}{
 		{"Vermieter sieht die Wärmepumpe", RolleVermieter, entitaet{Art: entitaetWP}, true},
-		{"Vermieter sieht eine Wohnung ohne Recht", RolleVermieter, wohnungEntitaet(7), true},
-		{"Mieter sieht Wohnung 1", store.RolleMieter, wohnungEntitaet(1), true},
+		{"Vermieter sieht jede Wohnung", RolleVermieter, wohnungEntitaet(7), true},
+		{"Mieter sieht die eigene Wohnung 1 ohne Recht", store.RolleMieter, wohnungEntitaet(1), true},
 		{"Mieter sieht Wohnung 2 nicht", store.RolleMieter, wohnungEntitaet(2), false},
 		{"Mieter sieht PV", store.RolleMieter, entitaet{Art: entitaetPV}, true},
 		{"Mieter sieht die Wärmepumpe nicht", store.RolleMieter, entitaet{Art: entitaetWP}, false},
-		{"Mieter sieht Wohnung ohne Recht nicht", store.RolleMieter, wohnungEntitaet(7), false},
+		{"Mieter sieht eine fremde Wohnung nicht", store.RolleMieter, wohnungEntitaet(7), false},
 		{"Nicht angemeldet sieht PV nicht", store.RolleNichtAngemeldet, entitaet{Art: entitaetPV}, false},
 	}
 	for _, tt := range tests {
@@ -116,7 +116,7 @@ func TestZugriff_Sichtbar(t *testing.T) {
 // Haus-Recht counts for every Mieter.
 func TestZugriff_NurDieEigeneWohnung(t *testing.T) {
 	m := matrixAus{b: berechtigtMit(store.RolleMieter,
-		store.RechtWohnung1, store.RechtWohnung2, store.RechtMiete, store.RechtPVAnlage)}
+		store.RechtMiete, store.RechtSonderkostenJahreskarte, store.RechtPVAnlage)}
 	zugriff := func(rolle store.Rolle, wohnung int64) Zugriff {
 		return NewZugang(festeRolle{rolle: rolle, wohnung: wohnung, sitz: true}, m).Zugriff(neueAnfrage(http.MethodGet, "/"))
 	}
@@ -128,17 +128,14 @@ func TestZugriff_NurDieEigeneWohnung(t *testing.T) {
 		fuer    int64
 		want    bool
 	}{
-		{"eigene Wohnung 1", store.RolleMieter, 1, store.RechtWohnung1, 1, true},
-		{"eigene Wohnung 2", store.RolleMieter, 2, store.RechtWohnung2, 2, true},
-		{"Mieter von Wohnung 2 sieht Wohnung 1 nicht", store.RolleMieter, 2, store.RechtWohnung1, 1, false},
-		{"Mieter von Wohnung 1 sieht Wohnung 2 nicht", store.RolleMieter, 1, store.RechtWohnung2, 2, false},
-		{"ohne eigene Wohnung keine", store.RolleMieter, 0, store.RechtWohnung1, 1, false},
+		{"Sonderkosten der eigenen Karte", store.RolleMieter, 2, store.RechtSonderkostenJahreskarte, 2, true},
+		{"Sonderkosten der anderen Karte", store.RolleMieter, 2, store.RechtSonderkostenJahreskarte, 1, false},
+		{"ohne eigene Wohnung keine", store.RolleMieter, 0, store.RechtMiete, 1, false},
 		{"Miete der eigenen Karte", store.RolleMieter, 1, store.RechtMiete, 1, true},
 		{"Miete der anderen Karte", store.RolleMieter, 1, store.RechtMiete, 2, false},
 		{"Haus-Recht gilt für jeden Mieter", store.RolleMieter, 2, store.RechtPVAnlage, 0, true},
 		{"Haus-Recht ohne Häkchen", store.RolleMieter, 1, store.RechtWaermepumpe, 0, false},
-		{"ohne Anmeldung keine Wohnung 2", store.RolleNichtAngemeldet, 0, store.RechtWohnung2, 2, false},
-		{"ohne Anmeldung keine Wohnung 1", store.RolleNichtAngemeldet, 0, store.RechtWohnung1, 1, false},
+		{"ohne Anmeldung keine Miete", store.RolleNichtAngemeldet, 0, store.RechtMiete, 2, false},
 		{"ohne Anmeldung kein Haus-Recht", store.RolleNichtAngemeldet, 0, store.RechtPVAnlage, 0, false},
 		{"Vermieter darf alles", RolleVermieter, 0, store.RechtMiete, 2, true},
 	}
@@ -154,6 +151,12 @@ func TestZugriff_NurDieEigeneWohnung(t *testing.T) {
 	}
 	if zugriff(store.RolleMieter, 1).Sichtbar(wohnungEntitaet(2)) {
 		t.Error("Mieter von Wohnung 1 sieht Wohnung 2")
+	}
+	if zugriff(store.RolleMieter, 0).Sichtbar(wohnungEntitaet(0)) {
+		t.Error("Mieter ohne Wohnung sieht eine Wohnung")
+	}
+	if zugriff(store.RolleNichtAngemeldet, 1).Sichtbar(wohnungEntitaet(1)) {
+		t.Error("ohne Anmeldung sichtbar")
 	}
 }
 

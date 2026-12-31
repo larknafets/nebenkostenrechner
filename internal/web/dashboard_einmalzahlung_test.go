@@ -85,9 +85,8 @@ func TestDashboard_EinmalzahlungBalkenMitDerEigenenWohnung(t *testing.T) {
 		kontrolle string
 	}{
 		{"Vermieter", zugangMit(RolleVermieter), true, "Wohnung 2"},
-		{"eigene Wohnung", mieterVon(2, store.RechtWohnung2), true, "Wohnung 2"},
-		{"eigene Wohnung nicht freigegeben", mieterVon(2, store.RechtWaermepumpe), false, "Wärmepumpe"},
-		{"andere Wohnung", mieterVon(1, store.RechtWohnung1, store.RechtWohnung2), false, "Wohnung 1"},
+		{"eigene Wohnung", mieterVon(2), true, "Wohnung 2"},
+		{"andere Wohnung", mieterVon(1), false, "Wohnung 1"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			body := dashboardHTMLMitAuth(t, db, tt.a)
@@ -134,7 +133,7 @@ func TestEinmalzahlung_NichtAusDemVorigenMietverhaeltnis(t *testing.T) {
 	if err := db.QueryRow(`SELECT id FROM fixkosten_eingaben WHERE monat = '2026-10-01'`).Scan(&id); err != nil {
 		t.Fatal(err)
 	}
-	mieter, vermieter := mieterVon(2, store.RechtWohnung2, store.RechtFixkostenAnsehen), zugangMit(RolleVermieter)
+	mieter, vermieter := mieterVon(2, store.RechtFixkostenAnsehen), zugangMit(RolleVermieter)
 	body := dashboardHTMLMitAuth(t, db, mieter)
 	mustContain(t, body, "+333,21")
 	mustNotContain(t, body, "777,11")
