@@ -175,7 +175,7 @@
 {{if .Vermieter}}
 {{/* Below the last section, so no part of the page looks left over (#649). */}}
 <div class="btn-row speichern-leiste">
-  <button type="submit" form="stammdaten-form" class="primary dirty-save" disabled>Speichern</button>
+  <button type="submit" form="stammdaten-form" name="speichern" value="1" class="primary dirty-save" disabled>Speichern</button>
 </div>
 {{end}}
 </div>
@@ -215,6 +215,18 @@
     });
     window.addEventListener("pageshow", function () { if (geaendert(form)) merke(); });
   });
+  // The other way round: "Speichern" reloads the page and drops what was typed
+  // into a Mietverhältnis. It has a name too, for the error overlay.
+  function warneVorSpeichern() {
+    var form = document.getElementById("stammdaten-form");
+    var offen = Array.from(document.querySelectorAll(".mietverhaeltnis-form")).some(geaendert);
+    form.toggleAttribute("data-bestaetigen", offen);
+    if (!offen) return;
+    form.setAttribute("data-bestaetigen", "Die ungespeicherten Eingaben bei den Mietverhältnissen gehen dabei verloren.");
+    form.setAttribute("data-bestaetigen-titel", "Ungespeicherte Änderungen");
+    form.setAttribute("data-bestaetigen-knopf", "Trotzdem speichern");
+  }
+  ["input", "change", "pageshow"].forEach(function (ev) { window.addEventListener(ev, warneVorSpeichern); });
   // The arrows move a row, "Speichern" saves the order (#663). The other row
   // is the one that moves, so the pressed button keeps the focus.
   var positionen = document.querySelector("table.kostenpositionen tbody");

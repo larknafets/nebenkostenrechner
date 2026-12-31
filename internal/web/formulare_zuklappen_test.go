@@ -279,7 +279,7 @@ func TestStammdaten_AbschnitteZugeklappt(t *testing.T) {
 	}
 	// "Speichern" stands outside its form and reaches it by the id (#649).
 	mustContain(t, body, `class="btn-row speichern-leiste"`, `data-richtung="hoch"`,
-		`id="stammdaten-form"`, `<button type="submit" form="stammdaten-form" class="primary dirty-save" disabled>`)
+		`id="stammdaten-form"`, `<button type="submit" form="stammdaten-form" name="speichern" value="1" class="primary dirty-save" disabled>`)
 	if strings.Index(body, `class="btn-row speichern-leiste"`) < strings.Index(body, `id="berechtigungen"`) {
 		t.Error(`"Speichern" steht vor den Berechtigungen, nicht am Ende der Seite`)
 	}
