@@ -292,18 +292,22 @@ func TestNavData_Einstiegspunkte(t *testing.T) {
 		s      festeRolle
 		login  bool
 		logout bool
+		rolle  string
 	}{
-		{"offene App, keine Sitzung", festeRolle{rolle: RolleVermieter}, true, false},
-		{"Vermieter-Sitzung", festeRolle{rolle: RolleVermieter, sitz: true}, false, true},
-		{"Demo", festeRolle{rolle: RolleVermieter, demo: true, sitz: true}, false, true},
-		{"Mieter", festeRolle{rolle: store.RolleMieter, sitz: true}, false, true},
-		{"Besucher", festeRolle{rolle: store.RolleNichtAngemeldet}, true, false},
+		{"offene App, keine Sitzung", festeRolle{rolle: RolleVermieter}, true, false, ""},
+		{"Vermieter-Sitzung", festeRolle{rolle: RolleVermieter, sitz: true}, false, true, "Vermieter:in"},
+		{"Demo", festeRolle{rolle: RolleVermieter, demo: true, sitz: true}, false, true, "Vermieter:in"},
+		{"Mieter", festeRolle{rolle: store.RolleMieter, sitz: true, wohnung: 2}, false, true, "Mieter:in Wohnung 2"},
+		{"Besucher", festeRolle{rolle: store.RolleNichtAngemeldet}, true, false, ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			nav := NewZugang(tt.s, matrixAus{b: berechtigtMit(store.RolleMieter)}).NavData(neueAnfrage(http.MethodGet, "/"))
 			if nav.ShowLoginEntry != tt.login || nav.ShowLogoutEntry != tt.logout || nav.IsDemoSession != tt.s.demo {
 				t.Errorf("login %v logout %v demo %v", nav.ShowLoginEntry, nav.ShowLogoutEntry, nav.IsDemoSession)
+			}
+			if got := nav.RollenName(); got != tt.rolle {
+				t.Errorf("RollenName = %q, want %q", got, tt.rolle)
 			}
 		})
 	}

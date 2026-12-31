@@ -266,3 +266,22 @@ func TestNav_MarkeFuehrtZumDashboard(t *testing.T) {
 			`<a href="/dashboard" class="marke"><strong>Nebenkostenrechner</strong></a>`)
 	}
 }
+
+// The header names the role of the login, on a page of each template (#665).
+func TestNav_RolleInDerKopfzeile(t *testing.T) {
+	t.Setenv("VERMIETER_PASSWORD", "geheim")
+	t.Setenv("MIETER_WOHNUNG2_PASSWORD", "mieter")
+	mux := NewMux(openTestDB(t), openTestDB(t), "", "")
+	for rolle, login := range map[string][2]string{
+		"Vermieter:in":        {"vermieter", "geheim"},
+		"Mieter:in Wohnung 2": {"mieter_wohnung2", "mieter"},
+	} {
+		c := loginCookies(t, mux, login[0], login[1])
+		for _, pfad := range []string{"/dashboard", "/berechnungslogik"} {
+			mustContain(t, getMitCookies(t, mux, pfad, c).Body.String(), `<small class="rolle muted">`+rolle+`</small>`)
+		}
+	}
+	if strings.Contains(getMitCookies(t, mux, "/berechnungslogik", nil).Body.String(), `class="rolle muted"`) {
+		t.Error("ohne Anmeldung steht eine Rolle in der Kopfzeile")
+	}
+}
