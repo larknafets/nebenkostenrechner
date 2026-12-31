@@ -2,7 +2,7 @@
 
 - `scripts/check` runs the same steps as the CI job `test` plus `actionlint` for the workflows. `scripts/check --vuln` adds `govulncheck`, which CI runs nightly only.
 - `scripts/check -q` prints the result only and keeps the exit status. Use it in place of a pipe through `grep` or `tail`, which loses the status: `scripts/check -q && git commit ...`.
-- A cleanup that promises the same amounts and texts is shown with `scripts/same-pages [base-ref]` (default `origin/main`): every page of both sides over several states of the demo data, byte for byte, about 90 seconds. A difference means a visible change, name it in the PR.
+- A cleanup that promises the same amounts and texts is shown with `scripts/same-pages [base-ref]` (default `origin/main`): every page of both sides over several states of the demo data, byte for byte, about 90 seconds. A difference means a visible change, name it in the PR. The pages of a run with differences (about 0.5 GB) stay in the temp folder until the next run.
 - `scripts/check` also fails on a tracked leftover of `sed -i` (`file.go-E`), merge or patch (`.orig`, `.rej`). On macOS write `sed -i ''`.
 - `scripts/screenshots` regenerates `docs/screenshots` (linked from the README) from the demo data with headless Chrome, needs Node, Chrome and `cwebp`. It is a release step (`releases.md`): a branch or PR leaves `docs/screenshots` unchanged.
   To show a UI change before its PR, `scripts/screenshots <dir> <path>...` shoots those pages at computer and phone width into `<dir>` instead: from the demo data, or with `SCREENSHOT_BASE` and `SCREENSHOT_PASSWORD` from a running `scripts/dev-server` with data of your own.

@@ -8,7 +8,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 base=${1:-origin/main}
-tmp=$(mktemp -d)
+# A run that found differences keeps its folder to look at, the next run removes it.
+for d in "${TMPDIR:-/tmp}"/same-pages.*; do [ ! -e "$d/differs" ] || rm -rf "$d"; done
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/same-pages.XXXXXX")
 keep=""
 cleanup() {
   git worktree remove --force "$tmp/base" 2>/dev/null || true
@@ -32,7 +34,8 @@ if cmp -s "$tmp/before/requests" "$tmp/after/requests"; then
   exit 0
 fi
 keep=1
+touch "$tmp/differs"
 echo "same-pages: pages differ from $base (state, role, path, status, hash):" >&2
 diff "$tmp/before/requests" "$tmp/after/requests" | head -20 >&2 || true
-echo "Compare the bodies in $tmp/before/pages and $tmp/after/pages by their hash." >&2
+echo "Compare the bodies in $tmp/before/pages and $tmp/after/pages by their hash. The next run removes them." >&2
 exit 1
