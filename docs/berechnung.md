@@ -108,7 +108,7 @@ Beispiel: 115 kWh an den Wallboxen, davon 43 kWh aus dem Netz, Wallbox 2 zeigt 4
 - Läuft der Zwischenzähler rückwärts, geht sein negativer Netzbezug-Anteil an die Box, die den Netzstrom zuerst bekommt.
 - Für Wallbox 2 braucht es den Zählerstand in dieser und in der vorherigen Ablesung. Fehlt er bei "Je Wohnung eine", wird der Betrag dieser Ablesung keiner Wohnung berechnet, die Vermieter:innen sehen die Warnung "Zählerwert Wallbox 2 fehlt". Fehlt er nur in einzelnen Monaten einer Jahresabrechnung, nennt die Warnung über der Abrechnung diese Monate bei jeder Zuordnung, denn dort wirkt die Wahl, welche Wallbox die PV zuerst bekommt, nicht.
 - Weicht die Summe beider Einzelzähler vom Zwischenzähler ab, gilt der Zwischenzähler, die Abweichung landet bei Wallbox 1. Ab mehr als 5 % oder 2 kWh (der größere Wert zählt) gibt es einen Hinweis.
-- Bei "Alle zu Wohnung 1" zeigt die Karte von Wohnung 1 trotzdem beide Ladepunkte, wenn der Zählerstand von Wallbox 2 da ist, ohne das Recht für Wohnung 2 nur gemeinsam als "Wallboxen".
+- Bei "Alle zu Wohnung 1" zeigt die Karte von Wohnung 1 trotzdem beide Ladepunkte, wenn der Zählerstand von Wallbox 2 da ist, Mieter:innen von Wohnung 1 sehen sie nur gemeinsam als "Wallboxen".
 
 **Verteilung**
 
@@ -119,7 +119,7 @@ Beispiel: 115 kWh an den Wallboxen, davon 43 kWh aus dem Netz, Wallbox 2 zeigt 4
 **Sonderkosten**
 
 - "Je Anzahl Personen" braucht die Fixkosteneingabe des Abrechnungsmonats, ohne sie zählt der Eintrag nirgends.
-- Mit dem Recht "Sonderkosten (Jahreskarte)" zeigt die Jahreskarte auch, was die Vermieter:in trägt, bei "Ganzes Haus" je Wohnung die Hälfte.
+- Für Vermieter:innen und mit dem Recht "Summe der Sonderkosten" zeigt die Jahreskarte auch, was die Vermieter:in trägt, bei "Ganzes Haus" je Wohnung die Hälfte.
 
 ## Vorschlag Nebenkostenabschlag
 

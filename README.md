@@ -62,25 +62,33 @@ Gehört das Datenverzeichnis einem anderen Benutzer, hilft `docker run --rm -v n
 |---|---|---|
 | `DB_PATH` | `/data/nebenkosten.db` | Pfad zur SQLite-Datenbankdatei |
 | `LISTEN_ADDR` | `:8080` | Listen-Adresse des HTTP-Servers |
-| `VERMIETER_PASSWORD` | *(leer)* | Kennwort der Vermieter:innen. Leer: alles offen, alle sind Vermieter:innen. |
-| `MIETER_WOHNUNG1_PASSWORD` | *(leer)* | Kennwort der Mieter:in von Wohnung 1. Wirkt nur zusammen mit `VERMIETER_PASSWORD`. Ohne Kennwort bietet die Anmeldung für diese Wohnung nur die Demo an. |
+| `VERMIETER_PASSWORD` | *(leer)* | Kennwort der Vermieter:innen. Leer: Jede Person, die die App erreicht, kann sich mit einem Klick als Vermieter:in anmelden. |
+| `MIETER_WOHNUNG1_PASSWORD` | *(leer)* | Kennwort der Mieter:in von Wohnung 1. Leer: Jede Person, die die App erreicht, kann sich mit einem Klick als diese Mieter:in anmelden. Schützt nichts, solange `VERMIETER_PASSWORD` leer ist. |
 | `MIETER_WOHNUNG2_PASSWORD` | *(leer)* | Kennwort der Mieter:in von Wohnung 2, sonst wie `MIETER_WOHNUNG1_PASSWORD`. |
 
 ## Anmeldung und Rollen
 
-Die Rollen sind Vermieter:in, Mieter:in je Wohnung und nicht angemeldet.
-"Anmelden" öffnet die Wahl der Rolle mit Kennwort, empfohlen ist ein eigenes Kennwort je Rolle.
-Vermieter:innen dürfen alles und stellen in den Stammdaten unter "Berechtigungen" ein, was die anderen sehen und tun dürfen.
-Sonderkosten korrigieren und löschen sowie CSV-Export und -Import bleiben den Vermieter:innen vorbehalten.
+Die Rollen sind Vermieter:in und Mieter:in je Wohnung.
+Ohne Anmeldung zeigt das Dashboard nur den Knopf "Anmelden", jede andere Seite und jedes Formular führt zur Anmeldung, auch wenn kein Kennwort gesetzt ist.
+"Anmelden" öffnet die Wahl der Rolle, jede Rolle steht immer zur Wahl.
+Mit gesetztem Kennwort braucht sie das Kennwort, ohne Kennwort genügt der Knopf "Anmelden".
+Ohne Kennwort kann sich also jede Person, die die App erreicht, als diese Rolle anmelden, empfohlen ist ein eigenes Kennwort je Rolle.
+Ein Mieter-Kennwort schützt nichts, solange die Vermieter-Rolle ohne Kennwort ist.
+Eine Anmeldung hält 30 Tage und gilt nur, solange das Kennwort ihrer Rolle dasselbe ist.
+Konnte das Add-on die Kennwörter nicht vom Home-Assistant-Supervisor lesen, gibt es bis zum Neustart keine Anmeldung ohne Kennwort.
+Ist noch das alte, nicht mehr gelesene `MIETER_PASSWORD` gesetzt, gibt es keine Mieter-Anmeldung ohne Kennwort.
 
-Zusätzlich zu den Berechtigungen gilt nach einem Mieterwechsel eine Sichtgrenze:
-Angemeldete Mieter:innen sehen auf dem Dashboard, bei den Ablesungen, bei den Fixkosten und bei den Sonderkosten nichts aus Monaten vor dem Einzugsmonat ihres laufenden Mietverhältnisses, weder von der eigenen noch von der anderen Wohnung noch vom ganzen Haus.
-Hat ihre Wohnung Mietverhältnisse, aber kein laufendes, sehen sie keine Monatswerte und erfassen keine Sonderkosten.
-Von einer Wohnung mit Mietverhältnissen sehen die Mieter:innen der anderen Wohnung und Nicht angemeldete nur die Monate des laufenden.
-Steht sie leer, sehen sie nichts von ihr, bei Eigennutzung nur die Monate nach dem letzten Auszug.
-Für die Werte des ganzen Hauses (Zählerstände, Wärmepumpe, PV, hausweite Kostenpositionen) ändert sich für Nicht angemeldete nichts.
-Die Aufteilung der Wallbox-Kosten auf „Wallbox 1“ und „Wallbox 2“ zählt dagegen als Wert der Wohnungen.
-Eine Wohnung ohne jedes Mietverhältnis hat keine Sichtgrenze, auch nicht mehr, nachdem das letzte gelöscht wurde.
+Vermieter:innen dürfen alles und stellen in den Stammdaten unter "Berechtigungen" ein, was angemeldete Mieter:innen sehen und tun dürfen.
+Mieter:innen sehen nur ihre eigene Wohnung, von der anderen nichts.
+Die Einmalzahlungen ihrer Wohnung brauchen kein eigenes Recht: Sie stehen auf dem Dashboard, wenn die Wohnung freigegeben ist, und bei den Fixkosten, wenn zusätzlich "Fixkosten ansehen" angehakt ist.
+Sonderkosten, Stammdaten und Abrechnung gibt es nur für Vermieter:innen.
+Ihnen vorbehalten sind auch Fixkosten erfassen, ändern und löschen, vollständige Ablesungen korrigieren, Ablesungen löschen sowie CSV-Export und -Import.
+
+Zusätzlich zu den Berechtigungen gilt eine Sichtgrenze:
+Angemeldete Mieter:innen sehen nur das laufende Mietverhältnis ihrer Wohnung.
+Aus Monaten vor dessen Einzugsmonat sehen sie nichts, weder von der Wohnung noch vom ganzen Haus, nach einem eingetragenen Auszug keine späteren Monate der Wohnung.
+Hat ihre Wohnung kein laufendes Mietverhältnis, auch wenn nie eines eingetragen war, sehen sie keine Monatswerte.
+Ablesungen erfassen geht auch dann, wenn das Recht dafür angehakt ist.
 
 Die Sichtgrenze gilt auch für die Ablesungen, erfassen lässt sich aber weiter jeder Monat, etwa die Übergabeablesung.
 Liegt die gespeicherte Ablesung vor der Grenze, erscheint danach die Liste mit der Meldung, dass gespeichert wurde.
