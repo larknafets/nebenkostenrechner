@@ -80,7 +80,7 @@ Ist noch das alte, nicht mehr gelesene `MIETER_PASSWORD` gesetzt, gibt es keine 
 
 Vermieter:innen dürfen alles und stellen in den Stammdaten unter "Berechtigungen" ein, was angemeldete Mieter:innen sehen und tun dürfen.
 Mieter:innen sehen nur ihre eigene Wohnung, von der anderen nichts.
-Die eigene Wohnung und ihre Einmalzahlungen brauchen kein eigenes Recht: Sie stehen auf dem Dashboard und, wenn "Fixkosten ansehen" angehakt ist, bei den Fixkosten.
+Die eigene Wohnung und ihre Einmalzahlungen brauchen kein eigenes Recht: Sie stehen auf dem Dashboard und, wenn "Fixkosten sehen" angehakt ist, bei den Fixkosten.
 Sonderkosten, Stammdaten und Abrechnung gibt es nur für Vermieter:innen.
 Ihnen vorbehalten sind auch Fixkosten erfassen, ändern und löschen, vollständige Ablesungen korrigieren, Ablesungen löschen sowie CSV-Export und -Import.
 
@@ -88,7 +88,7 @@ Zusätzlich zu den Berechtigungen gilt eine Sichtgrenze:
 Angemeldete Mieter:innen sehen nur das laufende Mietverhältnis ihrer Wohnung.
 Aus Monaten vor dessen Einzugsmonat sehen sie nichts, weder von der Wohnung noch vom ganzen Haus, nach einem eingetragenen Auszug keine späteren Monate der Wohnung.
 Hat ihre Wohnung kein laufendes Mietverhältnis, auch wenn nie eines eingetragen war, sehen sie keine Monatswerte.
-Ablesungen erfassen geht auch dann, wenn das Recht dafür angehakt ist.
+Ablesungen erfassen geht auch ohne laufendes Mietverhältnis, wenn "Ablesungen erfassen" angehakt ist.
 
 Die Sichtgrenze gilt auch für die Ablesungen, erfassen lässt sich aber weiter jeder Monat, etwa die Übergabeablesung.
 Liegt die gespeicherte Ablesung vor der Grenze, erscheint danach die Liste mit der Meldung, dass gespeichert wurde.

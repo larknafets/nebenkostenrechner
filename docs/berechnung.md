@@ -119,7 +119,7 @@ Beispiel: 115 kWh an den Wallboxen, davon 43 kWh aus dem Netz, Wallbox 2 zeigt 4
 **Sonderkosten**
 
 - "Je Anzahl Personen" braucht die Fixkosteneingabe des Abrechnungsmonats, ohne sie zählt der Eintrag nirgends.
-- Für Vermieter:innen und mit dem Recht "Summe der Sonderkosten" zeigt die Jahreskarte auch, was die Vermieter:in trägt, bei "Ganzes Haus" je Wohnung die Hälfte.
+- Für Vermieter:innen und mit dem Recht "Sonderkosten sehen" zeigt die Jahreskarte auch, was die Vermieter:in trägt, bei "Ganzes Haus" je Wohnung die Hälfte.
 
 ## Vorschlag Nebenkostenabschlag
 
