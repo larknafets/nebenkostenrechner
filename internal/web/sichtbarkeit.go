@@ -147,8 +147,14 @@ func (v *ansicht) addWohnung(z Zugriff, dd dashboardData, a store.Apartment, mie
 	}
 	// Miete (#278, #311, #549): only for a rented apartment and a viewer with
 	// the right for this card, so the rent stays out of the view otherwise.
-	if store.NewWohnungsregelnOhneHaus(s.wohnung).Vermietung() && z.Darf(store.RechtMiete, a.ID) {
-		summe := mieteinnahmen(a.ID, s.Jahr, bisMonat(nurMonate(miete, s.drin, mieteMonatKey), s.Grenze(), mieteMonatKey))
+	mietDrin, vermietung := s.drin, store.NewWohnungsregelnOhneHaus(s.wohnung).Vermietung()
+	if s.alles {
+		// With "alles" the month decides: none in a Leerstand or Eigennutzung (#677).
+		mietDrin = func(monat string) bool { return store.FixkostenMietfelder(dd.Mietverhaeltnisse, a, monat) }
+		vermietung = vermietung || slices.ContainsFunc(bisMonat(s.BisMonate, s.Grenze(), func(m string) string { return m }), mietDrin)
+	}
+	if vermietung && z.Darf(store.RechtMiete, a.ID) {
+		summe := mieteinnahmen(a.ID, s.Jahr, bisMonat(nurMonate(miete, mietDrin, mieteMonatKey), s.Grenze(), mieteMonatKey))
 		if card.Ohne == "" {
 			card.Mieteinnahmen = &summe
 		}

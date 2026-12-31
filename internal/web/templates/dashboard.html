@@ -52,13 +52,13 @@
       {{range $name, $werte := $.KartenwahlFelder}}{{if ne $name $eigen}}<input type="hidden" name="{{$name}}" value="{{index $werte 0}}">{{end}}{{end}}
       <select name="{{$eigen}}" aria-label="Mietverhältnis auf der Karte {{.ApartmentName}}" onchange="this.form.submit()">
         <option value="">passend zum gewählten Monat</option>
-        {{range .Kartenwahl}}<option value="{{.ID}}"{{if .Gewaehlt}} selected{{end}}>{{.Text}}</option>{{end}}
+        {{range .Kartenwahl}}<option value="{{.Wert}}"{{if .Gewaehlt}} selected{{end}}>{{.Text}}</option>{{end}}
       </select>
     </form>{{end}}
     {{with .KartenwahlZeitraum}}<div class="muted">{{.}}</div>{{end}}
     {{if .Ohne}}<div class="muted">{{.Ohne}}</div>{{else}}
     {{/* The help stands at its number (#637). */}}
-    {{$summe := hilfe (printf "Summe %s" .ApartmentName) "Fixkosten (lila): die Kostenpositionen mit \"In der Abrechnung\" aus den Fixkosteneingaben des Jahres bis zum gewählten Monat." "Bei Vermietung mit Mietverhältnissen zählen nur die Monate des Mietverhältnisses zum gewählten Monat." (or (and .Kartenwahl "Ein in der Auswahl der Karte gewähltes Mietverhältnis zählt stattdessen mit seinen Monaten, notfalls mit seinem letzten Jahr.") "") "Jede Position wird nach ihrer Berechnungslogik auf die beiden Wohnungen aufgeteilt." "Dazu Strom (orange, bei Vermietung nur, wenn er weiterberechnet wird), Heizung und Warmwasser (rot) und Wasser mit Abwasser (blau): aus den Zählerständen und den Preisen des jeweiligen Monats." (or (and .Wallboxen "Zugeordnete Wallbox-Kosten gehören dazu.") "") (or (and .HatPVGutschrift "Die PV-Gutschrift (grün) geht davon ab.") "") (or (and (or .HatPVAnteil .Wallboxen) "PV-Anteil (grüne kWh): gemessener Verbrauch, der nicht dem Netzbezug zugeordnet wurde. Diesen Teil deckte die PV, er kostet nichts.") "")}}
+    {{$summe := hilfe (printf "Summe %s" .ApartmentName) "Fixkosten (lila): die Kostenpositionen mit \"In der Abrechnung\" aus den Fixkosteneingaben des Jahres bis zum gewählten Monat." (or (and .KartenwahlAlles "Mit \"alles\" zählen alle Monate der Wohnung im Jahr bis zum gewählten Monat: Mietverhältnisse, Leerstand und Eigennutzung, jeder nach seinen Regeln, Miete nur in einem Mietverhältnis.") "Bei Vermietung mit Mietverhältnissen zählen nur die Monate des Mietverhältnisses zum gewählten Monat.") (or (and .Kartenwahl (not .KartenwahlAlles) "Ein in der Auswahl der Karte gewähltes Mietverhältnis zählt stattdessen mit seinen Monaten, notfalls mit seinem letzten Jahr.") "") "Jede Position wird nach ihrer Berechnungslogik auf die beiden Wohnungen aufgeteilt." "Dazu Strom (orange, bei Vermietung nur, wenn er weiterberechnet wird), Heizung und Warmwasser (rot) und Wasser mit Abwasser (blau): aus den Zählerständen und den Preisen des jeweiligen Monats." (or (and .Wallboxen "Zugeordnete Wallbox-Kosten gehören dazu.") "") (or (and .HatPVGutschrift "Die PV-Gutschrift (grün) geht davon ab.") "") (or (and (or .HatPVAnteil .Wallboxen) "PV-Anteil (grüne kWh): gemessener Verbrauch, der nicht dem Netzbezug zugeordnet wurde. Diesen Teil deckte die PV, er kostet nichts.") "")}}
     <div class="hilfe-zeile"><div class="stat-value">{{deEUR .GesamtEUR}}&nbsp;€</div>{{template "hilfe-knopf" $summe}}</div>{{template "hilfe-text" $summe}}
     {{if .Vorlaeufig}}<div class="muted vorlaeufig">{{.Vorlaeufig}}</div>{{end}}
     <div class="stat-bar-track">
@@ -78,7 +78,7 @@
     {{range .Wallboxen}}{{template "wallbox-block" .}}{{end}}
     {{with .WallboxHinweis}}<div class="muted vorlaeufig">ⓘ {{.}}</div>{{end}}
     {{end}}
-    {{if .Saldo}}{{$saldo := saldoHilfe .ApartmentName .HatPVGutschrift}}<div class="abschlag-value {{.Saldo.CSSClass}}">
+    {{if .Saldo}}{{$saldo := saldoHilfe .ApartmentName .HatPVGutschrift (or (and .KartenwahlAlles "Mit \"alles\" ist es die Summe der Salden aller Mietverhältnisse mit Monaten im gezeigten Zeitraum, ohne Leerstand und Eigennutzung.") "")}}<div class="abschlag-value {{.Saldo.CSSClass}}">
       <div class="hilfe-zeile"><span class="label">{{.Saldo.Label}}</span>{{template "hilfe-knopf" $saldo}}</div>{{template "hilfe-text" $saldo}}
       <div class="amount">{{deEUR .Saldo.Betrag}}&nbsp;€</div>
     </div>{{end}}

@@ -125,11 +125,15 @@ func buildKartenwahlCard(dd dashboardData, offen []calc.OffenerMonat, a store.Ap
 	card.Vermietet = a.Vermietet()
 	card.Ohne = s.ohne
 	card.KartenwahlZeitraum = s.zeitraum
+	card.KartenwahlAlles = s.alles
 	// The Wallbox blocks (#304) show what is assigned to the Wohnung.
 	card.Wallboxen, card.WallboxHinweis = wallboxBloecke(wohnungsLadepunkte(kd, a.ID))
 	// The Saldo is cumulative over all months of the card's Mietverhaeltnis, so
 	// it comes from a Verlauf of them up to the chosen month.
-	if s.wohnung.Vermietet() {
+	switch {
+	case s.alles:
+		card.Saldo = dd.saldoAlles(offen, a, konto)
+	case s.wohnung.Vermietet():
 		card.Saldo = buildDashboardVerlauf(a.ID, a.Name, bisPK, bisFK, nil, bisPosten, konto).LatestSaldo
 	}
 	card.Vorlaeufig = vorlaeufigText(bisMonat(nurMonate(offen, s.drin, offenMonat), bis, offenMonat), s.Jahr)

@@ -71,6 +71,7 @@ func TestKartenwahl_Eintraege(t *testing.T) {
 	mustContain(t, kartenwahlKarte(t, body, "Wohnung 2"),
 		`name="kartenwahl2"`,
 		`<option value="">passend zum gewählten Monat</option>`,
+		`<option value="alles">alles</option>`,
 		`<option value="`+vorzeit+`">Viktoria Vorzeit, Oktober 2024 bis Januar 2025</option>`,
 		`<option value="`+neu+`">Nora Neu, ab März 2025</option>`)
 	// Wohnung 1 has no Mietverhältnis, so there is nothing to choose.
@@ -234,7 +235,7 @@ func TestKartenwahl_UnbekannteAngabe(t *testing.T) {
 		return reSichtHilfeID.ReplaceAllString(seite(t, mux, nil, "/dashboard"+query), "hilfe")
 	}
 	ohne := lies("?jahr=2024")
-	for _, wahl := range []string{"kartenwahl2=999", "kartenwahl2=quatsch", "kartenwahl2=", "kartenwahl1=" + vorzeit} {
+	for _, wahl := range []string{"kartenwahl2=999", "kartenwahl2=quatsch", "kartenwahl2=", "kartenwahl1=" + vorzeit, "kartenwahl1=alles"} {
 		if lies("?jahr=2024&"+wahl) != ohne {
 			t.Errorf("%s changes the page", wahl)
 		}
@@ -246,7 +247,7 @@ func TestKartenwahl_UnbekannteAngabe(t *testing.T) {
 func TestKartenwahl_NurVermieter(t *testing.T) {
 	mux, db, cookies := sichtMux(t)
 	vorzeit, neu := abrechnungMvID(t, db, "Viktoria Vorzeit"), abrechnungMvID(t, db, "Nora Neu")
-	queries := []string{"?kartenwahl2=" + vorzeit, "?kartenwahl2=" + neu + "&jahr=2024", "?kartenwahl1=" + vorzeit}
+	queries := []string{"?kartenwahl2=" + vorzeit, "?kartenwahl2=" + neu + "&jahr=2024", "?kartenwahl1=" + vorzeit, "?kartenwahl2=alles"}
 	for _, rolle := range []string{"mieter2", "mieter1", "ausgeloggt"} {
 		for _, query := range queries {
 			lies := func(q string) string {

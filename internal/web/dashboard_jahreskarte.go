@@ -47,6 +47,8 @@ type dashboardJahresCard struct {
 	// are not the chosen ones.
 	Kartenwahl         []kartenwahlEintrag
 	KartenwahlZeitraum string
+	// KartenwahlAlles: the card counts every month (#677), the help says so.
+	KartenwahlAlles bool
 	// VerlaufSaldoHilfe: the view "Abschlag" below needs the help of the Saldo,
 	// as the card without a choice has none. Set by buildEntityView.
 	VerlaufSaldoHilfe bool

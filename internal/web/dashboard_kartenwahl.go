@@ -5,15 +5,28 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/larknafets/nebenkostenrechner/internal/calc"
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
-// The Vermieter:in picks per apartment the Mietverhaeltnis its Jahreskarte
-// shows (#676). The choice is in the address only and changes nothing else.
+// The Vermieter:in picks per apartment what its Jahreskarte shows: a
+// Mietverhaeltnis (#676) or "alles" (#677). The choice is in the address only and
+// changes nothing else. In dashboardData.kartenwahl the zero Mietverhaeltnis
+// stands for "alles".
 
 // kartenwahlName is the parameter of the apartment in the address.
 func kartenwahlName(apartmentID int64) string {
 	return "kartenwahl" + strconv.FormatInt(apartmentID, 10)
+}
+
+const kartenwahlAlles = "alles"
+
+// kartenwahlWert is the choice as it stands in the address.
+func kartenwahlWert(m store.Mietverhaeltnis) string {
+	if m.ID == 0 {
+		return kartenwahlAlles
+	}
+	return strconv.FormatInt(m.ID, 10)
 }
 
 // kartenwahlAus reads the choices from the address. An unknown value and the
@@ -21,28 +34,37 @@ func kartenwahlName(apartmentID int64) string {
 func kartenwahlAus(q url.Values, alle []store.Mietverhaeltnis) map[int64]store.Mietverhaeltnis {
 	out := map[int64]store.Mietverhaeltnis{}
 	for _, m := range alle {
-		if q.Get(kartenwahlName(m.ApartmentID)) == strconv.FormatInt(m.ID, 10) {
+		switch q.Get(kartenwahlName(m.ApartmentID)) {
+		case kartenwahlWert(m):
 			out[m.ApartmentID] = m
+		case kartenwahlAlles:
+			out[m.ApartmentID] = store.Mietverhaeltnis{}
 		}
 	}
 	return out
 }
 
-// kartenwahlEintrag is one Mietverhaeltnis of the selection on a card.
+// kartenwahlEintrag is one entry of the selection on a card.
 type kartenwahlEintrag struct {
-	ID       int64
+	Wert     string
 	Text     string
 	Gewaehlt bool
 }
 
-// kartenwahlEintraege are the Mietverhaeltnisse to pick from, none without any.
+// kartenwahlEintraege are "alles" and the Mietverhaeltnisse to pick from, none
+// without any.
 func (dd dashboardData) kartenwahlEintraege(apartmentID int64) (out []kartenwahlEintrag) {
+	gewaehlt, ok := dd.kartenwahl[apartmentID]
 	for _, m := range dd.Mietverhaeltnisse {
 		if m.ApartmentID == apartmentID {
-			out = append(out, kartenwahlEintrag{ID: m.ID, Text: mietverhaeltnisText(m), Gewaehlt: dd.kartenwahl[apartmentID].ID == m.ID})
+			out = append(out, kartenwahlEintrag{Wert: kartenwahlWert(m), Text: mietverhaeltnisText(m), Gewaehlt: gewaehlt.ID == m.ID})
 		}
 	}
-	return out
+	if len(out) == 0 {
+		return nil
+	}
+	alles := kartenwahlEintrag{Wert: kartenwahlAlles, Text: kartenwahlAlles, Gewaehlt: ok && gewaehlt.ID == 0}
+	return append([]kartenwahlEintrag{alles}, out...)
 }
 
 // kartenwahlStand is what one Jahreskarte stands on.
@@ -56,6 +78,8 @@ type kartenwahlStand struct {
 	ohne string
 	// zeitraum names the shown months when they are not the chosen ones.
 	zeitraum string
+	// alles: every month counts, each with its own rules.
+	alles bool
 }
 
 // kartenwahlStand is the chosen year up to the Bis-Monat of the picked
@@ -65,6 +89,9 @@ func (dd dashboardData) kartenwahlStand(a store.Apartment) kartenwahlStand {
 	if !gewaehlt {
 		drin, ohne := dd.kartenMonate(a)
 		return kartenwahlStand{dashboardData: dd, wohnung: a, drin: drin, ohne: ohne}
+	}
+	if m.ID == 0 {
+		return kartenwahlStand{dashboardData: dd, wohnung: a, drin: func(string) bool { return true }, alles: true}
 	}
 	a.Status = store.StatusVermietet
 	s := kartenwahlStand{dashboardData: dd, wohnung: a, drin: m.Enthaelt}
@@ -86,6 +113,31 @@ func (dd dashboardData) kartenwahlStand(a store.Apartment) kartenwahlStand {
 	return s
 }
 
+// saldoAlles is the Saldo of "alles": the sum over the Mietverhaeltnisse with
+// months in the shown range, each as on its own choice. nil without one.
+func (dd dashboardData) saldoAlles(offen []calc.OffenerMonat, a store.Apartment, konto saldoKonto) *calc.AbschlagSaldo {
+	var summe float64
+	var hat bool
+	for _, m := range dd.Mietverhaeltnisse {
+		if m.ApartmentID != a.ID {
+			continue
+		}
+		dd.kartenwahl = map[int64]store.Mietverhaeltnis{a.ID: m}
+		// Its own choice would show another range or none: no month in this one.
+		if s := dd.kartenwahlStand(a); s.zeitraum != "" || s.ohne != "" {
+			continue
+		}
+		if saldo := buildKartenwahlCard(dd, offen, a, konto).Saldo; saldo != nil {
+			summe += saldo.Wert()
+			hat = true
+		}
+	}
+	if !hat {
+		return nil
+	}
+	return calc.NewAbschlagSaldo(calc.Round2(summe))
+}
+
 // kartenwahlFelder are the parameters of the page as shown, for the links that
 // change year or Bis-Monat and for the selections.
 func (dd dashboardData) kartenwahlFelder() url.Values {
@@ -97,7 +149,7 @@ func (dd dashboardData) kartenwahlFelder() url.Values {
 		q.Set("bis", dd.Bis)
 	}
 	for id, m := range dd.kartenwahl {
-		q.Set(kartenwahlName(id), strconv.FormatInt(m.ID, 10))
+		q.Set(kartenwahlName(id), kartenwahlWert(m))
 	}
 	return q
 }
@@ -114,7 +166,7 @@ func (dd dashboardData) kartenwahlLink(link string) string {
 	}
 	q := u.Query()
 	for id, m := range dd.kartenwahl {
-		q.Set(kartenwahlName(id), strconv.FormatInt(m.ID, 10))
+		q.Set(kartenwahlName(id), kartenwahlWert(m))
 	}
 	return "?" + q.Encode()
 }
