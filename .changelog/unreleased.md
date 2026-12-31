@@ -80,10 +80,11 @@ Keep every section, an empty one included. Do not change the headings.
 - Dashboard: „Monatsübersicht“ ist eine Überschrift wie „Jahressummen“, die Pfeile zum Wechsel des Jahres stehen mittig daneben. (#649)
 - Stammdaten: Die Erklärung zum Wohnungsstatus steht direkt am Feld, „Speichern“ steht am Ende der Seite. (#649)
 - Dashboard: Summen, Guthaben und Nachzahlung zählen dieselben Posten wie die Jahresabrechnung, bei Vermietung wie diese erst ab dem Einzugsmonat. Den nicht vereinbarten Betrag nennt die Jahreskarte nur den Vermieter:innen. (#653)
-- Stammdaten: Die Abschnitte stehen in neuer Reihenfolge: Wohnungen, Vermieter:innen und Objekt, Mietverhältnisse, Heizung und Warmwasser, Jahresabrechnung, Berechtigungen. (#647)
+- Stammdaten: Die Abschnitte stehen in neuer Reihenfolge: Wohnungen, Vermieter:innen und Objekt, Mietverhältnisse, Heizung und Warmwasser, Kosten und Abrechnung, Berechtigungen. (#647)
+- Stammdaten: Der Abschnitt „Jahresabrechnung“ heißt jetzt „Kosten und Abrechnung“, seine Einstellungen gelten auch für das Dashboard.
 - Navigation: Wer angemeldet ist, sieht nur noch „Abmelden“, auch als Mieter:in. Als Vermieter:in weiterarbeiten heißt erst abmelden, dann neu anmelden, auch auf der Seite ohne Berechtigung. (#647)
 - Abrechnung: Ein Wechsel von Art, Jahr, Wohnung oder Mietverhältnis zeigt die Seite sofort neu an. „Anzeigen“ braucht es nur noch für den abweichenden Zeitraum. (#647)
-- Stammdaten: Die Reihenfolge der Kostenpositionen änderst du mit Pfeilen in der Tabelle unter „Jahresabrechnung“, der eigene Abschnitt entfällt. Gespeichert wird sie mit „Speichern“ statt bei jedem Klick. (#663)
+- Stammdaten: Die Reihenfolge der Kostenpositionen änderst du mit Pfeilen in der Tabelle unter „Kosten und Abrechnung“, der eigene Abschnitt entfällt. Gespeichert wird sie mit „Speichern“ statt bei jedem Klick. (#663)
 
 ## Fehlerkorrekturen
 

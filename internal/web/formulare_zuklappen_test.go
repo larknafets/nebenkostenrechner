@@ -268,7 +268,7 @@ func TestFixkostenDetail_LogikUnterDemNamen(t *testing.T) {
 func TestStammdaten_AbschnitteZugeklappt(t *testing.T) {
 	mux, _, cookies := vermieterDemo(t)
 	body := seite(t, mux, cookies, "/stammdaten")
-	want := []string{"Wohnung 1", "Wohnung 2", "Vermieter:innen und Objekt", "Mietverhältnisse", "Heizung und Warmwasser", "Jahresabrechnung", "Berechtigungen"}
+	want := []string{"Wohnung 1", "Wohnung 2", "Vermieter:innen und Objekt", "Mietverhältnisse", "Heizung und Warmwasser", "Kosten und Abrechnung", "Berechtigungen"}
 	if got := koepfe(body, "klapp panel"); !slices.Equal(got, want) {
 		t.Errorf("zugeklappte Abschnitte = %q, want %q", got, want)
 	}
