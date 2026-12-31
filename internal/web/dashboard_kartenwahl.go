@@ -63,7 +63,7 @@ func (dd dashboardData) kartenwahlEintraege(apartmentID int64) (out []kartenwahl
 	if len(out) == 0 {
 		return nil
 	}
-	alles := kartenwahlEintrag{Wert: kartenwahlAlles, Text: kartenwahlAlles, Gewaehlt: ok && gewaehlt.ID == 0}
+	alles := kartenwahlEintrag{Wert: kartenwahlAlles, Text: "Alle Monate zusammen", Gewaehlt: ok && gewaehlt.ID == 0}
 	return append([]kartenwahlEintrag{alles}, out...)
 }
 

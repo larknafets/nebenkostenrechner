@@ -40,7 +40,7 @@ func TestKartenwahlAlles(t *testing.T) {
 	} {
 		body := seite(t, mux, nil, "/dashboard?kartenwahl2=alles&"+c.query)
 		karte := kartenwahlKarte(t, body, "Wohnung 2")
-		mustContain(t, karte, append(c.want, kartenwahlSumme(verlauf, c.monate...), `<option value="alles" selected>alles</option>`)...)
+		mustContain(t, karte, append(c.want, kartenwahlSumme(verlauf, c.monate...), `<option value="alles" selected>Alle Monate zusammen</option>`)...)
 		mustNotContain(t, karte, "Zeigt ", "Kein Mietverhältnis")
 		if got := kartenwahlSaldo(t, karte); got != calc.Round2(c.saldo) {
 			t.Errorf("%q: Saldo %.2f, want %.2f", c.query, got, calc.Round2(c.saldo))
@@ -71,7 +71,7 @@ func TestKartenwahlAlles_Eigennutzung(t *testing.T) {
 	verlauf := wechselVerlauf(t, seite(t, mux, nil, "/dashboard"), 2)
 
 	karte := kartenwahlKarte(t, seite(t, mux, nil, "/dashboard?kartenwahl2=alles"), "Wohnung 2")
-	mustContain(t, karte, "Eigennutzung</span>",
+	mustContain(t, karte, "Eigennutzung</span>", `<option value="">Eigennutzung, ganzes Jahr</option>`,
 		kartenwahlSumme(verlauf, "Jan 2025", "Feb 2025", "Mär 2025", "Apr 2025"),
 		`<div class="amount">3.119,39&nbsp;€`)
 	if got := kartenwahlSaldo(t, karte); got != calc.Round2(saldo) {
@@ -116,10 +116,10 @@ func TestKartenwahlAlles_AdresseUndHilfe(t *testing.T) {
 	}
 
 	mustContain(t, html.UnescapeString(kartenwahlKarte(t, body, "Wohnung 2")),
-		`Mit "alles" zählen alle Monate der Wohnung`,
-		`Mit "alles" ist es die Summe der Salden aller Mietverhältnisse mit Monaten im gezeigten Zeitraum, ohne Leerstand und Eigennutzung.`)
+		`Mit "Alle Monate zusammen" zählt jeder Monat der Wohnung`,
+		`Mit "Alle Monate zusammen" ist es die Summe der Salden aller Mietverhältnisse mit Monaten im gezeigten Zeitraum, ohne Leerstand und Eigennutzung.`)
 	// Without a selection the help stays as it was.
-	mustNotContain(t, html.UnescapeString(kartenwahlKarte(t, body, "Wohnung 1")), `"alles"`)
+	mustNotContain(t, html.UnescapeString(kartenwahlKarte(t, body, "Wohnung 1")), `"Alle Monate zusammen"`)
 }
 
 // The note under the Saldo of "alles" names no open month outside a

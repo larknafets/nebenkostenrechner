@@ -76,9 +76,14 @@ func mietverhaeltnisName(m store.Mietverhaeltnis) string {
 	return m.Name
 }
 
-// mietverhaeltnisText is a Mietverhaeltnis as an entry of a selection.
+// mietverhaeltnisText is a Mietverhaeltnis as an entry of a selection, which
+// starts with a capital letter.
 func mietverhaeltnisText(m store.Mietverhaeltnis) string {
-	return mietverhaeltnisName(m) + ", " + m.Zeitraum()
+	name := m.Name
+	if name == "" {
+		name = "Ohne Name"
+	}
+	return name + ", " + m.Zeitraum()
 }
 
 // abrechnungAuswahl returns the choices of the Mietverhältnis selection of the

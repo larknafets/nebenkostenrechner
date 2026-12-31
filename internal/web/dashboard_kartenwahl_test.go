@@ -109,12 +109,23 @@ func TestKartenwahl_Eintraege(t *testing.T) {
 	body := seite(t, mux, nil, "/dashboard")
 	mustContain(t, kartenwahlKarte(t, body, "Wohnung 2"),
 		`name="kartenwahl2"`,
-		`<option value="">passend zum gewählten Monat</option>`,
-		`<option value="alles">alles</option>`,
+		`<option value="">Mieter:in im gewählten Monat</option>`,
+		`<option value="alles">Alle Monate zusammen</option>`,
 		`<option value="`+vorzeit+`">Viktoria Vorzeit, Oktober 2024 bis Januar 2025</option>`,
 		`<option value="`+neu+`">Nora Neu, ab März 2025</option>`)
 	// Wohnung 1 has no Mietverhältnis, so there is nothing to choose.
 	mustNotContain(t, body, "kartenwahl1")
+}
+
+// Every entry starts with a capital letter, also one without a name.
+func TestKartenwahl_EintragOhneName(t *testing.T) {
+	mux, db := wechselDB(t)
+	m := mvListe(t, db)[0]
+	m.Name = ""
+	if _, err := store.SaveMietverhaeltnis(db, m); err != nil {
+		t.Fatal(err)
+	}
+	mustContain(t, kartenwahlKarte(t, seite(t, mux, nil, "/dashboard"), "Wohnung 2"), ">Ohne Name, Oktober 2024 bis Januar 2025</option>")
 }
 
 // The figures of a chosen Mietverhaeltnis are those of its Jahresabrechnung and
