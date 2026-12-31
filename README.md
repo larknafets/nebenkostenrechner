@@ -80,7 +80,7 @@ Ist noch das alte, nicht mehr gelesene `MIETER_PASSWORD` gesetzt, gibt es keine 
 
 Vermieter:innen dürfen alles und stellen in den Stammdaten unter "Berechtigungen" ein, was angemeldete Mieter:innen sehen und tun dürfen.
 Mieter:innen sehen nur ihre eigene Wohnung, von der anderen nichts.
-Die Einmalzahlungen ihrer Wohnung brauchen kein eigenes Recht: Sie stehen auf dem Dashboard, wenn die Wohnung freigegeben ist, und bei den Fixkosten, wenn zusätzlich "Fixkosten ansehen" angehakt ist.
+Die eigene Wohnung und ihre Einmalzahlungen brauchen kein eigenes Recht: Sie stehen auf dem Dashboard und, wenn "Fixkosten ansehen" angehakt ist, bei den Fixkosten.
 Sonderkosten, Stammdaten und Abrechnung gibt es nur für Vermieter:innen.
 Ihnen vorbehalten sind auch Fixkosten erfassen, ändern und löschen, vollständige Ablesungen korrigieren, Ablesungen löschen sowie CSV-Export und -Import.
 

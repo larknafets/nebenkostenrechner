@@ -19,6 +19,7 @@ Und es gab mehr Rechte als nötig.
 - Rechte gelten nur für angemeldete Mieter:innen, ein Häkchen je Recht. Mieter:innen sehen nur ihre eigene Wohnung und davon nur das laufende Mietverhältnis.
 - "Sonderkosten ansehen", "Sonderkosten erfassen" und "Stammdaten ansehen" entfallen, beide Seiten sind den Vermieter:innen vorbehalten.
 - Das Recht "Einmalzahlung" entfällt, Mieter:innen sehen die ihrer Wohnung immer.
+- Das Recht "Wohnung anzeigen" entfällt: Wer als Mieter:in angemeldet ist, will die eigene Wohnung sehen. Was davon sichtbar ist, entscheidet das laufende Mietverhältnis.
 
 ## Konsequenzen
 

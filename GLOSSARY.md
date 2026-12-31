@@ -139,11 +139,11 @@ Im Code `store.RolleNichtAngemeldet`.
 _Avoid_: Nicht angemeldet als Rolle, Anonym, Gast
 
 **Recht (Berechtigung)**:
-Etwas, das angemeldete Mieter:innen nur mit gesetztem Häkchen sehen oder tun dürfen, zum Beispiel "Wohnung 1 anzeigen" oder "Ablesungen erfassen".
+Etwas, das angemeldete Mieter:innen nur mit gesetztem Häkchen sehen oder tun dürfen, zum Beispiel "Miete" oder "Ablesungen erfassen".
 Die Häkchen stehen als Liste auf der Stammdatenseite, eines je Recht, in den Gruppen "Eigene Wohnung", "Ganzes Haus" und "Seiten"; nur die Vermieter:innen ändern sie.
 Siehe **Haus-Recht** und **Wohnungs-Recht**.
 Was dort kein Häkchen hat (Sonderkosten, Stammdaten, Abrechnung, Fixkosten ändern, ...), ist den Vermieter:innen fest vorbehalten.
-Die Einmalzahlung braucht kein eigenes Recht.
+Die eigene Wohnung und ihre Einmalzahlung brauchen kein eigenes Recht.
 Die Vermieter:innen haben immer jedes Recht.
 _Avoid_: Freigabe, Rolle (die Rolle ist, wer jemand ist, das Recht, was er darf)
 
@@ -187,7 +187,7 @@ _Avoid_: Mieter:in (ohne Wohnung), Haus-Login
 Ein Recht ohne Bezug zu einer Wohnung (Wärmepumpe, Wallboxen, PV-Anlage, Ablesungen ansehen und erfassen, Fixkosten ansehen), ein Häkchen für alle angemeldeten Mieter:innen.
 
 **Wohnungs-Recht**:
-Ein Recht, das an eine Wohnung hängt (Wohnung 1, Wohnung 2, Miete, Summe der Sonderkosten).
+Ein Recht, das an eine Wohnung hängt (Miete, Summe der Sonderkosten).
 Mieter:innen haben es höchstens für die eigene Wohnung.
 
 ## Heizung & Warmwasser
@@ -400,7 +400,7 @@ Im CSV die letzten zwei Spalten `einmalzahlung_1`, `einmalzahlung_2` (nach den P
 Der Export lässt die Zelle eines Monats ohne das Feld leer.
 Der Import liest die Spalten, wenn sie da sind (eine ältere Datei ohne sie bleibt gültig), eine leere Zelle oder 0 löscht eine gespeicherte Einmalzahlung (fehlen die Spalten ganz, bleibt sie), und lehnt einen Wert ungleich 0 für einen Monat ohne das Feld mit der Meldung ab, dass die Stammdaten bzw. die Mietverhältnisse zuerst wiederhergestellt werden müssen.
 Sichtbarkeit: Die Vermieter:in sieht die Einmalzahlung immer.
-Angemeldete Mieter:innen sehen die ihrer eigenen Wohnung ohne eigenes Recht: als Balken im Dashboard, wenn die Wohnung freigegeben ist, und im Fixkosten-Detail, wenn zusätzlich "Fixkosten ansehen" angehakt ist, in beiden Fällen innerhalb der **Sichtgrenze**.
+Angemeldete Mieter:innen sehen die ihrer eigenen Wohnung ohne eigenes Recht: als Balken im Dashboard und im Fixkosten-Detail, wenn "Fixkosten ansehen" angehakt ist, in beiden Fällen innerhalb der **Sichtgrenze**.
 _Avoid_: Sonderzahlung, Nachzahlung (so heißt das Ergebnis einer Abrechnung)
 
 **Miete**:
