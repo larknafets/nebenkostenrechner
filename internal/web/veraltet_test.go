@@ -199,6 +199,9 @@ func TestVeraltet_SonderkostenLoeschen(t *testing.T) {
 	if nach, _ := store.AllSonderkosten(db); len(nach) != len(alle)-1 {
 		t.Errorf("%d Einträge, want %d", len(nach), len(alle)-1)
 	}
+	if w := postRoh(mux, c, pfad, nil); w.Code != http.StatusNotFound {
+		t.Errorf("schon gelöscht: %d, want 404", w.Code)
+	}
 }
 
 func TestVeraltet_FixkostenLoeschen(t *testing.T) {
