@@ -278,7 +278,7 @@ func TestNav_RolleInDerKopfzeile(t *testing.T) {
 	} {
 		c := loginCookies(t, mux, login[0], login[1])
 		for _, pfad := range []string{"/dashboard", "/berechnungslogik"} {
-			mustContain(t, getMitCookies(t, mux, pfad, c).Body.String(), `<small class="rolle muted">`+rolle+`</small>`)
+			mustContain(t, getMitCookies(t, mux, pfad, c).Body.String(), `<strong>Nebenkostenrechner</strong></a> <small class="rolle muted">`+rolle+`</small>`)
 		}
 	}
 	if strings.Contains(getMitCookies(t, mux, "/berechnungslogik", nil).Body.String(), `class="rolle muted"`) {
