@@ -352,7 +352,7 @@ X ist der umgelegte Anteil der Wohnung wie in den Fixkosten.
 Y sind die nicht umlegbaren Einträge ohne die, die **Schon in den Fixkosten enthalten** sind (eine Wohnung nur mit solchen Einträgen hat die Zeile nicht): Objekt Wohnung 1 oder 2 ganz bei dieser Wohnung, Objekt Ganzes Haus je zur Hälfte (Wohnung 1 auf den Cent gerundet, Wohnung 2 der Rest, zusammen genau der Rechnungsbetrag).
 Ein nicht umlegbarer Eintrag legt keinen Abrechnungsmonat und kein Jahr an und zählt, sobald sein Monat im Dashboard wählbar ist.
 Ein umlegbarer Eintrag mit Objekt Ganzes Haus und Logik Je Anzahl Personen braucht die Fixkosteneingabe seines Abrechnungsmonats, ohne sie ist er nicht berechenbar und zählt nirgends.
-In der Jahresabrechnung steht eine Zeile "Sonderkosten" in der Kostenübersicht und die **Anlage** 9 mit allen Einträgen der abgerechneten Wohnung.
+In der Jahresabrechnung steht eine Zeile "Sonderkosten" in der Kostenübersicht und die **Anlage** 8 mit allen Einträgen der abgerechneten Wohnung.
 "Gesamt" der Zeile ist die Summe der Rechnungsbeträge genau dieser Einträge, nicht aller Sonderkosten des Hauses.
 Die Seite Sonderkosten mit Anlegen, Korrigieren, Löschen sowie CSV-Export und -Import (Import nur, solange noch keine Sonderkosten existieren) ist den Vermieter:innen fest vorbehalten.
 _Avoid_: Umsetzung (heißt jetzt **Objekt**), Sonderposten, Einmalkosten, Sonder-Kostenposition (Sonderkosten sind keine **Kostenposition**: keine feste Struktur, kein Typ, kein Jahreswert, kein Umlagefähig-Flag in den Stammdaten)
