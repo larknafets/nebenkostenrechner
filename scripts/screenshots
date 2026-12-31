@@ -4,11 +4,27 @@
 # screenshots.mjs) and stores them as WebP. A release step, see
 # docs/agents/releases.md: `scripts/screenshots`.
 # Needs Node, Google Chrome and cwebp (brew install webp).
+#
+# scripts/screenshots <dir> <path>...  instead: PNGs of these pages of the demo
+# at computer and phone width in <dir>, to show a change before its PR.
+# SCREENSHOT_BASE shoots a running app (scripts/dev-server with own data), with
+# SCREENSHOT_PASSWORD as its Vermieter.
 set -euo pipefail
+out=""
+if [ "$#" -gt 0 ]; then
+  [ "$#" -gt 1 ] && [[ "$2" == /* ]] || { echo "usage: screenshots [<dir> </path>...]" >&2; exit 2; }
+  mkdir -p "$1"
+  out=$(cd "$1" && pwd)
+  shift
+fi
 cd "$(dirname "$0")/.."
 
 command -v node >/dev/null || { echo "node not installed" >&2; exit 1; }
-command -v cwebp >/dev/null || { echo "cwebp not installed (brew install webp)" >&2; exit 1; }
+if [ -n "$out" ] && [ -n "${SCREENSHOT_BASE:-}" ]; then
+  BASE="$SCREENSHOT_BASE" OUT="$out" PASSWORD="${SCREENSHOT_PASSWORD:-}" node scripts/screenshots.mjs "$@"
+  exit
+fi
+[ -n "$out" ] || command -v cwebp >/dev/null || { echo "cwebp not installed (brew install webp)" >&2; exit 1; }
 
 dir=$(mktemp -d)
 pid=""
@@ -29,7 +45,8 @@ for _ in $(seq 50); do
   sleep 0.2
 done
 
-BASE="http://localhost:$port" OUT="$dir/png" node scripts/screenshots.mjs
+BASE="http://localhost:$port" OUT="${out:-$dir/png}" node scripts/screenshots.mjs "$@"
+[ -z "$out" ] || exit 0
 
 rm -f docs/screenshots/*.webp
 mkdir -p docs/screenshots

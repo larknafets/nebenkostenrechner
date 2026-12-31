@@ -1,6 +1,8 @@
 // Full-page screenshots of the demo via headless Chrome and the DevTools protocol.
 // Called by scripts/screenshots, which starts the app and converts the PNGs.
 // Environment: BASE (app URL), OUT (target directory), CHROME (browser binary).
+// With page paths as arguments only those are shot, at computer and phone width.
+// PASSWORD logs in as Vermieter of a running app instead of the demo.
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,7 +10,8 @@ import { join } from 'node:path';
 
 const BASE = process.env.BASE || 'http://localhost:18095';
 const OUT = process.env.OUT;
-const WIDTH = 1280;
+const PAGES = process.argv.slice(2);
+let width = 1280;
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 mkdirSync(OUT, { recursive: true });
 
@@ -48,7 +51,8 @@ const event = (method) => new Promise((res) => waiters.push({ method, res }));
 const evalJs = async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result.value;
 
 await send('Page.enable');
-await send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: 1000, deviceScaleFactor: 2, mobile: false });
+const viewport = (w, mobile) => send('Emulation.setDeviceMetricsOverride', { width: (width = w), height: 1000, deviceScaleFactor: 2, mobile });
+await viewport(1280, false);
 
 async function go(path) {
   const loaded = event('Page.loadEventFired');
@@ -64,9 +68,9 @@ async function shot(name, path, { js, theme = 'light', maxHeight } = {}) {
   // The sticky "Speichern" bar would sit mid-page in a full-page capture.
   await evalJs(`document.head.insertAdjacentHTML('beforeend', '<style>.speichern-leiste{position:static}</style>')`);
   const h = Math.min(await evalJs('Math.ceil(document.documentElement.scrollHeight)'), maxHeight || Infinity);
-  const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: WIDTH, height: h, scale: 1 } });
+  const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width, height: h, scale: 1 } });
   writeFileSync(join(OUT, `${name}.png`), Buffer.from(r.data, 'base64'));
-  console.log(`${name}: ${WIDTH}x${h}`);
+  console.log(`${name}: ${width}x${h}`);
 }
 
 // The Monatsübersicht is a dropdown (#wohnung-select), picked by its option text.
@@ -74,8 +78,19 @@ const pick = (text) => `(() => { const s = document.getElementById('wohnung-sele
 const click = (sel, text) => `(() => { const el = [...document.querySelectorAll('${sel}')].find(e => !${JSON.stringify(text)} || e.textContent.trim() === ${JSON.stringify(text)}); el.click(); })()`;
 
 // Demo login: the cookie lands on the origin, every later page is the demo database.
+const login = process.env.PASSWORD ? { rolle: 'vermieter', password: process.env.PASSWORD } : { rolle: 'demo' };
 await go('/dashboard');
-await evalJs(`fetch('/login',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({rolle:'demo',next:'/dashboard'}),credentials:'include',redirect:'manual'}).then(r=>r.type)`);
+await evalJs(`fetch('/login',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(${JSON.stringify({ ...login, next: '/dashboard' })}),credentials:'include',redirect:'manual'}).then(r=>r.type)`);
+
+if (PAGES.length) {
+  for (const [geraet, w, mobile] of [['computer', 1280, false], ['telefon', 390, true]]) {
+    await viewport(w, mobile);
+    for (const path of PAGES) await shot(`${geraet}-${path.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')}`, path);
+  }
+  ws.close();
+  chrome.kill();
+  process.exit(0);
+}
 
 const firstId = (listPath, prefix) => evalJs(`fetch('${listPath}').then(r=>r.text()).then(t=>{const m=t.match(/href="[^"]*\\/${prefix}\\/(\\d+)"/);return m&&m[1]})`);
 await go('/ablesungen');
