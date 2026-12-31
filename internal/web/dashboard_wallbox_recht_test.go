@@ -67,7 +67,7 @@ func TestDashboard_NurRechtWallboxenOhneKostenOhneZuordnung(t *testing.T) {
 // with rights that have no card there.
 func TestDashboard_OhneDashboardRechtBleibtHinweis(t *testing.T) {
 	ohneKarte := []store.Recht{
-		store.RechtMiete, store.RechtSonderkostenJahreskarte, store.RechtEinmalzahlung,
+		store.RechtMiete, store.RechtSonderkostenJahreskarte,
 		store.RechtAblesungenAnsehen, store.RechtFixkostenAnsehen,
 	}
 	for _, r := range wallboxRollen {

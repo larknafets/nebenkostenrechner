@@ -14,7 +14,6 @@ func TestGetBerechtigungen_Defaults(t *testing.T) {
 		RechtWohnung1:                true,
 		RechtWohnung2:                true,
 		RechtMiete:                   true,
-		RechtEinmalzahlung:           true,
 		RechtSonderkostenJahreskarte: false,
 		RechtWaermepumpe:             true,
 		RechtWallboxen:               false,
@@ -34,7 +33,7 @@ func TestGetBerechtigungen_Defaults(t *testing.T) {
 }
 
 func TestRechte_SortenWohnungUndHaus(t *testing.T) {
-	for _, recht := range []Recht{RechtWohnung1, RechtWohnung2, RechtMiete, RechtEinmalzahlung, RechtSonderkostenJahreskarte} {
+	for _, recht := range []Recht{RechtWohnung1, RechtWohnung2, RechtMiete, RechtSonderkostenJahreskarte} {
 		if !IstWohnungsRecht(recht) {
 			t.Errorf("%s ist kein Wohnungs-Recht", recht)
 		}
@@ -104,6 +103,8 @@ func TestGetBerechtigungen_IgnoriertUnbekanntes(t *testing.T) {
 		`INSERT INTO berechtigungen (recht, rolle, erlaubt) VALUES ('wallboxen', 'angemeldet_fremde', 1)`,
 		`INSERT INTO berechtigungen (recht, rolle, erlaubt) VALUES ('wallboxen', 'nicht_angemeldet', 1)`,
 		`INSERT INTO berechtigungen (recht, rolle, erlaubt) VALUES ('wallboxen', 'mieter', 1)`,
+		// The right is gone (#679).
+		`INSERT INTO berechtigungen (recht, rolle, erlaubt) VALUES ('einmalzahlung', 'angemeldet_eigene', 0)`,
 	} {
 		if _, err := db.Exec(q); err != nil {
 			t.Fatal(err)
@@ -125,6 +126,9 @@ func TestGetBerechtigungen_IgnoriertUnbekanntes(t *testing.T) {
 	var n int
 	if err := db.QueryRow(`SELECT COUNT(*) FROM berechtigungen WHERE recht = 'wallboxen' AND rolle <> 'angemeldet_eigene' AND erlaubt = 1`).Scan(&n); err != nil || n != 3 {
 		t.Errorf("%d alte Zeilen (%v), want 3 unverändert", n, err)
+	}
+	if err := db.QueryRow(`SELECT COUNT(*) FROM berechtigungen WHERE recht = 'einmalzahlung' AND erlaubt = 0`).Scan(&n); err != nil || n != 1 {
+		t.Errorf("%d Zeilen des entfallenen Rechts (%v), want 1 unverändert", n, err)
 	}
 }
 
@@ -151,7 +155,7 @@ func TestGetBerechtigungen_GespeicherteHaekchenBleiben(t *testing.T) {
 	db := openTestDB(t)
 	keys := []string{"wohnung1", "wohnung2", "waermepumpe", "wallboxen", "pv_anlage",
 		"ablesungen_ansehen", "ablesung_anlegen", "fixkosten_ansehen",
-		"miete", "einmalzahlung"}
+		"miete"}
 	for _, k := range keys {
 		// The opposite of the default.
 		if _, err := db.Exec(`INSERT INTO berechtigungen (recht, rolle, erlaubt) VALUES (?, 'angemeldet_eigene', ?)`,

@@ -306,17 +306,6 @@ func buildDashboardVerlauf(apartmentID int64, apartmentName string, periodenKost
 	}
 }
 
-// ohneEinmalzahlung removes the amounts of the one-off payments, for a viewer
-// without the right. The balance keeps counting them.
-func (s *dashboardVerlaufSpalte) ohneEinmalzahlung() {
-	s.HatEinmalzahlung = false
-	for _, e := range s.Eintraege {
-		if e.Monat != nil {
-			e.Monat.Einmalzahlung, e.Monat.EinmalzahlungProzent = 0, 0
-		}
-	}
-}
-
 // verlaufJahr is one year of a Monatsverlauf as the Dashboard collapses it:
 // the year-summary row and the months it sums up.
 type verlaufJahr[E any] struct {

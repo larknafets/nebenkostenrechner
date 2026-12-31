@@ -20,7 +20,6 @@ const (
 	RechtAblesungAnlegen   Recht = "ablesung_anlegen"
 	RechtFixkostenAnsehen  Recht = "fixkosten_ansehen"
 	RechtMiete             Recht = "miete"
-	RechtEinmalzahlung     Recht = "einmalzahlung"
 	// RechtSonderkostenJahreskarte shows the row Sonderkosten of the
 	// Jahreskarte.
 	RechtSonderkostenJahreskarte Recht = "sonderkosten_jahreskarte"
@@ -61,7 +60,6 @@ var Rechte = []RechtInfo{
 	{RechtWohnung1, "Wohnung 1", GruppeWohnung, true, true},
 	{RechtWohnung2, "Wohnung 2", GruppeWohnung, true, true},
 	{RechtMiete, "Miete", GruppeWohnung, true, true},
-	{RechtEinmalzahlung, "Einmalzahlung", GruppeWohnung, true, true},
 	{RechtSonderkostenJahreskarte, "Summe der Sonderkosten", GruppeWohnung, true, false},
 	{RechtWaermepumpe, "Wärmepumpe", GruppeHaus, false, true},
 	{RechtWallboxen, "Wallboxen", GruppeHaus, false, false},

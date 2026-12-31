@@ -9,9 +9,9 @@ import (
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
-// Tests for #561: the Fixkosten detail page shows the Einmalzahlung of a
-// rented apartment only with the right Einmalzahlung and the Wohnungsrecht of
-// that apartment. The Vermieter always sees it.
+// Tests for #561 and #679: the Fixkosten detail page shows a Mieter:in the
+// Einmalzahlung of the own apartment with its Wohnungsrecht, no right of its
+// own. The Vermieter always sees it.
 
 const einmalzahlungKopf = "<th>Einmalzahlung</th>"
 
@@ -34,9 +34,8 @@ func TestFixkostenDetail_EinmalzahlungJeRolle(t *testing.T) {
 			sicht  bool
 		}{
 			{"ohne Rechte", nil, false},
-			{"nur Wohnungsrecht 2", []store.Recht{store.RechtWohnung2}, false},
-			{"nur Recht Einmalzahlung, Wohnungsrecht aus", []store.Recht{store.RechtEinmalzahlung}, false},
-			{"Wohnungsrecht 2 und Einmalzahlung", []store.Recht{store.RechtWohnung2, store.RechtEinmalzahlung}, true},
+			{"nur Wohnungsrecht 1", []store.Recht{store.RechtWohnung1}, false},
+			{"nur Wohnungsrecht 2", []store.Recht{store.RechtWohnung2}, true},
 		} {
 			t.Run(string(rolle)+" "+tt.name, func(t *testing.T) {
 				db := openTestDB(t)
@@ -86,7 +85,7 @@ func TestFixkostenDetail_OhneEinmalzahlungKeineSpalte(t *testing.T) {
 // The Einmalzahlung of Wohnung 2 is for the Mieter of Wohnung 2 alone, also
 // with every box set.
 func TestFixkostenDetail_EinmalzahlungJeBeziehung(t *testing.T) {
-	rechte := []store.Recht{store.RechtWohnung1, store.RechtWohnung2, store.RechtEinmalzahlung}
+	rechte := []store.Recht{store.RechtWohnung1, store.RechtWohnung2}
 	for _, tt := range []struct {
 		name  string
 		own   int64

@@ -328,10 +328,8 @@ func (s sicht) FixkostenDetail(m calc.FixkostenMonat, mietverhaeltnisse []store.
 		if w.Vermietet {
 			w.Miete, w.MieteErfasst = eingabe.Miete[ap.ID]
 		}
-		// The Einmalzahlung is decided here: the Vermieter sees it always,
-		// anybody else with the right Einmalzahlung for this apartment
-		// (the Wohnungsrecht is given by the visible row).
-		if v, ok := wirksam[ap.ID]; ok && s.z.Darf(store.RechtEinmalzahlung, ap.ID) {
+		// No right of its own: whoever sees the row sees it (#679).
+		if v, ok := wirksam[ap.ID]; ok {
 			w.Einmalzahlung, w.HatEinmalzahlung = v, true
 			d.EinmalzahlungSpalte = true
 		}

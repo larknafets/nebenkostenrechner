@@ -63,6 +63,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Sonderkosten und Stammdaten: Beide Seiten sehen und ändern nur noch die Vermieter:innen. Die Berechtigungen „Sonderkosten ansehen“, „Sonderkosten erfassen“ und „Stammdaten ansehen“ entfallen, gesetzte Häkchen wirken nicht mehr. (#672)
 - Berechtigungen: Sie gelten nur noch für angemeldete Mieter:innen und stehen als kurze Liste nach „Eigene Wohnung“, „Ganzes Haus“ und „Seiten“ da, auch am Telefon ohne seitliches Schieben. Die Spalten „Nicht angemeldet“ und „fremde Wohnung“ entfallen, von der anderen Wohnung sehen Mieter:innen nichts mehr. (#673)
 - Mieter:innen sehen nur das laufende Mietverhältnis ihrer Wohnung. Läuft keines, auch wenn nie eines eingetragen war, sehen sie keine Werte, Ablesungen erfassen geht weiter. Wo auf dem Dashboard keine Karte steht, fehlen auch der Hinweis auf fehlende Fixkosten und die Zeitleiste. (#674)
+- Berechtigungen: Das Recht „Einmalzahlung“ entfällt. Mieter:innen sehen die Einmalzahlung ihrer Wohnung jetzt immer, auf dem Dashboard und bei den Fixkosten, auch wenn das Häkchen dafür abgewählt war. (#679)
 
 ## Verbesserungen
 

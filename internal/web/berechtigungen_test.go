@@ -52,7 +52,7 @@ func TestStammdaten_BerechtigungenNurFuerDenVermieter(t *testing.T) {
 		recht store.Recht
 		an    bool
 	}{
-		{store.RechtWohnung1, true}, {store.RechtWohnung2, true}, {store.RechtMiete, true}, {store.RechtEinmalzahlung, true},
+		{store.RechtWohnung1, true}, {store.RechtWohnung2, true}, {store.RechtMiete, true},
 		{store.RechtSonderkostenJahreskarte, false}, {store.RechtWaermepumpe, true}, {store.RechtWallboxen, false}, {store.RechtPVAnlage, false},
 		{store.RechtAblesungenAnsehen, true}, {store.RechtAblesungAnlegen, true}, {store.RechtFixkostenAnsehen, true},
 	} {
@@ -342,7 +342,6 @@ func TestStammdaten_BerechtigungenInDreiGruppen(t *testing.T) {
 		"> Wohnung 1<",
 		"> Wohnung 2<",
 		"> Miete<",
-		"> Einmalzahlung<",
 		"> Summe der Sonderkosten<",
 		">Ganzes Haus</legend>",
 		"> Wärmepumpe<",
@@ -362,8 +361,9 @@ func TestStammdaten_BerechtigungenInDreiGruppen(t *testing.T) {
 	if n := strings.Count(body, `<fieldset class="rechte">`); n != 3 {
 		t.Errorf("%d Gruppen, want 3", n)
 	}
-	// Gone with #672: both pages are for the Vermieter:innen alone.
-	for _, weg := range []string{"Sonderkosten ansehen", "Sonderkosten erfassen", "Stammdaten ansehen", "sonderkosten_ansehen", "sonderkosten_erfassen", "stammdaten_ansehen"} {
+	// Gone with #672 (both pages are for the Vermieter:innen alone) and #679
+	// (Mieter:innen always see the Einmalzahlung).
+	for _, weg := range []string{"Sonderkosten ansehen", "Sonderkosten erfassen", "Stammdaten ansehen", "sonderkosten_ansehen", "sonderkosten_erfassen", "stammdaten_ansehen", "> Einmalzahlung<", "recht_einmalzahlung"} {
 		if strings.Contains(body, weg) {
 			t.Errorf("%q steht noch auf der Seite", weg)
 		}

@@ -159,9 +159,6 @@ func (v *ansicht) addWohnung(z Zugriff, dd dashboardData, a store.Apartment, mie
 	if z.Darf(store.RechtSonderkostenJahreskarte, a.ID) {
 		card.Sonderkosten = sonderkostenZeile(dd, a, drin)
 	}
-	if !z.Darf(store.RechtEinmalzahlung, a.ID) {
-		verlauf.ohneEinmalzahlung()
-	}
 	v.Cards = append(v.Cards, card)
 	v.VerlaufSpalten = append(v.VerlaufSpalten, verlauf)
 }

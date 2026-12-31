@@ -161,7 +161,7 @@ type Zugriff struct {
 
 // Darf reports whether the Zugriff may use recht. wohnung is the apartment of
 // the card or row the right is asked for: a right on an apartment (Wohnung 1,
-// Wohnung 2, Miete, Einmalzahlung, Summe der Sonderkosten) counts for the own
+// Wohnung 2, Miete, Summe der Sonderkosten) counts for the own
 // one only (#673). For a Haus-Recht pass 0. Without a login nothing is granted
 // (#671). The Vermieter may do everything and triggers no query. The Vermieter
 // flag is decided once, in bauen; Darf is the only place that turns it into a

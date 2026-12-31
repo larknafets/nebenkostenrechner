@@ -25,8 +25,8 @@ func TestStammdaten_Hilfen(t *testing.T) {
 			"Nach Wohnfläche: mit dem Flächenanteil der vermieteten Wohnungen. " +
 			"Wie in der Abrechnung: mit dem, was nach der Berechnungslogik auf die vermieteten Wohnungen entfällt. " +
 			"Nicht abziehbar: zählt nicht.",
-		"Berechtigungen": "Wohnung anzeigen: Jahreskarte, Monatsübersicht, Zähler in den Ablesungen und Anteile in den Fixkosten der eigenen Wohnung. Ohne das Häkchen erfassen Mieter:innen auch ihre Zähler nicht. " +
-			"Miete: Jahreskarte und Fixkosten. Einmalzahlung: Monatsübersicht und Fixkosten. Summe der Sonderkosten: Zeile auf der Jahreskarte. " +
+		"Berechtigungen": "Wohnung anzeigen: Jahreskarte, Monatsübersicht, Zähler in den Ablesungen, Anteile in den Fixkosten und Einmalzahlungen der eigenen Wohnung. Ohne das Häkchen erfassen Mieter:innen auch ihre Zähler nicht. " +
+			"Miete: Jahreskarte und Fixkosten. Summe der Sonderkosten: Zeile auf der Jahreskarte. " +
 			"Wärmepumpe und PV-Anlage: Jahreskarte und Monatsübersicht. Wallboxen: dazu auch Zähler und Kosten in den Ablesungen. " +
 			"Ablesungen erfassen: neue Ablesung anlegen und eine angefangene vervollständigen. " +
 			"Von der anderen Wohnung sehen Mieter:innen nichts. " +
