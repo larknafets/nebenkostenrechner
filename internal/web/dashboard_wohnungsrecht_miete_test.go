@@ -10,7 +10,7 @@ import (
 // Audit of #543: the Dashboard shows the card, the Verlauf and the Miete of an
 // apartment only with its Wohnungsrecht, the Miete only with the right Miete.
 func TestDashboard_WohnungUndMieteJeRolle(t *testing.T) {
-	for _, rolle := range []store.Rolle{store.RolleNichtAngemeldet, store.RolleMieter} {
+	for _, rolle := range []store.Rolle{store.RolleMieter} {
 		for _, tt := range []struct {
 			name   string
 			rechte []store.Recht

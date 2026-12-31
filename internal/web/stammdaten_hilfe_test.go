@@ -27,7 +27,8 @@ func TestStammdaten_Hilfen(t *testing.T) {
 			"Nach Wohnfläche: mit dem Flächenanteil der vermieteten Wohnungen. " +
 			"Wie in der Abrechnung: mit dem, was nach der Berechnungslogik auf die vermieteten Wohnungen entfällt. " +
 			"Nicht abziehbar: zählt nicht.",
-		"Berechtigungen": "Was Nicht angemeldete und die Mieter:innen sehen und tun dürfen. " +
+		"Berechtigungen": "Was die Mieter:innen sehen und tun dürfen. " +
+			"Die Spalte „Nicht angemeldet“ wirkt nicht mehr: Ohne Anmeldung sieht und ändert niemand etwas. " +
 			"Bei den Wohnungen entscheidet, ob eine Mieter:in ihre eigene oder eine fremde Wohnung betrachtet. " +
 			"Miete, Einmalzahlung und die Zeile Sonderkosten der Jahreskarte sehen Mieter:innen höchstens für die eigene Wohnung. " +
 			"Auf der Seite Sonderkosten zählt für die Einträge einer Wohnung dagegen ihr Recht „Wohnung 1“ oder „Wohnung 2“, auch als fremde Wohnung. " +
@@ -57,12 +58,12 @@ func TestStammdaten_Hilfen(t *testing.T) {
 // The help stands where its field or column stands, also at disabled fields.
 func TestStammdaten_HilfeJeRolle(t *testing.T) {
 	mux, db := rechteMux(t)
-	for _, rolle := range []store.Rolle{store.RolleNichtAngemeldet, store.RolleMieter} {
-		setzeRecht(t, db, rolle, store.RechtStammdatenAnsehen, true)
-	}
+	setzeRecht(t, db, store.RolleMieter, store.RechtStammdatenAnsehen, true)
 	alle := []string{"Wohnungsstatus", "Heizung/Warmwasser-Gewichtung", "Stromverbrauch weiterberechnen", "In der Abrechnung", "Für die Steuer", "Berechtigungen"}
 	nurVermieter := []string{"Für die Steuer", "Berechtigungen"}
-	for rolle, cookies := range rollenCookies(t, mux) {
+	cookiesJeRolle := rollenCookies(t, mux)
+	delete(cookiesJeRolle, "nicht angemeldet") // sees no page at all (#671)
+	for rolle, cookies := range cookiesJeRolle {
 		body := seite(t, mux, cookies, "/stammdaten")
 		for _, label := range alle {
 			want := 1

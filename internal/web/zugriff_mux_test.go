@@ -48,20 +48,20 @@ func TestNewMux_OffeneRoutenAntwortenWieVorher(t *testing.T) {
 func TestNewMux_LadefehlerDerBerechtigungen(t *testing.T) {
 	logbuf := logAufnehmen(t)
 	t.Setenv("VERMIETER_PASSWORD", "geheim")
+	t.Setenv("MIETER_WOHNUNG1_PASSWORD", "mieter")
 	db := openTestDB(t)
 	if _, err := db.Exec(`DROP TABLE berechtigungen`); err != nil {
 		t.Fatal(err)
 	}
 	mux := NewMux(db, openTestDB(t), "", "")
+	mieter := loginCookies(t, mux, "mieter_wohnung1", "mieter")
 
-	w := httptest.NewRecorder()
-	mux.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/fixkosten", nil))
+	w := getMitCookies(t, mux, "/fixkosten", mieter)
 	if w.Code != http.StatusInternalServerError {
 		t.Errorf("GET /fixkosten with a load error: status %d, want 500", w.Code)
 	}
 
-	w = httptest.NewRecorder()
-	mux.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/berechnungslogik", nil))
+	w = getMitCookies(t, mux, "/berechnungslogik", mieter)
 	if w.Code != http.StatusOK {
 		t.Fatalf("GET /berechnungslogik with a load error: status %d, want 200", w.Code)
 	}

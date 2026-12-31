@@ -33,7 +33,7 @@ func TestFixkostenDetail_SpaltenSummenEinstellungenJeRolle(t *testing.T) {
 	w1 := []string{"<th>Wohnung 1</th>", "397,25", "5,56", "8,33", "Einspeisevergütung an Wohnung 1 gutschreiben"}
 	w2 := []string{"<th>Wohnung 2</th>", "386,14", "2,78"}
 
-	for _, rolle := range []store.Rolle{store.RolleNichtAngemeldet, store.RolleMieter, RolleVermieter} {
+	for _, rolle := range []store.Rolle{store.RolleMieter, RolleVermieter} {
 		for _, tt := range []struct {
 			name   string
 			rechte []store.Recht

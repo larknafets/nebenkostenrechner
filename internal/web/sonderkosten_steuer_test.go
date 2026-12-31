@@ -83,7 +83,7 @@ func TestSonderkostenSteuer_VermieterOhneFelderBekommtVorgabe(t *testing.T) {
 
 func TestSonderkostenSteuer_NurVermieterSiehtDieFelder(t *testing.T) {
 	mux, c := skSichtbarMux(t)
-	for _, wer := range []string{"gast", "mieter1", "mieter2"} {
+	for _, wer := range []string{"mieter1", "mieter2"} {
 		body := getMitCookies(t, mux, "/sonderkosten?jahr=alle", c[wer]).Body.String()
 		if !strings.Contains(body, "Rechnungsdatum") {
 			t.Fatalf("%s: Maske fehlt, Test sagt nichts", wer)
@@ -109,7 +109,7 @@ func TestSonderkostenSteuer_FremderEintragIstNichtAbziehbar(t *testing.T) {
 		setzeZelle(t, db2, z, store.RechtSonderkostenAnsehen, true)
 		setzeZelle(t, db2, z, store.RechtSonderkostenErfassen, true)
 	}
-	for name, cookies := range map[string][]*http.Cookie{"Mieter": loginCookies(t, mux, "mieter_wohnung1", "mieter"), "nicht angemeldet": nil} {
+	for name, cookies := range map[string][]*http.Cookie{"Mieter": loginCookies(t, mux, "mieter_wohnung1", "mieter")} {
 		f := steuerForm(url.Values{"bezahlt_am": {"2026-11-03"}, "steuer": {"haus"}})
 		if w := postSonderkosten(t, mux, cookies, f); w.Code != http.StatusFound {
 			t.Fatalf("%s: status %d: %s", name, w.Code, w.Body)

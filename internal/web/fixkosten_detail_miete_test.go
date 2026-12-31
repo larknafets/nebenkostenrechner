@@ -100,13 +100,13 @@ func zugangMit(rolle store.Rolle, rechte ...store.Recht) *Zugang {
 }
 
 // Without the right Miete the amount stays out of the HTML, also for a
-// visitor who sees Wohnung 2 (the default of the Gast).
+// Mieter:in who sees the row of Wohnung 2.
 func TestFixkostenDetail_MieteOhneRechtNichtImHTML(t *testing.T) {
 	db := openTestDB(t)
 	id := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{2: 712.34})
-	body := fixkostenDetailHTML(t, db, newZugang("geheim", nil), id)
+	body := fixkostenDetailHTML(t, db, mieterOhneMiete(), id)
 	if strings.Contains(body, "Eingabe korrigieren") {
-		t.Fatal("Anonyme gelten als angemeldet, Test prüft nichts")
+		t.Fatal("Mieter:in gilt als Vermieter:in, Test prüft nichts")
 	}
 	if strings.Contains(body, "712,34") {
 		t.Error("Miete ohne Recht im HTML")
@@ -121,7 +121,7 @@ func TestFixkostenDetail_MieteOhneRechtNichtImHTML(t *testing.T) {
 // the right Miete and a visible row. Matching runs through the apartment id
 // (Wohnung 2 = RechtWohnung2), not through the position.
 func TestFixkostenDetail_WohnungszeileUndMieteJeRolle(t *testing.T) {
-	for _, rolle := range []store.Rolle{store.RolleNichtAngemeldet, store.RolleMieter} {
+	for _, rolle := range []store.Rolle{store.RolleMieter} {
 		for _, tt := range []struct {
 			name         string
 			rechte       []store.Recht

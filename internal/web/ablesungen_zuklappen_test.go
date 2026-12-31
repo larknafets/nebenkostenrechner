@@ -9,7 +9,7 @@ import (
 
 func TestAblesungenListe_JahreUndZeitraumUnterDemDatum(t *testing.T) {
 	db := demoSeedDB(t)
-	body := ablesungGet(t, zugangBeziehung(store.RolleNichtAngemeldet, 0, []store.Recht{store.RechtAblesungenAnsehen}, nil), db, "/ablesungen", "", handleAblesungenListe)
+	body := ablesungGet(t, zugangBeziehung(0, []store.Recht{store.RechtAblesungenAnsehen}, nil), db, "/ablesungen", "", handleAblesungenListe)
 
 	mustNotContain(t, body, ">Zeitraum</th>")
 	mustContain(t, body, `<small class="muted zeitraum">`, "keine Vorperiode")

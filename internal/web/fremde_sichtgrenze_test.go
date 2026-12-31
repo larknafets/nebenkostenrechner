@@ -3,6 +3,7 @@ package web
 import (
 	"database/sql"
 	"net/http"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -12,8 +13,8 @@ import (
 )
 
 // The tests of the Sichtgrenze for those who do not live in the apartment
-// (#662): the visitor who is not logged in and the Mieter of the other one, on
-// the data of wechselDB with every Recht granted.
+// (#662): the Mieter of the other one, on the data of wechselDB with every Recht
+// granted. A visitor without login sees no page at all (#671).
 
 // fremdVorzeit are the values of Wohnung 2 from before its running
 // Mietverhaeltnis. The house values of those months stay (Grundgebuehr,
@@ -31,9 +32,11 @@ var fremdVorzeit = []string{
 // Fixkosteneingabe.
 var fremdZeilen = []string{"<td>Wohnung 2</td>", "<th>Wohnung 2</th>", "Strom Wohnung 2", "Wärme Wohnung 2", "Wasser Wohnung 2", "Wallbox Wohnung 2"}
 
-// fremdRollen are the viewers who do not live in Wohnung 2, nil cookies for the
-// visitor.
-var fremdRollen = []string{"gast", "mieter1"}
+// fremdRollen are the viewers who do not live in Wohnung 2.
+var fremdRollen = []string{"mieter1"}
+
+// reFremdMiete is the Miete block of a card.
+var reFremdMiete = regexp.MustCompile(`<div class="abschlag-value">\s*<div class="label">Miete</div>\s*<div class="amount">[^<]*</div>\s*</div>`)
 
 // fremdSeiten are all pages of sichtRouten, "{id}" filled with every record.
 func fremdSeiten(t *testing.T, mux *http.ServeMux, cookies map[string][]*http.Cookie, rolle string, ids func(muster string) []string) map[string]string {
@@ -52,9 +55,6 @@ func fremdSeiten(t *testing.T, mux *http.ServeMux, cookies map[string][]*http.Co
 				// A complete Ablesung is corrected by the Vermieter alone.
 				if klasse.sichtbar != 0 && rolle != "vermieter" {
 					want = klasse.sichtbar
-					if rolle == "gast" {
-						want = http.StatusFound
-					}
 				}
 				// The start page only leads on.
 				if pfad == "/" {
@@ -133,8 +133,8 @@ func TestFremd_Routentabelle(t *testing.T) {
 	}
 }
 
-// Of the running Mietverhaeltnis the visitor and the other apartment see what
-// the Vermieter sees, the values of the house stay for every month.
+// Of the running Mietverhaeltnis the other apartment sees what the Vermieter
+// sees, the values of the house stay for every month.
 func TestFremd_LaufendesMietverhaeltnis(t *testing.T) {
 	mux, db, cookies := sichtMux(t)
 	alt, _ := sichtIDs(t, db)
@@ -164,11 +164,16 @@ func TestFremd_LaufendesMietverhaeltnis(t *testing.T) {
 		mustContain(t, seite(t, mux, cookies[rolle], "/fixkosten/"+alt[0]), "0,31", "Je Wohneinheit")
 		mustContain(t, seite(t, mux, cookies[rolle], "/ablesungen/"+alteAblesungen[0]), "Strom Netzbezug", "Wärmepumpe")
 	}
-	// The visitor has every Recht, so the card of the running tenancy is the
-	// same as the Vermieter's.
+	// Every Recht is granted, so the card of the running tenancy is the same as
+	// the Vermieter's, but for the Miete, which the other apartment never gets.
 	for _, pfad := range []string{"/dashboard", "/dashboard?bis=2025-03-01"} {
-		if g, v := karte("gast", pfad), karte("vermieter", pfad); g != v {
-			t.Errorf("%s: card of the visitor differs from the Vermieter's:\n%s\n%s", pfad, g, v)
+		g, v := karte("mieter1", pfad), karte("vermieter", pfad)
+		if !reFremdMiete.MatchString(v) {
+			t.Fatalf("%s: card of the Vermieter without the Miete", pfad)
+		}
+		v = reFremdMiete.ReplaceAllString(v, "")
+		if strings.Join(strings.Fields(g), " ") != strings.Join(strings.Fields(v), " ") {
+			t.Errorf("%s: card of mieter1 differs from the Vermieter's:\n%s\n%s", pfad, g, v)
 		}
 	}
 }
@@ -212,14 +217,15 @@ func TestFremd_Leerstand(t *testing.T) {
 	}
 	mustContain(t, seite(t, mux, cookies["vermieter"], "/dashboard"), `data-wohnung="2"`)
 
-	// A visitor with the right for Wohnung 2 alone: the page does not claim
-	// that nothing is granted.
+	// With the right for Wohnung 2 alone: the page does not claim that nothing
+	// is granted.
 	recht, _ := store.WohnungRecht(2)
 	saveStammdaten(t, db, func(s *store.StammdatenSave) {
 		s.Berechtigungen = store.DefaultBerechtigungen()
-		s.Berechtigungen[store.ZelleNichtAngemeldet] = map[store.Recht]bool{recht: true}
+		s.Berechtigungen[store.ZelleEigene] = map[store.Recht]bool{}
+		s.Berechtigungen[store.ZelleFremde] = map[store.Recht]bool{recht: true}
 	})
-	body := seite(t, mux, nil, "/dashboard")
+	body := seite(t, mux, cookies["mieter1"], "/dashboard")
 	mustContain(t, body, "Zurzeit gibt es hier keine Werte zu sehen.")
 	mustNotContain(t, body, "nichts freigegeben")
 }
@@ -260,9 +266,11 @@ func TestFremd_LetztesMietverhaeltnisGeloescht(t *testing.T) {
 	}
 	loesche()
 	oktober := "/fixkosten/" + alt[len(alt)-1]
-	mustNotContain(t, seite(t, mux, nil, oktober), "611,13", "<td>Wohnung 2</td>")
+	mustNotContain(t, seite(t, mux, cookies["mieter1"], oktober), "611,13", "<td>Wohnung 2</td>")
 	loesche()
-	mustContain(t, seite(t, mux, nil, oktober), "611,13", "1.311,31", "<td>Wohnung 2</td>")
+	body := seite(t, mux, cookies["mieter1"], oktober)
+	mustContain(t, body, "611,13", "<td>Wohnung 2</td>")
+	mustNotContain(t, body, "1.311,31") // the Miete stays with the apartment
 	mustContain(t, seite(t, mux, cookies["mieter1"], "/sonderkosten?jahr=alle"), "Vorzeit-Schloss")
 }
 
@@ -281,7 +289,7 @@ func TestFremd_Uebergabeablesung(t *testing.T) {
 			mustContain(t, body, "99.123")
 			mustNotContain(t, body, "88.123", "Strom Wohnung 2")
 		}
-		mustNotContain(t, seite(t, mux, nil, pfad+"/bearbeiten"), "88123", "88.123")
+		mustNotContain(t, seite(t, mux, cookies["mieter1"], pfad+"/bearbeiten"), "88123", "88.123")
 		mustContain(t, seite(t, mux, cookies["vermieter"], pfad), "88.123")
 	}
 }
@@ -321,15 +329,15 @@ func TestFremd_Wallbox(t *testing.T) {
 	mustContain(t, seite(t, mux, cookies["vermieter"], "/dashboard"), "Wallbox 1", "Wallbox 2")
 }
 
-// A visitor records no Sonderkosten for an apartment at all.
+// The other apartment records no Sonderkosten for Wohnung 2.
 func TestFremd_SonderkostenErfassen(t *testing.T) {
-	mux, _, _ := sichtMux(t)
+	mux, _, cookies := sichtMux(t)
 	for _, monat := range []string{"2025-01", "2025-03"} {
 		form := gueltigesSonderkostenForm()
 		form.Set("monat", monat)
 		form.Set("objekt", store.ObjektWohnung2)
-		if w := postSonderkosten(t, mux, nil, form); w.Code != http.StatusForbidden {
-			t.Errorf("visitor, %s: %d, want 403", monat, w.Code)
+		if w := postSonderkosten(t, mux, cookies["mieter1"], form); w.Code != http.StatusForbidden {
+			t.Errorf("mieter1, %s: %d, want 403", monat, w.Code)
 		}
 	}
 }
@@ -350,7 +358,7 @@ func TestFremd_WohnungEins(t *testing.T) {
 		return []string{"/ablesungen/" + strconv.FormatInt(ablesung, 10), "/fixkosten/" + strconv.FormatInt(fixkosten, 10)}
 	}
 	eins := []string{"<td>Wohnung 1</td>", "<th>Wohnung 1</th>", "Strom Wohnung 1", "Wasser Wohnung 1", "Wärme Wohnung 1", "Haushalt Wohnung 1"}
-	for _, rolle := range []string{"gast", "mieter2"} {
+	for _, rolle := range []string{"mieter2"} {
 		for _, pfad := range pfade("2025-03-01") {
 			mustNotContain(t, seite(t, mux, cookies[rolle], pfad), eins...)
 		}

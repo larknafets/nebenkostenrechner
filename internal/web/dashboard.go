@@ -214,12 +214,21 @@ func nurMonate[T any](xs []T, drin func(string) bool, monat func(T) string) []T 
 func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		jahrWunsch, _ := strconv.Atoi(r.URL.Query().Get("jahr"))
-		dd, miete, offen, err := loadDashboardData(dbFromContext(r.Context()), wunsch{jahr: jahrWunsch, bis: r.URL.Query().Get("bis"), sicht: z.Zugriff(r)}, time.Now().Year())
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
 		nav := z.NavData(r)
+		// Without a login nothing is read, so the page cannot show it (#671).
+		var (
+			dd    dashboardData
+			miete []mieteMonat
+			offen []calc.OffenerMonat
+		)
+		if nav.Angemeldet() {
+			var err error
+			dd, miete, offen, err = loadDashboardData(dbFromContext(r.Context()), wunsch{jahr: jahrWunsch, bis: r.URL.Query().Get("bis"), sicht: nav.Zugriff}, time.Now().Year())
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+		}
 		latestVersion, updateAvailable, upToDate := checkForUpdate(version)
 
 		if !dd.HasAnyData {

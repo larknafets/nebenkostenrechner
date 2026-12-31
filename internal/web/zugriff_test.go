@@ -44,7 +44,7 @@ func TestZugriff_DarfErfuelltPersonenbezug(t *testing.T) {
 		{"Mieter mit dem Recht", store.RolleMieter, mieterMit, true, false, false},
 		{"Mieter ohne das Recht", store.RolleMieter, matrixAus{b: berechtigtMit(store.RolleMieter)}, false, false, false},
 		{"Nicht angemeldet, Recht nur für Mieter", store.RolleNichtAngemeldet, mieterMit, false, false, false},
-		{"Nicht angemeldet mit dem Recht", store.RolleNichtAngemeldet, matrixAus{b: berechtigtMit(store.RolleNichtAngemeldet, store.RechtFixkostenAnsehen)}, true, false, false},
+		{"Nicht angemeldet, auch mit gesetzter Zelle", store.RolleNichtAngemeldet, matrixAus{b: berechtigtMit(store.RolleNichtAngemeldet, store.RechtFixkostenAnsehen)}, false, false, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -116,7 +116,7 @@ func TestZugriff_Sichtbar(t *testing.T) {
 
 // The cell that applies depends on the relation to the apartment, not on the
 // role alone (#549): a Mieter of Wohnung 1 uses "eigene" for Wohnung 1 and
-// "fremde" for Wohnung 2, the Gast always "Nicht angemeldet", a Haus-Recht
+// "fremde" for Wohnung 2, a visitor without login gets nothing, a Haus-Recht
 // the one cell of Angemeldet.
 func TestZugriff_ZelleJeBeziehung(t *testing.T) {
 	m := matrixAus{b: store.Berechtigungen{
@@ -143,9 +143,9 @@ func TestZugriff_ZelleJeBeziehung(t *testing.T) {
 		{"Miete der fremden Karte", store.RolleMieter, 1, store.RechtMiete, 2, false},
 		{"Haus-Recht gilt für jede Wohnung des Mieters", store.RolleMieter, 2, store.RechtPVAnlage, 0, true},
 		{"Haus-Recht: Wärmepumpe nur Nicht angemeldet", store.RolleMieter, 1, store.RechtWaermepumpe, 0, false},
-		{"Gast folgt Nicht angemeldet", store.RolleNichtAngemeldet, 0, store.RechtWohnung2, 2, true},
-		{"Gast sieht Wohnung 1 nicht", store.RolleNichtAngemeldet, 0, store.RechtWohnung1, 1, false},
-		{"Gast: Miete aus", store.RolleNichtAngemeldet, 0, store.RechtMiete, 2, false},
+		{"ohne Anmeldung trotz Zelle Nicht angemeldet nichts", store.RolleNichtAngemeldet, 0, store.RechtWohnung2, 2, false},
+		{"ohne Anmeldung keine Wohnung 1", store.RolleNichtAngemeldet, 0, store.RechtWohnung1, 1, false},
+		{"ohne Anmeldung keine Miete", store.RolleNichtAngemeldet, 0, store.RechtMiete, 2, false},
 		{"Vermieter darf alles", RolleVermieter, 0, store.RechtMiete, 2, true},
 	}
 	for _, tt := range tests {
@@ -253,14 +253,17 @@ func TestGate_AntwortenJeRolle(t *testing.T) {
 func TestGate_LadefehlerAntwortetMit500(t *testing.T) {
 	logAufnehmen(t)
 	fehler := matrixAus{err: errors.New("db weg")}
-	for _, rolle := range []store.Rolle{store.RolleMieter, store.RolleNichtAngemeldet} {
-		w, erreicht := gateAnfrage(NewZugang(festeRolle{rolle: rolle}, fehler), Braucht(store.RechtFixkostenAnsehen))
-		if w.Code != http.StatusInternalServerError || erreicht {
-			t.Errorf("%s: status %d, erreicht %v, want 500 and no handler", rolle, w.Code, erreicht)
-		}
+	w, erreicht := gateAnfrage(NewZugang(festeRolle{rolle: store.RolleMieter}, fehler), Braucht(store.RechtFixkostenAnsehen))
+	if w.Code != http.StatusInternalServerError || erreicht {
+		t.Errorf("Mieter: status %d, erreicht %v, want 500 and no handler", w.Code, erreicht)
+	}
+	// Without a login nothing is loaded, so the answer stays the login (#671).
+	w, erreicht = gateAnfrage(NewZugang(festeRolle{rolle: store.RolleNichtAngemeldet}, fehler), Braucht(store.RechtFixkostenAnsehen))
+	if w.Code != http.StatusFound || erreicht {
+		t.Errorf("Besucher: status %d, erreicht %v, want 302 and no handler", w.Code, erreicht)
 	}
 	// The Vermieter never loads, so he never fails.
-	w, erreicht := gateAnfrage(NewZugang(festeRolle{rolle: RolleVermieter}, fehler), Braucht(store.RechtFixkostenAnsehen))
+	w, erreicht = gateAnfrage(NewZugang(festeRolle{rolle: RolleVermieter}, fehler), Braucht(store.RechtFixkostenAnsehen))
 	if w.Code != http.StatusOK || !erreicht {
 		t.Errorf("Vermieter: status %d, erreicht %v", w.Code, erreicht)
 	}
@@ -294,7 +297,6 @@ func TestNavData_Einstiegspunkte(t *testing.T) {
 		logout bool
 		rolle  string
 	}{
-		{"offene App, keine Sitzung", festeRolle{rolle: RolleVermieter}, true, false, ""},
 		{"Vermieter-Sitzung", festeRolle{rolle: RolleVermieter, sitz: true}, false, true, "Vermieter:in"},
 		{"Demo", festeRolle{rolle: RolleVermieter, demo: true, sitz: true}, false, true, "Vermieter:in"},
 		{"Mieter", festeRolle{rolle: store.RolleMieter, sitz: true, wohnung: 2}, false, true, "Mieter:in Wohnung 2"},
@@ -326,7 +328,7 @@ func TestSitzungenCookieAdapter_Rolle(t *testing.T) {
 		demo    bool
 		sitzung bool
 	}{
-		{"ohne Kennwort, ohne Cookie", auth{}, nil, RolleVermieter, false, false},
+		{"ohne Kennwort, ohne Cookie", auth{}, nil, store.RolleNichtAngemeldet, false, false},
 		{"mit Kennwort, ohne Cookie", auth{vermieter: "v"}, nil, store.RolleNichtAngemeldet, false, false},
 		{"Vermieter-Cookie", auth{vermieter: "v"}, []*http.Cookie{vermieter}, RolleVermieter, false, true},
 		{"Mieter-Cookie", mieterA, []*http.Cookie{mieter}, store.RolleMieter, false, true},

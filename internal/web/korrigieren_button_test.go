@@ -37,8 +37,8 @@ func TestAblesungDetail_KorrigierenButtonOben(t *testing.T) {
 	if strings.Contains(body, "Ablesung korrigieren") {
 		t.Error("alte Beschriftung Ablesung korrigieren noch da")
 	}
-	if strings.Contains(get(newZugang("geheim", nil)), "Eingabe korrigieren") {
-		t.Error("ohne Login steht Eingabe korrigieren bei einer vollständigen Ablesung")
+	if strings.Contains(get(zugangMit(store.RolleMieter, store.RechtAblesungenAnsehen, store.RechtAblesungAnlegen)), "Eingabe korrigieren") {
+		t.Error("Mieter:in: Eingabe korrigieren bei einer vollständigen Ablesung")
 	}
 }
 

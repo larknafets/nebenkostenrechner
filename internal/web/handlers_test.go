@@ -1908,14 +1908,12 @@ func TestHandleAblesungDetail_VollstaendigKeinBadge(t *testing.T) {
 	}
 }
 
-// TestHandleAblesungDetail_TeilstandButtonOhneLogin verifies AC5's
-// reachability: even without a login cookie (and with LOGIN_PASSWORD set),
-// the detail page of a Teilstand offers a way to complete it - otherwise
-// an anonymous visitor would have no visible path to the edit route
-// Ticket #130 already ungated for them.
-func TestHandleAblesungDetail_TeilstandButtonOhneLogin(t *testing.T) {
+// TestHandleAblesungDetail_TeilstandButtonMieter: the detail page of a
+// Teilstand offers a Mieter:in with the right to create a way to complete it,
+// otherwise there would be no visible path to the edit route (#130).
+func TestHandleAblesungDetail_TeilstandButtonMieter(t *testing.T) {
 	db := openTestDB(t)
-	a := newZugang("geheim", nil)
+	a := zugangMit(store.RolleMieter, store.RechtAblesungenAnsehen, store.RechtAblesungAnlegen)
 
 	id, err := store.CreatePeriod(db, store.PeriodInput{
 		ReadingDate: "2026-11-01",
@@ -1933,7 +1931,7 @@ func TestHandleAblesungDetail_TeilstandButtonOhneLogin(t *testing.T) {
 		t.Fatalf("status = %d, want %d (body: %s)", w.Code, http.StatusOK, w.Body.String())
 	}
 	if !strings.Contains(w.Body.String(), "Ablesung vervollständigen") {
-		t.Error("Teilstand-Detailseite ohne Login zeigt keinen Vervollständigen-Button")
+		t.Error("Teilstand-Detailseite der Mieter:in zeigt keinen Vervollständigen-Button")
 	}
 }
 

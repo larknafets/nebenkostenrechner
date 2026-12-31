@@ -27,9 +27,9 @@ func TestSichtbareAnsicht_HausReihenfolge(t *testing.T) {
 		return out
 	}
 	if got, want := namen(RolleVermieter), []string{"Wärmepumpe", "Wallboxen", "PV-Anlage"}; !reflect.DeepEqual(got, want) {
-		t.Errorf("angemeldet = %v, want %v", got, want)
+		t.Errorf("Vermieter:in = %v, want %v", got, want)
 	}
-	if got, want := namen(store.RolleNichtAngemeldet), []string{"Wärmepumpe"}; !reflect.DeepEqual(got, want) {
-		t.Errorf("anonym = %v, want %v", got, want)
+	if got, want := namen(store.RolleMieter), []string{"Wärmepumpe"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("Mieter:in = %v, want %v", got, want)
 	}
 }

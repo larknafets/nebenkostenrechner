@@ -149,16 +149,16 @@ func TestWizard_NurSichtbareZaehler(t *testing.T) {
 	}
 }
 
-func TestAblesungAnlegen_GastSchreibtKeineWohnungszaehler(t *testing.T) {
-	b := berechtigtMit(store.RolleNichtAngemeldet, store.RechtAblesungAnlegen,
+func TestAblesungAnlegen_OhneEigeneWohnungKeineWohnungszaehler(t *testing.T) {
+	b := berechtigtMit(store.RolleMieter, store.RechtAblesungAnlegen,
 		store.RechtAblesungenAnsehen, store.RechtWohnung2)
-	gast := NewZugang(festeRolle{rolle: store.RolleNichtAngemeldet}, matrixAus{b: b})
+	ohne := NewZugang(festeRolle{rolle: store.RolleMieter, sitz: true}, matrixAus{b: b})
 	for _, k := range []string{"strom_wohnung2", "wasser_wohnung2", "waerme_wohnung2"} {
 		t.Run(k, func(t *testing.T) {
 			db := openTestDB(t)
 			w := httptest.NewRecorder()
 			form := teilFormular(map[string]string{"strom_gesamt": "5", k: "7"})
-			handleCreateAblesung(gast)(w, requestWithDB(formRequest(t, form), db))
+			handleCreateAblesung(ohne)(w, requestWithDB(formRequest(t, form), db))
 			if w.Code != http.StatusForbidden {
 				t.Fatalf("status = %d, want 403 (body: %s)", w.Code, w.Body.String())
 			}

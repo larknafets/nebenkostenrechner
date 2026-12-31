@@ -25,9 +25,12 @@ for _ in $(seq 50); do
   sleep 0.2
 done
 
+# Every page is behind the login, without a password one click is enough.
+curl -s -o /dev/null -c "$dir/jar" -d rolle=vermieter "localhost:$port/login"
+
 fail=0
 for path in dashboard fixkosten fixkosten/neu sonderkosten stammdaten berechnungslogik abrechnung; do
-  code=$(curl -s -o "$dir/body" -w '%{http_code}' "localhost:$port/$path")
+  code=$(curl -s -o "$dir/body" -w '%{http_code}' -b "$dir/jar" "localhost:$port/$path")
   if [ "$code" = 200 ] && grep -q '</html>' "$dir/body"; then
     printf 'ok   /%s\n' "$path"
   else

@@ -211,27 +211,27 @@ func TestStammdaten_MieterUndVermieterNurAngemeldet(t *testing.T) {
 		}
 	}
 
-	// Not logged in (LOGIN_PASSWORD set, no cookie): personal data is gone,
+	// A Mieter:in: personal data is gone,
 	// the status is visible but disabled.
 	req = httptest.NewRequest(http.MethodGet, "/stammdaten", nil)
 	w = httptest.NewRecorder()
-	handleStammdatenForm(newZugang("geheim", nil))(w, requestWithDB(req, db))
+	handleStammdatenForm(zugangMit(store.RolleMieter, store.RechtStammdatenAnsehen))(w, requestWithDB(req, db))
 	if w.Code != http.StatusOK {
-		t.Fatalf("GET (not logged in) status = %d", w.Code)
+		t.Fatalf("GET (Mieter:in) status = %d", w.Code)
 	}
 	body := w.Body.String()
 	for _, secret := range secrets {
 		if strings.Contains(body, secret) {
-			t.Errorf("GET /stammdaten (not logged in) leaks %q", secret)
+			t.Errorf("GET /stammdaten (Mieter:in) leaks %q", secret)
 		}
 	}
 	for _, field := range []string{`name="mieter_name_`, `name="vermieter_name"`, `name="iban"`, `name="kontoinhaber"`} {
 		if strings.Contains(body, field) {
-			t.Errorf("GET /stammdaten (not logged in) renders the field %s", field)
+			t.Errorf("GET /stammdaten (Mieter:in) renders the field %s", field)
 		}
 	}
 	if !strings.Contains(body, `<select id="f-status_2" name="status_2" disabled>`) || !strings.Contains(body, `value="vermietet" selected`) {
-		t.Error("GET /stammdaten (not logged in) does not show the Wohnungsstatus as a disabled select")
+		t.Error("GET /stammdaten (Mieter:in) does not show the Wohnungsstatus as a disabled select")
 	}
 }
 

@@ -46,7 +46,7 @@ func TestStammdaten_SteuerauswahlNurFuerVermieterSichtbar(t *testing.T) {
 		setzeZelle(t, db, z, store.RechtStammdatenAnsehen, true)
 	}
 	mieter := loginCookies(t, mux, "mieter_wohnung1", "mieter")
-	for name, cookies := range map[string][]*http.Cookie{"Mieter": mieter, "nicht angemeldet": nil} {
+	for name, cookies := range map[string][]*http.Cookie{"Mieter": mieter} {
 		body := stammdatenSeite(t, mux, cookies)
 		if !strings.Contains(body, "In der Abrechnung") {
 			t.Errorf("%s: Spalte „In der Abrechnung“ fehlt", name)
@@ -106,7 +106,7 @@ func TestStammdaten_MitgeschickteSteuerauswahlAnderer(t *testing.T) {
 	before := steuerWerte(t, db)
 	form := stammdatenForm(url.Values{"status_1": {"vermietet"}, "steuer_1": {store.SteuerNichtAbziehbar}})
 	mieter := loginCookies(t, mux, "mieter_wohnung1", "mieter")
-	for name, cookies := range map[string][]*http.Cookie{"Mieter": mieter, "nicht angemeldet": nil} {
+	for name, cookies := range map[string][]*http.Cookie{"Mieter": mieter} {
 		if w := postPfad(t, mux, cookies, "/stammdaten", form); w.Code == http.StatusFound && !strings.Contains(w.Header().Get("Location"), "login") {
 			t.Errorf("%s: POST angenommen (Status %d)", name, w.Code)
 		}

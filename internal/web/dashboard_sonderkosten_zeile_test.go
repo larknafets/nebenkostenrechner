@@ -153,10 +153,7 @@ func TestDashboard_SonderkostenZeileJeRolle(t *testing.T) {
 	}{
 		{"Mieter Wohnung 2 ohne Recht", store.RolleMieter, []store.Recht{store.RechtWohnung1, store.RechtWohnung2}, 0},
 		{"Mieter Wohnung 2 mit Recht sieht nur die eigene", store.RolleMieter, []store.Recht{store.RechtWohnung1, store.RechtWohnung2, store.RechtSonderkostenJahreskarte}, 1},
-		{"Nicht angemeldet ohne Recht", store.RolleNichtAngemeldet, []store.Recht{store.RechtWohnung1, store.RechtWohnung2}, 0},
-		{"Nicht angemeldet mit Recht sieht jede sichtbare", store.RolleNichtAngemeldet, []store.Recht{store.RechtWohnung1, store.RechtWohnung2, store.RechtSonderkostenJahreskarte}, 2},
-		{"Nicht angemeldet mit Recht, nur Wohnung 2 sichtbar", store.RolleNichtAngemeldet, []store.Recht{store.RechtWohnung2, store.RechtSonderkostenJahreskarte}, 1},
-		{"Recht ohne sichtbare Wohnung", store.RolleNichtAngemeldet, []store.Recht{store.RechtSonderkostenJahreskarte}, 0},
+		{"Recht ohne sichtbare Wohnung", store.RolleMieter, []store.Recht{store.RechtSonderkostenJahreskarte}, 0},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			db := sonderkostenJahreskarteDB(t, vierArtenSonderkosten()...)

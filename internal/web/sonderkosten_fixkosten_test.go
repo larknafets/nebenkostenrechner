@@ -129,7 +129,7 @@ func TestSonderkostenInFixkosten_MaskeUndRechte(t *testing.T) {
 		t.Error("Korrigieren-Maske ohne gesetztes Häkchen")
 	}
 
-	for name, cookies := range map[string][]*http.Cookie{"Mieter": loginCookies(t, mux, "mieter_wohnung1", "mieter"), "nicht angemeldet": nil} {
+	for name, cookies := range map[string][]*http.Cookie{"Mieter": loginCookies(t, mux, "mieter_wohnung1", "mieter")} {
 		body := getMitCookies(t, mux, "/sonderkosten?jahr=2026", cookies).Body.String()
 		for _, verboten := range []string{`name="in_fixkosten"`, "in den Fixkosten"} {
 			if strings.Contains(body, verboten) {

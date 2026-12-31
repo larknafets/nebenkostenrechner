@@ -2,6 +2,7 @@ package web
 
 import (
 	"database/sql"
+	"net/http"
 	"slices"
 	"strings"
 	"testing"
@@ -59,12 +60,15 @@ func ansichtFuer(t *testing.T, db *sql.DB, z Zugriff) ansicht {
 
 var vermieterZugriff = Zugriff{Vermieter: true}
 
-func nichtAngemeldetMit(rechte ...store.Recht) Zugriff {
+// ohneWohnungMit is a Mieter who lives in neither apartment, with the default
+// rights, the card of Wohnung 2 and rechte for both apartments.
+func ohneWohnungMit(rechte ...store.Recht) Zugriff {
 	b := store.DefaultBerechtigungen()
-	for _, r := range rechte {
-		b[store.ZelleNichtAngemeldet][r] = true
+	for _, r := range append(rechte, store.RechtWohnung2) {
+		b[store.ZelleEigene][r] = true
+		b[store.ZelleFremde][r] = true
 	}
-	return zugriffFuer(store.RolleNichtAngemeldet, matrixAus{b: b})
+	return zugriffFuer(store.RolleMieter, matrixAus{b: b})
 }
 
 func wallboxMonate(s dashboardSimpleSpalte) []float64 {
@@ -186,17 +190,19 @@ func TestWallboxenKarte_EinzelwerteMitWohnungsRecht(t *testing.T) {
 		{"nur Wallboxen und Wohnung 2", []store.Recht{store.RechtWallboxen}, 0},
 		{"beide Wohnungen", []store.Recht{store.RechtWallboxen, store.RechtWohnung1}, 2},
 	} {
-		s := ansichtFuer(t, db, nichtAngemeldetMit(c.rechte...)).haus("wallbox")
+		s := ansichtFuer(t, db, ohneWohnungMit(c.rechte...)).haus("wallbox")
 		if s == nil || s.Card.GesamtEUR != 4.40 || len(s.Card.Bloecke) != c.want {
 			t.Errorf("%s: Karte = %+v, want 4.40 mit %d Blöcken", c.name, s, c.want)
 		}
 	}
 	// Without the right of Wohnung 2 there is the sum only, as well.
 	b := store.DefaultBerechtigungen()
-	b[store.ZelleNichtAngemeldet][store.RechtWallboxen] = true
-	b[store.ZelleNichtAngemeldet][store.RechtWohnung1] = true
-	b[store.ZelleNichtAngemeldet][store.RechtWohnung2] = false
-	z := zugriffFuer(store.RolleNichtAngemeldet, matrixAus{b: b})
+	for _, z := range []store.Zelle{store.ZelleEigene, store.ZelleFremde} {
+		b[z][store.RechtWallboxen] = true
+		b[z][store.RechtWohnung1] = true
+		b[z][store.RechtWohnung2] = false
+	}
+	z := zugriffFuer(store.RolleMieter, matrixAus{b: b})
 	if s := ansichtFuer(t, db, z).haus("wallbox"); s == nil || s.Card.GesamtEUR != 4.40 || s.Card.Bloecke != nil {
 		t.Errorf("ohne Recht Wohnung 2: Karte = %+v, want 4.40 ohne Blöcke", s)
 	}
@@ -251,11 +257,10 @@ func ohneZuordnung() []periodKosten {
 	}}}
 }
 
+// nurWohnung1 is the Mieter of Wohnung 1 with the default rights.
 func nurWohnung1() Zugriff {
-	b := store.DefaultBerechtigungen()
-	b[store.ZelleNichtAngemeldet][store.RechtWohnung1] = true
-	b[store.ZelleNichtAngemeldet][store.RechtWohnung2] = false
-	return zugriffFuer(store.RolleNichtAngemeldet, matrixAus{b: b})
+	f := festeRolle{rolle: store.RolleMieter, wohnung: 1, sitz: true}
+	return NewZugang(f, matrixAus{b: store.DefaultBerechtigungen()}).Zugriff(neueAnfrage(http.MethodGet, "/"))
 }
 
 // A change of the Wallbox-Zuordnung within the year: the yearly sum of the

@@ -30,25 +30,26 @@ func routen(z *Zugang, version, buildDate string) []route {
 
 		{http.MethodGet, "/ablesungen", Braucht(store.RechtAblesungenAnsehen), handleAblesungenListe(z)},
 		{http.MethodGet, "/ablesungen/export.csv", NurVermieter, handleExportCSV()},
-		// Creating a reading is a Recht of its own, so a Mieter or a visitor
-		// can be allowed to record a reading (Ticket #129).
+		// Creating a reading is a Recht of its own, so a Mieter can be allowed
+		// to record a reading (Ticket #129).
 		{http.MethodGet, "/ablesungen/neu", Braucht(store.RechtAblesungAnlegen), handleWizardForm(z)},
 		{http.MethodPost, "/ablesungen", Braucht(store.RechtAblesungAnlegen), handleCreateAblesung(z)},
 		{http.MethodPost, "/ablesungen/import", NurVermieter, handleImportCSV()},
 		{http.MethodGet, "/ablesungen/{id}", Braucht(store.RechtAblesungenAnsehen), handleAblesungDetail(z)},
 		// Completing a Teilstand needs only the Recht to create a reading,
 		// just as creating it did (Ticket #130). A complete reading stays
-		// for the Vermieter. A missing id answers 404 before the check.
+		// for the Vermieter. For a login a missing id answers 404 before the
+		// check.
 		{http.MethodGet, "/ablesungen/{id}/bearbeiten", AnlegenOderVermieter, handleEditWizardForm(z)},
 		{http.MethodPost, "/ablesungen/{id}", AnlegenOderVermieter, handleUpdateAblesung(z)},
 		{http.MethodPost, "/ablesungen/{id}/loeschen", NurVermieter, handleDeleteAblesung()},
 
-		// Offen: every role sees its own Dashboard, what the cards show
-		// is decided by the Zugriff. The same goes for the static
-		// explanation and the update check.
+		// Offen: the Dashboard carries the way to the login, what it shows
+		// is decided by the Zugriff (without a session nothing). The update
+		// check answers without any data of this installation.
 		{http.MethodGet, "/dashboard", Offen, handleDashboard(version, buildDate, z)},
 		{http.MethodGet, "/update-check", Offen, handleUpdateCheck(version)},
-		{http.MethodGet, "/berechnungslogik", Offen, handleBerechnungslogik(z)},
+		{http.MethodGet, "/berechnungslogik", Angemeldet, handleBerechnungslogik(z)},
 		{http.MethodGet, "/abrechnung", NurVermieter, handleAbrechnung(z, func() int { return time.Now().Year() })},
 
 		{http.MethodGet, "/stammdaten", Braucht(store.RechtStammdatenAnsehen), handleStammdatenForm(z)},

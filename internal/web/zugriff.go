@@ -15,14 +15,12 @@ import (
 // Dashboard ask it, none of them knows how a role is found (Sitzungen) or
 // where the Berechtigungen are stored (Matrix).
 
-// RolleVermieter is the role of the Vermieter (and of everyone when no
-// Vermieter password is set, and of the demo session). Unlike the roles of
-// store.Rollen it has no row in the Berechtigungen: the Vermieter may do
-// everything and is never looked up.
+// RolleVermieter is the role of the Vermieter (and of the demo session).
+// Unlike the roles of store.Rollen it has no row in the Berechtigungen: the
+// Vermieter may do everything and is never looked up.
 const RolleVermieter store.Rolle = "vermieter"
 
-// Sitzungen is the seam that turns a request into a role. Which cookie wins
-// and that an app without Vermieter password makes everyone Vermieter is
+// Sitzungen is the seam that turns a request into a role. Which cookie wins is
 // decided by the adapter (production: auth over cookies; tests: a fixed role).
 type Sitzungen interface {
 	// Rolle returns the role of r, whether it is a demo session and whether
@@ -81,11 +79,13 @@ const (
 	anspruchBraucht
 	anspruchOffen
 	anspruchAnlegenOderVermieter
+	anspruchAngemeldet
 )
 
-// Anspruch is what a route demands of the role: a Recht, the Vermieter or
-// nothing. "Nur Vermieter" is a value of its own, not a pseudo Recht: the
-// Berechtigungen hold only what is configurable (ADR 0003).
+// Anspruch is what a route demands of the role: a Recht, the Vermieter, any
+// login or nothing. Every one but Offen demands a session. "Nur Vermieter" is a
+// value of its own, not a pseudo Recht: the Berechtigungen hold only what is
+// configurable (ADR 0003).
 type Anspruch struct {
 	art   anspruchArt
 	recht store.Recht
@@ -96,6 +96,9 @@ var NurVermieter = Anspruch{art: anspruchNurVermieter}
 
 // Offen demands nothing, everybody passes.
 var Offen = Anspruch{art: anspruchOffen}
+
+// Angemeldet demands a login, whatever the role.
+var Angemeldet = Anspruch{art: anspruchAngemeldet}
 
 // AnlegenOderVermieter is the Anspruch of the routes that correct a reading
 // (Teilstand, Ticket #130): it depends on the reading the request names. A
@@ -132,15 +135,15 @@ func (l *matrixLauf) get() (store.Berechtigungen, error) {
 // when the Berechtigungen cannot be loaded, every right of a non-Vermieter is
 // false (fail closed) and Fehler names the cause for the callers that answer
 // with an error page. The Berechtigungen are loaded at most once per request
-// and never for the Vermieter. A non-Vermieter Zugriff loads them while it is
-// built (the Kann* fields ask Darf), Darf and Fehler then reuse that result.
+// and only for a Mieter: the Vermieter may do everything, a visitor without
+// login nothing. A Mieter Zugriff loads them while it is built (the Kann*
+// fields ask Darf), Darf and Fehler then reuse that result.
 type Zugriff struct {
 	Rolle store.Rolle
-	// Vermieter is true for the Vermieter role, the demo session and every
-	// visitor of an app without Vermieter password.
+	// Vermieter is true for the Vermieter role and the demo session.
 	Vermieter bool
 	// Demo is true during a demo session, HatSitzung when a session cookie is
-	// valid (also without Vermieter password, where everyone is Vermieter).
+	// valid.
 	Demo       bool
 	HatSitzung bool
 	// Wohnung is the apartment ID of the Mieter login, 0 for the Gast and the
@@ -165,7 +168,8 @@ type Zugriff struct {
 // the card or row the right is asked for: it decides between the cells
 // "eigene" and "fremde Wohnung" of a Wohnungs-Recht (Wohnung 1, Wohnung 2,
 // Miete, Einmalzahlung; the last two are never granted for a foreign one). For a Haus-Recht pass 0, the one checkbox of Angemeldet counts for
-// every apartment. The Gast follows the cell "Nicht angemeldet". The
+// every apartment. Without a login nothing is granted, whatever the cell
+// "Nicht angemeldet" holds (#671). The
 // Vermieter may do everything and triggers no query. The Vermieter flag is
 // decided once, in bauen; Darf is the only place that turns it into a Recht,
 // Erfuellt (NurVermieter) and Personenbezug read the flag for what is no
@@ -187,10 +191,7 @@ func (z Zugriff) Darf(recht store.Recht, wohnung int64) bool {
 // zelle is the cell of the matrix that applies to recht for the apartment
 // wohnung: the relation to the subject decides, not the role alone.
 func (z Zugriff) zelle(recht store.Recht, wohnung int64) store.Zelle {
-	switch {
-	case z.Rolle != store.RolleMieter:
-		return store.ZelleNichtAngemeldet
-	case store.IstWohnungsRecht(recht) && (wohnung == 0 || wohnung != z.Wohnung):
+	if store.IstWohnungsRecht(recht) && (wohnung == 0 || wohnung != z.Wohnung) {
 		return store.ZelleFremde
 	}
 	return store.ZelleEigene
@@ -206,11 +207,16 @@ func (z Zugriff) Fehler() error {
 	return err
 }
 
+// Angemeldet reports whether the request belongs to a login.
+func (z Zugriff) Angemeldet() bool { return z.Rolle != store.RolleNichtAngemeldet }
+
 // Erfuellt reports whether the role meets a.
 func (z Zugriff) Erfuellt(a Anspruch) bool {
 	switch a.art {
 	case anspruchOffen:
 		return true
+	case anspruchAngemeldet:
+		return z.Angemeldet()
 	case anspruchBraucht:
 		return z.Darf(a.recht, 0)
 	}
@@ -266,7 +272,7 @@ func (z *Zugang) bauen(r *http.Request) Zugriff {
 	if w, ok := z.sitzungen.(wohnungSitzungen); ok {
 		zg.Wohnung = w.Wohnung(r)
 	}
-	if !zg.Vermieter {
+	if zg.Rolle == store.RolleMieter {
 		zg.lade = &matrixLauf{m: z.matrix, ctx: r.Context()}
 	}
 	zg.KannAblesungenAnsehen = zg.Darf(store.RechtAblesungenAnsehen, 0)
@@ -279,15 +285,15 @@ func (z *Zugang) bauen(r *http.Request) Zugriff {
 }
 
 // Rolle is the cookie adapter of Sitzungen. Demo wins over Vermieter over
-// Mieter (resolveSession); without a Vermieter password everyone who is not
-// logged in is Vermieter (Ticket #112).
+// Mieter (resolveSession). Without a valid session nobody has a role, with or
+// without a password (#671).
 func (a auth) Rolle(r *http.Request) (rolle store.Rolle, demo, hatSitzung bool) {
 	kind, _ := a.resolveSession(r)
 	demo, hatSitzung = kind == sitzungDemo || kind == sitzungDemoMieter, kind != sitzungKeine
-	switch {
-	case kind == sitzungDemoMieter, kind == sitzungMieter:
+	switch kind {
+	case sitzungDemoMieter, sitzungMieter:
 		return store.RolleMieter, demo, hatSitzung
-	case kind == sitzungDemo, kind == sitzungVermieter, a.vermieter == "":
+	case sitzungDemo, sitzungVermieter:
 		return RolleVermieter, demo, hatSitzung
 	}
 	return store.RolleNichtAngemeldet, demo, hatSitzung
@@ -303,17 +309,20 @@ func (a auth) Wohnung(r *http.Request) int64 {
 	return int64(n)
 }
 
-// Gate gates next behind a. Without it a Mieter gets the page "Nur für den
-// Vermieter" or "Nicht freigegeben", a visitor who is not logged in is
-// bounced to the login overlay. When the Berechtigungen cannot be loaded and
-// a needs them, the answer is 500 (fail closed). Only for routes wrapped in
-// withDB (the Berechtigungen come from its database).
+// Gate gates next behind a. A visitor who is not logged in is bounced to the
+// login overlay before anything is looked up, so the answer does not tell
+// whether the entry named by the request exists. A Mieter without a gets the
+// page "Nur für den Vermieter" or "Nicht freigegeben". When the
+// Berechtigungen cannot be loaded and a needs them, the answer is 500 (fail
+// closed). Only for routes wrapped in withDB (the Berechtigungen come from its
+// database).
 //
 // The bounce always lands on the Dashboard, never back on the gated URL
 // itself: a fully gated GET page (e.g. /ablesungen/neu) would loop forever,
 // since a query param alone never grants access. The wanted URL travels
 // along as "next" and is where a successful login lands (see
-// loginRedirectTarget).
+// loginRedirectTarget). A gated POST (e.g. .../loeschen) is never itself worth
+// landing on: it falls back to the page the form was submitted from, if any.
 func (z *Zugang) Gate(a Anspruch, next http.HandlerFunc) http.HandlerFunc {
 	if a.art == anspruchOffen {
 		// Nothing to check, so no Berechtigungen are loaded either.
@@ -321,6 +330,17 @@ func (z *Zugang) Gate(a Anspruch, next http.HandlerFunc) http.HandlerFunc {
 	}
 	return func(w http.ResponseWriter, r *http.Request) {
 		a := a // resolved per request, never written back to the shared value
+		if !z.Zugriff(r).Angemeldet() {
+			wantedPath := r.URL.Path
+			if r.URL.RawQuery != "" {
+				wantedPath += "?" + r.URL.RawQuery
+			}
+			if r.Method != http.MethodGet {
+				wantedPath = refererPath(r)
+			}
+			redirectToLoginOverlay(w, r, wantedPath, "", "")
+			return
+		}
 		komplett := false
 		if a.art == anspruchAnlegenOderVermieter {
 			// The id is looked up first: a missing reading answers 404 and an
@@ -352,24 +372,11 @@ func (z *Zugang) Gate(a Anspruch, next http.HandlerFunc) http.HandlerFunc {
 				return
 			}
 		}
-		if zg.Rolle == store.RolleMieter {
-			if a.art == anspruchBraucht {
-				z.keineBerechtigungSeite(w, r, "Nicht freigegeben", "Die Vermieter:innen haben diese Seite für dich nicht freigegeben.")
-			} else {
-				z.keineBerechtigungSeite(w, r, "Nur für Vermieter:innen", "Diese Seite ist den Vermieter:innen vorbehalten. Als Mieter:in hast du hier keinen Zugriff.")
-			}
-			return
+		// Only a Mieter is left: the Vermieter meets every Anspruch.
+		if a.art == anspruchBraucht {
+			z.keineBerechtigungSeite(w, r, "Nicht freigegeben", "Die Vermieter:innen haben diese Seite für dich nicht freigegeben.")
+		} else {
+			z.keineBerechtigungSeite(w, r, "Nur für Vermieter:innen", "Diese Seite ist den Vermieter:innen vorbehalten. Als Mieter:in hast du hier keinen Zugriff.")
 		}
-		wantedPath := r.URL.Path
-		if r.URL.RawQuery != "" {
-			wantedPath += "?" + r.URL.RawQuery
-		}
-		// A gated POST for the Vermieter (e.g. .../loeschen) is never itself
-		// worth landing on after login: fall back to the page the form was
-		// submitted from, if any.
-		if a.art == anspruchNurVermieter && r.Method != http.MethodGet {
-			wantedPath = refererPath(r)
-		}
-		redirectToLoginOverlay(w, r, wantedPath, "", "")
 	}
 }

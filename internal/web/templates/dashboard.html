@@ -1,4 +1,7 @@
 {{define "content"}}
+{{if not .Angemeldet}}
+<div class="btn-row"><button type="button" class="success login-open">Anmelden</button></div>
+{{else}}
 <h1>Dashboard</h1>
 
 {{if not .HasAnyData}}
@@ -233,6 +236,7 @@
     if (auswahl) auswahl.addEventListener("change", pingUpdateCheck);
   })();
 </script>
+{{end}}
 {{end}}
 
 {{if .Version}}

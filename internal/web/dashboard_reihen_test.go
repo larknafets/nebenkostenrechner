@@ -50,9 +50,9 @@ func TestDashboard_ReihenUndReiter(t *testing.T) {
 func TestDashboard_MonatsuebersichtMitNurEinemBereich(t *testing.T) {
 	mux, db := rechteMux(t)
 	for _, r := range []store.Recht{store.RechtWohnung1, store.RechtWohnung2, store.RechtWallboxen, store.RechtPVAnlage} {
-		setzeRecht(t, db, store.RolleNichtAngemeldet, r, false)
+		setzeRecht(t, db, store.RolleMieter, r, false)
 	}
-	body := getMitCookies(t, mux, "/dashboard", nil).Body.String()
+	body := getMitCookies(t, mux, "/dashboard", loginCookies(t, mux, "mieter_wohnung1", "mieter")).Body.String()
 	mustContain(t, body, "<h2>Monatsübersicht</h2>")
 	if strings.Contains(body, `id="wohnung-select"`) {
 		t.Error("Auswahlfeld bei nur einem Bereich")

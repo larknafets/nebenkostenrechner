@@ -92,9 +92,10 @@ func TestFixkostenFormular_HilfeZuDenAuswahlen(t *testing.T) {
 // The help stands where its field stands: who does not get the form gets none.
 func TestFixkostenFormular_HilfeNurMitDemFormular(t *testing.T) {
 	t.Setenv("VERMIETER_PASSWORD", "geheim")
+	t.Setenv("MIETER_WOHNUNG1_PASSWORD", "mieter")
 	mux := NewMux(openTestDB(t), openTestDB(t), "", "")
-	gast := getMitCookies(t, mux, "/fixkosten/neu", nil).Body.String()
-	mustNotContain(t, gast, `class="hilfe-knopf"`, `class="hilfe-text"`)
+	mieter := getMitCookies(t, mux, "/fixkosten/neu", loginCookies(t, mux, "mieter_wohnung1", "mieter")).Body.String()
+	mustNotContain(t, mieter, `class="hilfe-knopf"`, `class="hilfe-text"`)
 	vermieter := seite(t, mux, loginCookies(t, mux, "vermieter", "geheim"), "/fixkosten/neu")
 	if got := hilfen(t, vermieter, "Berechnungslogik"); len(got) != 1 {
 		t.Errorf("Vermieter:in: %d Hilfen zur Berechnungslogik, want 1", len(got))

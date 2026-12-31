@@ -37,11 +37,6 @@ func TestFixkosten_UnsichtbareWohnungJeBeziehung(t *testing.T) {
 		sieht1, sieht2 bool
 		miete2         bool
 	}{
-		{"Gast sieht nur Wohnung 2",
-			beziehungsZugang(store.RolleNichtAngemeldet, 0, map[store.Zelle][]store.Recht{
-				store.ZelleNichtAngemeldet: {store.RechtWohnung2},
-			}),
-			false, true, false},
 		{"eigene Wohnung sichtbar, fremde nicht",
 			beziehungsZugang(store.RolleMieter, 1, map[store.Zelle][]store.Recht{
 				store.ZelleEigene: {store.RechtWohnung1, store.RechtWohnung2, store.RechtMiete},

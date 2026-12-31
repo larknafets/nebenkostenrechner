@@ -281,13 +281,13 @@ document.addEventListener("click", function (e) {
      crumbBack, where every page showed the same 4 links regardless of
      where you were). .Aktuell is one of "dashboard"/"ablesungen"/
      "fixkosten"/"stammdaten"/"berechnungslogik", set by each handler. */}}
-{{define "navEintraege"}}<li><a href="{{.Base}}/dashboard"{{if eq .Aktuell "dashboard"}} aria-current="page"{{end}}>Dashboard</a></li>
+{{define "navEintraege"}}{{if .Angemeldet}}<li><a href="{{.Base}}/dashboard"{{if eq .Aktuell "dashboard"}} aria-current="page"{{end}}>Dashboard</a></li>
 {{if .KannAblesungenAnsehen}}<li><a href="{{.Base}}/ablesungen"{{if or (eq .Aktuell "ablesungen") (eq .Aktuell "ablesungen-detail")}} aria-current="page"{{end}}>Ablesungen</a></li>{{end}}
 {{if .KannFixkostenAnsehen}}<li><a href="{{.Base}}/fixkosten"{{if or (eq .Aktuell "fixkosten") (eq .Aktuell "fixkosten-detail")}} aria-current="page"{{end}}>Fixkosten</a></li>{{end}}
 {{if .KannSonderkostenAnsehen}}<li><a href="{{.Base}}/sonderkosten"{{if eq .Aktuell "sonderkosten"}} aria-current="page"{{end}}>Sonderkosten</a></li>{{end}}
 {{if .KannStammdatenAnsehen}}<li><a href="{{.Base}}/stammdaten"{{if eq .Aktuell "stammdaten"}} aria-current="page"{{end}}>Stammdaten</a></li>{{end}}
 {{if .Vermieter}}<li><a href="{{.Base}}/abrechnung"{{if eq .Aktuell "abrechnung"}} aria-current="page"{{end}}>Abrechnung</a></li>{{end}}
-<li><a href="{{.Base}}/berechnungslogik"{{if eq .Aktuell "berechnungslogik"}} aria-current="page"{{end}}>Wie wird gerechnet?</a></li>{{end}}
+<li><a href="{{.Base}}/berechnungslogik"{{if eq .Aktuell "berechnungslogik"}} aria-current="page"{{end}}>Wie wird gerechnet?</a></li>{{end}}{{end}}
 {{define "nav"}}{{if .IsDemoSession}}<div class="demo-banner no-print">Demo-Modus: geteilte Vorführumgebung mit Testdaten - Änderungen wirken sich nie auf echte Daten aus.</div>{{end}}
 <nav>
 <ul><li><a href="{{.Base}}/dashboard" class="marke"><strong>Nebenkostenrechner</strong></a> {{with .RollenName}}<small class="rolle muted">{{.}}</small>{{end}}</li></ul>
@@ -329,7 +329,6 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
 <script>
 (function () {
   var overlay = document.getElementById("login-overlay");
-  var openLinks = document.querySelectorAll(".login-open");
   var cancelBtn = document.getElementById("login-cancel");
   var errorBox = document.getElementById("login-error");
   var nextField = document.getElementById("login-next");
@@ -376,13 +375,14 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
     overlay.hidden = true;
   }
 
-  openLinks.forEach(function (a) {
-    a.addEventListener("click", function (e) {
-      e.preventDefault();
-      var menu = a.closest("details");
-      if (menu) menu.open = false;
-      open();
-    });
+  // On the document: the button of the Dashboard comes after this script.
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest(".login-open");
+    if (!a) return;
+    e.preventDefault();
+    var menu = a.closest("details");
+    if (menu) menu.open = false;
+    open();
   });
   cancelBtn.addEventListener("click", close);
   overlay.addEventListener("click", function (e) { if (e.target === overlay) close(); });
@@ -809,6 +809,7 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   /* Login/logout entry set apart at the end of the menu: divider above, muted text. */
   header nav details.dropdown li.nav-konto { border-top: 1px solid var(--border); margin-top: .3rem; padding-top: .3rem; }
   header nav details.dropdown li.nav-konto a { color: var(--muted); }
+  header nav details.dropdown li.nav-konto:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
   .nav-icon { vertical-align: -.15em; margin-right: .25rem; }
   .theme-btn { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; margin: 0; border: none; background: transparent; border-radius: 6px; color: var(--muted); cursor: pointer; }
   .theme-btn:hover { background: var(--bg); }

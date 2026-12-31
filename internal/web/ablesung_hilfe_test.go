@@ -88,17 +88,17 @@ func TestAblesungDetail_HilfeNurZurSichtbarenZahl(t *testing.T) {
 		z    *Zugang
 		da   []string
 	}{
-		{"nicht angemeldet ohne Wohnung", zugangBeziehung(store.RolleNichtAngemeldet, 0, rechte(), nil), haus},
-		{"nur eigene Wohnung", zugangBeziehung(store.RolleMieter, 2, rechte(store.RechtWohnung2, store.RechtWallboxen), nil), kosten},
-		{"beide Wohnungen ohne Wallboxen", zugangBeziehung(store.RolleMieter, 1, rechte(store.RechtWohnung1), []store.Recht{store.RechtWohnung2}), kosten},
-		{"beide Wohnungen mit Wallboxen", zugangBeziehung(store.RolleMieter, 1, rechte(store.RechtWohnung1, store.RechtWallboxen), []store.Recht{store.RechtWohnung2}), ablesungHilfen},
+		{"ohne eigene Wohnung", zugangBeziehung(0, rechte(), nil), haus},
+		{"nur eigene Wohnung", zugangBeziehung(2, rechte(store.RechtWohnung2, store.RechtWallboxen), nil), kosten},
+		{"beide Wohnungen ohne Wallboxen", zugangBeziehung(1, rechte(store.RechtWohnung1), []store.Recht{store.RechtWohnung2}), kosten},
+		{"beide Wohnungen mit Wallboxen", zugangBeziehung(1, rechte(store.RechtWohnung1, store.RechtWallboxen), []store.Recht{store.RechtWohnung2}), ablesungHilfen},
 	} {
 		pruefeHilfen(t, f.fall, ablesungSeite(t, f.z, db, id), ablesungHilfen, f.da...)
 	}
 
 	// Without a Wohnung the page has no Heizungskosten to point to.
-	gast := ablesungSeite(t, zugangBeziehung(store.RolleNichtAngemeldet, 0, rechte(), nil), db, id)
-	if got := hilfen(t, gast, "Stromkosten"); len(got) != 1 || strings.Contains(got[0], "Heizungskosten") {
+	ohne := ablesungSeite(t, zugangBeziehung(0, rechte(), nil), db, id)
+	if got := hilfen(t, ohne, "Stromkosten"); len(got) != 1 || strings.Contains(got[0], "Heizungskosten") {
 		t.Errorf("Hilfe Stromkosten ohne Wohnung = %q", got)
 	}
 

@@ -127,7 +127,7 @@ func TestAblesungsDetail_FixkostenFehlen(t *testing.T) {
 		t.Error("Wohnungstabelle hat noch die Spalte Personen")
 	}
 
-	for name, cookies := range map[string][]*http.Cookie{"Mieter": mieter, "nicht angemeldet": nil} {
+	for name, cookies := range map[string][]*http.Cookie{"Mieter": mieter} {
 		w := getMitCookies(t, mux, pfad, cookies)
 		if w.Code != http.StatusOK {
 			continue // no right to see Ablesungen, nothing to check

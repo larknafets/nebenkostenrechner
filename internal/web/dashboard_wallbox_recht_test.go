@@ -31,10 +31,7 @@ func dashboardNurMit(t *testing.T, db *sql.DB, rolle store.Rolle, rechte ...stor
 	for _, r := range rechte {
 		setzeRecht(t, db, rolle, r, true)
 	}
-	var cookies []*http.Cookie
-	if rolle == store.RolleMieter {
-		cookies = loginCookies(t, mux, "mieter_wohnung1", "mieter")
-	}
+	cookies := loginCookies(t, mux, "mieter_wohnung1", "mieter")
 	return func(query string) string {
 		t.Helper()
 		w := getMitCookies(t, mux, "/dashboard"+query, cookies)
@@ -49,7 +46,6 @@ var wallboxRollen = []struct {
 	name  string
 	rolle store.Rolle
 }{
-	{"nicht angemeldet", store.RolleNichtAngemeldet},
 	{"mieter", store.RolleMieter},
 }
 
@@ -130,7 +126,7 @@ func TestDashboard_NurRechtWallboxenZurueckZugeordnet(t *testing.T) {
 	w2 := 15.0
 	wallboxAblesungen(t, db, nil, &w2, false)
 	wallboxMonat(t, db, 2, &w2, store.WallboxGetrennt)
-	zeige := dashboardNurMit(t, db, store.RolleNichtAngemeldet, store.RechtWallboxen)
+	zeige := dashboardNurMit(t, db, store.RolleMieter, store.RechtWallboxen)
 	mustContain(t, zeige(""), karteWallboxen, monateWallboxen)
 
 	eingaben, err := store.AllFixkostenEingabenDetails(db)

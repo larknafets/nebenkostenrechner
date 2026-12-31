@@ -147,7 +147,7 @@ func TestVeraltet_Sonderkosten(t *testing.T) {
 func TestVeraltet_TeilstandInzwischenVervollstaendigt(t *testing.T) {
 	mux, db := sonderkostenMux(t)
 	v := loginCookies(t, mux, "vermieter", "geheim")
-	m := loginCookies(t, mux, "mieter:1", "mieter")
+	m := loginCookies(t, mux, "mieter_wohnung1", "mieter")
 	voll := seedPeriodInputAt("2026-10-01")
 	if _, err := createPeriod(db, voll); err != nil {
 		t.Fatal(err)
@@ -169,12 +169,10 @@ func TestVeraltet_TeilstandInzwischenVervollstaendigt(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for name, cookies := range map[string][]*http.Cookie{"Mieter": m, "nicht angemeldet": nil} {
-		w := postRoh(mux, cookies, pfad, alt)
-		if name == "nicht angemeldet" && w.Code == http.StatusFound {
-			continue // without the right to create, the login stays
-		}
-		mussVeraltet(t, name, w.Code, w.Body.String())
+	w := postRoh(mux, m, pfad, alt)
+	mussVeraltet(t, "Mieter", w.Code, w.Body.String())
+	if got := antwortVon(postRoh(mux, nil, pfad, alt)); got != anmeldeRedirect {
+		t.Errorf("ohne Anmeldung: antwort %s, want %s", got, anmeldeRedirect)
 	}
 	if got, err := store.GetPeriodDetails(db, id); err != nil || !maps.Equal(got.Readings, gespeichert.Readings) {
 		t.Errorf("abgelehnt, aber geändert: %v %v", got.Readings, err)
@@ -271,7 +269,7 @@ func TestVeraltet_AblehnungLiestKeinenUpload(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	m := loginCookies(t, mux, "mieter:1", "mieter")
+	m := loginCookies(t, mux, "mieter_wohnung1", "mieter")
 	for name, cookies := range map[string][]*http.Cookie{"Mieter": m, "nicht angemeldet": nil} {
 		body := strings.NewReader("--x\r\nContent-Disposition: form-data; name=\"stand\"\r\n\r\n1\r\n--x--\r\n")
 		groesse := body.Len()

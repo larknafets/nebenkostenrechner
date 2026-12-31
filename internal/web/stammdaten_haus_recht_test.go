@@ -19,7 +19,7 @@ func TestStammdaten_FlaecheUndStatusBleibenBeiVerborgenerWohnung(t *testing.T) {
 	}
 	mieter := loginCookies(t, mux, "mieter_wohnung1", "mieter")
 
-	for name, cookies := range map[string][]*http.Cookie{"Mieter": mieter, "nicht angemeldet": nil} {
+	for name, cookies := range map[string][]*http.Cookie{"Mieter": mieter} {
 		if strings.Contains(getMitCookies(t, mux, "/dashboard", cookies).Body.String(), "<strong>Wohnung 1</strong>") {
 			t.Fatalf("%s: Wohnung 1 auf dem Dashboard trotz aus", name)
 		}

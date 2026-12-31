@@ -48,7 +48,6 @@ func zugaengeJeRolle() map[string]*Zugang {
 		"vermieter": vermieterZugang(),
 		"mieter": NewZugang(festeRolle{rolle: store.RolleMieter, sitz: true},
 			matrixAus{b: berechtigtMit(store.RolleMieter, store.RechtFixkostenAnsehen)}),
-		"nicht angemeldet": newZugang("geheim", nil),
 	}
 }
 

@@ -38,7 +38,7 @@ func anzeigeZugang(wallboxen bool) *Zugang {
 	if wallboxen {
 		rechte = append(rechte, store.RechtWallboxen)
 	}
-	return zugangBeziehung(store.RolleMieter, 1, rechte, []store.Recht{store.RechtWohnung2})
+	return zugangBeziehung(1, rechte, []store.Recht{store.RechtWohnung2})
 }
 
 func TestFixkostenDetail_WallboxZuordnung(t *testing.T) {

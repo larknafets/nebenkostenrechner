@@ -65,9 +65,8 @@ func TestSonderkosten_Hilfen(t *testing.T) {
 	kaesten := map[string]string{"Umlegbar": "sk-umlegbar-feld", "Berechnungslogik": "sk-logik-feld", "Für die Steuer": `class="sk-steuer"`}
 
 	for rolle, cookies := range map[string][]*http.Cookie{
-		"vermieter":        loginCookies(t, mux, "vermieter", "geheim"),
-		"mieter":           loginCookies(t, mux, "mieter_wohnung1", "mieter"),
-		"nicht angemeldet": nil,
+		"vermieter": loginCookies(t, mux, "vermieter", "geheim"),
+		"mieter":    loginCookies(t, mux, "mieter_wohnung1", "mieter"),
 	} {
 		body := seite(t, mux, cookies, "/sonderkosten?jahr=2026")
 		masken := reSkMaske.FindAllString(body, -1)

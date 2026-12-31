@@ -166,7 +166,7 @@ func TestFixkostenLoeschen_BannerMitLinkNurFuerVermieter(t *testing.T) {
 			t.Errorf("Banner (Vermieter) ohne %q", want)
 		}
 	}
-	andere := fixkostenListeHTML(t, db, newZugang("pw", nil), query)
+	andere := fixkostenListeHTML(t, db, zugangMit(store.RolleMieter, store.RechtFixkostenAnsehen), query)
 	if !strings.Contains(andere, "Für Juli 2026 fehlen die Fixkosten (oder sind unvollständig).") {
 		t.Error("Banner fehlt für andere Rollen")
 	}
@@ -231,7 +231,7 @@ func TestFixkostenAendern_MonatswechselHinweisAltInfoNeu(t *testing.T) {
 			t.Errorf("Detail nach Monatswechsel ohne %q", want)
 		}
 	}
-	andere := fixkostenDetailHTMLQuery(t, db, newZugang("pw", nil), id, loc)
+	andere := fixkostenDetailHTMLQuery(t, db, zugangMit(store.RolleMieter, store.RechtFixkostenAnsehen), id, loc)
 	if strings.Contains(andere, "Fixkosten erfassen") {
 		t.Error("Link im Hinweis für andere Rollen")
 	}

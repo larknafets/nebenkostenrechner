@@ -113,8 +113,7 @@ func wohnungAusForm(rolle string) (n int, ok bool) {
 // The returned auth holds the passwords and whether a role without one may log
 // in (#670): not when the Supervisor could not be asked, and no Mieter while
 // the old house-wide MIETER_PASSWORD / mieter_password is set. That one is not
-// read any more, a log line names the new variables. Without a Vermieter
-// password everyone who is not logged in is Vermieter.
+// read any more, a log line names the new variables.
 func ladeKennwoerter() auth {
 	vermieter := os.Getenv("VERMIETER_PASSWORD")
 	var mieter [anzahlWohnungen]string
@@ -124,7 +123,7 @@ func ladeKennwoerter() auth {
 	gelesen := true
 	altMieter := os.Getenv("MIETER_PASSWORD") != ""
 	if os.Getenv("LOGIN_PASSWORD") != "" && vermieter == "" {
-		log.Print("login: LOGIN_PASSWORD wird nicht mehr gelesen, das Kennwort der Vermieter:innen heisst jetzt VERMIETER_PASSWORD - die App ist ohne dieses Kennwort offen")
+		log.Print("login: LOGIN_PASSWORD wird nicht mehr gelesen, das Kennwort der Vermieter:innen heisst jetzt VERMIETER_PASSWORD - solange keines gesetzt ist, ist die Anmeldung als Vermieter:in ungeschützt")
 	}
 	if token := os.Getenv("SUPERVISOR_TOKEN"); token != "" {
 		o, err := fetchSupervisorKennwoerter(token)
@@ -147,7 +146,7 @@ func ladeKennwoerter() auth {
 		log.Print("login: MIETER_PASSWORD und mieter_password werden nicht mehr gelesen, jede Wohnung hat ein eigenes Kennwort: MIETER_WOHNUNG1_PASSWORD und MIETER_WOHNUNG2_PASSWORD (Add-on: mieter_wohnung1_password, mieter_wohnung2_password). Solange das alte Kennwort gesetzt ist, gibt es keine Mieter-Anmeldung ohne Kennwort")
 	}
 	for i := range mieter {
-		if vermieter == "" && mieter[i] != "" {
+		if gelesen && vermieter == "" && mieter[i] != "" {
 			log.Printf("login: MIETER_WOHNUNG%d_PASSWORD schützt nichts, solange kein VERMIETER_PASSWORD gesetzt ist", i+1)
 		}
 	}

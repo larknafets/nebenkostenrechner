@@ -27,11 +27,9 @@ type navData struct {
 // NavData builds navData for the current request - the single place the
 // Zugriff, requestBase and the login entries are put together.
 //
-// The login entry shows only without a session, so the (otherwise open) app
-// keeps a visible path to the demo login (Issue #122); whoever is logged in
-// logs out first. The logout entry
-// needs a real session to end: with no Vermieter password everyone counts as
-// Vermieter, but there is no session to log out of.
+// The login entry shows only without a session (it also leads to the demo
+// login, Issue #122); whoever is logged in logs out first. The logout entry
+// needs a session to end.
 func (z *Zugang) NavData(r *http.Request) navData {
 	zg := z.Zugriff(r)
 	return navData{
@@ -45,8 +43,7 @@ func (z *Zugang) NavData(r *http.Request) navData {
 	}
 }
 
-// RollenName is the role of a session, "" without one (#665): in an app without
-// Vermieter password everyone is Vermieter, yet nobody is logged in.
+// RollenName is the role of a session, "" without one (#665).
 func (z Zugriff) RollenName() string {
 	switch {
 	case !z.HatSitzung:

@@ -43,7 +43,7 @@ func TestPico_SeitenVerlinkenDieDatei(t *testing.T) {
 	t.Setenv("VERMIETER_PASSWORD", "geheim")
 	mux := NewMux(openTestDB(t), openTestDB(t), "", "")
 	for _, base := range []string{"", "/api/hassio_ingress/abc"} {
-		req := httptest.NewRequest(http.MethodGet, "/berechnungslogik", nil)
+		req := httptest.NewRequest(http.MethodGet, "/dashboard", nil)
 		if base != "" {
 			req.Header.Set("X-Ingress-Path", base)
 		}

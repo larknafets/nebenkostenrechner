@@ -282,7 +282,7 @@ func TestNav_RolleInDerKopfzeile(t *testing.T) {
 			mustContain(t, getMitCookies(t, mux, pfad, c).Body.String(), `<strong>Nebenkostenrechner</strong></a> <small class="rolle muted">`+rolle+`</small>`)
 		}
 	}
-	if strings.Contains(getMitCookies(t, mux, "/berechnungslogik", nil).Body.String(), `class="rolle muted"`) {
+	if strings.Contains(getMitCookies(t, mux, "/dashboard", nil).Body.String(), `class="rolle muted"`) {
 		t.Error("ohne Anmeldung steht eine Rolle in der Kopfzeile")
 	}
 }

@@ -26,7 +26,6 @@ func skSichtbarMux(t *testing.T) (*http.ServeMux, map[string][]*http.Cookie) {
 		setzeZelle(t, db, z, store.RechtSonderkostenErfassen, true)
 	}
 	return mux, map[string][]*http.Cookie{
-		"gast":      nil,
 		"mieter1":   loginCookies(t, mux, "mieter_wohnung1", "mieter"),
 		"mieter2":   loginCookies(t, mux, "mieter_wohnung2", "mieter2"),
 		"vermieter": loginCookies(t, mux, "vermieter", "geheim"),
@@ -39,8 +38,7 @@ func TestSonderkostenListe_NurSichtbareWohnungen(t *testing.T) {
 		wer          string
 		sieht, nicht []string
 	}{
-		// Default matrix: Gast sees Wohnung 2 only, a Mieter only the own one.
-		{"gast", []string{"PostenHaus", "PostenZwei"}, []string{"PostenEins"}},
+		// Default matrix: a Mieter sees the own Wohnung only.
 		{"mieter1", []string{"PostenHaus", "PostenEins"}, []string{"PostenZwei"}},
 		{"mieter2", []string{"PostenHaus", "PostenZwei"}, []string{"PostenEins"}},
 		{"vermieter", []string{"PostenHaus", "PostenEins", "PostenZwei"}, nil},
@@ -121,7 +119,6 @@ func TestSonderkostenErfassen_MaskeBietetHausUndEigeneWohnung(t *testing.T) {
 		optionen []string
 		verboten []string
 	}{
-		{"gast", []string{`value="haus"`}, []string{`value="wohnung1"`, `value="wohnung2"`}},
 		{"mieter1", []string{`value="haus"`, `value="wohnung1"`}, []string{`value="wohnung2"`}},
 		{"mieter2", []string{`value="haus"`, `value="wohnung2"`}, []string{`value="wohnung1"`}},
 		{"vermieter", []string{`value="haus"`, `value="wohnung1"`, `value="wohnung2"`}, nil},
@@ -162,8 +159,8 @@ func TestSonderkostenErfassen_ServerLehntFremdeWohnungAb(t *testing.T) {
 	}
 	for _, objekt := range []string{"wohnung1", "wohnung2"} {
 		f.Set("objekt", objekt)
-		if w := postSonderkosten(t, mux, nil, f); w.Code == http.StatusFound {
-			t.Errorf("Gast darf %s erfassen", objekt)
+		if got := antwortVon(postSonderkosten(t, mux, nil, f)); got != anmeldeRedirect {
+			t.Errorf("ohne Anmeldung, %s: antwort %s, want %s", objekt, got, anmeldeRedirect)
 		}
 	}
 	if alle, _ := store.AllSonderkosten(db); len(alle) != 0 {
@@ -208,7 +205,7 @@ func TestSonderkostenListe_FremdeAnZeigtPostenAberBietetNichtAn(t *testing.T) {
 // even when the form is otherwise invalid.
 func TestSonderkostenErfassen_ObjektVorValidierung(t *testing.T) {
 	mux, c := skSichtbarMux(t)
-	for _, wer := range []string{"gast", "mieter1"} {
+	for _, wer := range []string{"mieter1"} {
 		w := postSonderkosten(t, mux, c[wer], url.Values{"objekt": {"wohnung2"}})
 		if w.Code != http.StatusForbidden {
 			t.Errorf("%s: status = %d, want 403", wer, w.Code)

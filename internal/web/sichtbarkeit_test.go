@@ -30,17 +30,17 @@ func TestSichtbareAnsicht_JeRolle(t *testing.T) {
 
 	tests := []struct {
 		name         string
-		rolle        store.Rolle
+		zugang       *Zugang
 		wohnungen    []int64
 		wallboxPV    bool
 		mieteinnahme map[int64]float64 // apartment id -> expected sum, absent = nil
 	}{
-		{"Anonym", store.RolleNichtAngemeldet, []int64{2}, false, nil},
-		{"Angemeldet", RolleVermieter, []int64{1, 2}, true, map[int64]float64{1: 300, 2: 712.34}},
+		{"Mieter:in Wohnung 2 ohne Miete", mieterOhneMiete(), []int64{2}, false, nil},
+		{"Vermieter:in", vermieterZugang(), []int64{1, 2}, true, map[int64]float64{1: 300, 2: 712.34}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			v := sichtbareAnsicht(zugriffMitDefaults(tt.rolle), dd, miete, nil)
+			v := sichtbareAnsicht(tt.zugang.Zugriff(neueAnfrage(http.MethodGet, "/")), dd, miete, nil)
 
 			if len(v.Cards) != len(tt.wohnungen) || len(v.VerlaufSpalten) != len(tt.wohnungen) {
 				t.Fatalf("Cards/Verlauf = %d/%d, want %d each", len(v.Cards), len(v.VerlaufSpalten), len(tt.wohnungen))
@@ -103,22 +103,22 @@ func TestVerlaufAuswahl(t *testing.T) {
 			{ID: 2, Name: "Wohnung 2", Status: store.StatusVermietet},
 		},
 	}
-	ids := func(rolle store.Rolle) []string {
+	ids := func(z *Zugang) []string {
 		var out []string
-		for _, o := range verlaufAuswahl(sichtbareAnsicht(zugriffMitDefaults(rolle), dd, nil, nil)) {
+		for _, o := range verlaufAuswahl(sichtbareAnsicht(z.Zugriff(neueAnfrage(http.MethodGet, "/")), dd, nil, nil)) {
 			out = append(out, o.ID)
 		}
 		return out
 	}
-	if got, want := ids(RolleVermieter), []string{"1", "2", "waermepumpe", "wallbox", "pv"}; !reflect.DeepEqual(got, want) {
-		t.Errorf("angemeldet = %v, want %v", got, want)
+	if got, want := ids(vermieterZugang()), []string{"1", "2", "waermepumpe", "wallbox", "pv"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("Vermieter:in = %v, want %v", got, want)
 	}
-	if got, want := ids(store.RolleNichtAngemeldet), []string{"2", "waermepumpe"}; !reflect.DeepEqual(got, want) {
-		t.Errorf("anonym = %v, want %v", got, want)
+	if got, want := ids(mieterOhneMiete()), []string{"2", "waermepumpe"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("Mieter:in = %v, want %v", got, want)
 	}
 	dd.Apartments = nil
-	if got, want := ids(store.RolleNichtAngemeldet), []string{"waermepumpe"}; !reflect.DeepEqual(got, want) {
-		t.Errorf("anonym ohne Wohnungen = %v, want %v", got, want)
+	if got, want := ids(mieterOhneMiete()), []string{"waermepumpe"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("Mieter:in ohne Wohnungen = %v, want %v", got, want)
 	}
 }
 
@@ -140,8 +140,8 @@ func zugriffMitDefaults(rolle store.Rolle) Zugriff {
 }
 
 // A Dashboard that cannot load the Berechtigungen answers 500 like the gates
-// do (#323), for a Mieter and for a visitor who is not logged in; the
-// Vermieter needs none and gets the page.
+// do (#323), for a Mieter; a visitor who is not logged in loads none (#671) and
+// the Vermieter needs none, both get the page.
 func TestDashboard_LadefehlerDerBerechtigungen(t *testing.T) {
 	db := openTestDB(t)
 	wallboxPVAblesungen(t, db, false)
@@ -151,7 +151,7 @@ func TestDashboard_LadefehlerDerBerechtigungen(t *testing.T) {
 		want  int
 	}{
 		{store.RolleMieter, http.StatusInternalServerError},
-		{store.RolleNichtAngemeldet, http.StatusInternalServerError},
+		{store.RolleNichtAngemeldet, http.StatusOK},
 		{RolleVermieter, http.StatusOK},
 	} {
 		t.Run(string(tt.rolle), func(t *testing.T) {

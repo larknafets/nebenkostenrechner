@@ -26,7 +26,7 @@ func einmalzahlungDetailEingabe(t *testing.T, db *sql.DB, ez map[int64]float64) 
 }
 
 func TestFixkostenDetail_EinmalzahlungJeRolle(t *testing.T) {
-	for _, rolle := range []store.Rolle{store.RolleNichtAngemeldet, store.RolleMieter} {
+	for _, rolle := range []store.Rolle{store.RolleMieter} {
 		for _, tt := range []struct {
 			name   string
 			rechte []store.Recht
@@ -82,8 +82,7 @@ func TestFixkostenDetail_OhneEinmalzahlungKeineSpalte(t *testing.T) {
 }
 
 // The cell follows the relation to the apartment: for Wohnung 2 the Mieter of
-// Wohnung 2 needs "eigene", the Mieter of Wohnung 1 "fremde", the Gast the
-// column Nicht angemeldet.
+// Wohnung 2 needs "eigene", the Mieter of Wohnung 1 "fremde".
 func TestFixkostenDetail_EinmalzahlungJeBeziehung(t *testing.T) {
 	wohnungsrechte := []store.Recht{store.RechtWohnung2, store.RechtEinmalzahlung}
 	for _, tt := range []struct {
@@ -93,8 +92,6 @@ func TestFixkostenDetail_EinmalzahlungJeBeziehung(t *testing.T) {
 		zelle store.Zelle
 		sicht bool
 	}{
-		{"Gast mit Zelle Nicht angemeldet", store.RolleNichtAngemeldet, 0, store.ZelleNichtAngemeldet, true},
-		{"Gast mit Zelle eigene", store.RolleNichtAngemeldet, 0, store.ZelleEigene, false},
 		{"eigene Wohnung mit Zelle eigene", store.RolleMieter, 2, store.ZelleEigene, true},
 		{"eigene Wohnung mit Zelle fremde", store.RolleMieter, 2, store.ZelleFremde, false},
 		{"fremde Wohnung mit Zelle fremde", store.RolleMieter, 1, store.ZelleFremde, true},

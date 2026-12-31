@@ -38,9 +38,9 @@ func antwortVon(w *httptest.ResponseRecorder) antwort {
 }
 
 // erwartet derives the answer from the Anspruch alone: the Vermieter and an
-// Offen route always pass, a Recht passes when the role has it, everything
-// else is answered by role (a Mieter gets the 403 page, a visitor the login).
-// teilstand only matters for AnlegenOderVermieter.
+// Offen route always pass, a visitor without login gets the login, whatever is
+// granted. A Mieter passes Angemeldet and a Recht the role has, else gets the
+// 403 page. teilstand only matters for AnlegenOderVermieter.
 func erwartet(a Anspruch, rolle store.Rolle, rechtAn, teilstand bool) antwort {
 	if a == AnlegenOderVermieter {
 		a = NurVermieter
@@ -49,12 +49,14 @@ func erwartet(a Anspruch, rolle store.Rolle, rechtAn, teilstand bool) antwort {
 		}
 	}
 	switch {
-	case a == Offen, rolle == RolleVermieter, a.art == anspruchBraucht && rechtAn:
+	case a == Offen, rolle == RolleVermieter:
 		return durchlass
-	case rolle == store.RolleMieter:
-		return sperrseite
+	case rolle != store.RolleMieter:
+		return anmeldeRedirect
+	case a == Angemeldet, a.art == anspruchBraucht && rechtAn:
+		return durchlass
 	}
-	return anmeldeRedirect
+	return sperrseite
 }
 
 // rechtVon is the Recht a row needs, "" for NurVermieter and Offen. A
@@ -242,8 +244,8 @@ func teilstandZeilen(t *testing.T) []route {
 
 // TestRouten_Teilstand covers Ticket #130 through the rows of the table: a
 // Teilstand needs the Recht to create a reading, a complete reading is for
-// the Vermieter, a missing id answers 404 and an invalid id 400 before any
-// right is checked.
+// the Vermieter. For a login a missing id answers 404 and an invalid id 400
+// before any right is checked, a visitor gets the login first (#671).
 func TestRouten_Teilstand(t *testing.T) {
 	for _, r := range teilstandZeilen(t) {
 		pfad := func(id string) string { return strings.ReplaceAll(r.Pfad, "{id}", id) }
@@ -265,7 +267,7 @@ func TestRouten_Teilstand(t *testing.T) {
 				id   string
 				want antwort
 			}{
-				{"Teilstand, Besucher mit Recht", mit, id(mit, true), durchlass},
+				{"Teilstand, Besucher mit Recht", mit, id(mit, true), anmeldeRedirect},
 				{"Teilstand, Besucher ohne Recht", ohne, id(ohne, true), anmeldeRedirect},
 				{"Teilstand, Mieter mit Recht", mieter, id(mieter, true), durchlass},
 				{"Teilstand, Vermieter", vermieter, id(vermieter, true), durchlass},
@@ -282,11 +284,12 @@ func TestRouten_Teilstand(t *testing.T) {
 			}
 
 			// The id is looked up before the right is checked, so even a
-			// visitor without any right learns 404 and 400.
-			if w := ohne.anfrage(r.Methode, pfad("999999")); w.Code != http.StatusNotFound {
-				t.Errorf("missing id: status %d, want 404 (no login redirect)", w.Code)
+			// Mieter without the right learns 404 and 400.
+			ohneRecht := neueRoutenUmgebung(t, store.RolleMieter, store.Berechtigungen{})
+			if w := ohneRecht.anfrage(r.Methode, pfad("999999")); w.Code != http.StatusNotFound {
+				t.Errorf("missing id: status %d, want 404 (no 403 page)", w.Code)
 			}
-			if w := ohne.anfrage(r.Methode, pfad("abc")); w.Code != http.StatusBadRequest {
+			if w := ohneRecht.anfrage(r.Methode, pfad("abc")); w.Code != http.StatusBadRequest {
 				t.Errorf("invalid id: status %d, want 400", w.Code)
 			}
 		})
@@ -295,8 +298,8 @@ func TestRouten_Teilstand(t *testing.T) {
 
 // TestNewMux_ProduktionsZugang runs the real NewMux, with the cookie adapter
 // and the passwords of the environment: a visitor is bounced from a Vermieter
-// route, and without a Vermieter password everything is open, a complete
-// reading included.
+// route, and without a Vermieter password too, until the one click that makes
+// him the Vermieter.
 func TestNewMux_ProduktionsZugang(t *testing.T) {
 	t.Run("Besucher mit Kennwort", func(t *testing.T) {
 		t.Setenv("VERMIETER_PASSWORD", "geheim")
@@ -306,15 +309,18 @@ func TestNewMux_ProduktionsZugang(t *testing.T) {
 			t.Errorf("antwort %s, want %s", got, anmeldeRedirect)
 		}
 	})
-	t.Run("ohne Kennwort bleibt alles offen", func(t *testing.T) {
+	t.Run("ohne Kennwort erst nach dem Anmelden", func(t *testing.T) {
 		db := openTestDB(t)
 		id, err := store.CreatePeriod(db, seedPeriodInputAt("2026-12-01"))
 		if err != nil {
 			t.Fatalf("CreatePeriod: %v", err)
 		}
-		w := httptest.NewRecorder()
-		NewMux(db, openTestDB(t), "", "").ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/ablesungen/"+strconv.FormatInt(id, 10)+"/bearbeiten", nil))
-		if w.Code != http.StatusOK {
+		mux := NewMux(db, openTestDB(t), "", "")
+		pfad := "/ablesungen/" + strconv.FormatInt(id, 10) + "/bearbeiten"
+		if got := antwortVon(getMitCookies(t, mux, pfad, nil)); got != anmeldeRedirect {
+			t.Errorf("antwort %s, want %s", got, anmeldeRedirect)
+		}
+		if w := getMitCookies(t, mux, pfad, loginCookies(t, mux, "vermieter", "")); w.Code != http.StatusOK {
 			t.Errorf("status %d, want 200", w.Code)
 		}
 	})

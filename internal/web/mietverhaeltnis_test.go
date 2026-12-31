@@ -215,7 +215,7 @@ func TestMietverhaeltnis_NurVermieter(t *testing.T) {
 	if !strings.Contains(seite(t, mux, c, "/stammdaten"), "Erika Beispiel") {
 		t.Fatal("Vermieter: the demo Mietverhältnis is not listed")
 	}
-	for name, cookies := range map[string][]*http.Cookie{"nicht angemeldet": nil, "Mieter": loginCookies(t, mux, "mieter_wohnung1", "mieter")} {
+	for name, cookies := range map[string][]*http.Cookie{"Mieter": loginCookies(t, mux, "mieter_wohnung1", "mieter")} {
 		body := seite(t, mux, cookies, "/stammdaten")
 		for _, geheim := range []string{"Erika Beispiel", "Max Mustermann", `id="mietverhaeltnisse"`, "Beispielweg"} {
 			if strings.Contains(body, geheim) {

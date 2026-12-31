@@ -26,7 +26,7 @@ func TestFixkostenListe_SummenJeRolle(t *testing.T) {
 		{"nur Wohnung 2", []store.Recht{store.RechtWohnung2}, false, true},
 		{"beide Wohnungen", []store.Recht{store.RechtWohnung1, store.RechtWohnung2}, true, true},
 	}
-	for _, rolle := range []store.Rolle{store.RolleNichtAngemeldet, store.RolleMieter} {
+	for _, rolle := range []store.Rolle{store.RolleMieter} {
 		for _, tt := range cases {
 			t.Run(string(rolle)+" "+tt.name, func(t *testing.T) {
 				db := openTestDB(t)

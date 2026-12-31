@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Starts the app for a manual look: a real (not demo) database filled with the
 # demo data and a login password, so both views can be checked in the browser:
-# anonymous (a private window, or a browser without the cookie) and logged in.
+# logged out (a private window, or a browser without the cookie) and logged in.
 # Stop it with Ctrl-C, the temp directory goes with it.
 #   scripts/dev-server            port 18080, passwords "dev" (Vermieter:in), "dev1" and "dev2" (Mieter:in Wohnung 1 and 2)
 #   DEV_PORT=9000 DEV_PASSWORD=x DEV_WOHNUNG1_PASSWORD=y DEV_WOHNUNG2_PASSWORD=z scripts/dev-server
@@ -44,5 +44,5 @@ done
 start "$password"
 
 echo "dev-server: http://127.0.0.1:$port/  (Vermieter:in: $password, Mieter:in Wohnung 1: ${DEV_WOHNUNG1_PASSWORD:-dev1}, Wohnung 2: ${DEV_WOHNUNG2_PASSWORD:-dev2})"
-echo "dev-server: anonymous = private window or a browser without the login cookie, Ctrl-C stops"
+echo "dev-server: logged out = private window or a browser without the login cookie, Ctrl-C stops"
 wait "$pid"

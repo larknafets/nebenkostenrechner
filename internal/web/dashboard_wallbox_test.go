@@ -406,9 +406,9 @@ func TestMonatsverlauf_Waermepumpe(t *testing.T) {
 	if err != nil {
 		t.Fatalf("loadDashboardData: %v", err)
 	}
-	v := sichtbareAnsicht(zugriffMitDefaults(store.RolleNichtAngemeldet), dd, nil, nil)
+	v := sichtbareAnsicht(zugriffMitDefaults(store.RolleMieter), dd, nil, nil)
 	if v.haus("waermepumpe") == nil {
-		t.Fatal("Wärmepumpe fehlt in der anonymen Ansicht")
+		t.Fatal("Wärmepumpe fehlt in der Ansicht der Mieter:in")
 	}
 	if v.haus("waermepumpe").Verlauf.ID != "waermepumpe" || v.haus("waermepumpe").Verlauf.Name != "Wärmepumpe" || len(v.haus("waermepumpe").Verlauf.Eintraege) == 0 {
 		t.Fatalf("Verlauf = %+v, want ID waermepumpe, Name Wärmepumpe und Einträge", v.haus("waermepumpe").Verlauf)

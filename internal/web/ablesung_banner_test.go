@@ -48,9 +48,9 @@ func TestAblesung_BannerNachDemSpeichernOhneFixkosten(t *testing.T) {
 	if !strings.Contains(vermieter, text) || !strings.Contains(vermieter, ">Fixkosten erfassen</a>") {
 		t.Errorf("Vermieter: Banner mit Link fehlt")
 	}
-	mieter := detailBodyMit(t, newZugang("geheim", nil), db, neueste.ID, "?fixkosten_fehlen=1")
+	mieter := detailBodyMit(t, zugangMit(store.RolleMieter, store.RechtAblesungenAnsehen), db, neueste.ID, "?fixkosten_fehlen=1")
 	if !strings.Contains(mieter, text) || strings.Contains(mieter, "Fixkosten erfassen") {
-		t.Errorf("ohne Anmeldung: Banner nur mit Text erwartet")
+		t.Errorf("Mieter:in: Banner nur mit Text erwartet")
 	}
 	if ohne := detailBodyMit(t, vermieterZugang(), db, neueste.ID, ""); strings.Contains(ohne, text) {
 		t.Error("Banner ohne frisches Speichern")
