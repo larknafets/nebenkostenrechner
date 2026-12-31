@@ -113,6 +113,18 @@ func (dd dashboardData) kartenwahlStand(a store.Apartment) kartenwahlStand {
 	return s
 }
 
+// mietMonate are the months of the card whose Miete counts, vermietung whether
+// it shows a Miete at all (#278). With "alles" the month decides: none in a
+// Leerstand or Eigennutzung (#677).
+func (s kartenwahlStand) mietMonate() (drin func(string) bool, vermietung bool) {
+	vermietung = store.NewWohnungsregelnOhneHaus(s.wohnung).Vermietung()
+	if !s.alles {
+		return s.drin, vermietung
+	}
+	drin = func(monat string) bool { return store.FixkostenMietfelder(s.Mietverhaeltnisse, s.wohnung, monat) }
+	return drin, vermietung || slices.ContainsFunc(bisMonat(s.BisMonate, s.Grenze(), func(m string) string { return m }), drin)
+}
+
 // saldoAlles is the Saldo of "alles": the sum over the Mietverhaeltnisse with
 // months in the shown range, each as on its own choice. nil without one.
 func (dd dashboardData) saldoAlles(offen []calc.OffenerMonat, a store.Apartment, konto saldoKonto) *calc.AbschlagSaldo {
@@ -148,10 +160,15 @@ func (dd dashboardData) kartenwahlFelder() url.Values {
 	if dd.Bis != "" {
 		q.Set("bis", dd.Bis)
 	}
+	dd.setzeKartenwahl(q)
+	return q
+}
+
+// setzeKartenwahl puts the choices into the parameters of an address.
+func (dd dashboardData) setzeKartenwahl(q url.Values) {
 	for id, m := range dd.kartenwahl {
 		q.Set(kartenwahlName(id), kartenwahlWert(m))
 	}
-	return q
 }
 
 // kartenwahlLink adds the choices to a link of the timeline or a year arrow
@@ -165,8 +182,6 @@ func (dd dashboardData) kartenwahlLink(link string) string {
 		return link
 	}
 	q := u.Query()
-	for id, m := range dd.kartenwahl {
-		q.Set(kartenwahlName(id), kartenwahlWert(m))
-	}
+	dd.setzeKartenwahl(q)
 	return "?" + q.Encode()
 }

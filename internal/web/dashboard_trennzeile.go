@@ -32,13 +32,13 @@ func trennzeilenZwischen(mv []store.Mietverhaeltnis, alt, neu string) (out []str
 		m := mv[i]
 		nachfolge := i+1 < len(mv) && trennzeileFolgtUnmittelbar(m, mv[i+1])
 		if !nachfolge && m.Auszug >= alt && m.Auszug < neu {
-			out = append(out, "Auszug "+trennzeilenName(m))
+			out = append(out, "Auszug "+mietverhaeltnisName(m))
 		}
 		if m.Einzug > alt && m.Einzug <= neu {
 			if i > 0 && trennzeileFolgtUnmittelbar(mv[i-1], m) {
-				out = append(out, "Mieterwechsel: "+trennzeilenName(mv[i-1])+" → "+trennzeilenName(m))
+				out = append(out, "Mieterwechsel: "+mietverhaeltnisName(mv[i-1])+" → "+mietverhaeltnisName(m))
 			} else {
-				out = append(out, "Einzug "+trennzeilenName(m))
+				out = append(out, "Einzug "+mietverhaeltnisName(m))
 			}
 		}
 	}
@@ -49,11 +49,4 @@ func trennzeilenZwischen(mv []store.Mietverhaeltnis, alt, neu string) (out []str
 func trennzeileFolgtUnmittelbar(alt, neu store.Mietverhaeltnis) bool {
 	ende, err := time.Parse("2006-01-02", alt.Auszug)
 	return err == nil && ende.AddDate(0, 1, 0).Format("2006-01-02") == neu.Einzug
-}
-
-func trennzeilenName(m store.Mietverhaeltnis) string {
-	if m.Name == "" {
-		return "ohne Name"
-	}
-	return m.Name
 }

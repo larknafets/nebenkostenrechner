@@ -94,11 +94,7 @@ func mietverhaeltnisFehler(err error) (status int, text, feld string) {
 		return http.StatusInternalServerError, "mietverhaeltnis: " + err.Error(), ""
 	}
 	anderes := func() string {
-		name := e.Anderes.Name
-		if name == "" {
-			name = "ohne Name"
-		}
-		return name + ", " + e.Anderes.Zeitraum() + "."
+		return mietverhaeltnisText(e.Anderes) + "."
 	}
 	switch e.Grund {
 	case store.MietverhaeltnisEinzugFehlt:

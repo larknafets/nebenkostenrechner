@@ -68,13 +68,17 @@ type abrechnungWahl struct {
 	Text string
 }
 
+// mietverhaeltnisName is the name of a Mietverhaeltnis as a page shows it.
+func mietverhaeltnisName(m store.Mietverhaeltnis) string {
+	if m.Name == "" {
+		return "ohne Name"
+	}
+	return m.Name
+}
+
 // mietverhaeltnisText is a Mietverhaeltnis as an entry of a selection.
 func mietverhaeltnisText(m store.Mietverhaeltnis) string {
-	name := m.Name
-	if name == "" {
-		name = "ohne Name"
-	}
-	return name + ", " + m.Zeitraum()
+	return mietverhaeltnisName(m) + ", " + m.Zeitraum()
 }
 
 // abrechnungAuswahl returns the choices of the Mietverhältnis selection of the
