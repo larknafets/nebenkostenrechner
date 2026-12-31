@@ -381,3 +381,24 @@ func TestSonderkosten_EinmalAufklappen(t *testing.T) {
 		t.Errorf("%d Einträge zum Aufklappen für nicht Angemeldete, want 1 mit Beschreibung", len(offen))
 	}
 }
+
+// A field outside its form that does not name it is dropped by the browser:
+// saving would silently reset the setting.
+func TestStammdaten_FelderGehoerenZumFormular(t *testing.T) {
+	mux, _, cookies := vermieterDemo(t)
+	_, stapel, ok := strings.Cut(seite(t, mux, cookies, "/stammdaten"), `<div class="stammdaten-stapel">`)
+	if !ok {
+		t.Fatal("Stapel fehlt")
+	}
+	stapel, _, _ = strings.Cut(stapel, "<script>")
+	ohneFormulare := regexp.MustCompile(`(?s)<form\b.*?</form>`).ReplaceAllString(stapel, "")
+	felder := reFeld.FindAllStringSubmatch(ohneFormulare, -1)
+	if len(felder) == 0 {
+		t.Fatal("keine Felder außerhalb der Formulare gefunden")
+	}
+	for _, m := range felder {
+		if a := attribute(m[2] + m[4] + m[7]); a["name"] != "" && a["form"] != "stammdaten-form" {
+			t.Errorf("Feld %q ohne form=\"stammdaten-form\"", a["name"])
+		}
+	}
+}
