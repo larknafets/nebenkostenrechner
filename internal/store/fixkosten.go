@@ -299,7 +299,7 @@ var ErrFixkostenEingabeNotFound = errors.New("fixkosten eingabe not found")
 // ErrFixkostenMonatBelegt is returned when a write would give one month a
 // second Fixkosteneingabe (Issue #161): there is exactly one per month, the
 // Jahresabrechnung and the Dashboard both rely on it.
-var ErrFixkostenMonatBelegt = errors.New("fixkosten eingabe fuer diesen monat existiert bereits")
+var ErrFixkostenMonatBelegt = errors.New("für diesen Monat gibt es schon eine Fixkosteneingabe")
 
 // monatUniqueErr maps a violation of the UNIQUE index on
 // fixkosten_eingaben.monat to ErrFixkostenMonatBelegt, so a write that got

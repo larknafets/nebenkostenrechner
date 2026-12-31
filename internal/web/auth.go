@@ -165,7 +165,7 @@ func ladeKennwoerter() auth {
 			}
 		}
 	}
-	log.Printf("login: Kennwort der Vermieter:innen (Laenge %d), Kennwort Wohnung 1 (Laenge %d), Kennwort Wohnung 2 (Laenge %d)", len(vermieter), len(mieter[0]), len(mieter[1]))
+	log.Printf("login: Kennwort der Vermieter:innen (Länge %d), Kennwort Wohnung 1 (Länge %d), Kennwort Wohnung 2 (Länge %d)", len(vermieter), len(mieter[0]), len(mieter[1]))
 	return auth{vermieter: vermieter, mieter: mieter, vermieterOhne: gelesen, mieterOhne: gelesen && !altMieter}
 }
 
