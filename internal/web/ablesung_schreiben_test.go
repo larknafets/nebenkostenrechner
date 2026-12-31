@@ -17,9 +17,10 @@ import (
 // mieterZugang is the Zugang of a Mieter of apartment wohnung who may record
 // and view readings.
 func mieterZugang(wohnung int64) *Zugang {
-	b := berechtigtMit(store.RolleMieter, store.RechtAblesungAnlegen,
+	b := berechtigtMit(store.RechtAblesungAnlegen,
 		store.RechtAblesungenAnsehen)
-	return NewZugang(festeRolle{rolle: store.RolleMieter, sitz: true, wohnung: wohnung}, matrixAus{b: b})
+
+	return NewZugang(festeRolle{rolle: store.RolleMieter, wohnung: wohnung}, matrixAus{b: b})
 }
 
 func teilFormular(werte map[string]string) url.Values {
@@ -141,8 +142,8 @@ func TestWizard_NurSichtbareZaehler(t *testing.T) {
 	}
 
 	// Mieter 2 does not see Wohnung 1.
-	b := berechtigtMit(store.RolleMieter, store.RechtAblesungAnlegen)
-	z := NewZugang(festeRolle{rolle: store.RolleMieter, sitz: true, wohnung: 2}, matrixAus{b: b})
+	b := berechtigtMit(store.RechtAblesungAnlegen)
+	z := NewZugang(festeRolle{rolle: store.RolleMieter, wohnung: 2}, matrixAus{b: b})
 	body = get(z)
 	if strings.Contains(body, `name="waerme_wohnung1"`) {
 		t.Error("Feld waerme_wohnung1 für Mieter 2")
@@ -150,9 +151,10 @@ func TestWizard_NurSichtbareZaehler(t *testing.T) {
 }
 
 func TestAblesungAnlegen_OhneEigeneWohnungKeineWohnungszaehler(t *testing.T) {
-	b := berechtigtMit(store.RolleMieter, store.RechtAblesungAnlegen,
+	b := berechtigtMit(store.RechtAblesungAnlegen,
 		store.RechtAblesungenAnsehen)
-	ohne := NewZugang(festeRolle{rolle: store.RolleMieter, sitz: true}, matrixAus{b: b})
+
+	ohne := NewZugang(festeRolle{rolle: store.RolleMieter}, matrixAus{b: b})
 	for _, k := range []string{"strom_wohnung2", "wasser_wohnung2", "waerme_wohnung2"} {
 		t.Run(k, func(t *testing.T) {
 			db := openTestDB(t)
@@ -170,7 +172,7 @@ func TestAblesungAnlegen_OhneEigeneWohnungKeineWohnungszaehler(t *testing.T) {
 }
 
 func TestAblesungAnlegen_VermieterSchreibtWohnungszaehler(t *testing.T) {
-	vermieter := NewZugang(festeRolle{rolle: RolleVermieter, sitz: true}, matrixAus{b: store.Berechtigungen{}})
+	vermieter := NewZugang(festeRolle{rolle: RolleVermieter}, matrixAus{b: store.Berechtigungen{}})
 	db := openTestDB(t)
 	w := httptest.NewRecorder()
 	form := teilFormular(map[string]string{"strom_gesamt": "5", "strom_wohnung2": "7"})

@@ -112,7 +112,7 @@ func berechtigungGruppen(b store.Berechtigungen) []berechtigungGruppe {
 			gruppen = append(gruppen, berechtigungGruppe{Titel: string(info.Gruppe)})
 		}
 		g := &gruppen[len(gruppen)-1]
-		g.Rechte = append(g.Rechte, berechtigungFeld{Recht: string(info.Recht), Label: info.Label, An: b.Erlaubt(info.Recht)})
+		g.Rechte = append(g.Rechte, berechtigungFeld{Recht: string(info.Recht), Label: info.Label, An: b[info.Recht]})
 	}
 	return gruppen
 }

@@ -112,7 +112,7 @@ func TestEinmalzahlung_MieterSiehtSieTrotzAbgewaehltemHaekchen(t *testing.T) {
 	if err := db.QueryRow(`SELECT id FROM fixkosten_eingaben WHERE monat = '2026-11-01'`).Scan(&id); err != nil {
 		t.Fatal(err)
 	}
-	mieter := NewZugang(festeRolle{rolle: store.RolleMieter, sitz: true, wohnung: 2}, storeMatrix{})
+	mieter := NewZugang(festeRolle{rolle: store.RolleMieter, wohnung: 2}, storeMatrix{})
 	mustContain(t, dashboardHTMLMitAuth(t, db, mieter), "+333,21", "fill einmal plus", "</i>Einmalzahlung")
 	mustContain(t, fixkostenDetailHTML(t, db, mieter, id), einmalzahlungKopf, "333,21")
 }
@@ -151,5 +151,5 @@ func TestEinmalzahlung_NichtAusDemVorigenMietverhaeltnis(t *testing.T) {
 
 // mieterVon is the Zugang of the Mieter of the given apartment.
 func mieterVon(wohnung int64, rechte ...store.Recht) *Zugang {
-	return NewZugang(festeRolle{rolle: store.RolleMieter, sitz: true, wohnung: wohnung}, matrixAus{b: berechtigtMit(store.RolleMieter, rechte...)})
+	return NewZugang(festeRolle{rolle: store.RolleMieter, wohnung: wohnung}, matrixAus{b: berechtigtMit(rechte...)})
 }

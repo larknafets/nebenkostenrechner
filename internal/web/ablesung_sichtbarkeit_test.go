@@ -46,7 +46,7 @@ func sichtbarkeitAblesungen(t *testing.T, db *sql.DB) int64 {
 // zugangBeziehung builds a Zugang for the Mieter of apartment wohnung, with
 // these rights.
 func zugangBeziehung(wohnung int64, rechte []store.Recht) *Zugang {
-	return NewZugang(festeRolle{rolle: store.RolleMieter, wohnung: wohnung, sitz: true}, matrixAus{b: berechtigtMit(store.RolleMieter, rechte...)})
+	return NewZugang(festeRolle{rolle: store.RolleMieter, wohnung: wohnung}, matrixAus{b: berechtigtMit(rechte...)})
 }
 
 func ablesungGet(t *testing.T, z *Zugang, db *sql.DB, pfad, id string, h func(*Zugang) http.HandlerFunc) string {
@@ -88,7 +88,7 @@ func TestAblesungDetail_NurSichtbareWohnungenJeBeziehung(t *testing.T) {
 		{"Mieter Wohnung 2", zugangBeziehung(2, mit()), false, true, false},
 		{"Mieter Wohnung 1, mit Wallboxen", zugangBeziehung(1, mit(store.RechtWallboxen)), true, false, true},
 		{"Mieter Wohnung 2, mit Wallboxen", zugangBeziehung(2, mit(store.RechtWallboxen)), false, true, true},
-		{"Vermieter", NewZugang(festeRolle{rolle: RolleVermieter, sitz: true}, matrixAus{}), true, true, true},
+		{"Vermieter", NewZugang(festeRolle{rolle: RolleVermieter}, matrixAus{}), true, true, true},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			db := openTestDB(t)

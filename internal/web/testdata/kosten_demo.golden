@@ -15187,7 +15187,6 @@ Dashboard:
     Rolle: ""
     Vermieter: false
     Demo: false
-    HatSitzung: false
     Wohnung: 0
     KannAblesungenAnsehen: false
     KannAblesungAnlegen: false

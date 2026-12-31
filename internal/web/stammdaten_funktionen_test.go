@@ -142,14 +142,14 @@ func TestStammdatenAusFormular_Berechtigungen(t *testing.T) {
 			"jedes Recht nach seinem Häkchen",
 			url.Values{"berechtigungen": {"1"}, "recht_" + string(store.RechtFixkostenAnsehen): {"1"}},
 			func(b store.Berechtigungen) bool {
-				return len(b) == len(store.Rechte) && b.Erlaubt(store.RechtFixkostenAnsehen) &&
-					!b.Erlaubt(store.RechtAblesungenAnsehen) && !b.Erlaubt(store.RechtMiete)
+				return len(b) == len(store.Rechte) && b[store.RechtFixkostenAnsehen] &&
+					!b[store.RechtAblesungenAnsehen] && !b[store.RechtMiete]
 			},
 		},
 		{
 			"unbekannte Felder werden ignoriert",
 			url.Values{"berechtigungen": {"1"}, "recht_admin": {"1"}, "recht_angemeldet_eigene_miete": {"1"}},
-			func(b store.Berechtigungen) bool { return len(b) == len(store.Rechte) && !b.Erlaubt(store.RechtMiete) },
+			func(b store.Berechtigungen) bool { return len(b) == len(store.Rechte) && !b[store.RechtMiete] },
 		},
 	}
 	for _, c := range cases {

@@ -64,19 +64,18 @@ func vermieterMux(t *testing.T, db, demoDB *sql.DB, version, buildDate string) *
 // vermieterZugang is the Zugang of a logged-in Vermieter:in, for the tests
 // that call a handler directly.
 func vermieterZugang() *Zugang {
-	return NewZugang(festeRolle{rolle: RolleVermieter, sitz: true}, storeMatrix{})
+	return NewZugang(festeRolle{rolle: RolleVermieter}, storeMatrix{})
 }
 
 // festeRolle is the test adapter of Sitzungen: every request has this role.
 type festeRolle struct {
 	rolle store.Rolle
 	demo  bool
-	sitz  bool
 	// wohnung is the apartment of a Mieter login, 0 for none.
 	wohnung int64
 }
 
-func (f festeRolle) Rolle(*http.Request) (store.Rolle, bool, bool) { return f.rolle, f.demo, f.sitz }
+func (f festeRolle) Rolle(*http.Request) (store.Rolle, bool) { return f.rolle, f.demo }
 
 func (f festeRolle) Wohnung(*http.Request) int64 { return f.wohnung }
 
@@ -95,9 +94,8 @@ func (m matrixAus) Lade(context.Context) (store.Berechtigungen, error) {
 	return m.b, m.err
 }
 
-// berechtigtMit grants rechte and nothing else. Only a Mieter is ever asked
-// for them, the role tells the reader who the test is about.
-func berechtigtMit(_ store.Rolle, rechte ...store.Recht) store.Berechtigungen {
+// berechtigtMit grants rechte and nothing else.
+func berechtigtMit(rechte ...store.Recht) store.Berechtigungen {
 	b := store.Berechtigungen{}
 	for _, r := range rechte {
 		b[r] = true

@@ -125,9 +125,9 @@ func TestRouten_Verdrahtung(t *testing.T) {
 						name += " teilstand=" + strconv.FormatBool(teilstand)
 					}
 					t.Run(name, func(t *testing.T) {
-						b := berechtigtMit(rolle)
+						b := berechtigtMit()
 						if recht := rechtVon(r.Anspruch, teilstand); rechtAn && recht != "" {
-							b = berechtigtMit(rolle, recht)
+							b = berechtigtMit(recht)
 						}
 						u := neueRoutenUmgebung(t, rolle, b)
 						id := u.vollstaendig
@@ -251,8 +251,8 @@ func TestRouten_Teilstand(t *testing.T) {
 		pfad := func(id string) string { return strings.ReplaceAll(r.Pfad, "{id}", id) }
 		t.Run(r.Methode+" "+r.Pfad, func(t *testing.T) {
 			ohne := neueRoutenUmgebung(t, store.RolleNichtAngemeldet, store.Berechtigungen{})
-			mit := neueRoutenUmgebung(t, store.RolleNichtAngemeldet, berechtigtMit(store.RolleNichtAngemeldet, store.RechtAblesungAnlegen))
-			mieter := neueRoutenUmgebung(t, store.RolleMieter, berechtigtMit(store.RolleMieter, store.RechtAblesungAnlegen))
+			mit := neueRoutenUmgebung(t, store.RolleNichtAngemeldet, berechtigtMit(store.RechtAblesungAnlegen))
+			mieter := neueRoutenUmgebung(t, store.RolleMieter, berechtigtMit(store.RechtAblesungAnlegen))
 			vermieter := neueRoutenUmgebung(t, RolleVermieter, store.Berechtigungen{})
 
 			id := func(u routenUmgebung, teilstand bool) string {

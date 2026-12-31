@@ -23,9 +23,9 @@ const RolleVermieter store.Rolle = "vermieter"
 // Sitzungen is the seam that turns a request into a role. Which cookie wins is
 // decided by the adapter (production: auth over cookies; tests: a fixed role).
 type Sitzungen interface {
-	// Rolle returns the role of r, whether it is a demo session and whether
-	// it carries a session (cookie) at all.
-	Rolle(r *http.Request) (rolle store.Rolle, demo, hatSitzung bool)
+	// Rolle returns the role of r (RolleNichtAngemeldet without a session) and
+	// whether it is a demo session.
+	Rolle(r *http.Request) (rolle store.Rolle, demo bool)
 }
 
 // wohnungSitzungen is the optional part of Sitzungen that knows the Wohnung of
@@ -142,10 +142,8 @@ type Zugriff struct {
 	Rolle store.Rolle
 	// Vermieter is true for the Vermieter role and the demo session.
 	Vermieter bool
-	// Demo is true during a demo session, HatSitzung when a session cookie is
-	// valid.
-	Demo       bool
-	HatSitzung bool
+	// Demo is true during a demo session.
+	Demo bool
 	// Wohnung is the apartment ID of the Mieter login, 0 without one.
 	Wohnung int64
 	// The rights that decide which pages and buttons the navigation and the
@@ -175,7 +173,7 @@ func (z Zugriff) Darf(recht store.Recht, wohnung int64) bool {
 	if err != nil {
 		return false
 	}
-	return b.Erlaubt(recht)
+	return b[recht]
 }
 
 // Fehler returns why the Berechtigungen could not be loaded, nil otherwise
@@ -247,8 +245,8 @@ func (z *Zugang) Zugriff(r *http.Request) Zugriff {
 }
 
 func (z *Zugang) bauen(r *http.Request) Zugriff {
-	rolle, demo, hatSitzung := z.sitzungen.Rolle(r)
-	zg := Zugriff{Rolle: rolle, Vermieter: rolle == RolleVermieter, Demo: demo, HatSitzung: hatSitzung}
+	rolle, demo := z.sitzungen.Rolle(r)
+	zg := Zugriff{Rolle: rolle, Vermieter: rolle == RolleVermieter, Demo: demo}
 	if w, ok := z.sitzungen.(wohnungSitzungen); ok {
 		zg.Wohnung = w.Wohnung(r)
 	}
@@ -264,16 +262,16 @@ func (z *Zugang) bauen(r *http.Request) Zugriff {
 // Rolle is the cookie adapter of Sitzungen. Demo wins over Vermieter over
 // Mieter (resolveSession). Without a valid session nobody has a role, with or
 // without a password (#671).
-func (a auth) Rolle(r *http.Request) (rolle store.Rolle, demo, hatSitzung bool) {
+func (a auth) Rolle(r *http.Request) (rolle store.Rolle, demo bool) {
 	kind, _ := a.resolveSession(r)
-	demo, hatSitzung = kind == sitzungDemo || kind == sitzungDemoMieter, kind != sitzungKeine
+	demo = kind == sitzungDemo || kind == sitzungDemoMieter
 	switch kind {
 	case sitzungDemoMieter, sitzungMieter:
-		return store.RolleMieter, demo, hatSitzung
+		return store.RolleMieter, demo
 	case sitzungDemo, sitzungVermieter:
-		return RolleVermieter, demo, hatSitzung
+		return RolleVermieter, demo
 	}
-	return store.RolleNichtAngemeldet, demo, hatSitzung
+	return store.RolleNichtAngemeldet, demo
 }
 
 // Wohnung returns the apartment ID of the Mieter login of r, 0 without one.

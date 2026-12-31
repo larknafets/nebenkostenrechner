@@ -70,7 +70,7 @@ func TestOpen_Schema8KopiertMieterRechteInZellen(t *testing.T) {
 		{RechtMiete, true},
 		{RechtFixkostenAnsehen, true}, // never saved: the default
 	} {
-		if got := b.Erlaubt(c.recht); got != c.want {
+		if got := b[c.recht]; got != c.want {
 			t.Errorf("%s = %v, want %v", c.recht, got, c.want)
 		}
 	}
@@ -133,10 +133,10 @@ func TestOpen_MatrixMigrationLaeuftNurEinmal(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.Erlaubt(RechtWaermepumpe) {
+	if got[RechtWaermepumpe] {
 		t.Error("Neustart hat die Wärmepumpe wieder eingeschaltet")
 	}
-	if got.Erlaubt(RechtWallboxen) {
+	if got[RechtWallboxen] {
 		t.Error("Neustart hat die Mieter-Zeile noch einmal kopiert")
 	}
 }

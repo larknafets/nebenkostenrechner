@@ -12,7 +12,7 @@ import (
 // the months "alle zu Wohnung 1".
 func wohnungsLadepunkte(dd dashboardData, apartmentID int64) calc.Ladepunkte {
 	var l calc.Ladepunkte
-	l.OhneRechtWohnung2 = apartmentID == 1 && !dd.zugriff.Sichtbar(wohnungEntitaet(2))
+	l.NurWohnung1 = apartmentID == 1 && !dd.zugriff.Sichtbar(wohnungEntitaet(2))
 	for _, pk := range periodenImJahr(dd) {
 		l.Add(apartmentID, pk.Monat, pk.K.Strom)
 	}

@@ -21,7 +21,7 @@ type sichtErwartung struct {
 func TestSicht_BeschnitteneDatenJeRolle(t *testing.T) {
 	ablesungen := []store.Recht{store.RechtAblesungenAnsehen}
 	mit := func(r ...store.Recht) []store.Recht { return append(slices.Clone(ablesungen), r...) }
-	vermieter := NewZugang(festeRolle{rolle: RolleVermieter, sitz: true}, matrixAus{})
+	vermieter := NewZugang(festeRolle{rolle: RolleVermieter}, matrixAus{})
 
 	for _, tt := range []struct {
 		name string

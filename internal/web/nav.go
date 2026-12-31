@@ -28,16 +28,15 @@ type navData struct {
 // Zugriff, requestBase and the login entries are put together.
 //
 // The login entry shows only without a session (it also leads to the demo
-// login, Issue #122); whoever is logged in logs out first. The logout entry
-// needs a session to end.
+// login, Issue #122); whoever is logged in logs out first.
 func (z *Zugang) NavData(r *http.Request) navData {
 	zg := z.Zugriff(r)
 	return navData{
 		Zugriff:         zg,
 		Base:            requestBase(r),
 		IsDemoSession:   zg.Demo,
-		ShowLoginEntry:  !zg.HatSitzung,
-		ShowLogoutEntry: zg.HatSitzung,
+		ShowLoginEntry:  !zg.Angemeldet(),
+		ShowLogoutEntry: zg.Angemeldet(),
 		LoginOptionen:   z.login.loginOptionen(),
 		HatMieter:       z.login.mieterAktiv(),
 	}
@@ -46,7 +45,7 @@ func (z *Zugang) NavData(r *http.Request) navData {
 // RollenName is the role of a session, "" without one (#665).
 func (z Zugriff) RollenName() string {
 	switch {
-	case !z.HatSitzung:
+	case !z.Angemeldet():
 		return ""
 	case z.Vermieter:
 		return "Vermieter:in"

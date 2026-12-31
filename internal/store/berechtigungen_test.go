@@ -24,7 +24,7 @@ func TestGetBerechtigungen_Defaults(t *testing.T) {
 		t.Fatalf("%d Rechte, want %d", len(Rechte), len(want))
 	}
 	for recht, w := range want {
-		if got := b.Erlaubt(recht); got != w {
+		if got := b[recht]; got != w {
 			t.Errorf("%s = %v, want %v", recht, got, w)
 		}
 	}
@@ -59,10 +59,10 @@ func TestSaveStammdaten_BerechtigungenRoundtrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetBerechtigungen: %v", err)
 	}
-	if !got.Erlaubt(RechtWallboxen) || got.Erlaubt(RechtMiete) {
+	if !got[RechtWallboxen] || got[RechtMiete] {
 		t.Errorf("gespeicherte Rechte kommen nicht zurück: %+v", got)
 	}
-	if !got.Erlaubt(RechtWaermepumpe) {
+	if !got[RechtWaermepumpe] {
 		t.Error("ungeänderter Wert Wärmepumpe hat sich geändert")
 	}
 
@@ -71,7 +71,7 @@ func TestSaveStammdaten_BerechtigungenRoundtrip(t *testing.T) {
 	if err := SaveStammdaten(db, StammdatenSave{HeizungWaermeGewichtung: 0.7, Berechtigungen: b}); err != nil {
 		t.Fatalf("zweites SaveStammdaten: %v", err)
 	}
-	if got, _ := GetBerechtigungen(db); got.Erlaubt(RechtWallboxen) {
+	if got, _ := GetBerechtigungen(db); got[RechtWallboxen] {
 		t.Error("zweites Speichern hat Wallboxen nicht überschrieben")
 	}
 }
@@ -87,7 +87,7 @@ func TestSaveStammdaten_OhneBerechtigungenLaesstSieUnberuehrt(t *testing.T) {
 	if err := SaveStammdaten(db, StammdatenSave{HeizungWaermeGewichtung: 0.7}); err != nil {
 		t.Fatalf("SaveStammdaten ohne Berechtigungen: %v", err)
 	}
-	if got, _ := GetBerechtigungen(db); !got.Erlaubt(RechtPVAnlage) {
+	if got, _ := GetBerechtigungen(db); !got[RechtPVAnlage] {
 		t.Error("Speichern ohne Berechtigungen hat PV-Anlage zurückgesetzt")
 	}
 }
@@ -116,7 +116,7 @@ func TestGetBerechtigungen_IgnoriertUnbekanntes(t *testing.T) {
 	if _, ok := b[Recht("gibt_es_nicht")]; ok {
 		t.Error("unbekanntes Recht taucht in der Liste auf")
 	}
-	if b.Erlaubt(RechtWallboxen) {
+	if b[RechtWallboxen] {
 		t.Error("eine Zeile einer entfallenen Spalte wurde gelesen")
 	}
 	if err := SaveStammdaten(db, StammdatenSave{HeizungWaermeGewichtung: 0.7, Berechtigungen: b}); err != nil {
@@ -131,7 +131,7 @@ func TestGetBerechtigungen_IgnoriertUnbekanntes(t *testing.T) {
 	}
 }
 
-// The right Summe der Sonderkosten is a right on an apartment and off at the
+// The right "Sonderkosten sehen" is a right on an apartment and off at the
 // start (#590).
 func TestRechte_SonderkostenJahreskarte(t *testing.T) {
 	var info RechtInfo
@@ -168,7 +168,7 @@ func TestGetBerechtigungen_GespeicherteHaekchenBleiben(t *testing.T) {
 	}
 	for _, k := range keys {
 		want := k == "wallboxen" || k == "pv_anlage"
-		if got := b.Erlaubt(Recht(k)); got != want {
+		if got := b[Recht(k)]; got != want {
 			t.Errorf("%s = %v, want %v", k, got, want)
 		}
 	}

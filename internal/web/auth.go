@@ -123,13 +123,13 @@ func ladeKennwoerter() auth {
 	gelesen := true
 	altMieter := os.Getenv("MIETER_PASSWORD") != ""
 	if os.Getenv("LOGIN_PASSWORD") != "" && vermieter == "" {
-		log.Print("login: LOGIN_PASSWORD wird nicht mehr gelesen, das Kennwort der Vermieter:innen heisst jetzt VERMIETER_PASSWORD - solange keines gesetzt ist, ist die Anmeldung als Vermieter:in ungeschützt")
+		log.Print("login: LOGIN_PASSWORD wird nicht mehr gelesen, das Kennwort der Vermieter:innen heißt jetzt VERMIETER_PASSWORD - solange keines gesetzt ist, ist die Anmeldung als Vermieter:in ungeschützt")
 	}
 	if token := os.Getenv("SUPERVISOR_TOKEN"); token != "" {
 		o, err := fetchSupervisorKennwoerter(token)
 		if err != nil {
 			gelesen = false
-			log.Printf("login: die Kennwörter liessen sich nicht vom Supervisor lesen (%v): bis zum Neustart keine Anmeldung ohne Kennwort, nur die Demo und Rollen mit bekanntem Kennwort", err)
+			log.Printf("login: die Kennwörter ließen sich nicht vom Supervisor lesen (%v): bis zum Neustart keine Anmeldung ohne Kennwort, nur die Demo und Rollen mit bekanntem Kennwort", err)
 		} else {
 			if vermieter == "" {
 				vermieter = o.Vermieter

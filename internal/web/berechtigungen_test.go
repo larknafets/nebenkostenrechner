@@ -123,7 +123,7 @@ func TestStammdaten_BerechtigungenSpeichern(t *testing.T) {
 		{store.RechtMiete, true},
 		{store.RechtWaermepumpe, false}, // default an, abgehakt entfernt
 	} {
-		if got := b.Erlaubt(c.recht); got != c.want {
+		if got := b[c.recht]; got != c.want {
 			t.Errorf("%s = %v, want %v", c.recht, got, c.want)
 		}
 	}

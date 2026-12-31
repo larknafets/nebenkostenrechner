@@ -108,7 +108,7 @@ func TestResetDemoData_SetztDieMatrixZurueck(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !got.Erlaubt(RechtWaermepumpe) {
+	if !got[RechtWaermepumpe] {
 		t.Error("die Matrix ist nach dem Zurücksetzen nicht die Standard-Matrix")
 	}
 }

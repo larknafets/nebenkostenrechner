@@ -66,7 +66,7 @@ func mieterZweiMit(rechte ...store.Recht) Zugriff {
 	for _, r := range rechte {
 		b[r] = true
 	}
-	f := festeRolle{rolle: store.RolleMieter, wohnung: 2, sitz: true}
+	f := festeRolle{rolle: store.RolleMieter, wohnung: 2}
 	return NewZugang(f, matrixAus{b: b}).Zugriff(neueAnfrage(http.MethodGet, "/"))
 }
 
@@ -247,7 +247,7 @@ func ohneZuordnung() []periodKosten {
 
 // nurWohnung1 is the Mieter of Wohnung 1 with the default rights.
 func nurWohnung1() Zugriff {
-	f := festeRolle{rolle: store.RolleMieter, wohnung: 1, sitz: true}
+	f := festeRolle{rolle: store.RolleMieter, wohnung: 1}
 	return NewZugang(f, matrixAus{b: store.DefaultBerechtigungen()}).Zugriff(neueAnfrage(http.MethodGet, "/"))
 }
 

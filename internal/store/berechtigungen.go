@@ -94,11 +94,6 @@ func DefaultBerechtigungen() Berechtigungen {
 	return b
 }
 
-// Erlaubt reports whether the right is granted. An unknown right is not.
-func (b Berechtigungen) Erlaubt(recht Recht) bool {
-	return b[recht]
-}
-
 // GetBerechtigungen reads the saved rights, filling every right that was never
 // saved with its default.
 func GetBerechtigungen(db *sql.DB) (Berechtigungen, error) {

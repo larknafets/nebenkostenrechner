@@ -16,7 +16,7 @@ import (
 func mieterOhneMiete() *Zugang {
 	b := store.DefaultBerechtigungen()
 	b[store.RechtMiete] = false
-	return NewZugang(festeRolle{rolle: store.RolleMieter, wohnung: 2, sitz: true}, matrixAus{b: b})
+	return NewZugang(festeRolle{rolle: store.RolleMieter, wohnung: 2}, matrixAus{b: b})
 }
 
 func eingeschraenktesDashboardSetup(t *testing.T) (mieter, vermieter string) {

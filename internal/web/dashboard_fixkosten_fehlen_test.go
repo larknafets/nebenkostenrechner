@@ -46,8 +46,8 @@ func offeneMonateSetup(t *testing.T, db *sql.DB) (novemberEingabe int64) {
 func zugaengeJeRolle() map[string]*Zugang {
 	return map[string]*Zugang{
 		"vermieter": vermieterZugang(),
-		"mieter": NewZugang(festeRolle{rolle: store.RolleMieter, wohnung: 2, sitz: true},
-			matrixAus{b: berechtigtMit(store.RolleMieter, store.RechtFixkostenAnsehen)}),
+		"mieter": NewZugang(festeRolle{rolle: store.RolleMieter, wohnung: 2},
+			matrixAus{b: berechtigtMit(store.RechtFixkostenAnsehen)}),
 	}
 }
 

@@ -29,7 +29,7 @@ type dashboardData struct {
 	// Erfassungsbeginn is the month of the first Ablesung, "" without one.
 	Erfassungsbeginn string
 	// sonderkostenAlle are all entries as stored. Only addWohnung reads them,
-	// and only for a viewer with the right "Summe der Sonderkosten": the
+	// and only for a viewer with the right "Sonderkosten sehen": the
 	// amount that is not umlegbar is computed from them then and not before.
 	sonderkostenAlle []store.Sonderkosten
 	// monatsauswahl is the chosen year, month set and Bis-Monat.
@@ -122,7 +122,7 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 	var skMonate []string
 	for _, a := range apartments {
 		// The other apartment's entries do not even offer a month (#673).
-		if w.sicht.Rolle == store.RolleMieter && a.ID != w.sicht.Wohnung {
+		if w.sicht.Rolle == store.RolleMieter && !w.sicht.Sichtbar(wohnungEntitaet(a.ID)) {
 			continue
 		}
 		sonderkosten[a.ID] = nurMonate(calc.SonderkostenMonate(sonderkostenAlle, apartments, reihe, a.ID),
@@ -278,7 +278,6 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 		}
 		bisPunkte, bisFuell := dd.Zeitleiste()
 		jahrZurueck, jahrVor := dd.JahrLinks()
-		hinweis := fixkostenFehlenHinweis(kontextDashboard, offen, nil)
 		data := struct {
 			navData
 			Aktuell          string
@@ -302,7 +301,7 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 		}{
 			navData:          nav,
 			Aktuell:          "dashboard",
-			FixkostenHinweis: hinweis,
+			FixkostenHinweis: fixkostenFehlenHinweis(kontextDashboard, offen, nil),
 			HasAnyData:       true,
 			AnzeigeJahr:      jahr,
 			BisLabel:         bisLabel(dd.Bis),
