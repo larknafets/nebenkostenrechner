@@ -185,7 +185,7 @@ Dasselbe Kennwort gilt für das ganze Haus.
 Die Anmeldung als Mieter:in einer Wohnung mit dem Kennwort dieser Wohnung (`MIETER_WOHNUNG1_PASSWORD`, `MIETER_WOHNUNG2_PASSWORD`), ohne gesetztes Kennwort mit dem Knopf "Anmelden".
 Jedes Login gehört zu genau einer Wohnung, ein Haus-Login gibt es nicht mehr.
 Keine Anmeldung ohne Kennwort gibt es, wenn die App die Kennwörter nicht lesen konnte oder noch das alte `MIETER_PASSWORD` gesetzt ist.
-Nicht zu verwechseln mit den **Angaben zu den Mieter:innen** (Name, Anschrift je Wohnung, siehe Wohnungsstatus).
+Nicht zu verwechseln mit den **Angaben zu den Mieter:innen** (Name, Zustellanschrift, siehe **Mietverhältnis**).
 
 **Mieter:in Wohnung N**:
 Die Rolle einer Person, die sich als Mieter:in von Wohnung 1 oder Wohnung 2 angemeldet hat.
@@ -240,7 +240,7 @@ Steuert die Jahresabrechnung (Block der Mieter:innen, Rechtshinweise, Pflichtfel
 Nie die Kostenberechnung oder die Heizungs-Gewichtung.
 Welche Posten in der Abrechnung einer Wohnung stehen und auf dem Dashboard zählen:
 
-| Status der Wohnung | Block "Strom" (ihr Strom) | Block "Wallbox" (ihr Anteil) | Block "PV-Gutschrift" (nur Wohnung 1, wenn der Schalter der Ablesung an ist) |
+| Status der Wohnung | Block "Strom" (ihr Strom) | Block "Wallbox" (ihr Anteil) | Block "PV-Gutschrift" (nur Wohnung 1, wenn der Schalter der Fixkosteneingabe an ist) |
 |---|---|---|---|
 | Eigennutzung | immer (das Flag "Stromverbrauch weiterberechnen" gilt nicht) | wenn ihr ein Anteil zugeordnet ist | immer |
 | Vermietung | nur mit gesetztem Flag "Stromverbrauch weiterberechnen" | wenn ihr ein Anteil zugeordnet ist | immer |
@@ -323,7 +323,7 @@ Die Tabelle steht unter **Wohnungsstatus**.
 Der Stromverbrauch ist keine Betriebskostenart, deshalb ein eigenes Flag statt des Umlagefähig-Flags einer Kostenposition.
 
 **Fixkosteneingabe**:
-Eine monatliche Erfassung, analog zur Ablesung, aber **genau eine je Monat** (beim Anlegen, beim Ändern des Monats und beim CSV-Import erzwungen, per UNIQUE-Index abgesichert; anders als bei Ablesungen gibt es keine untermonatigen Zusatzeingaben): Personenzahl je Wohnung (Dezimalzahl mit höchstens 2 Nachkommastellen, z. B. 1,25; 0 erlaubt; die einzige Personenzahl der App), die vier Preise (Strom, Einspeisung, Frischwasser, Abwasser; Pflicht im Formular, 0 erlaubt), die **Wallbox-Zuordnung**, die **PV-Reihenfolge** und das Häkchen "Einspeisevergütung an Wohnung 1 gutschreiben" (Gruppe "Preise und Einstellungen des Monats"), für Wohnungen mit Status Vermietung Nebenkostenabschlag und **Miete / Mieteinnahmen** und für jede Kostenposition ihre Berechnungslogik, ihr Typ und ihr Wert.
+Eine monatliche Erfassung, analog zur Ablesung, aber **genau eine je Monat** (beim Anlegen, beim Ändern des Monats und beim CSV-Import erzwungen, per UNIQUE-Index abgesichert; anders als bei Ablesungen gibt es keine untermonatigen Zusatzeingaben): Personenzahl je Wohnung (Dezimalzahl mit höchstens 2 Nachkommastellen, z. B. 1,25; 0 erlaubt; die einzige Personenzahl der App), die vier Preise (Strom, Einspeisung, Frischwasser, Abwasser; Pflicht im Formular, 0 erlaubt), die **Wallbox-Zuordnung**, die **PV-Reihenfolge** und das Häkchen "Einspeisevergütung an Wohnung 1 gutschreiben" (Gruppe "Preise und Einstellungen des Monats"), in den Monaten eines **Mietverhältnisses** (ohne jedes bei Status Vermietung) Nebenkostenabschlag, **Miete** und **Einmalzahlung** und für jede Kostenposition ihre Berechnungslogik, ihr Typ und ihr Wert.
 Eine **vollständige Eingabe** hat alle vier Preise erfasst, sonst ist sie unvollständig.
 Anders als die Ablesung hängt sie nicht von einer Vorperiode ab (kein Verbrauch, keine Zählerstand-Differenz); Logik/Typ/Wert sind, wie Personen und der Nebenkostenabschlag, je Eingabe unabhängig gespeichert und von der letzten Eingabe vorbelegt, nicht jahresweise zentral gepflegt.
 _Avoid_: Fixkosten-Eintrag, Fixkosten-Periode, Fixkosten-Eingabe (mit Bindestrich)
@@ -386,7 +386,7 @@ Die Grundstücksgröße je Wohnung (`apartments.flurstueck_groesse`), Grundlage 
 
 **Nebenkostenabschlag**:
 Die monatliche Vorauszahlung je Wohnung (Tabelle `nebenkosten_abschlaege`), an der jeweiligen Fixkosteneingabe erfasst wie ein monatlich-typisierter Wert, aber keine Kostenposition - deckt Fixkosten UND Verbräuche gemeinsam ab, zählt nicht in die Fixkosten-Summen und hat keine Berechnungslogik (direkter Wert je Wohnung, kein Split).
-Das Formular erfasst ihn nur für Wohnungen mit Status Vermietung (Pflicht, 0 erlaubt), bei Eigennutzung gibt es kein Feld: ein früher gespeicherter Wert bleibt erhalten und zählt weiter, ein fehlender zählt als 0.
+Das Formular erfasst ihn in den Monaten eines **Mietverhältnisses**, auch bei heutiger Eigennutzung, ohne jedes bei Status Vermietung (Pflicht, 0 erlaubt), sonst gibt es kein Feld. Ein früher gespeicherter Wert bleibt erhalten, ein fehlender zählt als 0.
 _Avoid_: Abschlag ohne "Nebenkosten"-Präfix (zu unspezifisch), Vorauszahlung
 
 **Vorschlag Nebenkostenabschlag**:
