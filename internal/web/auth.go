@@ -382,16 +382,6 @@ func (a auth) wohnungOhneKennwort(n int) bool {
 	return a.mieterOhne && a.mieter[n-1] == ""
 }
 
-// mieterAktiv reports whether any Mieter login exists.
-func (a auth) mieterAktiv() bool {
-	for n := 1; n <= anzahlWohnungen; n++ {
-		if a.wohnungAktiv(n) {
-			return true
-		}
-	}
-	return false
-}
-
 // resolveSession is the one place session precedence is decided: demo wins
 // when several cookies happen to be valid at once (Demo Vermieter:in, then the
 // demo Mieter:in of the lower Wohnung), then Vermieter, then Mieter (the lower

@@ -20,8 +20,6 @@ type navData struct {
 	ShowLoginEntry  bool
 	ShowLogoutEntry bool
 	LoginOptionen   []loginOption
-	// HatMieter is true when the Mieter login exists (see mieterAktiv).
-	HatMieter bool
 }
 
 // NavData builds navData for the current request - the single place the
@@ -38,7 +36,6 @@ func (z *Zugang) NavData(r *http.Request) navData {
 		ShowLoginEntry:  !zg.Angemeldet(),
 		ShowLogoutEntry: zg.Angemeldet(),
 		LoginOptionen:   z.login.loginOptionen(),
-		HatMieter:       z.login.mieterAktiv(),
 	}
 }
 

@@ -351,14 +351,12 @@ func (z *Zugang) Gate(a Anspruch, next http.HandlerFunc) http.HandlerFunc {
 			http.Error(w, veraltetText, http.StatusBadRequest)
 			return
 		}
+		// Only a Mieter is left: the Vermieter meets every Anspruch.
 		if a.art == anspruchBraucht {
 			if err := zg.Fehler(); err != nil {
 				http.Error(w, fmt.Sprintf("berechtigungen: %v", err), http.StatusInternalServerError)
 				return
 			}
-		}
-		// Only a Mieter is left: the Vermieter meets every Anspruch.
-		if a.art == anspruchBraucht {
 			z.keineBerechtigungSeite(w, r, "Nicht freigegeben", "Die Vermieter:innen haben diese Seite für dich nicht freigegeben.")
 		} else {
 			z.keineBerechtigungSeite(w, r, "Nur für Vermieter:innen", "Diese Seite ist den Vermieter:innen vorbehalten. Als Mieter:in hast du hier keinen Zugriff.")
