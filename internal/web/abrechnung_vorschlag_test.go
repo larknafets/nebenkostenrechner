@@ -98,3 +98,25 @@ func TestAbrechnungAbschlagsvorschlagTexte(t *testing.T) {
 	einzugAm(t, db, 2, "2027-01-01")
 	mustContain(t, kasten(), "lässt sich kein Vorschlag berechnen", "nach dem Jahr 2025")
 }
+
+// Below the Abrechnung of a former Mietverhältnis the Vorschlag names the
+// running one, whose Abschlag it is.
+func TestAbrechnungAbschlagsvorschlagNachWechsel(t *testing.T) {
+	db := openTestDB(t)
+	if err := store.SeedDemoData(db, time.Date(2026, time.October, 15, 0, 0, 0, 0, time.UTC)); err != nil {
+		t.Fatalf("SeedDemoData: %v", err)
+	}
+	mux := NewMux(db, openTestDB(t), "", "")
+	for _, query := range []string{
+		`UPDATE mietverhaeltnisse SET auszug = '2026-06-01' WHERE apartment_id = 2`,
+		`INSERT INTO mietverhaeltnisse (apartment_id, name, einzug) VALUES (2, 'Nina Nachmieter', '2026-07-01')`,
+	} {
+		if _, err := db.Exec(query); err != nil {
+			t.Fatalf("%s: %v", query, err)
+		}
+	}
+
+	_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2&mietverhaeltnis="+abrechnungMvID(t, db, "Erika Beispiel"), nil)
+	mustContain(t, abrechnungBlatt(body), "Erika Beispiel")
+	mustContain(t, body, "Vorschlag Nebenkostenabschlag für Nina Nachmieter</h2>")
+}
