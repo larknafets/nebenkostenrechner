@@ -140,6 +140,19 @@ func groupKostenByMonat(apartmentID int64, periodenKosten []periodKosten) map[st
 	return out
 }
 
+// monatswerte is calc.Monatswerte over the Dashboard's data of the apartment.
+func monatswerte(apartmentID int64, periodenKosten []periodKosten, fixkostenListe []fixkostenKosten, posten calc.Posten) []calc.Monatswert {
+	kosten := make([]calc.MonatsKosten, len(periodenKosten))
+	for i, pk := range periodenKosten {
+		kosten[i] = calc.MonatsKosten{Monat: pk.Monat, Kosten: pk.K}
+	}
+	fixkosten := make([]calc.MonatsFixkosten, len(fixkostenListe))
+	for i, fk := range fixkostenListe {
+		fixkosten[i] = calc.MonatsFixkosten{Monat: fk.Monat, Ergebnis: fk.Erg, Abschlag: fk.Abschlag, Einmalzahlung: fk.Einmalzahlung}
+	}
+	return calc.Monatswerte(apartmentID, kosten, fixkosten, posten)
+}
+
 // buildDashboardVerlauf merges the given apartment's consumption (from
 // periodenKosten) and fixed costs (from fixkostenListe) into one calendar-
 // month Monatsverlauf. The 2 input series aren't forced 1:1 - a month with
@@ -199,15 +212,7 @@ func buildDashboardVerlauf(apartmentID int64, apartmentName string, periodenKost
 	// decided by calc.Monatswerte, the same fold the Jahresabrechnung reads.
 	// The posten are those of the Abrechnung (#653). A missing Abschlag value
 	// counts as 0 (#92).
-	kosten := make([]calc.MonatsKosten, len(periodenKosten))
-	for i, pk := range periodenKosten {
-		kosten[i] = calc.MonatsKosten{Monat: pk.Monat, Kosten: pk.K}
-	}
-	fixkosten := make([]calc.MonatsFixkosten, len(fixkostenListe))
-	for i, fk := range fixkostenListe {
-		fixkosten[i] = calc.MonatsFixkosten{Monat: fk.Monat, Ergebnis: fk.Erg, Abschlag: fk.Abschlag, Einmalzahlung: fk.Einmalzahlung}
-	}
-	werte := calc.Monatswerte(apartmentID, kosten, fixkosten, posten)
+	werte := monatswerte(apartmentID, periodenKosten, fixkostenListe, posten)
 	gutschrift := make(map[string]float64, len(werte))
 	verbrauch := map[string]float64{}
 	for _, w := range werte {

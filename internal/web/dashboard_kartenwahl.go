@@ -112,6 +112,26 @@ func (dd dashboardData) kartenwahlStand(a store.Apartment) kartenwahlStand {
 	return s
 }
 
+// zahlen are what the card sums: its months up to the chosen one.
+func (s kartenwahlStand) zahlen() (dashboardData, []periodKosten, []fixkostenKosten, calc.Posten) {
+	kd := s.nur(s.wohnung, s.drin)
+	bis := s.Grenze()
+	posten := dashboardPosten(kd, s.wohnung)
+	posten.Sonderkosten = bisMonat(posten.Sonderkosten, bis, skMonat)
+	return kd, bisMonat(kd.PeriodenKosten, bis, pkMonat), bisMonat(kd.FixkostenListe, bis, fkMonat), posten
+}
+
+// saldo is the Saldo of the card, cumulative over all its months up to the
+// chosen one and not only those of the year. nil for an apartment that is not
+// rented.
+func (s kartenwahlStand) saldo(konto saldoKonto) *calc.AbschlagSaldo {
+	if !s.wohnung.Vermietet() {
+		return nil
+	}
+	_, pk, fk, posten := s.zahlen()
+	return letzterSaldo(monatswerte(s.wohnung.ID, pk, fk, posten), konto)
+}
+
 // mietMonate are the months of the card whose Miete counts, vermietung whether
 // it shows a Miete at all (#278). With "alles" the month decides: none in a
 // Leerstand or Eigennutzung (#677).
@@ -126,7 +146,7 @@ func (s kartenwahlStand) mietMonate() (drin func(string) bool, vermietung bool) 
 
 // saldoAlles is the Saldo of "alles": the sum over the Mietverhaeltnisse with
 // months in the shown range, each as on its own choice. nil without one.
-func (dd dashboardData) saldoAlles(offen []calc.OffenerMonat, a store.Apartment, konto saldoKonto) *calc.AbschlagSaldo {
+func (dd dashboardData) saldoAlles(a store.Apartment, konto saldoKonto) *calc.AbschlagSaldo {
 	var summe float64
 	var hat bool
 	for _, m := range dd.Mietverhaeltnisse {
@@ -135,10 +155,11 @@ func (dd dashboardData) saldoAlles(offen []calc.OffenerMonat, a store.Apartment,
 		}
 		dd.kartenwahl = map[int64]store.Mietverhaeltnis{a.ID: m}
 		// Its own choice would show another range or none: no month in this one.
-		if s := dd.kartenwahlStand(a); s.zeitraum != "" || s.ohne != "" {
+		s := dd.kartenwahlStand(a)
+		if s.zeitraum != "" || s.ohne != "" {
 			continue
 		}
-		if saldo := buildKartenwahlCard(dd, offen, a, konto).Saldo; saldo != nil {
+		if saldo := s.saldo(konto); saldo != nil {
 			summe += saldo.Wert()
 			hat = true
 		}

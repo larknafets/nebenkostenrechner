@@ -101,12 +101,12 @@ func buildEntityView(dd dashboardData, offen []calc.OffenerMonat, apartmentID in
 	verlauf := buildDashboardVerlauf(a.ID, a.Name, dd.PeriodenKosten, dd.FixkostenListe, offen, posten, konto)
 	card := buildKartenwahlCard(dd, offen, a, konto)
 	// A choice on the card changes nothing below it.
-	ohneWahl := card
+	ohneWahl := card.Saldo
 	if _, ok := dd.kartenwahl[a.ID]; ok {
 		dd.kartenwahl = nil
-		ohneWahl = buildKartenwahlCard(dd, offen, a, konto)
+		ohneWahl = dd.kartenwahlStand(a).saldo(konto)
 	}
-	card.VerlaufSaldoHilfe = ohneWahl.Saldo == nil
+	card.VerlaufSaldoHilfe = ohneWahl == nil
 	return card, verlauf
 }
 
@@ -114,12 +114,8 @@ func buildEntityView(dd dashboardData, offen []calc.OffenerMonat, apartmentID in
 // one (dd.Bis), or what the choice on it says (kartenwahlStand).
 func buildKartenwahlCard(dd dashboardData, offen []calc.OffenerMonat, a store.Apartment, konto saldoKonto) dashboardJahresCard {
 	s := dd.kartenwahlStand(a)
-	kd := s.nur(a, s.drin)
+	kd, bisPK, bisFK, bisPosten := s.zahlen()
 	bis := s.Grenze()
-	bisPK := bisMonat(kd.PeriodenKosten, bis, pkMonat)
-	bisFK := bisMonat(kd.FixkostenListe, bis, fkMonat)
-	bisPosten := dashboardPosten(kd, s.wohnung)
-	bisPosten.Sonderkosten = bisMonat(bisPosten.Sonderkosten, bis, skMonat)
 	card := buildJahresCard(a.ID, a.Name, a.QM, a.FlurstueckGroesse, s.Jahr, bisPK, bisFK, bisPosten)
 	// The badge stays the status of today.
 	card.Vermietet = a.Vermietet()
@@ -128,13 +124,10 @@ func buildKartenwahlCard(dd dashboardData, offen []calc.OffenerMonat, a store.Ap
 	card.KartenwahlAlles = s.alles
 	// The Wallbox blocks (#304) show what is assigned to the Wohnung.
 	card.Wallboxen, card.WallboxHinweis = wallboxBloecke(wohnungsLadepunkte(kd, a.ID))
-	// The Saldo is cumulative over all months of the card's Mietverhaeltnis, so
-	// it comes from a Verlauf of them up to the chosen month.
-	switch {
-	case s.alles:
-		card.Saldo = dd.saldoAlles(offen, a, konto)
-	case s.wohnung.Vermietet():
-		card.Saldo = buildDashboardVerlauf(a.ID, a.Name, bisPK, bisFK, nil, bisPosten, konto).LatestSaldo
+	if s.alles {
+		card.Saldo = dd.saldoAlles(a, konto)
+	} else {
+		card.Saldo = s.saldo(konto)
 	}
 	offenBis := bisMonat(nurMonate(offen, s.drin, offenMonat), bis, offenMonat)
 	card.Vorlaeufig = vorlaeufigText(offenBis, s.Jahr)
