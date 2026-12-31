@@ -112,8 +112,8 @@ func (dd dashboardData) kartenwahlStand(a store.Apartment) kartenwahlStand {
 	return s
 }
 
-// zahlen are what the card sums: its months up to the chosen one.
-func (s kartenwahlStand) zahlen() (dashboardData, []periodKosten, []fixkostenKosten, calc.Posten) {
+// bisGrenze is what the card sums: its months up to the chosen one.
+func (s kartenwahlStand) bisGrenze() (dashboardData, []periodKosten, []fixkostenKosten, calc.Posten) {
 	kd := s.nur(s.wohnung, s.drin)
 	bis := s.Grenze()
 	posten := dashboardPosten(kd, s.wohnung)
@@ -128,7 +128,7 @@ func (s kartenwahlStand) saldo(konto saldoKonto) *calc.AbschlagSaldo {
 	if !s.wohnung.Vermietet() {
 		return nil
 	}
-	_, pk, fk, posten := s.zahlen()
+	_, pk, fk, posten := s.bisGrenze()
 	return letzterSaldo(monatswerte(s.wohnung.ID, pk, fk, posten), konto)
 }
 

@@ -114,7 +114,7 @@ func buildEntityView(dd dashboardData, offen []calc.OffenerMonat, apartmentID in
 // one (dd.Bis), or what the choice on it says (kartenwahlStand).
 func buildKartenwahlCard(dd dashboardData, offen []calc.OffenerMonat, a store.Apartment, konto saldoKonto) dashboardJahresCard {
 	s := dd.kartenwahlStand(a)
-	kd, bisPK, bisFK, bisPosten := s.zahlen()
+	kd, bisPK, bisFK, bisPosten := s.bisGrenze()
 	bis := s.Grenze()
 	card := buildJahresCard(a.ID, a.Name, a.QM, a.FlurstueckGroesse, s.Jahr, bisPK, bisFK, bisPosten)
 	// The badge stays the status of today.
