@@ -3,6 +3,7 @@ package web
 import (
 	"database/sql"
 	"net/http"
+	"net/url"
 	"slices"
 	"strconv"
 	"time"
@@ -19,8 +20,11 @@ type dashboardData struct {
 	Apartments []store.Apartment
 	// Mietverhaeltnisse say whom a month belongs to (store.Monatsbesitz).
 	Mietverhaeltnisse []store.Mietverhaeltnis
-	PeriodenKosten    []periodKosten
-	FixkostenListe    []fixkostenKosten
+	// kartenwahl are the picked Mietverhaeltnisse per apartment, for the
+	// Vermieter alone.
+	kartenwahl     map[int64]store.Mietverhaeltnis
+	PeriodenKosten []periodKosten
+	FixkostenListe []fixkostenKosten
 	// Haus and Kostenpositionen decide which items count per apartment.
 	Haus             store.Haus
 	Kostenpositionen []store.Kostenposition
@@ -169,8 +173,14 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 		monate = append(monate, e.Monat)
 	}
 
+	var kartenwahl map[int64]store.Mietverhaeltnis
+	if w.sicht.Vermieter {
+		kartenwahl = kartenwahlAus(w.adresse, ds.Mietverhaeltnisse)
+	}
+
 	return dashboardData{
 		HasAnyData:        true,
+		kartenwahl:        kartenwahl,
 		Erfassungsbeginn:  beginn,
 		Apartments:        apartments,
 		Mietverhaeltnisse: ds.Mietverhaeltnisse,
@@ -227,7 +237,7 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 		)
 		if nav.Angemeldet() {
 			var err error
-			dd, miete, offen, err = loadDashboardData(dbFromContext(r.Context()), wunsch{jahr: jahrWunsch, bis: r.URL.Query().Get("bis"), sicht: nav.Zugriff}, time.Now().Year())
+			dd, miete, offen, err = loadDashboardData(dbFromContext(r.Context()), wunsch{jahr: jahrWunsch, bis: r.URL.Query().Get("bis"), sicht: nav.Zugriff, adresse: r.URL.Query()}, time.Now().Year())
 			if err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
@@ -278,6 +288,9 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 		}
 		bisPunkte, bisFuell := dd.Zeitleiste()
 		jahrZurueck, jahrVor := dd.JahrLinks()
+		for i := range bisPunkte {
+			bisPunkte[i].Link = dd.kartenwahlLink(bisPunkte[i].Link)
+		}
 		data := struct {
 			navData
 			Aktuell          string
@@ -288,6 +301,7 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 			BisFuell         int
 			JahrZurueck      string
 			JahrVor          string
+			KartenwahlFelder url.Values
 			BisLabel         string
 			Cards            []dashboardJahresCard
 			VerlaufSpalten   []dashboardVerlaufSpalte
@@ -307,8 +321,9 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 			BisLabel:         bisLabel(dd.Bis),
 			BisZeitleiste:    bisPunkte,
 			BisFuell:         bisFuell,
-			JahrZurueck:      jahrZurueck,
-			JahrVor:          jahrVor,
+			JahrZurueck:      dd.kartenwahlLink(jahrZurueck),
+			JahrVor:          dd.kartenwahlLink(jahrVor),
+			KartenwahlFelder: dd.kartenwahlFelder(),
 			Cards:            view.Cards,
 			VerlaufSpalten:   view.VerlaufSpalten,
 			Haus:             view.Haus,

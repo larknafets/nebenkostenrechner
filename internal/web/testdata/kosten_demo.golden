@@ -6562,6 +6562,7 @@ Dashboard:
       Anschrift: "Beispielweg 1, Wohnung 2\n12345 Musterstadt"
       Einzug: "2023-08-01"
       Auszug: ""
+  kartenwahl: {0}
   PeriodenKosten: [38]
     [0]:
       ReadingDate: "2026-10-01"

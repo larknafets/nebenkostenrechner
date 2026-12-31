@@ -43,7 +43,8 @@ func (dd dashboardData) nur(a store.Apartment, drin func(string) bool) dashboard
 	return dd
 }
 
-// kartenMonate are the months the Jahreskarte counts. For a rented apartment
+// kartenMonate are the months the Jahreskarte counts without a choice on it
+// (kartenwahlStand). For a rented apartment
 // with Mietverhaeltnisse those of the one the Bis-Monat belongs to, otherwise
 // all. ohne says why the card states no amounts, "" = it does: the Bis-Monat
 // belongs to no Mietverhaeltnis, or the viewer does not see it (#674). Then no
@@ -98,24 +99,39 @@ func buildEntityView(dd dashboardData, offen []calc.OffenerMonat, apartmentID in
 	konto := dd.saldoKonto(a)
 	// The Verlauf keeps every month.
 	verlauf := buildDashboardVerlauf(a.ID, a.Name, dd.PeriodenKosten, dd.FixkostenListe, offen, posten, konto)
-	// The yearly card counts its own months only, up to the chosen one (dd.Bis).
-	drin, ohne := dd.kartenMonate(a)
-	kd := dd.nur(a, drin)
-	bis := dd.Grenze()
+	card := buildKartenwahlCard(dd, offen, a, konto)
+	// A choice on the card changes nothing below it.
+	ohneWahl := card
+	if _, ok := dd.kartenwahl[a.ID]; ok {
+		dd.kartenwahl = nil
+		ohneWahl = buildKartenwahlCard(dd, offen, a, konto)
+	}
+	card.VerlaufSaldoHilfe = ohneWahl.Saldo == nil
+	return card, verlauf
+}
+
+// buildKartenwahlCard is the Jahreskarte: its own months only, up to the chosen
+// one (dd.Bis), or what the choice on it says (kartenwahlStand).
+func buildKartenwahlCard(dd dashboardData, offen []calc.OffenerMonat, a store.Apartment, konto saldoKonto) dashboardJahresCard {
+	s := dd.kartenwahlStand(a)
+	kd := s.nur(a, s.drin)
+	bis := s.Grenze()
 	bisPK := bisMonat(kd.PeriodenKosten, bis, pkMonat)
 	bisFK := bisMonat(kd.FixkostenListe, bis, fkMonat)
-	bisPosten := dashboardPosten(kd, a)
+	bisPosten := dashboardPosten(kd, s.wohnung)
 	bisPosten.Sonderkosten = bisMonat(bisPosten.Sonderkosten, bis, skMonat)
-	card := buildJahresCard(a.ID, a.Name, a.QM, a.FlurstueckGroesse, dd.Jahr, bisPK, bisFK, bisPosten)
+	card := buildJahresCard(a.ID, a.Name, a.QM, a.FlurstueckGroesse, s.Jahr, bisPK, bisFK, bisPosten)
+	// The badge stays the status of today.
 	card.Vermietet = a.Vermietet()
-	card.Ohne = ohne
+	card.Ohne = s.ohne
+	card.KartenwahlZeitraum = s.zeitraum
 	// The Wallbox blocks (#304) show what is assigned to the Wohnung.
 	card.Wallboxen, card.WallboxHinweis = wallboxBloecke(wohnungsLadepunkte(kd, a.ID))
 	// The Saldo is cumulative over all months of the card's Mietverhaeltnis, so
 	// it comes from a Verlauf of them up to the chosen month.
-	if a.Vermietet() {
+	if s.wohnung.Vermietet() {
 		card.Saldo = buildDashboardVerlauf(a.ID, a.Name, bisPK, bisFK, nil, bisPosten, konto).LatestSaldo
 	}
-	card.Vorlaeufig = vorlaeufigText(bisMonat(nurMonate(offen, drin, offenMonat), bis, offenMonat), dd.Jahr)
-	return card, verlauf
+	card.Vorlaeufig = vorlaeufigText(bisMonat(nurMonate(offen, s.drin, offenMonat), bis, offenMonat), s.Jahr)
+	return card
 }

@@ -68,6 +68,15 @@ type abrechnungWahl struct {
 	Text string
 }
 
+// mietverhaeltnisText is a Mietverhaeltnis as an entry of a selection.
+func mietverhaeltnisText(m store.Mietverhaeltnis) string {
+	name := m.Name
+	if name == "" {
+		name = "ohne Name"
+	}
+	return name + ", " + m.Zeitraum()
+}
+
 // abrechnungAuswahl returns the choices of the Mietverhältnis selection of the
 // apartment in jahr, the chosen one (gewaehlt if among them, else the last)
 // and the data its Abrechnung is computed from. The internal overview is one if
@@ -76,11 +85,7 @@ type abrechnungWahl struct {
 func abrechnungAuswahl(d abr.Daten, apartmentID int64, jahr int, gewaehlt int64) (wahlen []abrechnungWahl, id int64, sicht abr.Daten) {
 	mv := abr.AbrechnungMietverhaeltnisse(d.Mietverhaeltnisse, apartmentID, jahr)
 	for _, m := range mv {
-		name := m.Name
-		if name == "" {
-			name = "ohne Name"
-		}
-		wahlen = append(wahlen, abrechnungWahl{ID: m.ID, Text: name + ", " + m.Zeitraum()})
+		wahlen = append(wahlen, abrechnungWahl{ID: m.ID, Text: mietverhaeltnisText(m)})
 	}
 	for _, a := range d.Apartments {
 		if a.ID == apartmentID && !a.Vermietet() && abrechnungEigeneMonate(d, mv, a.ID, jahr) {
