@@ -268,7 +268,7 @@ func TestFixkostenDetail_LogikUnterDemNamen(t *testing.T) {
 func TestStammdaten_AbschnitteZugeklappt(t *testing.T) {
 	mux, _, cookies := vermieterDemo(t)
 	body := seite(t, mux, cookies, "/stammdaten")
-	want := []string{"Wohnung 1", "Wohnung 2", "Vermieter:innen und Objekt", "Mietverhältnisse", "Heizung und Warmwasser", "Jahresabrechnung", "Reihenfolge der Kostenpositionen", "Berechtigungen"}
+	want := []string{"Wohnung 1", "Wohnung 2", "Vermieter:innen und Objekt", "Mietverhältnisse", "Heizung und Warmwasser", "Jahresabrechnung", "Berechtigungen"}
 	if got := koepfe(body, "klapp panel"); !slices.Equal(got, want) {
 		t.Errorf("zugeklappte Abschnitte = %q, want %q", got, want)
 	}
@@ -278,7 +278,7 @@ func TestStammdaten_AbschnitteZugeklappt(t *testing.T) {
 		}
 	}
 	// "Speichern" stands outside its form and reaches it by the id (#649).
-	mustContain(t, body, `class="btn-row speichern-leiste"`, `data-bestaetigen-knopf="Trotzdem verschieben"`,
+	mustContain(t, body, `class="btn-row speichern-leiste"`, `data-richtung="hoch"`,
 		`id="stammdaten-form"`, `<button type="submit" form="stammdaten-form" class="primary dirty-save" disabled>`)
 	if strings.Index(body, `class="btn-row speichern-leiste"`) < strings.Index(body, `id="berechtigungen"`) {
 		t.Error(`"Speichern" steht vor den Berechtigungen, nicht am Ende der Seite`)

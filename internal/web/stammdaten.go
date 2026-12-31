@@ -214,12 +214,22 @@ func stammdatenAusFormular(form url.Values, wohnungen []store.Apartment, kostenp
 	if err != nil {
 		return store.StammdatenSave{}, err
 	}
+	// One hidden field per row, in the order of the table (#663).
+	var reihenfolge []int64
+	for _, raw := range form["reihenfolge"] {
+		id, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil {
+			return store.StammdatenSave{}, imFeld("", "ungültige Reihenfolge der Kostenpositionen")
+		}
+		reihenfolge = append(reihenfolge, id)
+	}
 	var berechtigungen store.Berechtigungen
 	if len(form["berechtigung_zelle"]) > 0 {
 		berechtigungen = berechtigungenAusFormular(form, gespeichert)
 	}
 	return store.StammdatenSave{
 		Berechtigungen:          berechtigungen,
+		Reihenfolge:             reihenfolge,
 		Apartments:              in,
 		Flags:                   flags,
 		HeizungWaermeGewichtung: gewichtung,
@@ -236,7 +246,7 @@ func stammdatenAusFormular(form url.Values, wohnungen []store.Apartment, kostenp
 
 // stammdatenFehler maps an error of stammdatenAusFormular or of
 // store.SaveStammdaten to the HTTP status and the German text of the answer:
-// 400 for a form error and for the three errors of saving, 500 for the rest.
+// 400 for a form error and for the four errors of saving, 500 for the rest.
 // feld names the form field, "" for none: the overlay opens its collapsed
 // section (#604).
 // rohGewichtung is the Heizungs-Gewichtung as submitted, for its message.
@@ -254,6 +264,8 @@ func stammdatenFehler(err error, rohGewichtung string) (status int, text, feld s
 	case errors.As(err, &mietverhaeltnisLaeuft):
 		id := strconv.FormatInt(mietverhaeltnisLaeuft.ApartmentID, 10)
 		return http.StatusBadRequest, "Wohnung " + id + " hat ein laufendes Mietverhältnis und kann nicht auf \"Eigennutzung\" stehen. Trag dort zuerst den Auszugsmonat ein, er muss vor dem heutigen Monat liegen.", "status_" + id
+	case errors.Is(err, store.ErrReihenfolge):
+		return http.StatusBadRequest, "Die Reihenfolge der Kostenpositionen ist unvollständig. Lade die Seite neu.", ""
 	case errors.As(err, &ungueltigeGewichtung):
 		return http.StatusBadRequest, heizungGewichtungFehler(rohGewichtung).Error(), "heizung_gewichtung"
 	}
@@ -431,41 +443,5 @@ func handleUpdateStammdaten() http.HandlerFunc {
 		}
 
 		http.Redirect(w, r, requestBase(r)+"/stammdaten", http.StatusFound)
-	}
-}
-
-// handleMoveKostenposition moves one Kostenposition up or down in the shared
-// display order (Fixkosteneingabe, Stammdaten, Abrechnung) and goes back to
-// the list on /stammdaten.
-func handleMoveKostenposition() http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		db := dbFromContext(r.Context())
-		if err := r.ParseForm(); err != nil {
-			http.Error(w, "invalid form: "+err.Error(), http.StatusBadRequest)
-			return
-		}
-		id, err := strconv.ParseInt(r.FormValue("id"), 10, 64)
-		if err != nil {
-			http.Error(w, "ungültige Kostenposition", http.StatusBadRequest)
-			return
-		}
-		var up bool
-		switch r.FormValue("richtung") {
-		case "hoch":
-			up = true
-		case "runter":
-		default:
-			http.Error(w, "ungültige Richtung", http.StatusBadRequest)
-			return
-		}
-		if err := store.MoveKostenposition(db, id, up); err != nil {
-			if errors.Is(err, store.ErrKostenpositionNotFound) {
-				http.Error(w, "Kostenposition nicht gefunden", http.StatusNotFound)
-				return
-			}
-			http.Error(w, "move: "+err.Error(), http.StatusInternalServerError)
-			return
-		}
-		http.Redirect(w, r, requestBase(r)+"/stammdaten#reihenfolge", http.StatusFound)
 	}
 }

@@ -230,6 +230,9 @@ type StammdatenSave struct {
 	// Berechtigungen are the rights of Nicht angemeldet and Mieter; nil leaves
 	// them untouched.
 	Berechtigungen Berechtigungen
+	// Reihenfolge are the ids of all Kostenpositionen in the new display
+	// order; nil leaves it.
+	Reihenfolge []int64
 }
 
 // InvalidStatusError is returned by SaveStammdaten for a Wohnungsstatus that
@@ -333,6 +336,11 @@ func SaveStammdaten(db *sql.DB, in StammdatenSave) error {
 		}
 		if err := updateApartmentsTx(tx, in.Apartments); err != nil {
 			return err
+		}
+		if in.Reihenfolge != nil {
+			if err := sortiereKostenpositionenTx(tx, in.Reihenfolge); err != nil {
+				return err
+			}
 		}
 		if err := updateFlagsTx(tx, in.Flags); err != nil {
 			return err

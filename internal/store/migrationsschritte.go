@@ -222,7 +222,7 @@ func ensureKostenpositionenUmlagefaehigColumn(db *sql.DB) error {
 // table that predates it and gives the existing rows the order of
 // KostenpositionDefaults. The display order is not the id order, so ids that
 // fixkosten_werte references never change. Afterwards sort is a user-edited
-// Stammdaten value (MoveKostenposition), so only the call that adds the column
+// value of the Stammdaten page, so only the call that adds the column
 // sets it.
 func ensureKostenpositionenSortColumn(db *sql.DB) error {
 	ok, err := hasColumn(db, "kostenpositionen", "sort")

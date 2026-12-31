@@ -116,7 +116,7 @@ func TestVeraltet_Stammdaten(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := store.MoveKostenposition(db, positionen[0].ID, false); err != nil {
+	if _, err := db.Exec(`UPDATE kostenpositionen SET sort = sort + 100 WHERE id = ?`, positionen[0].ID); err != nil {
 		t.Fatal(err)
 	}
 	verschoben := laden()
