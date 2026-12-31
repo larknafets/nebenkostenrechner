@@ -177,6 +177,7 @@
   {{if .KannAblesungAnlegen}}<a href="{{.Base}}/ablesungen/neu" role="button" class="button success">Neue Ablesung</a>{{end}}
   {{if .Vermieter}}
   <form method="post" action="{{.Base}}/ablesungen/{{.Period.ID}}/loeschen" data-bestaetigen-titel="Ablesung löschen?" data-bestaetigen="Ablesung vom {{deDatum .Period.ReadingDate}} wirklich löschen?">
+    <input type="hidden" name="stand" value="{{.Stand}}">
     <button type="submit" class="danger">Ablesung löschen</button>
   </form>
   {{end}}

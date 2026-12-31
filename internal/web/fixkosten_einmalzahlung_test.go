@@ -3,7 +3,6 @@ package web
 import (
 	"database/sql"
 	"net/http"
-	"net/http/httptest"
 	"net/url"
 	"strconv"
 	"strings"
@@ -199,12 +198,8 @@ func TestFixkostenLoeschen_MitEinmalzahlung(t *testing.T) {
 	in := seedFixkostenInput("2026-08-01")
 	in.Einmalzahlung = map[int64]float64{2: 240}
 	id, _ := store.CreateFixkostenEingabe(db, in)
-	sid := strconv.FormatInt(id, 10)
 
-	req := httptest.NewRequest(http.MethodPost, "/fixkosten/"+sid+"/loeschen", nil)
-	req.SetPathValue("id", sid)
-	w := httptest.NewRecorder()
-	handleDeleteFixkosten()(w, requestWithDB(req, db))
+	w := fixkostenPost(t, db, handleDeleteFixkosten(), "/fixkosten/x/loeschen", id, nil)
 	if w.Code != http.StatusFound {
 		t.Fatalf("status %d (%s)", w.Code, w.Body.String())
 	}

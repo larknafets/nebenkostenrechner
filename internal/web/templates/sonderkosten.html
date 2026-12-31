@@ -94,7 +94,7 @@
   {{if .Beschreibung}}<div class="muted" style="white-space:pre-line">{{.Beschreibung}}</div>{{end}}
   <div class="btn-row" style="justify-content:flex-start;margin:.5rem 0">
     <button type="button" class="secondary" data-sk-korrigieren>Korrigieren</button>
-    <form method="post" action="{{$.Base}}/sonderkosten/{{.ID}}/loeschen" data-bestaetigen-titel="Sonderkosten löschen?" data-bestaetigen="Sonderkosten &quot;{{.Betreff}}&quot; wirklich löschen?"{{if .LoeschenZusatz}} data-bestaetigen-zusatz="{{.LoeschenZusatz}}"{{end}}><button type="submit" class="danger">Löschen</button></form>
+    <form method="post" action="{{$.Base}}/sonderkosten/{{.ID}}/loeschen" data-bestaetigen-titel="Sonderkosten löschen?" data-bestaetigen="Sonderkosten &quot;{{.Betreff}}&quot; wirklich löschen?"{{if .LoeschenZusatz}} data-bestaetigen-zusatz="{{.LoeschenZusatz}}"{{end}}><input type="hidden" name="stand" value="{{index $.Staende .ID}}"><button type="submit" class="danger">Löschen</button></form>
   </div>
   </details>
   </div>

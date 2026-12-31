@@ -641,12 +641,30 @@ func handleDeleteFixkosten() http.HandlerFunc {
 			return
 		}
 
+		// Read before the lock: a slow upload must not block other saves.
+		if err := r.ParseForm(); err != nil {
+			http.Error(w, "invalid form: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		speicherSperre.Lock()
+		defer speicherSperre.Unlock()
+
+		eingabe, err := store.GetFixkostenEingabeDetails(db, eingabeID)
+		if err != nil {
+			http.Error(w, "fixkosten eingabe: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+		if eingabe == nil {
+			http.NotFound(w, r)
+			return
+		}
+		aktuell, err := stand(db, store.EintragFixkosten, eingabeID)
+		if !passtStand(w, r, aktuell, err) {
+			return
+		}
 		// The banner on the target page derives the affected Ablesungen from
 		// the data, the redirect only names the Monat.
-		var query string
-		if eingabe, err := store.GetFixkostenEingabeDetails(db, eingabeID); err == nil && eingabe != nil {
-			query = "?" + url.Values{paramGeloescht: {eingabe.Monat}}.Encode()
-		}
+		query := "?" + url.Values{paramGeloescht: {eingabe.Monat}}.Encode()
 
 		if err := store.DeleteFixkostenEingabe(db, eingabeID); err != nil {
 			if errors.Is(err, store.ErrFixkostenEingabeNotFound) {
@@ -780,6 +798,12 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 			return
 		}
 
+		// For the delete form, read before the values (stand).
+		marke, err := stand(db, store.EintragFixkosten, eingabeID)
+		if err != nil {
+			http.Error(w, "stand: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
 		ds, err := store.LadeDatenstand(db)
 		if err != nil {
 			http.Error(w, "datenstand: "+err.Error(), http.StatusInternalServerError)
@@ -820,6 +844,7 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 			Aktuell       string
 			Hinweise      []fixkostenHinweis
 			LoeschenFrage string // extra confirmation, "" without affected Ablesungen
+			Stand         string // marker of the delete form (#685)
 			Eingabe       *store.FixkostenEingabeDetails
 			MonatLabel    string
 			AllEingaben   []fixkostenListItem
@@ -830,6 +855,7 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 		}{
 			navData:       z.NavData(r),
 			Aktuell:       "fixkosten-detail",
+			Stand:         marke,
 			Hinweise:      hinweise,
 			LoeschenFrage: strings.TrimSpace(fixkostenLoeschenFrage(eingabe.Monat, betroffene) + " " + sonderkostenLoeschenText(wirkung.Sonderkosten, eingabe.Monat)),
 			Eingabe:       eingabe,

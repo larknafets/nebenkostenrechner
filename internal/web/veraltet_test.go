@@ -1,12 +1,15 @@
 package web
 
 import (
+	"cmp"
+	"database/sql"
 	"fmt"
 	"maps"
 	"math"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -143,6 +146,91 @@ func TestVeraltet_Sonderkosten(t *testing.T) {
 		return formularWerte(t, body, `action="`+pfad+`" class="sk-maske" data-fehler-overlay autocomplete="off" hidden>`)
 	}
 	pruefeVeraltet(t, mux, c, pfad, laden, "betreff", "Anders")
+}
+
+// pruefeLoeschenVeraltet posts the delete form of a page rendered before
+// aendern changed the data (#685), then without marker: both delete nothing.
+// The form of the current page deletes.
+func pruefeLoeschenVeraltet(t *testing.T, mux *http.ServeMux, db *sql.DB, c []*http.Cookie, seitenPfad, pfad string, aendern func()) {
+	t.Helper()
+	laden := func() url.Values {
+		return formularWerte(t, seite(t, mux, c, seitenPfad), `action="`+pfad+`"`)
+	}
+	alt := laden()
+	if alt.Get("stand") == "" {
+		t.Fatal("Löschformular ohne Stand")
+	}
+	aendern()
+	danach := dbAbzug(t, db)
+	w := postRoh(mux, c, pfad, alt)
+	mussVeraltet(t, "alte Seite", w.Code, w.Body.String())
+	w = postRoh(mux, c, pfad, nil)
+	mussVeraltet(t, "ohne Stand", w.Code, w.Body.String())
+	if !slices.Equal(dbAbzug(t, db), danach) {
+		t.Error("abgelehnt, aber geändert")
+	}
+	if w := postRoh(mux, c, pfad, laden()); w.Code != http.StatusFound {
+		t.Fatalf("aktuelle Seite: %d %s", w.Code, w.Body.String())
+	}
+}
+
+// The newest id is given out again after a delete: the old page must not
+// delete the entry that has it now.
+func TestVeraltet_SonderkostenLoeschen(t *testing.T) {
+	mux, db := sonderkostenMux(t, beispielSonderkosten...)
+	c := loginCookies(t, mux, "vermieter", "geheim")
+	alle, err := store.AllSonderkosten(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	juengster := slices.MaxFunc(alle, func(a, b store.Sonderkosten) int { return cmp.Compare(a.ID, b.ID) })
+	pfad := "/sonderkosten/" + strconv.FormatInt(juengster.ID, 10) + "/loeschen"
+	pruefeLoeschenVeraltet(t, mux, db, c, "/sonderkosten?jahr=alle", pfad, func() {
+		if err := store.DeleteSonderkosten(db, juengster.ID); err != nil {
+			t.Fatal(err)
+		}
+		neu := juengster
+		neu.Betreff = "Neu angelegt"
+		id, err := store.CreateSonderkosten(db, neu)
+		if err != nil || id != juengster.ID {
+			t.Fatalf("neuer Eintrag: id %d, %v", id, err)
+		}
+	})
+	if nach, _ := store.AllSonderkosten(db); len(nach) != len(alle)-1 {
+		t.Errorf("%d Einträge, want %d", len(nach), len(alle)-1)
+	}
+	if w := postRoh(mux, c, pfad, nil); w.Code != http.StatusNotFound {
+		t.Errorf("schon gelöscht: %d, want 404", w.Code)
+	}
+}
+
+func TestVeraltet_FixkostenLoeschen(t *testing.T) {
+	mux, db, c := vermieterDemo(t)
+	id := neuesteFixkostenID(t, db)
+	pruefeLoeschenVeraltet(t, mux, db, c, "/fixkosten/"+id, "/fixkosten/"+id+"/loeschen", func() {
+		if _, err := db.Exec(`UPDATE fixkosten_personen SET personen = personen + 1 WHERE fixkosten_eingabe_id = ?`, id); err != nil {
+			t.Fatal(err)
+		}
+	})
+	// Gone already is still "not found".
+	if w := postRoh(mux, c, "/fixkosten/"+id+"/loeschen", nil); w.Code != http.StatusNotFound {
+		t.Errorf("schon gelöscht: %d, want 404", w.Code)
+	}
+}
+
+func TestVeraltet_AblesungLoeschen(t *testing.T) {
+	mux, db := sonderkostenMux(t)
+	c := loginCookies(t, mux, "vermieter", "geheim")
+	id := wallboxAblesungen(t, db, nil, nil, false)
+	pfad := fmt.Sprintf("/ablesungen/%d", id)
+	pruefeLoeschenVeraltet(t, mux, db, c, pfad, pfad+"/loeschen", func() {
+		if _, err := db.Exec(`UPDATE meter_readings SET zaehlerstand = zaehlerstand + 1 WHERE period_id = ?`, id); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if w := postRoh(mux, c, pfad+"/loeschen", nil); w.Code != http.StatusNotFound {
+		t.Errorf("schon gelöscht: %d, want 404", w.Code)
+	}
 }
 
 // The tenant's completion form, after the Vermieter has completed the

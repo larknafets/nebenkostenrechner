@@ -100,7 +100,10 @@ func TestSonderkostenKorrigierenLoeschen_NurVermieter(t *testing.T) {
 	alle, _ := store.AllSonderkosten(db)
 	id := strconv.FormatInt(alle[0].ID, 10)
 	for _, pfad := range []string{"/sonderkosten/" + id, "/sonderkosten/" + id + "/loeschen"} {
-		if w := postPfad(t, mux, m, pfad, gueltigesSonderkostenForm()); w.Code == http.StatusFound || w.Code == http.StatusOK {
+		// With a current marker, so only the right refuses (#685).
+		f := gueltigesSonderkostenForm()
+		f.Set("stand", sonderkostenStand(alle[0]))
+		if w := postPfad(t, mux, m, pfad, f); w.Code == http.StatusFound || w.Code == http.StatusOK {
 			t.Errorf("%s als Mieter: status %d", pfad, w.Code)
 		}
 	}
