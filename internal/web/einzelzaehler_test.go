@@ -36,7 +36,7 @@ func wizardBody(t *testing.T, db *sql.DB) string {
 	t.Helper()
 	req := httptest.NewRequest(http.MethodGet, "/ablesungen/neu", nil)
 	w := httptest.NewRecorder()
-	handleWizardForm(newZugang("", nil))(w, requestWithDB(req, db))
+	handleWizardForm(vermieterZugang())(w, requestWithDB(req, db))
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200 (body: %s)", w.Code, w.Body.String())
 	}
@@ -166,7 +166,7 @@ func TestParsePeriodInput_Einzelzaehler(t *testing.T) {
 func TestCreateAblesung_OhneEinzelzaehlerBleibtVollstaendig(t *testing.T) {
 	db := openTestDB(t)
 	w := httptest.NewRecorder()
-	handleCreateAblesung(newZugang("", nil))(w, requestWithDB(formRequest(t, vollesFormular()), db))
+	handleCreateAblesung(vermieterZugang())(w, requestWithDB(formRequest(t, vollesFormular()), db))
 	if w.Code != http.StatusFound {
 		t.Fatalf("status = %d, want 302 (body: %s)", w.Code, w.Body.String())
 	}
@@ -185,7 +185,7 @@ func detailBody(t *testing.T, db *sql.DB, id int64) string {
 	req := httptest.NewRequest(http.MethodGet, "/ablesungen/"+strconv.FormatInt(id, 10), nil)
 	req.SetPathValue("id", strconv.FormatInt(id, 10))
 	w := httptest.NewRecorder()
-	handleAblesungDetail(newZugang("", nil))(w, requestWithDB(req, db))
+	handleAblesungDetail(vermieterZugang())(w, requestWithDB(req, db))
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200 (body: %s)", w.Code, w.Body.String())
 	}

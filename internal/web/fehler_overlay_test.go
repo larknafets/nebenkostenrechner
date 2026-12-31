@@ -32,9 +32,9 @@ func TestFehlerOverlay_FormulareMarkiertUndDialogImLayout(t *testing.T) {
 		h      http.HandlerFunc
 		anzahl int
 	}{
-		{"/fixkosten/neu", handleFixkostenForm(newZugang("", nil)), 2}, // Eingabe + CSV-Import
-		{"/ablesungen/neu", handleWizardForm(newZugang("", nil)), 2},   // Wizard + CSV-Import
-		{"/stammdaten", handleStammdatenForm(newZugang("", nil)), 3},   // Stammdaten + je Wohnung ein neues Mietverhältnis
+		{"/fixkosten/neu", handleFixkostenForm(vermieterZugang()), 2}, // Eingabe + CSV-Import
+		{"/ablesungen/neu", handleWizardForm(vermieterZugang()), 2},   // Wizard + CSV-Import
+		{"/stammdaten", handleStammdatenForm(vermieterZugang()), 3},   // Stammdaten + je Wohnung ein neues Mietverhältnis
 	}
 	for _, s := range seiten {
 		body := getPage(t, s.h, s.pfad)

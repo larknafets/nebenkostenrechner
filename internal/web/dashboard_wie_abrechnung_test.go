@@ -101,7 +101,7 @@ func TestDashboard_WieAbrechnung(t *testing.T) {
 func TestDashboard_NichtVereinbartZeile(t *testing.T) {
 	const zeile = "(nicht mitgerechnet)"
 	db := demoDB(t)
-	mux := NewMux(db, openTestDB(t), "", "")
+	mux := vermieterMux(t, db, openTestDB(t), "", "")
 	if n := strings.Count(getDashboard(t, mux, nil), zeile); n != 2 {
 		t.Errorf("Vermieter: %d Zeilen, want 2", n)
 	}

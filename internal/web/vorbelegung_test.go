@@ -136,7 +136,7 @@ func TestFixkostenForm_MonatVorbelegung(t *testing.T) {
 			mitUhr(t, datum)
 			w := httptest.NewRecorder()
 			req := httptest.NewRequest(http.MethodGet, "/fixkosten/neu", nil)
-			handleFixkostenForm(newZugang("", nil))(w, requestWithDB(req, openTestDB(t)))
+			handleFixkostenForm(vermieterZugang())(w, requestWithDB(req, openTestDB(t)))
 			if tag := inputTag(t, w.Body.String(), "monat"); !strings.Contains(tag, `value="`+want+`"`) {
 				t.Errorf("Monat, want %s: %s", want, tag)
 			}

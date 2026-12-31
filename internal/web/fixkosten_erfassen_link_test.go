@@ -52,7 +52,7 @@ func TestFixkostenErfassenPfad(t *testing.T) {
 func TestAblesungDetail_FixkostenErfassenLinkJeFall(t *testing.T) {
 	db := openTestDB(t)
 	_, nov, _ := ablesungenMitOffenemMonat(t, db)
-	z := newZugang("", nil)
+	z := vermieterZugang()
 
 	// November has no Eingabe: the hint leads to the new form, the banner
 	// stays away (one note per page).
@@ -128,7 +128,7 @@ func TestAblesungDetail_BannerBeiTeilstandUndErsterAblesung(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	z := newZugang("", nil)
+	z := vermieterZugang()
 	for name, id := range map[string]int64{"erste Ablesung": erste, "Teilstand": teilID} {
 		body := detailBodyMit(t, z, db, id, "?fixkosten_fehlen=1")
 		if n := strings.Count(body, "fehlen die Fixkosten"); n != 1 {
@@ -168,7 +168,7 @@ func TestAblesungSpeichern_FlaggeJeEingabeZustand(t *testing.T) {
 		w := httptest.NewRecorder()
 		form := vollesFormular()
 		form.Del("strom_gesamt") // Teilstand
-		handleCreateAblesung(newZugang("", nil))(w, requestWithDB(formRequest(t, form), db))
+		handleCreateAblesung(vermieterZugang())(w, requestWithDB(formRequest(t, form), db))
 		if w.Code != http.StatusFound {
 			t.Fatalf("status = %d (body: %s)", w.Code, w.Body.String())
 		}

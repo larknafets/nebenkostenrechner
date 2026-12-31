@@ -45,7 +45,7 @@ func TestCreateAblesung_PlausibilitaetsHinweisNachDemSpeichern(t *testing.T) {
 			form.Set(wbW1, c.w1)
 			form.Set(wbW2, c.w2)
 			w := httptest.NewRecorder()
-			handleCreateAblesung(newZugang("", nil))(w, requestWithDB(formRequest(t, form), db))
+			handleCreateAblesung(vermieterZugang())(w, requestWithDB(formRequest(t, form), db))
 			if w.Code != http.StatusFound {
 				t.Fatalf("status = %d, want 302 (body: %s)", w.Code, w.Body.String())
 			}
@@ -54,7 +54,7 @@ func TestCreateAblesung_PlausibilitaetsHinweisNachDemSpeichern(t *testing.T) {
 			id := req.URL.Path[strings.LastIndex(req.URL.Path, "/")+1:]
 			req.SetPathValue("id", id)
 			rec := httptest.NewRecorder()
-			handleAblesungDetail(newZugang("", nil))(rec, requestWithDB(req, db))
+			handleAblesungDetail(vermieterZugang())(rec, requestWithDB(req, db))
 			if rec.Code != http.StatusOK {
 				t.Fatalf("Weiterleitungsziel status = %d, want 200", rec.Code)
 			}

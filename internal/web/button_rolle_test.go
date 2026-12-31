@@ -15,9 +15,9 @@ func TestLinksImButtonLookTragenRoleButton(t *testing.T) {
 		pfad string
 		h    http.HandlerFunc
 	}{
-		{"/fixkosten/neu", handleFixkostenForm(newZugang("", nil))},
-		{"/fixkosten", handleFixkostenListe(newZugang("", nil))},
-		{"/ablesungen", handleAblesungenListe(newZugang("", nil))},
+		{"/fixkosten/neu", handleFixkostenForm(vermieterZugang())},
+		{"/fixkosten", handleFixkostenListe(vermieterZugang())},
+		{"/ablesungen", handleAblesungenListe(vermieterZugang())},
 	}
 	for _, s := range seiten {
 		body := getPage(t, s.h, s.pfad)

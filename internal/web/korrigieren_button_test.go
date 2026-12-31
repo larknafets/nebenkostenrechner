@@ -29,7 +29,7 @@ func TestAblesungDetail_KorrigierenButtonOben(t *testing.T) {
 		return w.Body.String()
 	}
 
-	body := get(newZugang("", nil))
+	body := get(vermieterZugang())
 	knopf, panel := strings.Index(body, "Eingabe korrigieren"), strings.Index(body, `<div class="panel">`)
 	if knopf < 0 || knopf > panel {
 		t.Errorf("Vermieter: Eingabe korrigieren at %d, want before the panel at %d", knopf, panel)
@@ -45,7 +45,7 @@ func TestAblesungDetail_KorrigierenButtonOben(t *testing.T) {
 func TestFixkostenDetail_KorrigierenObenLoeschenUnten(t *testing.T) {
 	db := openTestDB(t)
 	id := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{2: 712.34})
-	body := fixkostenDetailHTML(t, db, newZugang("", nil), id)
+	body := fixkostenDetailHTML(t, db, vermieterZugang(), id)
 	knopf, panel := strings.Index(body, "Eingabe korrigieren"), strings.Index(body, `<div class="panel">`)
 	if knopf < 0 || knopf > panel {
 		t.Errorf("Eingabe korrigieren at %d, want before the panel at %d", knopf, panel)
@@ -64,7 +64,7 @@ func TestAblesungDetail_LoeschenFragtImBestaetigungsOverlay(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/ablesungen/"+strconv.FormatInt(id, 10), nil)
 	req.SetPathValue("id", strconv.FormatInt(id, 10))
 	w := httptest.NewRecorder()
-	handleAblesungDetail(newZugang("", nil))(w, requestWithDB(req, db))
+	handleAblesungDetail(vermieterZugang())(w, requestWithDB(req, db))
 	body := w.Body.String()
 	if !strings.Contains(body, `data-bestaetigen="Ablesung vom`) {
 		t.Error("Löschen-Rückfrage der Ablesung fehlt")

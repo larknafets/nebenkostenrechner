@@ -15,7 +15,7 @@ import (
 func dashboardBody(t *testing.T, db *sql.DB, query string) string {
 	t.Helper()
 	w := httptest.NewRecorder()
-	handleDashboard("v0", "", newZugang("", nil))(w, requestWithDB(httptest.NewRequest(http.MethodGet, "/"+query, nil), db))
+	handleDashboard("v0", "", vermieterZugang())(w, requestWithDB(httptest.NewRequest(http.MethodGet, "/"+query, nil), db))
 	if w.Code != http.StatusOK {
 		t.Fatalf("GET /%s: status %d", query, w.Code)
 	}

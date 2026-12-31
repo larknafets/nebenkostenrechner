@@ -1439,7 +1439,7 @@ func TestHandleUpdateAblesung_ErrorMapping(t *testing.T) {
 			req.SetPathValue("id", strconv.FormatInt(target, 10))
 
 			w := httptest.NewRecorder()
-			handleUpdateAblesung(newZugang("", nil))(w, requestWithDB(req, db))
+			handleUpdateAblesung(vermieterZugang())(w, requestWithDB(req, db))
 
 			if w.Code != http.StatusBadRequest {
 				t.Fatalf("status = %d, want %d (body: %s)", w.Code, http.StatusBadRequest, w.Body.String())
@@ -1457,7 +1457,7 @@ func TestHandleUpdateAblesung_ErrorMapping(t *testing.T) {
 		req.SetPathValue("id", strconv.FormatInt(target, 10))
 
 		w := httptest.NewRecorder()
-		handleUpdateAblesung(newZugang("", nil))(w, requestWithDB(req, db))
+		handleUpdateAblesung(vermieterZugang())(w, requestWithDB(req, db))
 
 		if w.Code != http.StatusFound {
 			t.Fatalf("status = %d, want %d (body: %s)", w.Code, http.StatusFound, w.Body.String())
@@ -1543,7 +1543,7 @@ func TestHandleCreateAblesung_TeilstandPersistiert(t *testing.T) {
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 
 	w := httptest.NewRecorder()
-	handleCreateAblesung(newZugang("", nil))(w, requestWithDB(req, db))
+	handleCreateAblesung(vermieterZugang())(w, requestWithDB(req, db))
 
 	if w.Code != http.StatusFound {
 		t.Fatalf("status = %d, want %d (body: %s)", w.Code, http.StatusFound, w.Body.String())
@@ -1598,7 +1598,7 @@ func TestHandleUpdateAblesung_Teilstand_Vervollstaendigen(t *testing.T) {
 	req.SetPathValue("id", strconv.FormatInt(id, 10))
 
 	w := httptest.NewRecorder()
-	handleUpdateAblesung(newZugang("", nil))(w, requestWithDB(req, db))
+	handleUpdateAblesung(vermieterZugang())(w, requestWithDB(req, db))
 
 	if w.Code != http.StatusFound {
 		t.Fatalf("status = %d, want %d (body: %s)", w.Code, http.StatusFound, w.Body.String())
@@ -1640,7 +1640,7 @@ func TestHandleCreateAblesung_BlocksWhileTeilstandOpen(t *testing.T) {
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 
 	w := httptest.NewRecorder()
-	handleCreateAblesung(newZugang("", nil))(w, requestWithDB(req, db))
+	handleCreateAblesung(vermieterZugang())(w, requestWithDB(req, db))
 
 	if w.Code != http.StatusFound {
 		t.Fatalf("status = %d, want %d (body: %s)", w.Code, http.StatusFound, w.Body.String())
@@ -1664,7 +1664,7 @@ func TestHandleCreateAblesung_BlocksWhileTeilstandOpen(t *testing.T) {
 // Teilstand redirects to its Vervollständigung instead of a blank form.
 func TestHandleWizardForm_RedirectsToOpenTeilstand(t *testing.T) {
 	db := openTestDB(t)
-	a := newZugang("", nil)
+	a := vermieterZugang()
 
 	teilstandID, err := store.CreatePeriod(db, store.PeriodInput{
 		ReadingDate: "2026-11-01",
@@ -1691,7 +1691,7 @@ func TestHandleWizardForm_RedirectsToOpenTeilstand(t *testing.T) {
 // the normal, blank "neu"-Formular.
 func TestHandleWizardForm_NoRedirectWhenComplete(t *testing.T) {
 	db := openTestDB(t)
-	a := newZugang("", nil)
+	a := vermieterZugang()
 
 	if _, err := store.CreatePeriod(db, seedPeriodInputAt("2026-11-01")); err != nil {
 		t.Fatalf("CreatePeriod: %v", err)
@@ -1823,7 +1823,7 @@ func TestPeriodOverviewGroups_MarksTeilstand(t *testing.T) {
 // Teilstand row.
 func TestHandleAblesungenListe_TeilstandBadge(t *testing.T) {
 	db := openTestDB(t)
-	a := newZugang("", nil)
+	a := vermieterZugang()
 
 	if _, err := store.CreatePeriod(db, store.PeriodInput{
 		ReadingDate: "2026-11-01",
@@ -1849,7 +1849,7 @@ func TestHandleAblesungenListe_TeilstandBadge(t *testing.T) {
 // normally, not as "noch offen".
 func TestHandleAblesungDetail_TeilstandZeigtOffeneFelder(t *testing.T) {
 	db := openTestDB(t)
-	a := newZugang("", nil)
+	a := vermieterZugang()
 
 	id, err := store.CreatePeriod(db, store.PeriodInput{
 		ReadingDate: "2026-11-01",
@@ -1884,7 +1884,7 @@ func TestHandleAblesungDetail_TeilstandZeigtOffeneFelder(t *testing.T) {
 // complete Ablesung.
 func TestHandleAblesungDetail_VollstaendigKeinBadge(t *testing.T) {
 	db := openTestDB(t)
-	a := newZugang("", nil)
+	a := vermieterZugang()
 
 	id, err := store.CreatePeriod(db, seedPeriodInputAt("2026-11-01"))
 	if err != nil {
@@ -1943,7 +1943,7 @@ func TestHandleAblesungDetail_TeilstandButtonOhneLogin(t *testing.T) {
 // sparse-map Zero-Value trap hasReading guards against.
 func TestHandleEditWizardForm_TeilstandBlankNotZero(t *testing.T) {
 	db := openTestDB(t)
-	a := newZugang("", nil)
+	a := vermieterZugang()
 
 	id, err := store.CreatePeriod(db, store.PeriodInput{
 		ReadingDate: "2026-11-01",
@@ -1975,7 +1975,7 @@ func TestHandleEditWizardForm_TeilstandBlankNotZero(t *testing.T) {
 // residue of a summed reading.
 func TestHandleEditWizardForm_ZaehlerOhneGleitkommareste(t *testing.T) {
 	db := openTestDB(t)
-	a := newZugang("", nil)
+	a := vermieterZugang()
 
 	id, err := store.CreatePeriod(db, store.PeriodInput{
 		ReadingDate: "2026-11-01",

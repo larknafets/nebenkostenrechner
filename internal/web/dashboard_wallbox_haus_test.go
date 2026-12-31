@@ -265,7 +265,7 @@ func TestAbrechnungSeite_WallboxSummeNurZugeordneteMonate(t *testing.T) {
 	if err := store.SeedDemoData(db, time.Date(2026, time.October, 15, 0, 0, 0, 0, time.UTC)); err != nil {
 		t.Fatalf("SeedDemoData: %v", err)
 	}
-	mux := NewMux(db, openTestDB(t), "", "")
+	mux := vermieterMux(t, db, openTestDB(t), "", "")
 	zeile := func() string {
 		_, body := getAbrechnung(t, mux, "?jahr=2026&wohnung=2&teil=1&von=1&bis=10", nil)
 		_, rest, ok := strings.Cut(body, `data-l="Wallbox Wohnung 2">Wallbox Wohnung 2</td><td class="r">`)

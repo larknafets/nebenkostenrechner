@@ -47,7 +47,7 @@ func TestAbrechnungAbschlagsvorschlagPreise(t *testing.T) {
 	if err := store.SeedDemoData(db, time.Date(2026, time.October, 15, 0, 0, 0, 0, time.UTC)); err != nil {
 		t.Fatalf("SeedDemoData: %v", err)
 	}
-	mux := NewMux(db, openTestDB(t), "", "")
+	mux := vermieterMux(t, db, openTestDB(t), "", "")
 	jahressumme := func(wo string) string {
 		t.Helper()
 		if _, err := db.Exec(`UPDATE fixkosten_eingaben SET strompreis = strompreis * 2 WHERE ` + wo); err != nil {
@@ -73,7 +73,7 @@ func TestAbrechnungAbschlagsvorschlagTexte(t *testing.T) {
 	if err := store.SeedDemoData(db, time.Date(2026, time.October, 15, 0, 0, 0, 0, time.UTC)); err != nil {
 		t.Fatalf("SeedDemoData: %v", err)
 	}
-	mux := NewMux(db, openTestDB(t), "", "")
+	mux := vermieterMux(t, db, openTestDB(t), "", "")
 	exec := func(query string) {
 		t.Helper()
 		if _, err := db.Exec(query); err != nil {
@@ -106,7 +106,7 @@ func TestAbrechnungAbschlagsvorschlagNachWechsel(t *testing.T) {
 	if err := store.SeedDemoData(db, time.Date(2026, time.October, 15, 0, 0, 0, 0, time.UTC)); err != nil {
 		t.Fatalf("SeedDemoData: %v", err)
 	}
-	mux := NewMux(db, openTestDB(t), "", "")
+	mux := vermieterMux(t, db, openTestDB(t), "", "")
 	for _, query := range []string{
 		`UPDATE mietverhaeltnisse SET auszug = '2026-06-01' WHERE apartment_id = 2`,
 		`INSERT INTO mietverhaeltnisse (apartment_id, name, einzug) VALUES (2, 'Nina Nachmieter', '2026-07-01')`,

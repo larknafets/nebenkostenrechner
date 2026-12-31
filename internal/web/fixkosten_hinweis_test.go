@@ -72,7 +72,7 @@ func fixkostenPost(t *testing.T, db *sql.DB, h http.HandlerFunc, pfad string, id
 func TestFixkostenDetail_LoeschenBestaetigungNenntBetroffeneAblesungen(t *testing.T) {
 	db := openTestDB(t)
 	id := hinweisSeed(t, db)
-	body := fixkostenDetailHTML(t, db, newZugang("", nil), id)
+	body := fixkostenDetailHTML(t, db, vermieterZugang(), id)
 
 	for _, want := range []string{"10.07.2026", "20.07.2026", "Juli 2026 neu erfasst"} {
 		if !strings.Contains(body, want) {
@@ -90,7 +90,7 @@ func TestFixkostenDetail_OhneBetroffeneAblesungenKeineZusatzBestaetigung(t *test
 	if err != nil {
 		t.Fatal(err)
 	}
-	body := fixkostenDetailHTML(t, db, newZugang("", nil), id)
+	body := fixkostenDetailHTML(t, db, vermieterZugang(), id)
 	if strings.Contains(body, `data-bestaetigen-zusatz="`) {
 		t.Error("Zusatz-Bestätigung ohne betroffene Ablesungen")
 	}
@@ -117,12 +117,12 @@ func TestFixkostenLoeschen_UnvollstaendigeEingabeKeineBestaetigungAberBanner(t *
 	if err != nil {
 		t.Fatal(err)
 	}
-	if body := fixkostenDetailHTML(t, db, newZugang("", nil), id); strings.Contains(body, "unvollständig, bis") {
+	if body := fixkostenDetailHTML(t, db, vermieterZugang(), id); strings.Contains(body, "unvollständig, bis") {
 		t.Error("Zusatz-Bestätigung beim Löschen einer unvollständigen Eingabe")
 	}
 	// The target page derives the note from the data: with the incomplete
 	// Eingabe still there it links to its edit page.
-	body := fixkostenListeHTML(t, db, newZugang("", nil), "?geloescht=2026-07-01")
+	body := fixkostenListeHTML(t, db, vermieterZugang(), "?geloescht=2026-07-01")
 	for _, want := range []string{"Für Juli 2026 fehlen die Fixkosten (oder sind unvollständig).", "10.07.2026", fmt.Sprintf(`href="/fixkosten/%d/bearbeiten"`, id)} {
 		if !strings.Contains(body, want) {
 			t.Errorf("Hinweis bei unvollständiger Eingabe ohne %q", want)
@@ -137,7 +137,7 @@ func TestFixkostenLoeschen_UnvollstaendigeEingabeKeineBestaetigungAberBanner(t *
 func TestFixkostenListe_VollstaendigerMonatKeinHinweis(t *testing.T) {
 	db := openTestDB(t)
 	hinweisSeed(t, db)
-	if body := fixkostenListeHTML(t, db, newZugang("", nil), "?geloescht=2026-07-01"); strings.Contains(body, "fehlen die Fixkosten") {
+	if body := fixkostenListeHTML(t, db, vermieterZugang(), "?geloescht=2026-07-01"); strings.Contains(body, "fehlen die Fixkosten") {
 		t.Error("Hinweis trotz vollständiger Eingabe")
 	}
 }
@@ -156,7 +156,7 @@ func TestFixkostenLoeschen_BannerMitLinkNurFuerVermieter(t *testing.T) {
 	}
 	query := strings.TrimPrefix(loc, "/fixkosten")
 
-	vermieter := fixkostenListeHTML(t, db, newZugang("", nil), query)
+	vermieter := fixkostenListeHTML(t, db, vermieterZugang(), query)
 	for _, want := range []string{
 		"Für Juli 2026 fehlen die Fixkosten (oder sind unvollständig).",
 		"10.07.2026", "20.07.2026", "unvollständig, bis sie erfasst ist",
@@ -183,7 +183,7 @@ func TestFixkostenLoeschen_OhneBetroffeneKeinBanner(t *testing.T) {
 		t.Errorf("Location = %q, want den Monat auch ohne Ablesungen", loc)
 	}
 	query := strings.TrimPrefix(w.Header().Get("Location"), "/fixkosten")
-	if body := fixkostenListeHTML(t, db, newZugang("", nil), query); strings.Contains(body, "fehlen die Fixkosten") {
+	if body := fixkostenListeHTML(t, db, vermieterZugang(), query); strings.Contains(body, "fehlen die Fixkosten") {
 		t.Error("Banner ohne betroffene Ablesungen")
 	}
 }
@@ -196,7 +196,7 @@ func TestFixkostenLoeschen_BannerEntfaelltWennMonatWiederErfasst(t *testing.T) {
 	if _, err := store.CreateFixkostenEingabe(db, hinweisFixkosten("2026-07-01")); err != nil {
 		t.Fatal(err)
 	}
-	if body := fixkostenListeHTML(t, db, newZugang("", nil), query); strings.Contains(body, "fehlen die Fixkosten") {
+	if body := fixkostenListeHTML(t, db, vermieterZugang(), query); strings.Contains(body, "fehlen die Fixkosten") {
 		t.Error("Banner trotz neu erfasster Eingabe")
 	}
 }
@@ -220,7 +220,7 @@ func TestFixkostenAendern_MonatswechselHinweisAltInfoNeu(t *testing.T) {
 	if want := fmt.Sprintf("/fixkosten/%d?alt=2026-07-01", id); loc != want {
 		t.Fatalf("Location = %q, want %q", loc, want)
 	}
-	body := fixkostenDetailHTMLQuery(t, db, newZugang("", nil), id, loc)
+	body := fixkostenDetailHTMLQuery(t, db, vermieterZugang(), id, loc)
 
 	for _, want := range []string{
 		"Für Juli 2026 fehlen die Fixkosten (oder sind unvollständig).", "10.07.2026", "20.07.2026",

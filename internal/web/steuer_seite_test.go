@@ -49,7 +49,7 @@ func steuerMonat(t *testing.T, db *sql.DB, monat string, miete, abschlag, einmal
 
 func steuerSeite(t *testing.T, db *sql.DB, jahr string) string {
 	t.Helper()
-	code, body := getAbrechnung(t, NewMux(db, openTestDB(t), "", ""), steuerAnfrage+jahr, nil)
+	code, body := getAbrechnung(t, vermieterMux(t, db, openTestDB(t), "", ""), steuerAnfrage+jahr, nil)
 	if code != http.StatusOK {
 		t.Fatalf("status = %d, want 200", code)
 	}
@@ -179,7 +179,7 @@ func TestSteuerUebersicht_HinweisStattZahlen(t *testing.T) {
 func TestSteuerUebersicht_ArtUndJahresauswahl(t *testing.T) {
 	db := steuerDB2025(t)
 	steuerMonat(t, db, "2026-01-01", 0, 0, 0)
-	mux := NewMux(db, openTestDB(t), "", "")
+	mux := vermieterMux(t, db, openTestDB(t), "", "")
 
 	_, standard := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
 	mustContain(t, standard, `<select id="f-art" name="art" onchange="this.form.submit()">`, `<option value="" selected>Nebenkostenabrechnung</option>`, `<option value="steuer">Steuerübersicht</option>`)

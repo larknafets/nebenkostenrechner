@@ -33,7 +33,7 @@ func pruefeHilfen(t *testing.T, fall, body string, alle []string, da ...string) 
 
 func TestDashboard_Hilfen(t *testing.T) {
 	db := demoDB(t)
-	body := dashboardSeite(t, newZugang("", nil), db)
+	body := dashboardSeite(t, vermieterZugang(), db)
 	const (
 		fix = "Fixkosten (lila): die Kostenpositionen mit \"In der Abrechnung\" aus den Fixkosteneingaben des Jahres bis zum gewählten Monat. Bei Vermietung mit Mietverhältnissen zählen nur die Monate des Mietverhältnisses zum gewählten Monat. " +
 			"Jede Position wird nach ihrer Berechnungslogik auf die beiden Wohnungen aufgeteilt. " +
@@ -85,6 +85,6 @@ func TestDashboard_HilfeNurZurSichtbarenZahl(t *testing.T) {
 	// Monatsübersicht still shows one and carries the help.
 	setStatus(t, db, 1, store.StatusEigennutzung)
 	setStatus(t, db, 2, store.StatusEigennutzung)
-	pruefeHilfen(t, "Eigennutzung", dashboardSeite(t, newZugang("", nil), db), dashboardHilfen,
+	pruefeHilfen(t, "Eigennutzung", dashboardSeite(t, vermieterZugang(), db), dashboardHilfen,
 		"Summe Wohnung 1", "Saldo Wohnung 1", "Summe Wohnung 2", "Saldo Wohnung 2")
 }

@@ -92,8 +92,7 @@ func TestDashboard_MieteinnahmenNurMitLogin(t *testing.T) {
 	if strings.Contains(anon, labelMiete) || strings.Contains(anon, "712,34") {
 		t.Error("Mieteinnahmen im HTML ohne Login")
 	}
-	// Without LOGIN_PASSWORD everyone is logged in.
-	if !strings.Contains(dashboardHTMLMitAuth(t, db, newZugang("", nil)), "712,34") {
-		t.Error("ohne Passwort fehlen die Mieteinnahmen")
+	if !strings.Contains(dashboardHTMLMitAuth(t, db, vermieterZugang()), "712,34") {
+		t.Error("mit Anmeldung fehlen die Mieteinnahmen")
 	}
 }

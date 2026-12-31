@@ -75,7 +75,7 @@ func demoMux(t *testing.T) *http.ServeMux {
 	if _, err := db.Exec(`DELETE FROM mietverhaeltnisse WHERE apartment_id = 1`); err != nil {
 		t.Fatal(err)
 	}
-	return NewMux(db, openTestDB(t), "", "")
+	return vermieterMux(t, db, openTestDB(t), "", "")
 }
 
 func TestAbrechnungJahreUndStandard(t *testing.T) {
@@ -101,7 +101,7 @@ func TestAbrechnungJahreUndStandard(t *testing.T) {
 }
 
 func TestAbrechnungSeite_KeineDaten(t *testing.T) {
-	mux := NewMux(openTestDB(t), openTestDB(t), "", "")
+	mux := vermieterMux(t, openTestDB(t), openTestDB(t), "", "")
 	code, body := getAbrechnung(t, mux, "", nil)
 	if code != http.StatusOK {
 		t.Fatalf("status = %d, want %d", code, http.StatusOK)
@@ -185,7 +185,7 @@ func TestAbrechnungSeite_FixkostenUnvollstaendig(t *testing.T) {
 	if _, err := db.Exec(`UPDATE fixkosten_eingaben SET strompreis = NULL WHERE id = ?`, id); err != nil {
 		t.Fatalf("Strompreis entfernen: %v", err)
 	}
-	_, body := getAbrechnung(t, NewMux(db, openTestDB(t), "", ""), "?jahr=2025&wohnung=2", map[string]string{"X-Ingress-Path": "/api/hassio_ingress/abc"})
+	_, body := getAbrechnung(t, vermieterMux(t, db, openTestDB(t), "", ""), "?jahr=2025&wohnung=2", map[string]string{"X-Ingress-Path": "/api/hassio_ingress/abc"})
 	mustContain(t, body,
 		"Abrechnung 2025 nicht möglich",
 		"Fixkosteneingabe ist unvollständig: Juni 2025",
@@ -206,7 +206,7 @@ func TestAbrechnungSeite_Hinweise(t *testing.T) {
 	if _, err := db.Exec(`UPDATE haus SET iban = 'DE00 1234 5678'`); err != nil {
 		t.Fatalf("set iban: %v", err)
 	}
-	mux := NewMux(db, openTestDB(t), "", "")
+	mux := vermieterMux(t, db, openTestDB(t), "", "")
 
 	t.Run("Nachzahlung: Frist, Aufbewahrung, Schluesselwechsel, IBAN", func(t *testing.T) {
 		code, body := getAbrechnung(t, mux, "?jahr=2026&wohnung=2", nil)
@@ -249,7 +249,7 @@ func TestAbrechnungSeite_Hinweise(t *testing.T) {
 
 func TestAbrechnungSeite_Navigation(t *testing.T) {
 	t.Run("angemeldet: Menuepunkt vorhanden", func(t *testing.T) {
-		body := getDashboard(t, NewMux(openTestDB(t), openTestDB(t), "", ""), nil)
+		body := getDashboard(t, vermieterMux(t, openTestDB(t), openTestDB(t), "", ""), nil)
 		mustContain(t, body, `href="/abrechnung">Abrechnung</a>`)
 	})
 	t.Run("nicht angemeldet: kein Menuepunkt", func(t *testing.T) {
@@ -379,7 +379,7 @@ func TestBerechneAbrechnung_VerbrauchEigenUndBezugsgroessen(t *testing.T) {
 
 func TestAbrechnungSeite_Teilzeitraum(t *testing.T) {
 	db := teiljahrDB(t, true)
-	mux := NewMux(db, openTestDB(t), "", "")
+	mux := vermieterMux(t, db, openTestDB(t), "", "")
 
 	t.Run("Standard: Jahr, Felder verborgen", func(t *testing.T) {
 		_, body := getAbrechnung(t, mux, "?jahr=2026&wohnung=2", nil)
@@ -574,7 +574,7 @@ func TestAbrechnungSeite_Uebertrag(t *testing.T) {
 				}
 			}
 		}
-		mux := NewMux(db, openTestDB(t), "", "")
+		mux := vermieterMux(t, db, openTestDB(t), "", "")
 		_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
 		mustContain(t, body, "Übertrag nicht berechenbar: Fixkosteneingabe fehlt: Juni 2024")
 		mustNotContain(t, body, "<em>Übertrag Vorjahre</em>")
@@ -585,7 +585,7 @@ func TestAbrechnungSeite_Uebertrag(t *testing.T) {
 // with a fixed current year and returns the selected year.
 func abrechnungVorgewaehlt(t *testing.T, db *sql.DB, jetzt int, wohnung int) (string, string) {
 	t.Helper()
-	z := newZugang("", nil)
+	z := vermieterZugang()
 	h := withDB(db, db, z.Gate(NurVermieter, handleAbrechnung(z, func() int { return jetzt })))
 	req := httptest.NewRequest(http.MethodGet, fmt.Sprintf("/abrechnung?wohnung=%d", wohnung), nil)
 	w := httptest.NewRecorder()
@@ -677,7 +677,7 @@ func TestAbrechnungSeite_VorauswahlMitFesterUhr(t *testing.T) {
 	t.Run("explizit gewaehltes Zukunftsjahr bleibt", func(t *testing.T) {
 		db := demo(t)
 		eingabe(t, db, "2027-01-01")
-		z := newZugang("", nil)
+		z := vermieterZugang()
 		h := withDB(db, db, z.Gate(NurVermieter, handleAbrechnung(z, func() int { return 2026 })))
 		w := httptest.NewRecorder()
 		h(w, httptest.NewRequest(http.MethodGet, "/abrechnung?jahr=2027&wohnung=2", nil))

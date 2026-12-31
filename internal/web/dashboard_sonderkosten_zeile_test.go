@@ -71,7 +71,7 @@ func vierArtenSonderkosten() []store.Sonderkosten {
 
 func TestDashboard_SonderkostenZeileVierArten(t *testing.T) {
 	db := sonderkostenJahreskarteDB(t, vierArtenSonderkosten()...)
-	body := dashboardHTMLUnter(t, db, newZugang("", nil), "")
+	body := dashboardHTMLUnter(t, db, vermieterZugang(), "")
 	got := sonderkostenZeilen(body)
 	// Wohnung 1: 50 of the Pumpe, 25,50 own + 16,67 of the Rauchmelder.
 	// Wohnung 2: 50 + 40 umgelegt, 999 own + 16,66 of the Rauchmelder (16,67 + 16,66 = 33,33).
@@ -97,11 +97,11 @@ func TestDashboard_SonderkostenZeileVierArten(t *testing.T) {
 func TestDashboard_SonderkostenZeileNurMitEintrag(t *testing.T) {
 	// Only Wohnung 1 has an entry, not umlegbar: Wohnung 2 gets no row.
 	db := sonderkostenJahreskarteDB(t, store.Sonderkosten{Monat: "2026-10-01", Betreff: "Wasserhahn", Art: store.ArtReparatur, Betrag: 25.5, Objekt: store.ObjektWohnung1})
-	got := sonderkostenZeilen(dashboardHTMLUnter(t, db, newZugang("", nil), ""))
+	got := sonderkostenZeilen(dashboardHTMLUnter(t, db, vermieterZugang(), ""))
 	if len(got) != 1 || got[0] != "Sonderkosten 0,00 € bereits umgelegt · 25,50 € trägt Vermieter:in" {
 		t.Errorf("Zeilen = %q", got)
 	}
-	if got := sonderkostenZeilen(dashboardHTMLUnter(t, sonderkostenJahreskarteDB(t), newZugang("", nil), "")); len(got) != 0 {
+	if got := sonderkostenZeilen(dashboardHTMLUnter(t, sonderkostenJahreskarteDB(t), vermieterZugang(), "")); len(got) != 0 {
 		t.Errorf("ohne Eintrag Zeilen = %q, want keine", got)
 	}
 }
@@ -109,7 +109,7 @@ func TestDashboard_SonderkostenZeileNurMitEintrag(t *testing.T) {
 func TestDashboard_SonderkostenZeileEigennutzung(t *testing.T) {
 	db := sonderkostenJahreskarteDB(t, vierArtenSonderkosten()...)
 	setStatus(t, db, 2, store.StatusEigennutzung)
-	got := sonderkostenZeilen(dashboardHTMLUnter(t, db, newZugang("", nil), ""))
+	got := sonderkostenZeilen(dashboardHTMLUnter(t, db, vermieterZugang(), ""))
 	if len(got) != 2 || got[1] != "Sonderkosten 90,00 € bereits umgelegt · 1.015,66 € trägt Vermieter:in" {
 		t.Errorf("Zeilen = %q", got)
 	}
@@ -117,7 +117,7 @@ func TestDashboard_SonderkostenZeileEigennutzung(t *testing.T) {
 
 func TestDashboard_SonderkostenZeileBisMonat(t *testing.T) {
 	db := sonderkostenJahreskarteDB(t, vierArtenSonderkosten()...)
-	got := sonderkostenZeilen(dashboardHTMLUnter(t, db, newZugang("", nil), "?bis=2026-10-01"))
+	got := sonderkostenZeilen(dashboardHTMLUnter(t, db, vermieterZugang(), "?bis=2026-10-01"))
 	if len(got) != 1 || got[0] != "Sonderkosten 0,00 € bereits umgelegt · 25,50 € trägt Vermieter:in" {
 		t.Errorf("Zeilen bis Oktober = %q", got)
 	}
@@ -134,7 +134,7 @@ func TestDashboard_NichtUmlegbarLegtKeinenMonatAn(t *testing.T) {
 	if dd.Jahr != 2026 || len(dd.BisMonate) != 2 {
 		t.Errorf("Jahr %d, BisMonate %v, want 2026 mit zwei Monaten", dd.Jahr, dd.BisMonate)
 	}
-	body := dashboardHTMLUnter(t, db, newZugang("", nil), "")
+	body := dashboardHTMLUnter(t, db, vermieterZugang(), "")
 	if got := sonderkostenZeilen(body); len(got) != 0 {
 		t.Errorf("Zeilen = %q, want keine (Monate nicht wählbar)", got)
 	}

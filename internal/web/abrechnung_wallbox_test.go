@@ -24,7 +24,7 @@ func demoDBMux(t *testing.T) (*http.ServeMux, func(mutate func(*store.Stammdaten
 		t.Fatalf("SeedDemoData: %v", err)
 	}
 	setStatus(t, db, 1, store.StatusEigennutzung) // the demo rents out both Wohnungen
-	return NewMux(db, openTestDB(t), "", ""), func(mutate func(*store.StammdatenSave)) { saveStammdaten(t, db, mutate) }
+	return vermieterMux(t, db, openTestDB(t), "", ""), func(mutate func(*store.StammdatenSave)) { saveStammdaten(t, db, mutate) }
 }
 
 func TestAbrechnungSeite_WallboxZeile(t *testing.T) {
@@ -72,7 +72,7 @@ func TestAbrechnungSeite_EinzelzaehlerInDenAnlagen(t *testing.T) {
 func TestStammdaten_KeinWallboxHaekchen(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/stammdaten", nil)
 	w := httptest.NewRecorder()
-	handleStammdatenForm(newZugang("", nil))(w, requestWithDB(req, openTestDB(t)))
+	handleStammdatenForm(vermieterZugang())(w, requestWithDB(req, openTestDB(t)))
 	mustContain(t, w.Body.String(), "(ohne Wallbox)")
 	mustNotContain(t, w.Body.String(), "Wallbox weiterberechnen", `name="wallbox_weiterberechnen"`)
 }

@@ -81,7 +81,7 @@ func ergebnisIstEndsaldo(t *testing.T, body string, endsaldo float64) {
 
 func abrechnungsSeite(t *testing.T, db *sql.DB, query string) string {
 	t.Helper()
-	code, body := getAbrechnung(t, NewMux(db, openTestDB(t), "", ""), query, nil)
+	code, body := getAbrechnung(t, vermieterMux(t, db, openTestDB(t), "", ""), query, nil)
 	if code != http.StatusOK {
 		t.Fatalf("status = %d", code)
 	}

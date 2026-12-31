@@ -53,7 +53,7 @@ func TestFixkostenDetail_MieteNurBeiVermietung(t *testing.T) {
 	db := openTestDB(t)
 	// Wohnung 1 is Eigennutzung: a stored Miete must stay hidden.
 	id := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{1: 555.55, 2: 712.34})
-	body := fixkostenDetailHTML(t, db, newZugang("", nil), id)
+	body := fixkostenDetailHTML(t, db, vermieterZugang(), id)
 
 	if !strings.Contains(body, "<th>Miete</th>") {
 		t.Error("Spalte Miete fehlt")
@@ -71,10 +71,10 @@ func TestFixkostenDetail_MieteNullUndNichtErfasst(t *testing.T) {
 	zero := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{2: 0})
 	old := mieteDetailEingabe(t, db, "2026-02-01", nil)
 
-	if row := apartmentRow(t, fixkostenDetailHTML(t, db, newZugang("", nil), zero), "Wohnung 2"); !strings.HasSuffix(row, "<td>0,00&nbsp;€</td>") {
+	if row := apartmentRow(t, fixkostenDetailHTML(t, db, vermieterZugang(), zero), "Wohnung 2"); !strings.HasSuffix(row, "<td>0,00&nbsp;€</td>") {
 		t.Errorf("erfasste 0 nicht als 0,00 €: %s", row)
 	}
-	row := apartmentRow(t, fixkostenDetailHTML(t, db, newZugang("", nil), old), "Wohnung 2")
+	row := apartmentRow(t, fixkostenDetailHTML(t, db, vermieterZugang(), old), "Wohnung 2")
 	if !strings.HasSuffix(row, "<td>–</td>") {
 		t.Errorf("nicht erfasste Miete nicht als Strich: %s", row)
 	}
@@ -83,7 +83,7 @@ func TestFixkostenDetail_MieteNullUndNichtErfasst(t *testing.T) {
 func TestFixkostenDetail_EigennutzungZelleLeer(t *testing.T) {
 	db := openTestDB(t)
 	id := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{1: 555.55, 2: 712.34})
-	row := apartmentRow(t, fixkostenDetailHTML(t, db, newZugang("", nil), id), "Wohnung 1")
+	row := apartmentRow(t, fixkostenDetailHTML(t, db, vermieterZugang(), id), "Wohnung 1")
 	if !strings.HasSuffix(row, "<td></td>") {
 		t.Errorf("Zelle der Eigennutzung nicht leer: %s", row)
 	}

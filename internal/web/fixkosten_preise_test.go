@@ -310,7 +310,7 @@ func TestFixkostenDetail_PreiseInReihenfolgeStromEinspeisungFrischwasserAbwasser
 	if err != nil {
 		t.Fatal(err)
 	}
-	body := fixkostenDetailHTML(t, db, newZugang("", nil), id)
+	body := fixkostenDetailHTML(t, db, vermieterZugang(), id)
 	assertReihenfolge(t, body, func(l string) string { return ">" + l + "</td>" },
 		[]string{"Strompreis", "Einspeisung", "Frischwasser", "Abwasser"})
 }

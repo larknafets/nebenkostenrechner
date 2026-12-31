@@ -53,7 +53,7 @@ func prozentDB(t *testing.T) *sql.DB {
 // lines 90.53 % and 9.45 % read "91 %" and "9 %".
 func TestAbrechnungSeite_ProzentGanzzahlig(t *testing.T) {
 	db := prozentDB(t)
-	status, body := getAbrechnung(t, NewMux(db, openTestDB(t), "", ""), "?jahr=2026&wohnung=2", nil)
+	status, body := getAbrechnung(t, vermieterMux(t, db, openTestDB(t), "", ""), "?jahr=2026&wohnung=2", nil)
 	if status != http.StatusOK {
 		t.Fatalf("status = %d, want %d", status, http.StatusOK)
 	}

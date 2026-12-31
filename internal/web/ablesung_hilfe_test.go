@@ -25,7 +25,7 @@ func ablesungSeite(t *testing.T, z *Zugang, db *sql.DB, id int64) string {
 func TestAblesungDetail_Hilfen(t *testing.T) {
 	db := openTestDB(t)
 	id := sichtbarkeitAblesungen(t, db)
-	body := ablesungSeite(t, newZugang("", nil), db, id)
+	body := ablesungSeite(t, vermieterZugang(), db, id)
 	texte := map[string]string{
 		"Stromverbrauch und PV-Zuteilung": "Der Netzbezug wird von oben nach unten verteilt, in umgekehrter PV-Reihenfolge des Monats. " +
 			"Jede Stufe nimmt höchstens so viel, wie noch übrig ist. " +
@@ -65,7 +65,7 @@ func TestAblesungDetail_Hilfen(t *testing.T) {
 
 	// The weighting of the Stammdaten, in heading and help.
 	saveStammdaten(t, db, func(s *store.StammdatenSave) { s.HeizungWaermeGewichtung = 0.6 })
-	body = ablesungSeite(t, newZugang("", nil), db, id)
+	body = ablesungSeite(t, vermieterZugang(), db, id)
 	mustContain(t, body, "Heizungskosten (60/40-Split)")
 	mustNotContain(t, body, "70/30", "70 %")
 	if got := hilfen(t, body, "Heizungskosten"); len(got) != 1 || !strings.Contains(got[0], "60 % nach dem Wärmeverbrauch laut Wärmemengenzählern, 40 % nach der Wohnungsgröße.") {
@@ -103,7 +103,7 @@ func TestAblesungDetail_HilfeNurZurSichtbarenZahl(t *testing.T) {
 	}
 
 	// The first Ablesung has no result, so no number to explain.
-	body := ablesungSeite(t, newZugang("", nil), db, id-1)
+	body := ablesungSeite(t, vermieterZugang(), db, id-1)
 	mustNotContain(t, body, `class="hilfe-knopf"`)
 }
 

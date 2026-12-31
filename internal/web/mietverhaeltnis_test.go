@@ -38,7 +38,11 @@ func mvListe(t *testing.T, db *sql.DB) []store.Mietverhaeltnis {
 func mvUmgebung(t *testing.T) (*http.ServeMux, *sql.DB) {
 	t.Helper()
 	db := openTestDB(t)
-	return NewMux(db, openTestDB(t), "", ""), db
+	// sichtMux sets its own passwords and logs its viewers in itself.
+	if eigenesKennwort() {
+		return NewMux(db, openTestDB(t), "", ""), db
+	}
+	return vermieterMux(t, db, openTestDB(t), "", ""), db
 }
 
 // einzugAm lets the Mietverhältnis of the apartment start with monat.
