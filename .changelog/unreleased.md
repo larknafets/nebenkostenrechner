@@ -86,6 +86,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Jahresabrechnung: Im Einzugsjahr zählten auch die Monate vor dem Einzug mit. Sie beginnt jetzt im Einzugsmonat. (#653)
 - Dashboard: Einträge mit einem Monat vor der ersten Ablesung zählten in Kosten und Saldo mit, in der Jahresabrechnung nicht. Sie zählen dort jetzt nicht mehr mit. (#653)
 - Anmelden und Abmelden: Eine präparierte Adresse konnte danach auf eine fremde Seite weiterleiten. Jetzt geht es nur noch auf Seiten der App. (#670)
+- Abmelden: „Zurück“ im Browser konnte danach noch Seiten mit Daten zeigen. Der Browser speichert Seiten nach der Anmeldung jetzt nicht mehr. (#666)
 
 ## Wartung
 

@@ -283,6 +283,11 @@ func (a auth) Wohnung(r *http.Request) int64 {
 	return int64(n)
 }
 
+// nichtSpeichern keeps a page of a login out of the browser's cache, so "Back"
+// after the logout does not show it. The stylesheet sets its own header over
+// this one.
+func nichtSpeichern(w http.ResponseWriter) { w.Header().Set("Cache-Control", "no-store") }
+
 // Gate gates next behind a. A visitor who is not logged in is bounced to the
 // login overlay before anything is looked up, so the answer does not tell
 // whether the entry named by the request exists. A Mieter without a gets the
@@ -300,9 +305,15 @@ func (a auth) Wohnung(r *http.Request) int64 {
 func (z *Zugang) Gate(a Anspruch, next http.HandlerFunc) http.HandlerFunc {
 	if a.art == anspruchOffen {
 		// Nothing to check, so no Berechtigungen are loaded either.
-		return next
+		return func(w http.ResponseWriter, r *http.Request) {
+			if rolle, _ := z.sitzungen.Rolle(r); rolle != store.RolleNichtAngemeldet {
+				nichtSpeichern(w)
+			}
+			next(w, r)
+		}
 	}
 	return func(w http.ResponseWriter, r *http.Request) {
+		nichtSpeichern(w)
 		a := a // resolved per request, never written back to the shared value
 		if !z.Zugriff(r).Angemeldet() {
 			wantedPath := r.URL.Path

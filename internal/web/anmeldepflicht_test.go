@@ -120,6 +120,28 @@ func TestAusgeloggt_EinKlickOhneKennwortOeffnetAllesWieder(t *testing.T) {
 	}
 }
 
+// After the logout "Back" must not show a page the browser kept: nothing a
+// login sees may be stored, the stylesheet excepted.
+func TestAngemeldet_SeitenNichtImBrowserCache(t *testing.T) {
+	mux := wohnungenMux(t, "", "", "")
+	for _, rolle := range []string{"vermieter", "mieter_wohnung1"} {
+		cookies := loginCookies(t, mux, rolle, "")
+		for _, r := range testRouten(NewZugang(festeRolle{}, matrixAus{})) {
+			if r.Methode != http.MethodGet || strings.Contains(r.Pfad, "{id}") {
+				continue
+			}
+			got := getMitCookies(t, mux, r.Pfad, cookies).Header().Get("Cache-Control")
+			if r.Pfad == picoPath {
+				if !strings.Contains(got, "immutable") {
+					t.Errorf("%s: GET %s: Cache-Control %q, want the long cache", rolle, r.Pfad, got)
+				}
+			} else if got != "no-store" {
+				t.Errorf("%s: GET %s: Cache-Control %q, want no-store", rolle, r.Pfad, got)
+			}
+		}
+	}
+}
+
 // Without a session the Dashboard is the header with "Anmelden", one green
 // button and the footer, with data or without.
 func TestAusgeloggt_Dashboard(t *testing.T) {
