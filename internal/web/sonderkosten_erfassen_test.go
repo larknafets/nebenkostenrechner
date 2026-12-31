@@ -44,7 +44,7 @@ func TestSonderkostenErfassen_SpeichertUndZeigtInDerListe(t *testing.T) {
 	if s.Monat != "2026-10-01" || s.Betrag != 1234.5 || !s.Umlegbar || s.Logik != store.LogikWohneinheit || s.Beschreibung != "Pumpe\nHeizkreis 2" {
 		t.Errorf("gespeichert: %+v", s)
 	}
-	if body := getMitCookies(t, mux, "/sonderkosten", c).Body.String(); !strings.Contains(body, "Heizungspumpe") {
+	if body := getMitCookies(t, mux, "/sonderkosten?jahr=2026", c).Body.String(); !strings.Contains(body, "Heizungspumpe") {
 		t.Error("Liste zeigt den neuen Eintrag nicht")
 	}
 }
@@ -112,7 +112,7 @@ func TestSonderkostenErfassen_MaskeUndHinweisNurMitRecht(t *testing.T) {
 	vermieter := loginCookies(t, mux, "vermieter", "geheim")
 	mieter := loginCookies(t, mux, "mieter_wohnung1", "mieter")
 
-	body := getMitCookies(t, mux, "/sonderkosten", vermieter).Body.String()
+	body := getMitCookies(t, mux, "/sonderkosten?jahr=2026", vermieter).Body.String()
 	for _, want := range []string{
 		"Neue Sonderkosten", `<form method="post" action="/sonderkosten"`, "data-fehler-overlay",
 		`name="betreff"`, `name="beschreibung"`, `name="rechnungsnummer"`, `name="umlegbar"`, `name="logik"`,
@@ -131,7 +131,7 @@ func TestSonderkostenErfassen_MaskeUndHinweisNurMitRecht(t *testing.T) {
 
 	// Mieter ohne das Recht "erfassen": Seite ohne Button und Maske, POST abgelehnt.
 	setzeRecht(t, db, store.RolleMieter, store.RechtSonderkostenAnsehen, true)
-	if b := getMitCookies(t, mux, "/sonderkosten", mieter).Body.String(); strings.Contains(b, "Neue Sonderkosten") || strings.Contains(b, `name="betreff"`) {
+	if b := getMitCookies(t, mux, "/sonderkosten?jahr=2026", mieter).Body.String(); strings.Contains(b, "Neue Sonderkosten") || strings.Contains(b, `name="betreff"`) {
 		t.Error("Mieter ohne Recht sieht Button oder Maske")
 	}
 	if w := postSonderkosten(t, mux, mieter, gueltigesSonderkostenForm()); w.Code != http.StatusForbidden {
@@ -143,7 +143,7 @@ func TestSonderkostenErfassen_MaskeUndHinweisNurMitRecht(t *testing.T) {
 
 	// Mit dem Recht sieht der Mieter die Maske und darf speichern.
 	setzeRecht(t, db, store.RolleMieter, store.RechtSonderkostenErfassen, true)
-	if b := getMitCookies(t, mux, "/sonderkosten", mieter).Body.String(); !strings.Contains(b, "Neue Sonderkosten") {
+	if b := getMitCookies(t, mux, "/sonderkosten?jahr=2026", mieter).Body.String(); !strings.Contains(b, "Neue Sonderkosten") {
 		t.Error("Mieter mit Recht sieht den Button nicht")
 	}
 	if w := postSonderkosten(t, mux, mieter, gueltigesSonderkostenForm()); w.Code != http.StatusFound {
@@ -159,7 +159,7 @@ func TestSonderkostenErfassen_MaskeKenntMonateMitFixkosteneingabe(t *testing.T) 
 		t.Fatal(err)
 	}
 	c := loginCookies(t, mux, "vermieter", "geheim")
-	body := getMitCookies(t, mux, "/sonderkosten", c).Body.String()
+	body := getMitCookies(t, mux, "/sonderkosten?jahr=2026", c).Body.String()
 	if !strings.Contains(body, `var skFixMonate = ["2026-10"];`) {
 		t.Errorf("Monate mit Fixkosteneingabe fehlen im Skript")
 	}

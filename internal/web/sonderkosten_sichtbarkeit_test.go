@@ -108,7 +108,7 @@ func TestSonderkostenListe_HatEintraegeNurAusSichtbarem(t *testing.T) {
 	mux, db := sonderkostenMux(t, store.Sonderkosten{Monat: "2026-03-01", Betreff: "NurZwei", Art: store.ArtWartung, Firma: "F", Betrag: 30, Objekt: store.ObjektWohnung2})
 	setzeRecht(t, db, store.RolleMieter, store.RechtSonderkostenAnsehen, true)
 	m := loginCookies(t, mux, "mieter_wohnung1", "mieter")
-	body := getMitCookies(t, mux, "/sonderkosten", m).Body.String()
+	body := getMitCookies(t, mux, "/sonderkosten?jahr=2026", m).Body.String()
 	if !strings.Contains(body, "Noch keine Sonderkosten erfasst.") || strings.Contains(body, "NurZwei") {
 		t.Error("Mieter 1 ohne sichtbare Posten soll die leere Seite sehen")
 	}
@@ -127,7 +127,7 @@ func TestSonderkostenErfassen_MaskeBietetHausUndEigeneWohnung(t *testing.T) {
 		{"vermieter", []string{`value="haus"`, `value="wohnung1"`, `value="wohnung2"`}, nil},
 	}
 	for _, tt := range tests {
-		body := getMitCookies(t, mux, "/sonderkosten", c[tt.wer]).Body.String()
+		body := getMitCookies(t, mux, "/sonderkosten?jahr=2026", c[tt.wer]).Body.String()
 		i := strings.Index(body, `id="sk-objekt"`)
 		if i < 0 {
 			t.Fatalf("%s: keine Erfassen-Maske", tt.wer)
@@ -194,7 +194,7 @@ func TestSonderkostenListe_FremdeAnZeigtPostenAberBietetNichtAn(t *testing.T) {
 	}
 	setzeZelle(t, db, store.ZelleFremde, store.RechtWohnung2, true)
 	m := loginCookies(t, mux, "mieter_wohnung1", "mieter")
-	body := getMitCookies(t, mux, "/sonderkosten", m).Body.String()
+	body := getMitCookies(t, mux, "/sonderkosten?jahr=2026", m).Body.String()
 	if !strings.Contains(body, "PostenZwei") {
 		t.Error("Mieter 1 sieht mit fremde an die Posten von Wohnung 2 nicht")
 	}

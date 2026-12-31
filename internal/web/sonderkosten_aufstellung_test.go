@@ -96,7 +96,7 @@ func TestSonderkosten_AufstellungObjektfilterBehaeltSpalten(t *testing.T) {
 func TestSonderkosten_AufstellungArtfilterUndLeer(t *testing.T) {
 	mux, _ := sonderkostenMux(t, beispielSonderkosten...)
 	c := loginCookies(t, mux, "vermieter", "geheim")
-	a := aufstellung(getMitCookies(t, mux, "/sonderkosten?art=wartung", c).Body.String())
+	a := aufstellung(getMitCookies(t, mux, "/sonderkosten?jahr=2026&art=wartung", c).Body.String())
 	if !strings.Contains(a, "Wartung") || strings.Contains(a, "Reparatur") {
 		t.Errorf("Artfilter: %s", a)
 	}

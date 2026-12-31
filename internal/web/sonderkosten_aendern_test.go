@@ -78,7 +78,7 @@ func TestSonderkostenLoeschen_MitBestaetigungUndHinweis(t *testing.T) {
 	mux, db := sonderkostenMux(t, beispielSonderkosten...)
 	c := loginCookies(t, mux, "vermieter", "geheim")
 	alle, _ := store.AllSonderkosten(db)
-	body := getMitCookies(t, mux, "/sonderkosten", c).Body.String()
+	body := getMitCookies(t, mux, "/sonderkosten?jahr=2026", c).Body.String()
 	if n := strings.Count(body, `data-bestaetigen-titel="Sonderkosten löschen?"`); n != 3 { // 2026: drei Karten
 		t.Errorf("%d Lösch-Formulare, want 3", n)
 	}
@@ -107,7 +107,7 @@ func TestSonderkostenKorrigierenLoeschen_NurVermieter(t *testing.T) {
 	if nach, _ := store.AllSonderkosten(db); len(nach) != 4 || nach[0] != alle[0] {
 		t.Error("Mieter hat Daten verändert")
 	}
-	if body := getMitCookies(t, mux, "/sonderkosten", m).Body.String(); strings.Contains(body, "Korrigieren") || strings.Contains(body, "/loeschen") {
+	if body := getMitCookies(t, mux, "/sonderkosten?jahr=2026", m).Body.String(); strings.Contains(body, "Korrigieren") || strings.Contains(body, "/loeschen") {
 		t.Error("Mieter sieht Korrigieren/Löschen")
 	}
 }
@@ -124,7 +124,7 @@ func TestSonderkostenRechnungsdatum_ErfassenKorrigierenAnzeigen(t *testing.T) {
 	if alle[0].Rechnungsdatum != "2026-03-12" || alle[0].Monat != "2026-10-01" {
 		t.Fatalf("gespeichert: %+v", alle[0])
 	}
-	body := getMitCookies(t, mux, "/sonderkosten", c).Body.String()
+	body := getMitCookies(t, mux, "/sonderkosten?jahr=2026", c).Body.String()
 	for _, want := range []string{"Meier GmbH · Nr. RE-412 · 12.03.2026", `name="rechnungsdatum" value="2026-03-12"`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("Seite ohne %q", want)
@@ -144,7 +144,7 @@ func TestSonderkostenRechnungsdatum_ErfassenKorrigierenAnzeigen(t *testing.T) {
 	if alle[0].Rechnungsdatum != "" {
 		t.Errorf("Rechnungsdatum = %q, want leer", alle[0].Rechnungsdatum)
 	}
-	if body := getMitCookies(t, mux, "/sonderkosten", c).Body.String(); !strings.Contains(body, "Meier GmbH · Nr. RE-412<") {
+	if body := getMitCookies(t, mux, "/sonderkosten?jahr=2026", c).Body.String(); !strings.Contains(body, "Meier GmbH · Nr. RE-412<") {
 		t.Error("Karte zeigt ohne Datum mehr als Firma und Nummer")
 	}
 }

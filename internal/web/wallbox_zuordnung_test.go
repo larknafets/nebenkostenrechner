@@ -8,7 +8,6 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
@@ -105,7 +104,8 @@ func TestWizard_WallboxHinweisMitStand(t *testing.T) {
 	})
 	t.Run("neue Ablesung: der Monat von heute", func(t *testing.T) {
 		db := openTestDB(t)
-		heute := time.Now().Format("2006-01") + "-01"
+		mitUhr(t, "2026-11-15")
+		heute := "2026-11-01"
 		fk := fixkostenMitPreisen(heute)
 		fk.WallboxZuordnung = store.WallboxWohnung1
 		if _, err := store.CreateFixkostenEingabe(db, fk); err != nil {

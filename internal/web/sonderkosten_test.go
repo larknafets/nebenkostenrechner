@@ -2,9 +2,11 @@ package web
 
 import (
 	"database/sql"
+	"fmt"
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
@@ -47,13 +49,13 @@ var beispielSonderkosten = []store.Sonderkosten{
 func TestSonderkosten_SeiteZeigtKopfSummenUndKarten(t *testing.T) {
 	mux, _ := sonderkostenMux(t, beispielSonderkosten...)
 	c := loginCookies(t, mux, "vermieter", "geheim")
-	w := getMitCookies(t, mux, "/sonderkosten", c)
+	w := getMitCookies(t, mux, "/sonderkosten?jahr=2026", c)
 	if w.Code != http.StatusOK {
 		t.Fatalf("status %d", w.Code)
 	}
 	body := w.Body.String()
 	for _, want := range []string{
-		`<option value="2026" selected>`, // Jahr filter, the current year by default
+		`<option value="2026" selected>`, // the Jahr filter shows the asked year
 		"1.745,00",                       // Gesamt 1000 + 96 + 649
 		"1.649,00",                       // umlegbar
 		"96,00",                          // trägt Vermieter:in
@@ -81,12 +83,17 @@ func TestSonderkosten_JahrwahlUndArtfilter(t *testing.T) {
 	mux, _ := sonderkostenMux(t, beispielSonderkosten...)
 	c := loginCookies(t, mux, "vermieter", "geheim")
 
+	heute := fmt.Sprintf(`<option value="%d" selected>`, time.Now().Year())
+	if !strings.Contains(getMitCookies(t, mux, "/sonderkosten", c).Body.String(), heute) {
+		t.Error("ohne ?jahr ist nicht das laufende Jahr gewählt")
+	}
+
 	alt := getMitCookies(t, mux, "/sonderkosten?jahr=2025", c).Body.String()
 	if !strings.Contains(alt, `<option value="2025" selected>`) || !strings.Contains(alt, "Wasserhahn") || strings.Contains(alt, "Heizungspumpe") {
 		t.Error("?jahr=2025 zeigt nicht das Jahr 2025")
 	}
 
-	gefiltert := getMitCookies(t, mux, "/sonderkosten?art=wartung", c).Body.String()
+	gefiltert := getMitCookies(t, mux, "/sonderkosten?jahr=2026&art=wartung", c).Body.String()
 	if !strings.Contains(gefiltert, "Rauchmelder") || strings.Contains(gefiltert, "Heizungspumpe") {
 		t.Error("Artfilter wartung zeigt nicht nur Wartung")
 	}
@@ -132,7 +139,7 @@ func TestSonderkosten_Rechte(t *testing.T) {
 	mux, db := sonderkostenMux(t, beispielSonderkosten...)
 	mieter := loginCookies(t, mux, "mieter_wohnung1", "mieter")
 
-	if w := getMitCookies(t, mux, "/sonderkosten", mieter); w.Code == http.StatusOK {
+	if w := getMitCookies(t, mux, "/sonderkosten?jahr=2026", mieter); w.Code == http.StatusOK {
 		t.Error("Mieter ohne Recht sieht die Seite")
 	}
 	if strings.Contains(getMitCookies(t, mux, "/dashboard", mieter).Body.String(), `/sonderkosten"`) {
@@ -145,7 +152,7 @@ func TestSonderkosten_Rechte(t *testing.T) {
 		t.Fatalf("SaveStammdaten: %v", err)
 	}
 
-	w := getMitCookies(t, mux, "/sonderkosten", mieter)
+	w := getMitCookies(t, mux, "/sonderkosten?jahr=2026", mieter)
 	if w.Code != http.StatusOK {
 		t.Fatalf("Mieter mit Recht: status %d", w.Code)
 	}
@@ -161,7 +168,7 @@ func TestSonderkosten_Rechte(t *testing.T) {
 func TestSonderkosten_JahrFilterListetJahreMitEintraegen(t *testing.T) {
 	mux, _ := sonderkostenMux(t, beispielSonderkosten...)
 	c := loginCookies(t, mux, "vermieter", "geheim")
-	body := getMitCookies(t, mux, "/sonderkosten", c).Body.String()
+	body := getMitCookies(t, mux, "/sonderkosten?jahr=2026", c).Body.String()
 	i2026, i2025 := strings.Index(body, `<option value="2026" selected>`), strings.Index(body, `<option value="2025">`)
 	if i2026 < 0 || i2025 < 0 || i2026 > i2025 {
 		t.Errorf("Jahr filter: 2026 at %d (selected), 2025 at %d, want both, newest first", i2026, i2025)

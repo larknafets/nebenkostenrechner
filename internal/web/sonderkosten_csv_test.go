@@ -45,11 +45,11 @@ func TestSonderkostenExport_NurVermieter(t *testing.T) {
 	if w := getMitCookies(t, mux, "/sonderkosten/export.csv", m); w.Code == http.StatusOK {
 		t.Errorf("Mieter:in erhält den Export (status %d)", w.Code)
 	}
-	if body := getMitCookies(t, mux, "/sonderkosten", m).Body.String(); strings.Contains(body, "export.csv") {
+	if body := getMitCookies(t, mux, "/sonderkosten?jahr=2026", m).Body.String(); strings.Contains(body, "export.csv") {
 		t.Error("Mieter:in sieht den Export-Button")
 	}
 	v := loginCookies(t, mux, "vermieter", "geheim")
-	if body := getMitCookies(t, mux, "/sonderkosten", v).Body.String(); !strings.Contains(body, "/sonderkosten/export.csv") {
+	if body := getMitCookies(t, mux, "/sonderkosten?jahr=2026", v).Body.String(); !strings.Contains(body, "/sonderkosten/export.csv") {
 		t.Error("Vermieter:in sieht den Export-Button nicht")
 	}
 }

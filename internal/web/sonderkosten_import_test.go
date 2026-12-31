@@ -143,7 +143,7 @@ func TestSonderkostenImport_NurSolangeKeineSonderkostenExistieren(t *testing.T) 
 	if a, _ := store.AllSonderkosten(db); len(a) != 1 {
 		t.Errorf("%d Einträge, want 1", len(a))
 	}
-	if body := getMitCookies(t, mux, "/sonderkosten", c).Body.String(); strings.Contains(body, "/sonderkosten/import") {
+	if body := getMitCookies(t, mux, "/sonderkosten?jahr=2026", c).Body.String(); strings.Contains(body, "/sonderkosten/import") {
 		t.Error("Import-Formular sichtbar trotz vorhandener Sonderkosten")
 	}
 }
@@ -151,7 +151,7 @@ func TestSonderkostenImport_NurSolangeKeineSonderkostenExistieren(t *testing.T) 
 func TestSonderkostenImport_FormularNurFuerVermieterBeiLeererListe(t *testing.T) {
 	mux, _ := sonderkostenMux(t)
 	v := loginCookies(t, mux, "vermieter", "geheim")
-	if body := getMitCookies(t, mux, "/sonderkosten", v).Body.String(); !strings.Contains(body, `action="/sonderkosten/import"`) {
+	if body := getMitCookies(t, mux, "/sonderkosten?jahr=2026", v).Body.String(); !strings.Contains(body, `action="/sonderkosten/import"`) {
 		t.Error("Vermieter:in sieht das Import-Formular nicht")
 	}
 	m := loginCookies(t, mux, "mieter_wohnung1", "mieter")

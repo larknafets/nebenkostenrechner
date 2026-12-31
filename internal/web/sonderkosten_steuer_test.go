@@ -39,7 +39,7 @@ func TestSonderkostenSteuer_VermieterSpeichertUndAendertBeides(t *testing.T) {
 	if s.BezahltAm != "2026-11-03" || s.Steuer != "wohnung2" {
 		t.Errorf("gespeichert: bezahlt_am=%q steuer=%q", s.BezahltAm, s.Steuer)
 	}
-	body := getMitCookies(t, mux, "/sonderkosten", c).Body.String()
+	body := getMitCookies(t, mux, "/sonderkosten?jahr=2026", c).Body.String()
 	for _, want := range []string{`name="bezahlt_am"`, `value="2026-11-03"`, `name="steuer"`, "Ganzes Haus", "Nicht abziehbar", "Wohnung 1 (Eigennutzung)", "Wohnung 2 (vermietet)", `value="wohnung2" selected`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("%q fehlt in der Liste der Vermieter:in", want)
