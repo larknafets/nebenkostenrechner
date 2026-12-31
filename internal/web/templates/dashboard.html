@@ -51,7 +51,7 @@
     <form method="get" class="kartenwahl" id="{{$eigen}}" action="#{{$eigen}}">
       {{range $name, $werte := $.KartenwahlFelder}}{{if ne $name $eigen}}<input type="hidden" name="{{$name}}" value="{{index $werte 0}}">{{end}}{{end}}
       <select name="{{$eigen}}" aria-label="Mietverhältnis auf der Karte {{.ApartmentName}}" onchange="this.form.submit()">
-        <option value="">{{if .Vermietet}}Mieter:in im gewählten Monat{{else}}Eigennutzung, ganzes Jahr{{end}}</option>
+        <option value="">{{if .Vermietet}}Mieter:in im gewählten Monat{{else}}Eigennutzung, bis zum gewählten Monat{{end}}</option>
         {{range .Kartenwahl}}<option value="{{.Wert}}"{{if .Gewaehlt}} selected{{end}}>{{.Text}}</option>{{end}}
       </select>
     </form>{{end}}
