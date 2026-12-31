@@ -152,6 +152,10 @@ func TestAbrechnungSeite_UebertragOhneEinmalzahlungMitHinweis(t *testing.T) {
 func TestAbrechnungSeite_EinmalzahlungEigennutzungZaehltNicht(t *testing.T) {
 	db := teiljahrDB(t, true)
 	setStatus(t, db, 2, store.StatusEigennutzung)
+	// The months of a Mietverhältnis would not be Eigennutzung.
+	if _, err := db.Exec(`DELETE FROM mietverhaeltnisse`); err != nil {
+		t.Fatal(err)
+	}
 	_, end := dezemberOhne(t, db)
 	einmalzahlungIn(t, db, "2026-12-01", 500)
 	einmalzahlungIn(t, db, "2026-11-01", 700)

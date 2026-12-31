@@ -13,8 +13,9 @@ type Apartment struct {
 	QM                float64
 	FlurstueckGroesse float64
 	// MieterName/MieterAnschrift name the tenant (or resident) and their
-	// delivery address (Issue #164). Personal data: shown and edited only
-	// for logged-in users.
+	// delivery address (Issue #164): for a rented apartment those of its
+	// current Mietverhaeltnis, in Eigennutzung the residents of the
+	// Stammdaten. Personal data: shown and edited only for logged-in users.
 	MieterName      string
 	MieterAnschrift string
 	// Status is StatusVermietet or StatusEigennutzung. It steers how the
@@ -22,10 +23,9 @@ type Apartment struct {
 	// items count there and on the Dashboard (#653), never how a cost is
 	// calculated.
 	Status string
-	// MieterSeit is the Abrechnungsmonat ("YYYY-MM-01") the current tenant
-	// moved in, or "" for "since the start of the recording". Only meaningful
-	// for a rented apartment. A single current value like MieterName, not
-	// historized. Personal data: shown and edited only for logged-in users.
+	// MieterSeit is the Einzug ("YYYY-MM-01") of the current Mietverhaeltnis
+	// of a rented apartment, or "" for "since the start of the recording".
+	// Personal data like MieterName.
 	MieterSeit string
 }
 
@@ -62,7 +62,18 @@ func Apartments(db *sql.DB) ([]Apartment, error) {
 
 // apartments is Apartments against a *sql.DB or a *sql.Tx.
 func apartments(q querier) ([]Apartment, error) {
-	rows, err := q.Query(`SELECT id, name, qm, flurstueck_groesse, mieter_name, mieter_anschrift, status, mieter_seit FROM apartments ORDER BY id`)
+	// Read first: a transaction has one connection, so one open result at a time.
+	mietverhaeltnisse, err := mietverhaeltnisse(q)
+	if err != nil {
+		return nil, err
+	}
+	return apartmentsMit(q, mietverhaeltnisse)
+}
+
+// apartmentsMit is apartments with the tenancies already read.
+func apartmentsMit(q querier, mietverhaeltnisse []Mietverhaeltnis) ([]Apartment, error) {
+	monat := heutigerMonat()
+	rows, err := q.Query(`SELECT id, name, qm, flurstueck_groesse, mieter_name, mieter_anschrift, status FROM apartments ORDER BY id`)
 	if err != nil {
 		return nil, fmt.Errorf("query apartments: %w", err)
 	}
@@ -71,8 +82,12 @@ func apartments(q querier) ([]Apartment, error) {
 	var out []Apartment
 	for rows.Next() {
 		var a Apartment
-		if err := rows.Scan(&a.ID, &a.Name, &a.QM, &a.FlurstueckGroesse, &a.MieterName, &a.MieterAnschrift, &a.Status, &a.MieterSeit); err != nil {
+		if err := rows.Scan(&a.ID, &a.Name, &a.QM, &a.FlurstueckGroesse, &a.MieterName, &a.MieterAnschrift, &a.Status); err != nil {
 			return nil, fmt.Errorf("scan apartment: %w", err)
+		}
+		if a.Vermietet() {
+			m := aktuellesMietverhaeltnis(mietverhaeltnisse, a.ID, monat)
+			a.MieterName, a.MieterAnschrift, a.MieterSeit = m.Name, m.Anschrift, m.Einzug
 		}
 		out = append(out, a)
 	}
@@ -184,14 +199,12 @@ func updateFlagsTx(tx *sql.Tx, in StammdatenFlags) error {
 	return nil
 }
 
-// WohnungDetails is one apartment's tenant data and Wohnungsstatus as
-// edited on /stammdaten (Issue #164).
+// WohnungDetails is one apartment's residents (in Eigennutzung) and
+// Wohnungsstatus as edited on /stammdaten (Issue #164).
 type WohnungDetails struct {
 	MieterName      string
 	MieterAnschrift string
 	Status          string
-	// MieterSeit is "" or an Abrechnungsmonat ("YYYY-MM-01").
-	MieterSeit string
 }
 
 // HausDetails is the house's Vermieter/Objekt/IBAN data as edited on
@@ -217,6 +230,9 @@ type StammdatenSave struct {
 	// Berechtigungen are the rights of Nicht angemeldet and Mieter; nil leaves
 	// them untouched.
 	Berechtigungen Berechtigungen
+	// Reihenfolge are the ids of all Kostenpositionen in the new display
+	// order; nil leaves it.
+	Reihenfolge []int64
 }
 
 // InvalidStatusError is returned by SaveStammdaten for a Wohnungsstatus that
@@ -230,15 +246,14 @@ func (e *InvalidStatusError) Error() string {
 	return fmt.Sprintf("invalid status %q for apartment %d", e.Status, e.ApartmentID)
 }
 
-// InvalidMieterSeitError is returned by SaveStammdaten for a "Mieter seit"
-// that is not an Abrechnungsmonat ("YYYY-MM-01") or empty.
-type InvalidMieterSeitError struct {
+// MietverhaeltnisLaeuftError is returned by SaveStammdaten for switching an
+// apartment to Eigennutzung while a Mietverhaeltnis runs.
+type MietverhaeltnisLaeuftError struct {
 	ApartmentID int64
-	MieterSeit  string
 }
 
-func (e *InvalidMieterSeitError) Error() string {
-	return fmt.Sprintf("invalid mieter_seit %q for apartment %d", e.MieterSeit, e.ApartmentID)
+func (e *MietverhaeltnisLaeuftError) Error() string {
+	return fmt.Sprintf("mietverhaeltnis of apartment %d is running", e.ApartmentID)
 }
 
 // InvalidHeizungGewichtungError is returned by SaveStammdaten for a
@@ -252,8 +267,8 @@ func (e *InvalidHeizungGewichtungError) Error() string {
 }
 
 // validate checks every rule of a /stammdaten submission before anything is
-// written, the one place for them: the Wohnungsstatus and "Mieter seit" per
-// apartment (in id order), then the Heizungs-Gewichtung. A violation is one of
+// written, the one place for them: the Wohnungsstatus per apartment (in id
+// order), then the Heizungs-Gewichtung. A violation is one of
 // the Invalid...Error types, so a caller can answer with 400 instead of 500.
 func (in StammdatenSave) validate() error {
 	ids := make([]int64, 0, len(in.Wohnungen))
@@ -265,10 +280,6 @@ func (in StammdatenSave) validate() error {
 		w := in.Wohnungen[id]
 		if !validStatus(w.Status) {
 			return &InvalidStatusError{ApartmentID: id, Status: w.Status}
-		}
-		// Required for a rented apartment (#653).
-		if w.MieterSeit == "" && w.Status == StatusVermietet || w.MieterSeit != "" && !validAbrechnungsmonat(w.MieterSeit) {
-			return &InvalidMieterSeitError{ApartmentID: id, MieterSeit: w.MieterSeit}
 		}
 	}
 	if !ValidHeizungGewichtung(in.HeizungWaermeGewichtung) {
@@ -289,6 +300,29 @@ func validAbrechnungsmonat(s string) bool {
 	return err == nil && t.Day() == 1 && len(s) == 10
 }
 
+// pruefeEigennutzungTx refuses to switch a rented apartment to Eigennutzung
+// while a Mietverhaeltnis runs. It checks the change only, so another save of
+// the form stays possible.
+func pruefeEigennutzungTx(tx *sql.Tx, wohnungen map[int64]WohnungDetails) error {
+	bisher, err := apartments(tx)
+	if err != nil {
+		return err
+	}
+	alle, err := mietverhaeltnisse(tx)
+	if err != nil {
+		return err
+	}
+	for _, a := range bisher {
+		if w, ok := wohnungen[a.ID]; !ok || w.Status != StatusEigennutzung || !a.Vermietet() {
+			continue
+		}
+		if _, laeuft := MietverhaeltnisIm(alle, a.ID, heutigerMonat()); laeuft {
+			return &MietverhaeltnisLaeuftError{ApartmentID: a.ID}
+		}
+	}
+	return nil
+}
+
 // SaveStammdaten writes one /stammdaten form submission in a single
 // transaction, so a failing write never leaves the form half saved. Invalid
 // input is refused before anything is written (see validate).
@@ -297,8 +331,16 @@ func SaveStammdaten(db *sql.DB, in StammdatenSave) error {
 		return err
 	}
 	return inTx(db, func(tx *sql.Tx) error {
+		if err := pruefeEigennutzungTx(tx, in.Wohnungen); err != nil {
+			return err
+		}
 		if err := updateApartmentsTx(tx, in.Apartments); err != nil {
 			return err
+		}
+		if in.Reihenfolge != nil {
+			if err := sortiereKostenpositionenTx(tx, in.Reihenfolge); err != nil {
+				return err
+			}
 		}
 		if err := updateFlagsTx(tx, in.Flags); err != nil {
 			return err
@@ -307,10 +349,13 @@ func SaveStammdaten(db *sql.DB, in StammdatenSave) error {
 			return fmt.Errorf("update heizung_waerme_gewichtung: %w", err)
 		}
 		for apartmentID, w := range in.Wohnungen {
-			if _, err := tx.Exec(
-				`UPDATE apartments SET mieter_name = ?, mieter_anschrift = ?, status = ?, mieter_seit = ? WHERE id = ?`,
-				w.MieterName, w.MieterAnschrift, w.Status, w.MieterSeit, apartmentID,
-			); err != nil {
+			query, args := `UPDATE apartments SET status = ? WHERE id = ?`, []any{w.Status, apartmentID}
+			// The names of a rented apartment are those of its Mietverhaeltnisse.
+			if w.Status == StatusEigennutzung {
+				query = `UPDATE apartments SET mieter_name = ?, mieter_anschrift = ?, status = ? WHERE id = ?`
+				args = []any{w.MieterName, w.MieterAnschrift, w.Status, apartmentID}
+			}
+			if _, err := tx.Exec(query, args...); err != nil {
 				return fmt.Errorf("update details for apartment %d: %w", apartmentID, err)
 			}
 		}

@@ -56,6 +56,10 @@ func TestDashboardSaldo_MitEinmalzahlungGleichAbrechnung(t *testing.T) {
 func TestDashboardSaldo_EinmalzahlungEigennutzungZaehltNicht(t *testing.T) {
 	db := teiljahrDB(t, true)
 	setStatus(t, db, 2, store.StatusEigennutzung)
+	// Its Mietverhältnis goes too: its months would not be Eigennutzung.
+	if _, err := db.Exec(`DELETE FROM mietverhaeltnisse WHERE apartment_id = 2`); err != nil {
+		t.Fatal(err)
+	}
 	ohne := dashboardSaldo(t, db, 2)
 	einmalzahlungIn(t, db, "2026-11-01", 700)
 	einmalzahlungIn(t, db, "2026-12-01", 500)

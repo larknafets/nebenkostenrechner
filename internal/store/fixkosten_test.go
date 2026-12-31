@@ -521,80 +521,6 @@ func TestOpen_ErgaenztPVWartungInBestehendenDaten(t *testing.T) {
 	}
 }
 
-func kostenpositionKeys(t *testing.T, db *sql.DB) []string {
-	t.Helper()
-	kps, err := Kostenpositionen(db)
-	if err != nil {
-		t.Fatalf("Kostenpositionen: %v", err)
-	}
-	keys := make([]string, len(kps))
-	for i, kp := range kps {
-		keys[i] = kp.Key
-	}
-	return keys
-}
-
-func TestMoveKostenposition(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "sort.db")
-	db, err := Open(path)
-	if err != nil {
-		t.Fatalf("open store: %v", err)
-	}
-	t.Cleanup(func() { db.Close() })
-
-	// pv_wartung (id 17) sits below wp_wartung (id 14), which is in the other
-	// block: it moves up past internet (id 13), its neighbor in the block.
-	if err := MoveKostenposition(db, 17, true); err != nil {
-		t.Fatalf("MoveKostenposition hoch: %v", err)
-	}
-	keys := kostenpositionKeys(t, db)
-	if keys[12] != "pv_wartung" || keys[13] != "wp_wartung" || keys[14] != "internet" {
-		t.Errorf("nach hoch = %v, want pv_wartung, wp_wartung, internet an Stelle 13 bis 15", keys[12:15])
-	}
-
-	// ...and back down again.
-	if err := MoveKostenposition(db, 17, false); err != nil {
-		t.Fatalf("MoveKostenposition runter: %v", err)
-	}
-	keys = kostenpositionKeys(t, db)
-	if keys[13] != "wp_wartung" || keys[14] != "pv_wartung" {
-		t.Errorf("nach runter = %v, want wp_wartung, pv_wartung an Stelle 14 und 15", keys[13:15])
-	}
-
-	// First position up and last position down change nothing.
-	before := kostenpositionKeys(t, db)
-	for _, c := range []struct {
-		id int64
-		up bool
-	}{{1, true}, {16, false}} {
-		if err := MoveKostenposition(db, c.id, c.up); err != nil {
-			t.Fatalf("MoveKostenposition(%d, %v): %v", c.id, c.up, err)
-		}
-	}
-	if got := kostenpositionKeys(t, db); !slices.Equal(got, before) {
-		t.Errorf("Rand-Verschieben änderte die Reihenfolge: %v, want %v", got, before)
-	}
-
-	if err := MoveKostenposition(db, 999, true); !errors.Is(err, ErrKostenpositionNotFound) {
-		t.Errorf("unbekannte id: err = %v, want ErrKostenpositionNotFound", err)
-	}
-
-	// The user's order survives a restart (seed must not reset it).
-	if err := MoveKostenposition(db, 17, true); err != nil {
-		t.Fatalf("MoveKostenposition: %v", err)
-	}
-	want := kostenpositionKeys(t, db)
-	db.Close()
-	db, err = Open(path)
-	if err != nil {
-		t.Fatalf("reopen store: %v", err)
-	}
-	t.Cleanup(func() { db.Close() })
-	if got := kostenpositionKeys(t, db); !slices.Equal(got, want) {
-		t.Errorf("Reihenfolge nach Neustart = %v, want %v", got, want)
-	}
-}
-
 // TestUpdateFixkostenEingabe_LaesstAbschlagAusserhalbDesInputsStehen: the
 // form parser skips Abschlag and Miete of an Eigennutzung apartment and relies
 // on the update not touching what the input does not name.
@@ -619,39 +545,63 @@ func TestUpdateFixkostenEingabe_LaesstAbschlagAusserhalbDesInputsStehen(t *testi
 	}
 }
 
-// An arrow never moves a position over the divider of "In der Abrechnung" (#641):
-// it swaps with the next one of the same block.
-func TestMoveKostenposition_JeBlock(t *testing.T) {
+// The order is saved within each block of "In der Abrechnung" (#663): the page
+// shows the blocks apart, so a position stays in the places of its block.
+func TestSortiereKostenpositionen(t *testing.T) {
 	db := openTestDB(t)
-	vorher, err := Kostenpositionen(db)
-	if err != nil {
-		t.Fatal(err)
-	}
-	reihe := func() (ids []int64) {
+	alle := func() []Kostenposition {
 		kps, err := Kostenpositionen(db)
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, kp := range kps {
+		return kps
+	}
+	reihe := func() (ids []int64) {
+		for _, kp := range alle() {
 			ids = append(ids, kp.ID)
 		}
 		return ids
 	}
-	// Internet (13, without the flag) stands between 12 and 14.
-	i := slices.IndexFunc(vorher, func(kp Kostenposition) bool { return kp.ID == 14 })
-	want := reihe()
-	want[i], want[i-2] = want[i-2], want[i]
-	if err := MoveKostenposition(db, 14, true); err != nil {
+	sortiere := func(ids []int64) error {
+		return inTx(db, func(tx *sql.Tx) error { return sortiereKostenpositionenTx(tx, ids) })
+	}
+
+	// The order of the page, the blocks apart, changes nothing.
+	var oben, unten []int64
+	for _, kp := range alle() {
+		if kp.Umlagefaehig {
+			oben = append(oben, kp.ID)
+		} else {
+			unten = append(unten, kp.ID)
+		}
+	}
+	seite := append(slices.Clone(oben), unten...)
+	vorher := reihe()
+	if err := sortiere(seite); err != nil {
+		t.Fatal(err)
+	}
+	if got := reihe(); !slices.Equal(got, vorher) {
+		t.Errorf("angezeigte Reihenfolge gespeichert: %v, want %v", got, vorher)
+	}
+
+	// The first two of the lower block swap places, nothing else moves.
+	n := len(oben)
+	seite[n], seite[n+1] = seite[n+1], seite[n]
+	want := slices.Clone(vorher)
+	i, j := slices.Index(want, unten[0]), slices.Index(want, unten[1])
+	want[i], want[j] = want[j], want[i]
+	if err := sortiere(seite); err != nil {
 		t.Fatal(err)
 	}
 	if got := reihe(); !slices.Equal(got, want) {
-		t.Errorf("14 hoch: %v, want %v", got, want)
+		t.Errorf("zwei getauscht: %v, want %v", got, want)
 	}
-	// First of its block: nothing happens.
-	if err := MoveKostenposition(db, 13, true); err != nil {
-		t.Fatal(err)
-	}
-	if got := reihe(); !slices.Equal(got, want) {
-		t.Errorf("13 hoch: %v, want %v", got, want)
+
+	doppelt := slices.Clone(seite)
+	doppelt[0] = doppelt[1]
+	for name, ids := range map[string][]int64{"eine fehlt": seite[1:], "eine doppelt": doppelt} {
+		if err := sortiere(ids); !errors.Is(err, ErrReihenfolge) {
+			t.Errorf("%s: err = %v, want ErrReihenfolge", name, err)
+		}
 	}
 }

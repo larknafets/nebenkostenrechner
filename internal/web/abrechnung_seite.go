@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"net/http"
+	"slices"
 	"sort"
 	"strconv"
 	"time"
@@ -60,6 +61,67 @@ func standardWohnung(apartments []store.Apartment) int64 {
 	return apartments[0].ID
 }
 
+// abrechnungWahl is one entry of the Mietverhältnis selection, ID 0 the
+// internal overview of an apartment in Eigennutzung.
+type abrechnungWahl struct {
+	ID   int64
+	Text string
+}
+
+// abrechnungAuswahl returns the choices of the Mietverhältnis selection of the
+// apartment in jahr, the chosen one (gewaehlt if among them, else the last)
+// and the data its Abrechnung is computed from. The internal overview is one if
+// a recorded month of jahr belongs to no Mietverhältnis. An apartment without
+// any has no choices.
+func abrechnungAuswahl(d abr.Daten, apartmentID int64, jahr int, gewaehlt int64) (wahlen []abrechnungWahl, id int64, sicht abr.Daten) {
+	mv := abr.AbrechnungMietverhaeltnisse(d.Mietverhaeltnisse, apartmentID, jahr)
+	for _, m := range mv {
+		name := m.Name
+		if name == "" {
+			name = "ohne Name"
+		}
+		wahlen = append(wahlen, abrechnungWahl{ID: m.ID, Text: name + ", " + m.Zeitraum()})
+	}
+	for _, a := range d.Apartments {
+		if a.ID == apartmentID && !a.Vermietet() && abrechnungEigeneMonate(d, mv, a.ID, jahr) {
+			wahlen = append(wahlen, abrechnungWahl{Text: "Interne Übersicht (Eigennutzung)"})
+		}
+	}
+	if len(wahlen) == 0 {
+		return nil, 0, d
+	}
+	id = wahlen[len(wahlen)-1].ID
+	if slices.ContainsFunc(wahlen, func(w abrechnungWahl) bool { return w.ID == gewaehlt }) {
+		id = gewaehlt
+	}
+	for _, m := range mv {
+		if m.ID == id {
+			d = abr.AbrechnungMit(d, m)
+		}
+	}
+	return wahlen, id, d
+}
+
+// abrechnungEigeneMonate reports whether the internal overview has a month to
+// show: the apartment has Mietverhältnisse (mv are those of jahr) and a recorded
+// month of jahr is in none of them.
+func abrechnungEigeneMonate(d abr.Daten, mv []store.Mietverhaeltnis, apartmentID int64, jahr int) bool {
+	if len(d.Periods) == 0 || !d.AbrechnungHatMietverhaeltnisse(apartmentID) {
+		return false
+	}
+	_, beginn, err := abr.Erfassungsbeginn(d.Periods[0])
+	if err != nil {
+		return false
+	}
+	for m := time.January; m <= time.December; m++ {
+		monat := fmt.Sprintf("%d-%02d-01", jahr, m)
+		if _, ok := store.MietverhaeltnisIm(mv, apartmentID, monat); !ok && monat >= beginn.Format("2006-01-02") {
+			return true
+		}
+	}
+	return false
+}
+
 // standardJahr is the preselected year, jahre being newest first and jetzt
 // the current calendar year. In this order: the newest year not after jetzt
 // the check passes for the apartment; else jetzt if it has data; else the
@@ -70,7 +132,8 @@ func standardJahr(d abr.Daten, jahre []int, apartmentID int64, jetzt int) (int, 
 		if y > jetzt {
 			continue
 		}
-		p, err := abr.Pruefe(d, y, abr.GanzesJahr, apartmentID)
+		_, _, sicht := abrechnungAuswahl(d, apartmentID, y, 0)
+		p, err := abr.Pruefe(sicht, y, abr.GanzesJahr, apartmentID)
 		if err != nil {
 			return 0, err
 		}
@@ -110,8 +173,16 @@ type abrechnungSeite struct {
 	Monate       []monatOption
 	Apartments   []store.Apartment
 	ApartmentID  int64
-	Apartment    store.Apartment
-	Haus         store.Haus
+	// Apartment is the settled one, with the name and address of the chosen
+	// Mietverhältnis.
+	Apartment store.Apartment
+	// Mietverhaeltnisse is the selection of the year, MietverhaeltnisID the
+	// chosen entry. OhneMietverhaeltnis is true if the apartment has some, but
+	// none in the year.
+	Mietverhaeltnisse   []abrechnungWahl
+	MietverhaeltnisID   int64
+	OhneMietverhaeltnis bool
+	Haus                store.Haus
 
 	// Steuer is the Steuerübersicht (art=steuer), nil for the Nebenkosten-
 	// abrechnung. The page then shows only Art and Jahr.
@@ -184,12 +255,6 @@ func handleAbrechnung(z *Zugang, jahrJetzt func() int) http.HandlerFunc {
 				}
 			}
 		}
-		for _, ap := range apartments {
-			if ap.ID == data.ApartmentID {
-				data.Apartment = ap
-			}
-		}
-		data.Eigennutzung = !data.Apartment.Vermietet()
 
 		data.Jahr, err = standardJahr(daten.Pruef, data.Jahre, data.ApartmentID, jahrJetzt())
 		if err != nil {
@@ -216,7 +281,23 @@ func handleAbrechnung(z *Zugang, jahrJetzt func() int) http.HandlerFunc {
 			}
 		}
 
-		data.Ergebnis, err = abr.Berechne(daten, data.Jahr, data.Bereich, data.ApartmentID)
+		// -1 is no entry: without the parameter the preselection counts.
+		gewaehlt, err := strconv.ParseInt(r.URL.Query().Get("mietverhaeltnis"), 10, 64)
+		if err != nil {
+			gewaehlt = -1
+		}
+		abrechnung := daten
+		data.Mietverhaeltnisse, data.MietverhaeltnisID, abrechnung.Pruef = abrechnungAuswahl(daten.Pruef, data.ApartmentID, data.Jahr, gewaehlt)
+		data.OhneMietverhaeltnis = daten.Pruef.AbrechnungHatMietverhaeltnisse(data.ApartmentID) &&
+			len(abr.AbrechnungMietverhaeltnisse(daten.Pruef.Mietverhaeltnisse, data.ApartmentID, data.Jahr)) == 0
+		for _, ap := range abrechnung.Pruef.Apartments {
+			if ap.ID == data.ApartmentID {
+				data.Apartment = ap
+			}
+		}
+		data.Eigennutzung = !data.Apartment.Vermietet()
+
+		data.Ergebnis, err = abr.Berechne(abrechnung, data.Jahr, data.Bereich, data.ApartmentID)
 		if err != nil {
 			http.Error(w, "abrechnung: "+err.Error(), http.StatusInternalServerError)
 			return
@@ -231,7 +312,7 @@ func handleAbrechnung(z *Zugang, jahrJetzt func() int) http.HandlerFunc {
 			data.GewichtungWaerme = int(math.Round(ab.Gewichtung * 100))
 			data.GewichtungFlaeche = 100 - data.GewichtungWaerme
 			data.Hinweise = abrechnungHinweise(ab, data.Eigennutzung)
-			data.WallboxWarnung = abrechnungWallboxWarnung(daten.Kosten, data.Jahr, abr.Monatsbereich{Von: int(ab.Zeitraum.ErsterMonat.Month()), Bis: data.Bereich.Bis})
+			data.WallboxWarnung = abrechnungWallboxWarnung(daten.Kosten, data.Jahr, abr.Monatsbereich{Von: int(ab.Zeitraum.ErsterMonat.Month()), Bis: int(ab.Zeitraum.LetzterMonat.Month())})
 			data.PVSaetze = abrechnungPVSaetze(daten.Kosten, ab.Zeitraum)
 			if !data.Eigennutzung && len(data.PVSaetze) > 1 {
 				data.Hinweise = append(data.Hinweise, pvWechselHinweis)
@@ -273,7 +354,7 @@ func abrechnungHinweise(ab *abr.Jahresabrechnung, eigennutzung bool) []string {
 		out = append(out, fmt.Sprintf("Frist: Die Abrechnung muss den Mieter:innen bis zum %s zugehen, sonst ist eine Nachforderung ausgeschlossen (§ 556 Abs. 3 BGB).", frist.Format("02.01.2006")))
 	}
 	if ab.Zeitraum.Teilzeitraum {
-		out = append(out, "Wechsel der Mietpartei: Ein Monat gehört ganz zu dem Zeitraum, in den die Ablesung seines Abrechnungsmonats fällt, auch bei einem Wechsel mitten im Monat. Mieter:innen, Anschrift und Einzugsmonat kommen aus den Stammdaten: Nach dem Umschreiben lässt sich die alte Abrechnung nicht mehr erstellen, also vorher als PDF sichern.")
+		out = append(out, "Wechsel der Mietpartei: Ein Monat gehört ganz zu dem Zeitraum, in den die Ablesung seines Abrechnungsmonats fällt, auch bei einem Wechsel mitten im Monat. Jedes Mietverhältnis hat seine eigene Abrechnung.")
 	}
 	out = append(out, "Aufbewahrung: Den verschickten Stand als PDF aufbewahren, die App speichert nichts.")
 

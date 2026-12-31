@@ -10,7 +10,7 @@ import (
 // The Fragezeichen of Abrechnung and Steuerübersicht (#638).
 
 const hilfeZeitraum = "Grenzt die Abrechnung auf volle Monate des Jahres ein. " +
-	"Auch bei einem Wechsel mitten im Monat wird kein Monat geteilt. Bei Vermietung beginnt die Abrechnung frühestens im Monat von „Mieter:innen seit“."
+	"Auch bei einem Wechsel mitten im Monat wird kein Monat geteilt. Bei Vermietung bleibt die Abrechnung innerhalb des gewählten Mietverhältnisses."
 
 func TestAbrechnung_HilfeZumAbweichendenZeitraum(t *testing.T) {
 	const label = "Abweichender Zeitraum"
@@ -20,7 +20,7 @@ func TestAbrechnung_HilfeZumAbweichendenZeitraum(t *testing.T) {
 	}
 	// A tap must not reach the checkbox through its label, and the text prints
 	// neither open nor closed.
-	mustContain(t, body, "(z. B. Wechsel der Mietpartei)</label>\n        <button type=\"button\" class=\"hilfe-knopf\"",
+	mustContain(t, body, "Abweichender Zeitraum</label>\n        <button type=\"button\" class=\"hilfe-knopf\"",
 		"@media print { .hilfe-knopf, .hilfe-text { display: none !important; } }")
 
 	// The Steuerübersicht has no Zeitraum, so no help for it.
@@ -43,7 +43,7 @@ var steuerHilfen = map[string]string{
 		"Wie viel davon zählt, bestimmt „Für die Steuer“ in den Stammdaten.",
 	"Nicht berücksichtigt": "Zählt in keiner Summe, der Grund steht in jeder Zeile. " +
 		"Wallbox-Kosten ohne Zuordnung stammen aus Monaten mit mindestens einer vermieteten Wohnung.",
-	"Hinweise": "Monate, die du prüfen solltest: ohne Miete und Abschlag, ohne Fixkosteneingabe oder mit Miete oder Abschlag vor „Mieter:innen seit“.",
+	"Hinweise": "Monate, die du prüfen solltest: ohne Miete und Abschlag, ohne Fixkosteneingabe oder mit Miete oder Abschlag außerhalb eines Mietverhältnisses. Leerstand zählt nicht als fehlende Miete.",
 }
 
 // steuerHilfenNur checks that the page has exactly the help of the blocks in

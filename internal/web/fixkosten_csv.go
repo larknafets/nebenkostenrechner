@@ -101,22 +101,27 @@ func handleExportFixkostenCSV() http.HandlerFunc {
 			http.Error(w, "apartments: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
+		mietverhaeltnisse, err := store.Mietverhaeltnisse(db)
+		if err != nil {
+			http.Error(w, "mietverhaeltnisse: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
 		RunCSVExport(w, "fixkosten.csv", buildFixkostenCsvHeader(), details, func(f *store.FixkostenEingabeDetails) []string {
-			return formatFixkostenCSVRow(f, apartments)
+			return formatFixkostenCSVRow(f, apartments, mietverhaeltnisse)
 		})
 	}
 }
 
-func formatFixkostenCSVRow(f *store.FixkostenEingabeDetails, apartments []store.Apartment) []string {
+func formatFixkostenCSVRow(f *store.FixkostenEingabeDetails, apartments []store.Apartment, mietverhaeltnisse []store.Mietverhaeltnis) []string {
 	row := make([]string, 0, len(fixkostenCsvHeader))
 	row = append(row, f.Monat)
 	for _, kd := range store.KostenpositionDefaults {
 		w := f.Werte[kd.ID]
 		row = append(row, w.Logik, w.Typ, formatCSVZahl(w.Wert))
 	}
-	// The one rule "does not count for an owner-occupied apartment" (#557).
+	// The one rule when an Einmalzahlung counts (#557, #658).
 	wirksam := *f
-	wirksam.Einmalzahlung = store.WirksameEinmalzahlung(f, apartments)
+	wirksam.Einmalzahlung = store.WirksameEinmalzahlung(f, apartments, mietverhaeltnisse)
 	wohnungszellen := func(nachPreisen bool) {
 		for _, w := range store.Wohnungsfelder {
 			if w.CSVNachPreisen != nachPreisen {
@@ -193,20 +198,28 @@ func fixkostenInputs(rows []fixkostenImportRow) []store.FixkostenInput {
 	return inputs
 }
 
-// validateEinmalzahlungVermietet rejects an Einmalzahlung other than 0 for an
-// apartment that is not rented (#560). The Stammdaten come first in a restore,
-// so the message says so.
+// validateEinmalzahlungVermietet rejects an Einmalzahlung other than 0 for a
+// month without the field (store.FixkostenMietfelder, #560, #658). Stammdaten
+// and Mietverhaeltnisse come first in a restore, so the message says so.
 func validateEinmalzahlungVermietet(db *sql.DB, rows []fixkostenImportRow) error {
 	apartments, err := store.Apartments(db)
 	if err != nil {
 		return err
 	}
+	mietverhaeltnisse, err := store.Mietverhaeltnisse(db)
+	if err != nil {
+		return err
+	}
 	for _, row := range rows {
 		for _, a := range apartments {
-			if store.NewWohnungsregelnOhneHaus(a).Vermietung() {
+			art, _ := store.Monatsbesitz(mietverhaeltnisse, a, row.input.Monat)
+			if store.FixkostenMietfelder(mietverhaeltnisse, a, row.input.Monat) {
 				continue
 			}
 			if v := calc.Round2(row.input.Einmalzahlung[a.ID]); v != 0 {
+				if art != store.MonatOhneMietverhaeltnisse {
+					return fmt.Errorf("Zeile %d: Einmalzahlung für %s ungleich 0, aber im %s hat die Wohnung kein Mietverhältnis: Die Mietverhältnisse müssen zuerst wiederhergestellt werden", row.line, a.Name, store.MonatLabel(row.input.Monat))
+				}
 				return fmt.Errorf("Zeile %d: Einmalzahlung für %s ungleich 0, aber die Wohnung ist Eigennutzung: Die Stammdaten müssen zuerst wiederhergestellt werden, damit die Wohnung vermietet ist", row.line, a.Name)
 			}
 		}

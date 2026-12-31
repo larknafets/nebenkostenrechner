@@ -35,12 +35,12 @@ func TestDashboard_Hilfen(t *testing.T) {
 	db := demoDB(t)
 	body := dashboardSeite(t, newZugang("", nil), db)
 	const (
-		fix = "Fixkosten (lila): die Kostenpositionen mit \"In der Abrechnung\" aus den Fixkosteneingaben des Jahres bis zum gewählten Monat. Bei Vermietung zählt erst ab dem Einzug. " +
+		fix = "Fixkosten (lila): die Kostenpositionen mit \"In der Abrechnung\" aus den Fixkosteneingaben des Jahres bis zum gewählten Monat. Bei Vermietung mit Mietverhältnissen zählen nur die Monate des Mietverhältnisses zum gewählten Monat. " +
 			"Jede Position wird nach ihrer Berechnungslogik auf die beiden Wohnungen aufgeteilt. " +
 			"Dazu Strom (orange, bei Vermietung nur, wenn er weiterberechnet wird), Heizung und Warmwasser (rot) und Wasser mit Abwasser (blau): aus den Zählerständen und den Preisen des jeweiligen Monats. " +
 			"Zugeordnete Wallbox-Kosten gehören dazu. "
 		pv    = "PV-Anteil (grüne kWh): gemessener Verbrauch, der nicht dem Netzbezug zugeordnet wurde. Diesen Teil deckte die PV, er kostet nichts."
-		saldo = "Nebenkostenabschläge und Einmalzahlungen minus Kosten, seit Beginn der Erfassung, bei Vermietung ab dem Einzug, bis zum neuesten oder gewählten Monat. "
+		saldo = "Nebenkostenabschläge und Einmalzahlungen minus Kosten, seit Beginn der Erfassung bis zum neuesten oder gewählten Monat. Jedes Mietverhältnis beginnt mit seinem ersten Monat bei 0 und endet mit seinem letzten. Ein Leerstand hat keinen Saldo. "
 		rest  = "Abschlag und Verbrauch eines Monats zählen erst mit dessen Fixkosteneingabe. " +
 			"Es zählen dieselben Posten wie in der Jahresabrechnung."
 	)

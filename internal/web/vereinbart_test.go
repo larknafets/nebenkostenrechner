@@ -55,13 +55,11 @@ func TestVereinbart_TrennerAufAllenSeiten(t *testing.T) {
 	}
 	seiten := func() map[string]string {
 		stamm := seite(handleStammdatenForm(a), "/stammdaten")
-		tabelle, liste, _ := strings.Cut(stamm, `id="reihenfolge"`)
 		return map[string]string{
-			"neu":         seite(handleFixkostenForm(a), "/fixkosten/neu"),
-			"bearbeiten":  seite(handleFixkostenEditForm(a), "/fixkosten/x/bearbeiten"),
-			"Ansicht":     seite(handleFixkostenDetail(a), "/fixkosten/x"),
-			"Stammdaten":  tabelle,
-			"Reihenfolge": liste,
+			"neu":        seite(handleFixkostenForm(a), "/fixkosten/neu"),
+			"bearbeiten": seite(handleFixkostenEditForm(a), "/fixkosten/x/bearbeiten"),
+			"Ansicht":    seite(handleFixkostenDetail(a), "/fixkosten/x"),
+			"Stammdaten": stamm,
 		}
 	}
 	for name, body := range seiten() {

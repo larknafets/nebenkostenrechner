@@ -2,7 +2,6 @@ package web
 
 import (
 	"database/sql"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -125,7 +124,7 @@ func TestStammdaten_FlagsAnzeigenUndSpeichern(t *testing.T) {
 	form := url.Values{
 		"qm_1": {"100"}, "flurstueck_groesse_1": {"600"},
 		"qm_2": {"50"}, "flurstueck_groesse_2": {"400"},
-		"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "mieter_seit_2": {"2000-01"}, "heizung_gewichtung": {"0.7"},
+		"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "heizung_gewichtung": {"0.7"},
 		"umlagefaehig_15": {"1"},
 	}
 	post := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(mitStand(t, db, store.EintragStammdaten, 0, form).Encode()))
@@ -166,9 +165,7 @@ func TestStammdaten_MieterUndVermieterNurAngemeldet(t *testing.T) {
 	form := url.Values{
 		"qm_1": {"100"}, "flurstueck_groesse_1": {"600"},
 		"qm_2": {"50"}, "flurstueck_groesse_2": {"400"},
-		"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "mieter_seit_2": {"2000-01"}, "heizung_gewichtung": {"0.7"},
-		"mieter_name_2":         {"  Erika Beispiel \n"},
-		"mieter_anschrift_2":    {"Beispielweg 1\r\nWohnung 2\r\n12345 Musterstadt"},
+		"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "heizung_gewichtung": {"0.7"},
 		"vermieter_name":        {"Max Mustermann"},
 		"vermieter_anschrift":   {"Hauptstraße 5"},
 		"objekt_anschrift":      {"Beispielweg 1, 12345 Musterstadt"},
@@ -183,6 +180,10 @@ func TestStammdaten_MieterUndVermieterNurAngemeldet(t *testing.T) {
 	if pw.Code != http.StatusFound {
 		t.Fatalf("POST status = %d, want %d (body: %s)", pw.Code, http.StatusFound, pw.Body.String())
 	}
+
+	form = mvForm("2", "  Erika Beispiel \n", "2025-01", "")
+	form.Set("anschrift", "Beispielweg 1\r\nWohnung 2\r\n12345 Musterstadt")
+	mvAnlegen(t, NewMux(db, openTestDB(t), "", ""), nil, form)
 
 	apartments, err := store.Apartments(db)
 	if err != nil {
@@ -240,7 +241,7 @@ func TestStammdaten_UngueltigerStatusWird400(t *testing.T) {
 	form := url.Values{
 		"qm_1": {"100"}, "flurstueck_groesse_1": {"600"},
 		"qm_2": {"50"}, "flurstueck_groesse_2": {"400"},
-		"status_1": {"leerstand"}, "status_2": {"vermietet"}, "mieter_seit_2": {"2000-01"}, "heizung_gewichtung": {"0.7"},
+		"status_1": {"leerstand"}, "status_2": {"vermietet"}, "heizung_gewichtung": {"0.7"},
 	}
 	post := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(mitStand(t, db, store.EintragStammdaten, 0, form).Encode()))
 	post.Header.Set("Content-Type", "application/x-www-form-urlencoded")
@@ -261,7 +262,7 @@ func TestStammdaten_HeizungGewichtung(t *testing.T) {
 		return url.Values{
 			"qm_1": {"100"}, "flurstueck_groesse_1": {"600"},
 			"qm_2": {"50"}, "flurstueck_groesse_2": {"400"},
-			"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "mieter_seit_2": {"2000-01"},
+			"status_1": {"eigennutzung"}, "status_2": {"vermietet"},
 			"heizung_gewichtung": {gewichtung},
 		}
 	}
@@ -389,167 +390,92 @@ func TestValidateFixkostenMonateEindeutig(t *testing.T) {
 	}
 }
 
-// TestStammdaten_MieterSeit verifies "Mieter seit": saved from the form as
-// an Abrechnungsmonat, shown only to logged-in users and only for a rented
-// apartment, and an invalid value is rejected.
-func TestStammdaten_MieterSeit(t *testing.T) {
-	db := openTestDB(t)
-	basis := func() url.Values {
-		return url.Values{
-			"qm_1": {"100"}, "flurstueck_groesse_1": {"600"},
-			"qm_2": {"50"}, "flurstueck_groesse_2": {"400"},
-			"status_1": {"eigennutzung"}, "status_2": {"vermietet"}, "mieter_seit_2": {"2000-01"}, "heizung_gewichtung": {"0.7"},
-		}
-	}
-	post := func(form url.Values) int {
-		req := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(mitStand(t, db, store.EintragStammdaten, 0, form).Encode()))
-		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-		w := httptest.NewRecorder()
-		handleUpdateStammdaten()(w, requestWithDB(req, db))
-		return w.Code
-	}
-	get := func(a *Zugang) string {
-		req := httptest.NewRequest(http.MethodGet, "/stammdaten", nil)
-		w := httptest.NewRecorder()
-		handleStammdatenForm(a)(w, requestWithDB(req, db))
-		if w.Code != http.StatusOK {
-			t.Fatalf("GET status = %d", w.Code)
-		}
-		return w.Body.String()
-	}
-
-	form := basis()
-	form.Set("mieter_seit_2", "2025-07")
-	if code := post(form); code != http.StatusFound {
-		t.Fatalf("POST status = %d, want %d", code, http.StatusFound)
-	}
-	apartments, err := store.Apartments(db)
-	if err != nil {
-		t.Fatalf("Apartments: %v", err)
-	}
-	if got := apartments[1].MieterSeit; got != "2025-07-01" {
-		t.Errorf("MieterSeit = %q, want 2025-07-01", got)
-	}
-
-	// Logged in: the field shows the month, hidden for the Eigennutzung apartment.
-	body := get(newZugang("", nil))
-	if !strings.Contains(body, `name="mieter_seit_2" aria-required="true" value="2025-07"`) {
-		t.Error("logged in: the field of Wohnung 2 does not show 2025-07")
-	}
-	if !strings.Contains(body, `<div class="field mieter-seit" hidden>`) {
-		t.Error("logged in: the field of the Eigennutzung apartment is not hidden")
-	}
-
-	// Not logged in: no field, no value.
-	body = get(newZugang("geheim", nil))
-	if strings.Contains(body, `name="mieter_seit_`) || strings.Contains(body, "2025-07") {
-		t.Error("not logged in: Mieter seit is visible")
-	}
-
-	bad := basis()
-	bad.Set("mieter_seit_2", "kein-monat")
-	if code := post(bad); code != http.StatusBadRequest {
-		t.Errorf("invalid Mieter seit: POST status = %d, want %d", code, http.StatusBadRequest)
-	}
-	// Required for a rented apartment (#653): clearing is rejected.
-	leer := basis()
-	leer.Del("mieter_seit_2")
-	if code := post(leer); code != http.StatusBadRequest {
-		t.Errorf("clearing Mieter seit: POST status = %d, want %d", code, http.StatusBadRequest)
-	}
-	apartments, _ = store.Apartments(db)
-	if got := apartments[1].MieterSeit; got != "2025-07-01" {
-		t.Errorf("MieterSeit after the rejected clearing = %q, want 2025-07-01", got)
-	}
-}
-
-// TestStammdaten_KostenpositionVerschieben verifies the shared order: moving a
-// position on /stammdaten changes Stammdaten and the Fixkosteneingabe form.
-func TestStammdaten_KostenpositionVerschieben(t *testing.T) {
+// TestStammdaten_ReihenfolgeSpeichern: "Speichern" saves the order of the rows
+// (#663), which Fixkosteneingabe shares.
+func TestStammdaten_ReihenfolgeSpeichern(t *testing.T) {
 	db := openTestDB(t)
 	a := newZugang("", nil)
 
-	move := func(id, richtung string) *httptest.ResponseRecorder {
-		form := url.Values{"id": {id}, "richtung": {richtung}}
-		req := httptest.NewRequest(http.MethodPost, "/stammdaten/sortierung", strings.NewReader(form.Encode()))
-		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-		w := httptest.NewRecorder()
-		handleMoveKostenposition()(w, requestWithDB(req, db))
-		return w
-	}
-	// ab: only the part of the page after this marker is compared, so the
-	// Stammdaten check looks at the order list and not at the Umlagefähig
-	// list above it.
-	reihenfolgeOK := func(name string, h http.HandlerFunc, path, ab string) {
+	seite := func(h http.HandlerFunc, path string) string {
 		t.Helper()
 		w := httptest.NewRecorder()
 		h(w, requestWithDB(httptest.NewRequest(http.MethodGet, path, nil), db))
-		_, body, ok := strings.Cut(w.Body.String(), ab)
-		if !ok {
-			t.Fatalf("%s: Marker %q nicht gefunden", name, ab)
-		}
-		pv, internet := strings.Index(body, "Wartungskosten PV-Anlage"), strings.Index(body, "Grundgebühr Internet")
-		if pv < 0 || internet < 0 || pv > internet {
-			t.Errorf("%s: PV-Anlage bei %d, Internet bei %d, want PV-Anlage zuerst", name, pv, internet)
-		}
+		return w.Body.String()
+	}
+	formular := func() url.Values {
+		t.Helper()
+		return formularWerte(t, seite(handleStammdatenForm(a), "/stammdaten"), `stammdaten-form" data-fehler-overlay autocomplete="off">`)
+	}
+	speichern := func(form url.Values) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodPost, "/stammdaten", strings.NewReader(form.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		w := httptest.NewRecorder()
+		handleUpdateStammdaten()(w, requestWithDB(req, db))
+		return w
 	}
 
-	if w := move("17", "hoch"); w.Code != http.StatusFound {
-		t.Fatalf("POST status = %d, want %d (body: %s)", w.Code, http.StatusFound, w.Body.String())
+	// Internet (13) leads the block below the divider, PV-Anlage (17) moves up
+	// to its place.
+	form := formular()
+	i, j := slices.Index(form["reihenfolge"], "13"), slices.Index(form["reihenfolge"], "17")
+	if len(form["reihenfolge"]) != 17 || i < 0 || j < 0 {
+		t.Fatalf("reihenfolge = %v, want all 17 ids", form["reihenfolge"])
 	}
-	reihenfolgeOK("Fixkosteneingabe", handleFixkostenForm(a), "/fixkosten/neu", "")
-	w := httptest.NewRecorder()
-	handleStammdatenForm(a)(w, requestWithDB(httptest.NewRequest(http.MethodGet, "/stammdaten", nil), db))
-	if got := strings.Count(w.Body.String(), `name="richtung" value="hoch"`); got != 17 {
-		t.Errorf("Hoch-Buttons = %d, want 17", got)
+	form["reihenfolge"][i], form["reihenfolge"][j] = "17", "13"
+	if w := speichern(form); w.Code != http.StatusFound {
+		t.Fatalf("POST status = %d (body: %s)", w.Code, w.Body.String())
 	}
-	reihenfolgeOK("Stammdaten", handleStammdatenForm(a), "/stammdaten", `id="reihenfolge"`)
+	neu := seite(handleFixkostenForm(a), "/fixkosten/neu")
+	pv, internet := strings.Index(neu, "Wartungskosten PV-Anlage"), strings.Index(neu, "Grundgebühr Internet")
+	if pv < 0 || internet < 0 || pv > internet {
+		t.Errorf("Fixkosteneingabe: PV-Anlage bei %d, Internet bei %d, want PV-Anlage zuerst", pv, internet)
+	}
 
-	// Internet leads the block below the divider (#641): up changes nothing.
-	move("17", "runter")
 	vorher, _ := store.Kostenpositionen(db)
-	move("13", "hoch")
-	if nachher, _ := store.Kostenpositionen(db); !slices.Equal(nachher, vorher) {
-		t.Errorf("hoch am Blockrand: %v, want %v", nachher, vorher)
-	}
-
-	if w := move("17", "seitwaerts"); w.Code != http.StatusBadRequest {
-		t.Errorf("ungültige Richtung: status = %d, want %d", w.Code, http.StatusBadRequest)
-	}
-	if w := move("999", "hoch"); w.Code != http.StatusNotFound {
-		t.Errorf("unbekannte Position: status = %d, want %d", w.Code, http.StatusNotFound)
+	for name, kaputt := range map[string]func(ids []string) []string{
+		"eine fehlt":   func(ids []string) []string { return ids[1:] },
+		"eine doppelt": func(ids []string) []string { ids[0] = ids[1]; return ids },
+		"keine Zahl":   func(ids []string) []string { ids[0] = "x"; return ids },
+	} {
+		form := formular()
+		form["reihenfolge"] = kaputt(form["reihenfolge"])
+		if w := speichern(form); w.Code != http.StatusBadRequest {
+			t.Errorf("%s: status = %d, want 400", name, w.Code)
+		}
+		if nachher, _ := store.Kostenpositionen(db); !slices.Equal(nachher, vorher) {
+			t.Errorf("%s: abgelehnt, aber geändert", name)
+		}
 	}
 }
 
-// TestStammdaten_ReihenfolgeDarstellung verifies the order list (Issue #255):
-// every position is numbered, the buttons carry an accessible name, and only
-// the first "nach oben" and the last "nach unten" button of each block (#641)
-// are disabled.
+// TestStammdaten_ReihenfolgeDarstellung verifies the arrows in the table
+// (#663): every position has them with an accessible name, and only the first
+// "nach oben" and the last "nach unten" button of each block (#641) are
+// disabled.
 func TestStammdaten_ReihenfolgeDarstellung(t *testing.T) {
 	db := openTestDB(t)
 	a := newZugang("", nil)
 
 	w := httptest.NewRecorder()
 	handleStammdatenForm(a)(w, requestWithDB(httptest.NewRequest(http.MethodGet, "/stammdaten", nil), db))
-	_, panel, ok := strings.Cut(w.Body.String(), `id="reihenfolge"`)
+	_, rest, ok := strings.Cut(w.Body.String(), `<table class="kostenpositionen"`)
 	if !ok {
-		t.Fatal("kein Reihenfolge-Block auf /stammdaten")
+		t.Fatal("keine Tabelle der Kostenpositionen auf /stammdaten")
 	}
+	tabelle, _, _ := strings.Cut(rest, "</table>")
 
-	for n := 1; n <= 17; n++ {
-		if want := fmt.Sprintf(`<span class="reihenfolge-nr">%d</span>`, n); !strings.Contains(panel, want) {
-			t.Errorf("Nummer %d fehlt (%s)", n, want)
-		}
+	if got := strings.Count(tabelle, `name="reihenfolge"`); got != 17 {
+		t.Errorf("Zeilen mit Reihenfolge = %d, want 17", got)
 	}
 	for _, want := range []string{`aria-label="Grundsteuer nach oben"`, `aria-label="Grundsteuer nach unten"`} {
-		if !strings.Contains(panel, want) {
-			t.Errorf("Block enthält %s nicht", want)
+		if !strings.Contains(tabelle, want) {
+			t.Errorf("Tabelle enthält %s nicht", want)
 		}
 	}
-	if got := len(regexp.MustCompile(`value="hoch"[^>]*disabled`).FindAllString(panel, -1)); got != 2 {
-		t.Errorf("gesperrte Hoch-Buttons = %d, want 2 (die erste je Block)", got)
-	}
-	if got := len(regexp.MustCompile(`value="runter"[^>]*disabled`).FindAllString(panel, -1)); got != 2 {
-		t.Errorf("gesperrte Runter-Buttons = %d, want 2 (die letzte je Block)", got)
+	for _, richtung := range []string{"hoch", "runter"} {
+		gesperrt := regexp.MustCompile(`data-richtung="` + richtung + `"[^>]*disabled`)
+		if got := len(gesperrt.FindAllString(tabelle, -1)); got != 2 {
+			t.Errorf("gesperrte Buttons %s = %d, want 2 (einer je Block)", richtung, got)
+		}
 	}
 }

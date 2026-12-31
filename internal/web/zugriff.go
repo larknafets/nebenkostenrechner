@@ -327,7 +327,7 @@ func (z *Zugang) Gate(a Anspruch, next http.HandlerFunc) http.HandlerFunc {
 		if a.art == anspruchAnlegenOderVermieter {
 			// The id is looked up first: a missing reading answers 404 and an
 			// invalid id 400 before any right is checked.
-			resolved, ok := teilstandAnspruch(w, r)
+			resolved, ok := teilstandAnspruch(w, r, z.Zugriff(r))
 			if !ok {
 				return
 			}
@@ -354,6 +354,14 @@ func (z *Zugang) Gate(a Anspruch, next http.HandlerFunc) http.HandlerFunc {
 				return
 			}
 		}
+		if zg.Rolle == store.RolleMieter {
+			if a.art == anspruchBraucht {
+				z.keineBerechtigungSeite(w, r, "Nicht freigegeben", "Die Vermieter:innen haben diese Seite für dich nicht freigegeben.")
+			} else {
+				z.keineBerechtigungSeite(w, r, "Nur für Vermieter:innen", "Diese Seite ist den Vermieter:innen vorbehalten. Als Mieter:in hast du hier keinen Zugriff.")
+			}
+			return
+		}
 		wantedPath := r.URL.Path
 		if r.URL.RawQuery != "" {
 			wantedPath += "?" + r.URL.RawQuery
@@ -363,14 +371,6 @@ func (z *Zugang) Gate(a Anspruch, next http.HandlerFunc) http.HandlerFunc {
 		// submitted from, if any.
 		if a.art == anspruchNurVermieter && r.Method != http.MethodGet {
 			wantedPath = refererPath(r)
-		}
-		if zg.Rolle == store.RolleMieter {
-			if a.art == anspruchBraucht {
-				z.keineBerechtigungSeite(w, r, wantedPath, "Nicht freigegeben", "Die Vermieter:innen haben diese Seite für dich nicht freigegeben.")
-			} else {
-				z.keineBerechtigungSeite(w, r, wantedPath, "Nur für Vermieter:innen", "Diese Seite ist den Vermieter:innen vorbehalten. Als Mieter:in hast du hier keinen Zugriff.")
-			}
-			return
 		}
 		redirectToLoginOverlay(w, r, wantedPath, "", "")
 	}

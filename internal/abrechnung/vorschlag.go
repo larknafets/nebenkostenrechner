@@ -66,6 +66,9 @@ func (m VorschlagMonat) MonatName() string {
 type Vorschlag struct {
 	// Jahr is the closed year the consumption comes from.
 	Jahr int
+	// Mieter names the tenants the amount is for, "" without a name. The page
+	// may show the Abrechnung of a former Mietverhaeltnis below.
+	Mieter string
 	// Gruende say why there is no amount; all fields below are then empty.
 	Gruende []string
 
@@ -108,16 +111,19 @@ func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt i
 	if err != nil {
 		return nil
 	}
+	// Without a running or announced Mietverhaeltnis there is no Einzug: the
+	// whole year counts and there is no balance (#657).
+	ohneMietverhaeltnis := apartment.MieterSeit == "" && d.Pruef.AbrechnungHatMietverhaeltnisse(apartmentID)
 	einzug := beginn
 	if seit, err := time.Parse("2006-01-02", apartment.MieterSeit); err == nil && seit.After(beginn) {
 		einzug = seit
 	}
 
-	v := &Vorschlag{Jahr: jahr}
+	v := &Vorschlag{Jahr: jahr, Mieter: apartment.MieterName}
 	januar := time.Date(jahr, time.January, 1, 0, 0, 0, 0, time.UTC)
 	dezember := januar.AddDate(0, 11, 0)
 	if einzug.After(dezember) {
-		v.Gruende = []string{"Mieter:innen seit " + store.MonatLabel(apartment.MieterSeit) + ", also nach dem Jahr " + strconv.Itoa(jahr) + "."}
+		v.Gruende = []string{"Das Mietverhältnis beginnt im " + store.MonatLabel(apartment.MieterSeit) + ", also nach dem Jahr " + strconv.Itoa(jahr) + "."}
 		return v
 	}
 
@@ -215,6 +221,10 @@ func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt i
 	v.Jahressumme = calc.Round2(v.Jahressumme)
 	v.Betrag = max(0, math.Ceil(v.Jahressumme/12))
 
+	if ohneMietverhaeltnis {
+		v.SaldoGrund = "Es läuft kein Mietverhältnis."
+		return v
+	}
 	saldoUndStart(d, v, apartment, beginn, einzug)
 	return v
 }

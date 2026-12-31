@@ -6,7 +6,18 @@ CREATE TABLE IF NOT EXISTS apartments (
     mieter_name        TEXT NOT NULL DEFAULT '',
     mieter_anschrift   TEXT NOT NULL DEFAULT '',
     status             TEXT NOT NULL DEFAULT 'vermietet',
-    mieter_seit        TEXT NOT NULL DEFAULT ''
+    mieter_seit        TEXT NOT NULL DEFAULT '' -- read only by the migration to mietverhaeltnisse
+);
+
+-- One tenancy per row (#647). einzug is its first Abrechnungsmonat
+-- (YYYY-MM-01), auszug its last one, '' = no end.
+CREATE TABLE IF NOT EXISTS mietverhaeltnisse (
+    id           INTEGER PRIMARY KEY,
+    apartment_id INTEGER NOT NULL REFERENCES apartments(id),
+    name         TEXT NOT NULL DEFAULT '',
+    anschrift    TEXT NOT NULL DEFAULT '',
+    einzug       TEXT NOT NULL,
+    auszug       TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS meters (

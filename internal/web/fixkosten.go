@@ -76,7 +76,8 @@ type fixkostenFormData struct {
 	NoEingaben    bool                   // gates the CSV import button (Issue #133), only offered while the DB is empty
 	Monat         string                 // "YYYY-MM", <input type="month"> value
 	Pflichtfelder []fixkostenPflichtfeld // the required Wohnungsfelder (Personen), one input per apartment
-	Vermietet     []fixkostenMieteRow    // Abschlag and Miete fields, one per apartment with Status Vermietung only
+	Vermietet     []fixkostenMieteRow    // Abschlag, Miete and Einmalzahlung fields per apartment
+	MieteAktiv    bool                   // the shown month has one of them
 	Positionen    []fixkostenPositionRow
 	// TrennerAb is the index of the first Position below the divider (#641).
 	TrennerAb   int
@@ -88,39 +89,42 @@ type fixkostenFormData struct {
 }
 
 // fixkostenMieteRow is the Abschlag, Miete and Einmalzahlung input of one
-// rented apartment. Werte holds the values ready for value= by
-// Wohnungsfeld.Spalte, "" means nothing to prefill.
+// apartment. Werte holds the values ready for value= by Wohnungsfeld.Spalte,
+// "" means nothing to prefill.
 type fixkostenMieteRow struct {
 	ID    int64
 	Name  string
 	Werte map[string]string
 	// Felder are the inputs of the row, one per Wohnungsfeld except Personen.
 	Felder []fixkostenFeldInput
+	// Aktiv: the shown month has the fields, else they are hidden and disabled.
+	Aktiv bool
+	// Zeiten are the months of the Mietverhaeltnisse for the script, "" without any.
+	Zeiten string
 }
 
-// buildFixkostenMieteRows makes one row per apartment with Status Vermietung
-// (an owner-occupied apartment gets no field). vorlage holds the stored values
-// of the Eingabe to prefill from, by Wohnungsfeld.Spalte; the form "Neu"
-// never prefills the Einmalzahlung (#557), so it leaves it out. A value that
-// was never recorded stays empty, so the required field asks for it, except
-// for a field with FehltAlsNull (the Abschlag), which shows 0 when there is a
-// Vorlage at all (hatVorlage).
-func buildFixkostenMieteRows(apartments []store.Apartment, vorlage map[string]map[int64]float64, hatVorlage bool) []fixkostenMieteRow {
+// buildFixkostenMieteRows makes one row per apartment that has the fields in
+// some month: with Mietverhaeltnisse each one, active in their months only
+// (store.FixkostenMietfelder), else a rented one. monat is the shown one
+// ("YYYY-MM-01"). The form "bearbeiten" gives its entry, the form "Neu" all
+// eingaben (oldest first) to prefill from.
+func buildFixkostenMieteRows(apartments []store.Apartment, mietverhaeltnisse []store.Mietverhaeltnis, monat string, eintrag *store.FixkostenEingabeDetails, eingaben []*store.FixkostenEingabeDetails) []fixkostenMieteRow {
 	var rows []fixkostenMieteRow
 	for _, a := range apartments {
-		if !store.NewWohnungsregelnOhneHaus(a).Vermietung() {
-			continue
+		var werte map[string]string
+		if eintrag != nil {
+			werte = fixkostenFeldWerte(eintrag, a.ID, false)
+		} else {
+			var neueste *store.FixkostenEingabeDetails
+			if len(eingaben) > 0 {
+				neueste = eingaben[len(eingaben)-1]
+			}
+			werte = fixkostenFeldWerte(neueste, a.ID, true)
 		}
-		row := fixkostenMieteRow{ID: a.ID, Name: a.Name, Werte: map[string]string{}}
-		for _, f := range store.Wohnungsfelder {
-			if f.Leer == store.LeerPflicht {
-				continue
-			}
-			if v, ok := vorlage[f.Spalte][a.ID]; ok {
-				row.Werte[f.Spalte] = inputNumber(v)
-			} else if hatVorlage && f.FehltAlsNull {
-				row.Werte[f.Spalte] = inputNumber(0)
-			}
+		row := fixkostenMieteRow{ID: a.ID, Name: a.Name, Aktiv: store.FixkostenMietfelder(mietverhaeltnisse, a, monat)}
+		row.Zeiten, row.Werte = fixkostenMietzeiten(mietverhaeltnisse, a.ID, monatForInput(monat), eingaben, werte)
+		if !row.Aktiv && row.Zeiten == "" {
+			continue
 		}
 		for _, f := range store.Wohnungsfelder {
 			if f.Leer == store.LeerPflicht {
@@ -135,6 +139,11 @@ func buildFixkostenMieteRows(apartments []store.Apartment, vorlage map[string]ma
 		rows = append(rows, row)
 	}
 	return rows
+}
+
+// fixkostenMieteAktiv reports whether the shown month has a row.
+func fixkostenMieteAktiv(rows []fixkostenMieteRow) bool {
+	return slices.ContainsFunc(rows, func(r fixkostenMieteRow) bool { return r.Aktiv })
 }
 
 // fixkostenPflichtfeld is a required Wohnungsfeld of the form: its own heading
@@ -176,14 +185,12 @@ type fixkostenFeldInput struct {
 	Pflicht                             bool
 }
 
-// wohnungsfeldVorlage collects the field maps of an Eingabe by Spalte, the
-// fields that are in skip left out. get returns the map of one field.
-func wohnungsfeldVorlage(get func(store.Wohnungsfeld) map[int64]float64, skip ...string) map[string]map[int64]float64 {
+// wohnungsfeldVorlage collects the field maps of an Eingabe by Spalte. get
+// returns the map of one field.
+func wohnungsfeldVorlage(get func(store.Wohnungsfeld) map[int64]float64) map[string]map[int64]float64 {
 	m := map[string]map[int64]float64{}
 	for _, f := range store.Wohnungsfelder {
-		if !slices.Contains(skip, f.Spalte) {
-			m[f.Spalte] = get(f)
-		}
+		m[f.Spalte] = get(f)
 	}
 	return m
 }
@@ -233,7 +240,19 @@ func handleFixkostenForm(z *Zugang) http.HandlerFunc {
 			return
 		}
 
-		monat := string(monatInputFromStored(string(store.VorbelegterMonat(uhr(), ""))))
+		vorbelegt := string(store.VorbelegterMonat(uhr(), ""))
+		monat := string(monatInputFromStored(vorbelegt))
+
+		mietverhaeltnisse, err := store.Mietverhaeltnisse(db)
+		if err != nil {
+			http.Error(w, "mietverhaeltnisse: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+		eingaben, err := store.AllFixkostenEingabenDetails(db)
+		if err != nil {
+			http.Error(w, "fixkosten eingaben: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
 
 		kostenpositionen, err := store.Kostenpositionen(db)
 		if err != nil {
@@ -250,14 +269,14 @@ func handleFixkostenForm(z *Zugang) http.HandlerFunc {
 		}
 		var werte map[int64]store.FixkostenPositionWert
 		if latest != nil {
-			vorlage := wohnungsfeldVorlage(func(f store.Wohnungsfeld) map[int64]float64 { return f.FixkostenDetail(latest) }, "einmalzahlung")
+			vorlage := wohnungsfeldVorlage(func(f store.Wohnungsfeld) map[int64]float64 { return f.FixkostenDetail(latest) })
 			data.Pflichtfelder = buildFixkostenPflichtfelder(apartments, vorlage)
-			data.Vermietet = buildFixkostenMieteRows(apartments, vorlage, true)
 			werte = latest.Werte
 		} else {
 			data.Pflichtfelder = buildFixkostenPflichtfelder(apartments, nil)
-			data.Vermietet = buildFixkostenMieteRows(apartments, nil, false)
 		}
+		data.Vermietet = buildFixkostenMieteRows(apartments, mietverhaeltnisse, vorbelegt, nil, eingaben)
+		data.MieteAktiv = fixkostenMieteAktiv(data.Vermietet)
 		data.Positionen, data.TrennerAb = buildFixkostenPositionRows(kostenpositionen, werte)
 		data.Preise, data.Haekchen = buildFixkostenPreisFelder(latest)
 		data.Wallbox = buildWallboxZuordnungOptionen(latest)
@@ -309,6 +328,12 @@ func handleFixkostenEditForm(z *Zugang) http.HandlerFunc {
 			return
 		}
 
+		mietverhaeltnisse, err := store.Mietverhaeltnisse(db)
+		if err != nil {
+			http.Error(w, "mietverhaeltnisse: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+
 		positionen, trennerAb := buildFixkostenPositionRows(kostenpositionen, target.Werte)
 		vorlage := wohnungsfeldVorlage(func(f store.Wohnungsfeld) map[int64]float64 { return f.FixkostenDetail(target) })
 
@@ -320,10 +345,11 @@ func handleFixkostenEditForm(z *Zugang) http.HandlerFunc {
 			Stand:         marke,
 			Monat:         monatForInput(target.Monat),
 			Pflichtfelder: buildFixkostenPflichtfelder(apartments, vorlage),
-			Vermietet:     buildFixkostenMieteRows(apartments, vorlage, true),
+			Vermietet:     buildFixkostenMieteRows(apartments, mietverhaeltnisse, target.Monat, target, nil),
 			Positionen:    positionen,
 			TrennerAb:     trennerAb,
 		}
+		data.MieteAktiv = fixkostenMieteAktiv(data.Vermietet)
 		data.Preise, data.Haekchen = buildFixkostenPreisFelder(target)
 		data.Wallbox = buildWallboxZuordnungOptionen(target)
 		data.PVPlaetze = buildPVPlaetze(target)
@@ -351,6 +377,11 @@ func parseFixkostenInput(r *http.Request, apartments []store.Apartment) (store.F
 		return store.FixkostenInput{}, fmt.Errorf("kostenpositionen: %w", err)
 	}
 
+	mietverhaeltnisse, err := store.Mietverhaeltnisse(db)
+	if err != nil {
+		return store.FixkostenInput{}, fmt.Errorf("mietverhaeltnisse: %w", err)
+	}
+
 	werte := make(map[int64]store.FixkostenPositionWert, len(kostenpositionen))
 	labels := make(map[int64]string, len(kostenpositionen))
 	for _, kp := range kostenpositionen {
@@ -376,13 +407,14 @@ func parseFixkostenInput(r *http.Request, apartments []store.Apartment) (store.F
 	for _, a := range apartments {
 		idStr := strconv.FormatInt(a.ID, 10)
 		names[a.ID] = a.Name
-		vermietet := store.NewWohnungsregelnOhneHaus(a).Vermietung()
+		mietfelder := store.FixkostenMietfelder(mietverhaeltnisse, a, monat)
 		for _, f := range store.Wohnungsfelder {
-			// Only a rented apartment has the Abschlag, Miete and Einmalzahlung
-			// fields (Personen is the required one). For an owner-occupied one
-			// nothing is read: a value stored earlier stays as it is (the store
-			// leaves an apartment without an entry alone on update).
-			if f.Leer != store.LeerPflicht && !vermietet {
+			// Only a month with a Mietverhaeltnis, or a rented apartment without
+			// any, has the Abschlag, Miete and Einmalzahlung fields (Personen is
+			// the required one). Otherwise nothing is read: a value stored earlier
+			// stays as it is (the store leaves an apartment without an entry alone
+			// on update).
+			if f.Leer != store.LeerPflicht && !mietfelder {
 				continue
 			}
 			name := f.Spalte + "_" + idStr
@@ -638,6 +670,9 @@ type fixkostenListItem struct {
 	// Summen holds the Summe of each visible apartment, in the order of
 	// handleFixkostenListe (list only; the detail dropdown leaves it empty).
 	Summen []float64
+	// Verborgen are the indexes of Summen the viewer does not see for this
+	// month (#662), the list shows a dash there.
+	Verborgen map[int]bool
 }
 
 // handleFixkostenListe lists every recorded Fixkosteneingabe. ImportedCount
@@ -669,13 +704,20 @@ func handleFixkostenListe(z *Zugang) http.HandlerFunc {
 			http.Error(w, "apartments: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
-		liste := sichtFuer(z.Zugriff(r), apartments).FixkostenListe(reihe)
+		mietverhaeltnisse, err := store.Mietverhaeltnisse(db)
+		if err != nil {
+			http.Error(w, "mietverhaeltnisse: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+		sicht := sichtFuer(z.Zugriff(r), apartments, mietverhaeltnisse)
+		liste := sicht.FixkostenListe(reihe)
 
 		importedCount, _ := strconv.Atoi(r.URL.Query().Get("imported"))
 
 		var hinweise []fixkostenHinweis
+		// The note names the Monat of the address.
 		if geloescht {
-			if h := fehlenHinweisAusQuery(calc.KostenAus(ds), r.URL.Query(), paramGeloescht); h != nil {
+			if h := sicht.GeloeschtHinweis(ds, r.URL.Query()); h != nil {
 				hinweise = append(hinweise, *h)
 			}
 		}
@@ -703,7 +745,8 @@ func handleFixkostenListe(z *Zugang) http.HandlerFunc {
 }
 
 // fixkostenDetailApartment is one apartment row of the detail view's top
-// table. Miete is shown only for Status Vermietung (an empty cell otherwise);
+// table. Miete is shown for Status Vermietung and in the months of a
+// Mietverhaeltnis (an empty cell otherwise);
 // MieteErfasst is false for entries from before the Miete existed.
 type fixkostenDetailApartment struct {
 	Name         string
@@ -743,20 +786,15 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 			return
 		}
 		reihe := calc.FixkostenreiheAus(ds)
-		fixkosten, ok := reihe.Eingabe(eingabeID)
+		apartments := ds.Apartments
+		sicht := sichtFuer(z.Zugriff(r), apartments, ds.Mietverhaeltnisse)
+		fixkosten, ok := sicht.Fixkosten(reihe, eingabeID)
+		// A hidden one answers like a missing one.
 		if !ok {
 			http.NotFound(w, r)
 			return
 		}
 		eingabe := fixkosten.Eingabe
-
-		apartments := ds.Apartments
-
-		neueste := reihe.Neueste()
-		allItems := make([]fixkostenListItem, len(neueste))
-		for i, m := range neueste {
-			allItems[i] = fixkostenListItem{ID: m.Eingabe.ID, Label: store.MonatLabel(m.Eingabe.Monat)}
-		}
 
 		// The two blocks of the divider (#641), on a copy of the result.
 		vereinbart := map[string]bool{}
@@ -767,10 +805,10 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 		var trennerAb int
 		erg.Positionen, trennerAb = vereinbartZuerst(erg.Positionen, func(p calc.FixkostenPosition) bool { return vereinbart[p.Key] })
 		fixkosten.Ergebnis = &erg
-		detail := sichtFuer(z.Zugriff(r), apartments).FixkostenDetail(fixkosten)
+		detail := sicht.FixkostenDetail(fixkosten, ds.Mietverhaeltnisse)
 
 		v := calc.KostenAus(ds)
-		hinweise := fixkostenHinweiseNachAenderung(v, r.URL.Query(), eingabe.Monat)
+		hinweise := sicht.AenderungHinweise(v, r.URL.Query(), eingabe.Monat)
 		wirkung := fixkostenWirkungVon(ds, v, eingabe.Monat)
 		var betroffene []calc.Ablesung // only a complete Eingabe makes them berechenbar
 		if wirkung.Vollstaendig {
@@ -796,7 +834,7 @@ func handleFixkostenDetail(z *Zugang) http.HandlerFunc {
 			LoeschenFrage: strings.TrimSpace(fixkostenLoeschenFrage(eingabe.Monat, betroffene) + " " + sonderkostenLoeschenText(wirkung.Sonderkosten, eingabe.Monat)),
 			Eingabe:       eingabe,
 			MonatLabel:    store.MonatLabel(eingabe.Monat),
-			AllEingaben:   allItems,
+			AllEingaben:   sicht.FixkostenAuswahl(reihe),
 
 			fixkostenDetailSicht: detail,
 			TrennerAb:            trennerAb,

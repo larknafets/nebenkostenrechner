@@ -543,12 +543,10 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .icon-btn:disabled { opacity: .3; }
   .icon-btn svg { width: 18px; height: 18px; }
-  /* Reihenfolge der Kostenpositionen auf /stammdaten. */
-  .reihenfolge-zeile { display: flex; align-items: center; gap: .75rem; padding: .45rem 0; border-bottom: 1px solid var(--border); }
-  .reihenfolge-zeile:last-child { border-bottom: none; }
-  .reihenfolge-nr { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: .75rem; font-weight: 700; }
-  .reihenfolge-label { flex: 1; min-width: 0; }
-  .reihenfolge-aktionen { display: flex; gap: .35rem; margin: 0; }
+  /* Arrows in the Kostenpositionen table on /stammdaten. */
+  .reihenfolge-aktionen { display: flex; justify-content: flex-end; gap: .35rem; }
+  table.kostenpositionen td.pfeile { width: 1%; white-space: nowrap; }
+  table.kostenpositionen .icon-btn { margin: 0; }
   .btn-row { display: flex; gap: .75rem; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 1.25rem; }
   .wizard-actions { display: flex; justify-content: space-between; margin-top: 1.25rem; }
   .c-steps { display: flex; gap: .5rem; margin-bottom: 1.25rem; }
@@ -860,13 +858,17 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
     /* "Für die Steuer" takes its own header line, for its help "?" (#632), and the
        divider of the positions not agreed in the lease the full width (#641). */
     table.kostenpositionen th:nth-child(3), table.kostenpositionen th.nicht-vereinbart { grid-column: 1 / -1; }
-    table.kostenpositionen td[data-l] { grid-column: 1 / -1; display: flex; align-items: center; gap: .5rem; padding-top: 0; }
+    /* The name of the selection stands above it, the arrows take its width. */
+    table.kostenpositionen td[data-l] { grid-column: 1; display: flex; flex-direction: column; align-items: stretch; gap: .1rem; padding-top: 0; }
     /* Headers and empty cells are only hidden from the eye: screen readers keep
        the column of every cell (roles in the markup restore the table). */
     table.kaskade thead, table.kaskade td:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     /* Labels of cells that lost their column header. */
     :is(table.kostenpositionen, table.kaskade) td[data-l]::before { content: attr(data-l); content: attr(data-l) / ""; color: var(--muted); font-size: .75rem; font-weight: 400; white-space: nowrap; }
-    table.kostenpositionen select { flex: 1; min-width: 0; margin-bottom: 0; }
+    table.kostenpositionen select { width: 100%; min-width: 0; margin-bottom: 0; }
+    /* The arrows stand under the checkbox, next to the selection (#663). */
+    table.kostenpositionen thead th.pfeile { display: none; }
+    table.kostenpositionen td.pfeile { grid-column: 2; width: auto; padding: 0 0 .4rem .5rem; align-self: end; }
     /* Five columns of kWh do not fit: one block per Stufe, labels from data-l. */
     table.kaskade, table.kaskade tbody { display: block; }
     table.kaskade tr { display: grid; grid-template-columns: 1fr 1fr; padding-block: .3rem; border-bottom: 1px solid var(--border); }

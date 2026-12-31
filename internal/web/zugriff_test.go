@@ -278,7 +278,7 @@ func TestNavData_LadefehlerRendertOhneRechte(t *testing.T) {
 	if nav.Vermieter || nav.KannAblesungenAnsehen || nav.KannAblesungAnlegen || nav.KannFixkostenAnsehen || nav.KannStammdatenAnsehen {
 		t.Errorf("nav carries rights despite the load error: %+v", nav.Zugriff)
 	}
-	if !nav.ShowLoginEntry || !nav.ShowLogoutEntry {
+	if nav.ShowLoginEntry || !nav.ShowLogoutEntry {
 		t.Error("the login and logout entries must not depend on the Berechtigungen")
 	}
 	if !strings.Contains(logbuf.String(), "berechtigungen: db weg") {
@@ -296,7 +296,7 @@ func TestNavData_Einstiegspunkte(t *testing.T) {
 		{"offene App, keine Sitzung", festeRolle{rolle: RolleVermieter}, true, false},
 		{"Vermieter-Sitzung", festeRolle{rolle: RolleVermieter, sitz: true}, false, true},
 		{"Demo", festeRolle{rolle: RolleVermieter, demo: true, sitz: true}, false, true},
-		{"Mieter", festeRolle{rolle: store.RolleMieter, sitz: true}, true, true},
+		{"Mieter", festeRolle{rolle: store.RolleMieter, sitz: true}, false, true},
 		{"Besucher", festeRolle{rolle: store.RolleNichtAngemeldet}, true, false},
 	}
 	for _, tt := range tests {

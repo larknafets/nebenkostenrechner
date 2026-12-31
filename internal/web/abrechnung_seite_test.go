@@ -71,6 +71,10 @@ func demoMux(t *testing.T) *http.ServeMux {
 	}
 	// The demo rents out both Wohnungen; these tests need the Eigennutzung path.
 	setStatus(t, db, 1, store.StatusEigennutzung)
+	// Its Mietverhältnis goes too: its months would not be Eigennutzung.
+	if _, err := db.Exec(`DELETE FROM mietverhaeltnisse WHERE apartment_id = 1`); err != nil {
+		t.Fatal(err)
+	}
 	return NewMux(db, openTestDB(t), "", "")
 }
 
@@ -116,7 +120,7 @@ func TestAbrechnungSeite_Vorbelegung(t *testing.T) {
 	mustContain(t, body,
 		"Nebenkostenabrechnung 2025",
 		`<option value="2025" selected>`,
-		`name="wohnung">`,
+		`name="wohnung" onchange="this.form.submit()">`,
 		`<option value="2" selected>Wohnung 2 (Vermietung)</option>`,
 		`Wohnung 1 (Eigennutzung)</option>`,
 		"Zeitraum: 01.01.2025 bis 31.12.2025",
@@ -142,7 +146,7 @@ func TestAbrechnungSeite_Vorbelegung(t *testing.T) {
 		}
 		// The select and its options sit inside the GET form.
 		form := between(body, `<form method="get"`, `</form>`)
-		sel := between(form, `<select id="f-wohnung" name="wohnung">`, `</select>`)
+		sel := between(form, `<select id="f-wohnung" name="wohnung" onchange="this.form.submit()">`, `</select>`)
 		mustContain(t, sel, `<option value="1"`, `<option value="2" selected>`)
 	})
 	t.Run("ungueltige Parameter fallen auf die Vorbelegung zurueck", func(t *testing.T) {

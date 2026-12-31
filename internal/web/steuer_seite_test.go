@@ -182,7 +182,7 @@ func TestSteuerUebersicht_ArtUndJahresauswahl(t *testing.T) {
 	mux := NewMux(db, openTestDB(t), "", "")
 
 	_, standard := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
-	mustContain(t, standard, `<select id="f-art" name="art">`, `<option value="" selected>Nebenkostenabrechnung</option>`, `<option value="steuer">Steuerübersicht</option>`)
+	mustContain(t, standard, `<select id="f-art" name="art" onchange="this.form.submit()">`, `<option value="" selected>Nebenkostenabrechnung</option>`, `<option value="steuer">Steuerübersicht</option>`)
 	mustNotContain(t, standard, "Summe Einnahmen")
 
 	_, body := getAbrechnung(t, mux, steuerAnfrage+"2025", nil)
@@ -262,7 +262,7 @@ func TestSteuerUebersicht_LaufendeKosten(t *testing.T) {
 }
 
 // #598: the Hinweise at the end. Wohnung 2 (rented today) is rented since
-// March 2025: January has a rent before that (hint "vor Mieter:innen seit"),
+// March 2025: January has a rent before that (hint "außerhalb"),
 // February is before the start and empty (no hint), March is paid and April
 // has neither Miete nor Abschlag (hint "keine Miete"). Wohnung 1 is
 // Eigennutzung and never gets a month hint.
@@ -273,16 +273,14 @@ func TestSteuerUebersicht_Hinweise(t *testing.T) {
 	steuerMonat(t, db, "2025-03-01", 500, 100, 0)
 	steuerMonat(t, db, "2025-04-01", 0, 0, 0)
 	setStatus(t, db, 1, store.StatusEigennutzung)
-	if _, err := db.Exec(`UPDATE apartments SET mieter_seit = '2025-03-01' WHERE id = 2`); err != nil {
-		t.Fatal(err)
-	}
+	einzugAm(t, db, 2, "2025-03-01")
 	body := steuerSeite(t, db, "2025")
 	seite := text(between(body, `<div class="panel abrechnung"`, "</html>"))
 
 	mustContain(t, seite,
 		"Hinweise",
 		"Wohnung 2: April 2025 sollte vermietet sein, hat aber weder Miete noch Abschlag.",
-		"Wohnung 2: Januar 2025 hat Miete oder Abschlag vor „Mieter:innen seit“ (März 2025), das kann beim Nachtragen aus der Vorbelegung stammen.",
+		"Wohnung 2: Januar 2025 hat Miete oder Abschlag außerhalb eines Mietverhältnisses.",
 		"Der Verbrauch ist aus den Zählerständen errechnet.",
 		"Nicht enthalten sind Abschreibung, Schuldzinsen, Finanzierungskosten und Verwaltungskosten.",
 		"Reparaturen stehen voll im Zahlungsjahr. Verteilung, Abschreibung und Zuschüsse sind nicht berücksichtigt",
@@ -372,4 +370,29 @@ func TestSteuerUebersicht_HinweiseNachAuszug(t *testing.T) {
 	seite := text(steuerSeite(t, db, "2025"))
 	mustContain(t, seite, "Wohnung 2: Februar 2025 hat weder Miete noch Abschlag und zählt nicht als vermietet.")
 	mustNotContain(t, seite, "sollte vermietet sein")
+}
+
+// #659: in a vacancy no rent is missing, rent in it is named.
+func TestSteuerUebersicht_HinweiseLeerstand(t *testing.T) {
+	db := steuerDB(t)
+	steuerMonat(t, db, "2025-01-01", 500, 0, 0)
+	steuerMonat(t, db, "2025-02-01", 0, 0, 0)
+	steuerMonat(t, db, "2025-03-01", 500, 0, 0)
+	steuerMonat(t, db, "2025-04-01", 0, 0, 0)
+	setStatus(t, db, 1, store.StatusEigennutzung)
+	for _, m := range []store.Mietverhaeltnis{
+		{ApartmentID: 2, Einzug: "2025-01-01", Auszug: "2025-01-01"},
+		{ApartmentID: 2, Einzug: "2025-04-01"},
+	} {
+		if _, err := store.SaveMietverhaeltnis(db, m); err != nil {
+			t.Fatalf("SaveMietverhaeltnis: %v", err)
+		}
+	}
+	seite := text(between(steuerSeite(t, db, "2025"), `<div class="panel abrechnung"`, "</html>"))
+
+	mustContain(t, seite,
+		"Wohnung 2: März 2025 hat Miete oder Abschlag außerhalb eines Mietverhältnisses.",
+		"Wohnung 2: April 2025 sollte vermietet sein, hat aber weder Miete noch Abschlag.",
+	)
+	mustNotContain(t, seite, "Februar 2025 sollte", "Februar 2025 hat")
 }

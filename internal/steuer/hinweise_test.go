@@ -11,10 +11,15 @@ import (
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
-func hinweisDaten(w2Status, mieterSeit string) abr.BerechnungsDaten {
+// steuerMietzeit is a Mietverhaeltnis of Wohnung 2, bis "" = no end.
+func steuerMietzeit(von, bis string) store.Mietverhaeltnis {
+	return store.Mietverhaeltnis{ApartmentID: 2, Einzug: von, Auszug: bis}
+}
+
+func hinweisDaten(w2Status string, mietzeiten ...store.Mietverhaeltnis) abr.BerechnungsDaten {
 	apartments := []store.Apartment{
 		{ID: 1, Name: "Wohnung 1", QM: 120, Status: store.StatusEigennutzung},
-		{ID: 2, Name: "Wohnung 2", QM: 80, Status: w2Status, MieterSeit: mieterSeit},
+		{ID: 2, Name: "Wohnung 2", QM: 80, Status: w2Status},
 	}
 	e := func(monat string, miete, abschlag float64) *store.FixkostenEingabeDetails {
 		return &store.FixkostenEingabeDetails{
@@ -24,8 +29,8 @@ func hinweisDaten(w2Status, mieterSeit string) abr.BerechnungsDaten {
 		}
 	}
 	eingaben := []*store.FixkostenEingabeDetails{
-		e("2025-01-01", 500, 0),  // before Mieter seit, but rent
-		e("2025-02-01", 0, 0),    // before Mieter seit, nothing: no hint
+		e("2025-01-01", 500, 0),  // before the Einzug, but rent
+		e("2025-02-01", 0, 0),    // before the Einzug, nothing
 		e("2025-03-01", 500, 90), // rented
 		e("2025-04-01", 0, 0),    // should be rented, nothing paid
 		e("2025-05-01", 0, 90),   // Abschlag only: rented
@@ -34,52 +39,44 @@ func hinweisDaten(w2Status, mieterSeit string) abr.BerechnungsDaten {
 	}
 	// The first Ablesung ever: Eingaben are needed from October 2024 on.
 	erste := []*store.LatestPeriod{{ReadingDate: "2024-09-28", Monat: "2024-09-01"}}
-	d := abr.BerechnungsDaten{Pruef: abr.Daten{Apartments: apartments, Eingaben: eingaben, Periods: erste}}
+	d := abr.BerechnungsDaten{Pruef: abr.Daten{Apartments: apartments, Eingaben: eingaben, Periods: erste, Mietverhaeltnisse: mietzeiten}}
 	d.Kosten = calc.New(calc.Daten{Eingaben: eingaben, Apartments: apartments})
 	return d
 }
 
 func TestBerechne_Monatshinweise(t *testing.T) {
-	// Wohnung 2 is rented since March 2025: January has rent before that,
-	// April and June are rented months without rent or Abschlag.
-	u := Berechne(hinweisDaten(store.StatusVermietet, "2025-03-01"), 2025, stichtag)
-	wantOhne := []MonatsHinweis{{Wohnung: "Wohnung 2", Monate: []string{"April 2025", "Juni 2025"}}}
-	wantVor := []MonatsHinweis{{Wohnung: "Wohnung 2", Monate: []string{"Januar 2025"}, Seit: "März 2025"}}
-	if !reflect.DeepEqual(u.OhneMiete, wantOhne) {
-		t.Errorf("OhneMiete = %+v, want %+v", u.OhneMiete, wantOhne)
+	hinweis := func(monate ...string) []MonatsHinweis {
+		return []MonatsHinweis{{Wohnung: "Wohnung 2", Monate: monate}}
 	}
-	if !reflect.DeepEqual(u.VorMieterSeit, wantVor) {
-		t.Errorf("VorMieterSeit = %+v, want %+v", u.VorMieterSeit, wantVor)
-	}
-
-	// Without "Mieter:innen seit" every recorded month counts: January,
-	// March and May are paid, February, April and June are not, nothing is
-	// "before".
-	u = Berechne(hinweisDaten(store.StatusVermietet, ""), 2025, stichtag)
-	wantOhne = []MonatsHinweis{{Wohnung: "Wohnung 2", Monate: []string{"Februar 2025", "April 2025", "Juni 2025"}}}
-	if !reflect.DeepEqual(u.OhneMiete, wantOhne) || len(u.VorMieterSeit) != 0 {
-		t.Errorf("ohne Einzugsmonat: OhneMiete = %+v, VorMieterSeit = %+v", u.OhneMiete, u.VorMieterSeit)
-	}
-
-	// Let in 2025, no longer today: the year's hints stay, without the claim
-	// that the apartment should be let.
-	u = Berechne(hinweisDaten(store.StatusEigennutzung, "2025-03-01"), 2025, stichtag)
-	wantOhne = []MonatsHinweis{{Wohnung: "Wohnung 2", Monate: []string{"April 2025", "Juni 2025"}, Ungewiss: true}}
-	if !reflect.DeepEqual(u.OhneMiete, wantOhne) || !reflect.DeepEqual(u.VorMieterSeit, wantVor) {
-		t.Errorf("Auszug: OhneMiete = %+v, VorMieterSeit = %+v", u.OhneMiete, u.VorMieterSeit)
-	}
-
-	// A later tenancy ("seit" after the year) says nothing about this one.
-	u = Berechne(hinweisDaten(store.StatusVermietet, "2026-03-01"), 2025, stichtag)
-	wantOhne = []MonatsHinweis{{Wohnung: "Wohnung 2", Monate: []string{"Februar 2025", "April 2025", "Juni 2025"}, Ungewiss: true}}
-	if !reflect.DeepEqual(u.OhneMiete, wantOhne) || len(u.VorMieterSeit) != 0 {
-		t.Errorf("Mieterwechsel: OhneMiete = %+v, VorMieterSeit = %+v", u.OhneMiete, u.VorMieterSeit)
-	}
-
-	// Never let in the year and not today: no hints.
-	u = Berechne(hinweisDaten(store.StatusEigennutzung, ""), 2024, stichtag)
-	if len(u.OhneMiete) != 0 || len(u.VorMieterSeit) != 0 {
-		t.Errorf("nie vermietet: %+v %+v", u.OhneMiete, u.VorMieterSeit)
+	ungewiss := []MonatsHinweis{{Wohnung: "Wohnung 2", Monate: []string{"Februar 2025", "April 2025", "Juni 2025"}, Ungewiss: true}}
+	// Paid are January, March and May, unpaid February, April and June.
+	for name, tc := range map[string]struct {
+		status           string
+		mietzeiten       []store.Mietverhaeltnis
+		jahr             int
+		ohne, ausserhalb []MonatsHinweis
+	}{
+		"Einzug im März": {store.StatusVermietet, []store.Mietverhaeltnis{steuerMietzeit("2025-03-01", "")}, 2025,
+			hinweis("April 2025", "Juni 2025"), hinweis("Januar 2025")},
+		"ohne Mietverhältnisse": {store.StatusVermietet, nil, 2025,
+			hinweis("Februar 2025", "April 2025", "Juni 2025"), nil},
+		"ohne Mietverhältnisse, heute Eigennutzung": {store.StatusEigennutzung, nil, 2025, ungewiss, nil},
+		// A month of a Mietverhaeltnis should be rented, whatever the status today.
+		"ausgezogen, heute Eigennutzung": {store.StatusEigennutzung, []store.Mietverhaeltnis{steuerMietzeit("2025-03-01", "2025-06-01")}, 2025,
+			hinweis("April 2025", "Juni 2025"), hinweis("Januar 2025")},
+		"Leerstand zwischen zwei": {store.StatusVermietet, []store.Mietverhaeltnis{steuerMietzeit("2025-01-01", "2025-01-01"), steuerMietzeit("2025-05-01", "")}, 2025,
+			hinweis("Juni 2025"), hinweis("März 2025")},
+		"Einzug erst im Jahr danach": {store.StatusVermietet, []store.Mietverhaeltnis{steuerMietzeit("2026-03-01", "")}, 2025,
+			nil, hinweis("Januar 2025", "März 2025", "Mai 2025")},
+		"nie vermietet": {store.StatusEigennutzung, nil, 2024, nil, nil},
+	} {
+		u := Berechne(hinweisDaten(tc.status, tc.mietzeiten...), tc.jahr, stichtag)
+		if !reflect.DeepEqual(u.OhneMiete, tc.ohne) {
+			t.Errorf("%s: OhneMiete = %+v, want %+v", name, u.OhneMiete, tc.ohne)
+		}
+		if !reflect.DeepEqual(u.Ausserhalb, tc.ausserhalb) {
+			t.Errorf("%s: Ausserhalb = %+v, want %+v", name, u.Ausserhalb, tc.ausserhalb)
+		}
 	}
 }
 
@@ -94,7 +91,7 @@ func TestFesteHinweise(t *testing.T) {
 
 // A past month without a Fixkosteneingabe is named, the current and later
 // months are not. Nothing before October 2024, the month after the first
-// Ablesung, also with an earlier "Mieter:innen seit" or without one.
+// Ablesung. With Mietverhaeltnisse only their months count.
 func TestBerechne_FehlendeMonate(t *testing.T) {
 	am := func(tag string) time.Time {
 		d, err := time.Parse("2006-01-02", tag)
@@ -103,34 +100,42 @@ func TestBerechne_FehlendeMonate(t *testing.T) {
 		}
 		return d
 	}
+	rest := []string{"Juli 2025", "August 2025", "September 2025", "Oktober 2025", "November 2025", "Dezember 2025"}
+	seit := func(von string) []store.Mietverhaeltnis { return []store.Mietverhaeltnis{steuerMietzeit(von, "")} }
 	for name, tc := range map[string]struct {
-		status, mieterSeit, heute string
-		jahr                      int
-		want                      []string
+		status     string
+		mietzeiten []store.Mietverhaeltnis
+		heute      string
+		jahr       int
+		want       []string
 	}{
-		"Jahr vorbei":           {store.StatusVermietet, "2025-03-01", "2026-03-15", 2025, []string{"Juli 2025", "August 2025", "September 2025", "Oktober 2025", "November 2025", "Dezember 2025"}},
-		"laufendes Jahr":        {store.StatusVermietet, "2025-03-01", "2025-09-10", 2025, []string{"Juli 2025", "August 2025"}},
-		"ohne Einzugsmonat":     {store.StatusVermietet, "", "2025-09-01", 2025, []string{"Juli 2025", "August 2025"}},
-		"erstes Jahr":           {store.StatusVermietet, "", "2025-09-01", 2024, []string{"Oktober 2024", "November 2024"}},
-		"Einzug vor Erfassung":  {store.StatusVermietet, "2024-08-01", "2025-09-01", 2024, []string{"Oktober 2024", "November 2024"}},
-		"vor der Erfassung":     {store.StatusVermietet, "", "2025-09-01", 2023, nil},
-		"Status seither anders": {store.StatusEigennutzung, "", "2026-03-15", 2025, []string{"Juli 2025", "August 2025", "September 2025", "Oktober 2025", "November 2025", "Dezember 2025"}},
-		"neue Mieter:innen":     {store.StatusVermietet, "2026-03-01", "2026-04-01", 2025, []string{"Juli 2025", "August 2025", "September 2025", "Oktober 2025", "November 2025", "Dezember 2025"}},
-		"nie vermietet":         {store.StatusEigennutzung, "", "2026-03-15", 2024, nil},
+		"Jahr vorbei":           {store.StatusVermietet, seit("2025-03-01"), "2026-03-15", 2025, rest},
+		"laufendes Jahr":        {store.StatusVermietet, seit("2025-03-01"), "2025-09-10", 2025, rest[:2]},
+		"ohne Mietverhältnisse": {store.StatusVermietet, nil, "2025-09-01", 2025, rest[:2]},
+		"erstes Jahr":           {store.StatusVermietet, nil, "2025-09-01", 2024, []string{"Oktober 2024", "November 2024"}},
+		"Einzug vor Erfassung":  {store.StatusVermietet, seit("2024-08-01"), "2025-09-01", 2024, []string{"Oktober 2024", "November 2024"}},
+		"vor der Erfassung":     {store.StatusVermietet, nil, "2025-09-01", 2023, nil},
+		"Status seither anders": {store.StatusEigennutzung, nil, "2026-03-15", 2025, rest},
+		"neue Mieter:innen":     {store.StatusVermietet, seit("2026-03-01"), "2026-04-01", 2025, nil},
+		"Leerstand": {store.StatusVermietet,
+			[]store.Mietverhaeltnis{steuerMietzeit("2025-03-01", "2025-08-01"), steuerMietzeit("2025-11-01", "")},
+			"2026-03-15", 2025, []string{"Juli 2025", "August 2025", "November 2025", "Dezember 2025"}},
+		"ausgezogen, heute Eigennutzung": {store.StatusEigennutzung,
+			[]store.Mietverhaeltnis{steuerMietzeit("2025-03-01", "2025-08-01")}, "2026-03-15", 2025, rest[:2]},
+		"nie vermietet": {store.StatusEigennutzung, nil, "2026-03-15", 2024, nil},
 	} {
-		u := Berechne(hinweisDaten(tc.status, tc.mieterSeit), tc.jahr, am(tc.heute))
+		u := Berechne(hinweisDaten(tc.status, tc.mietzeiten...), tc.jahr, am(tc.heute))
 		if !reflect.DeepEqual(u.OhneEingabe, tc.want) {
 			t.Errorf("%s: OhneEingabe = %v, want %v", name, u.OhneEingabe, tc.want)
 		}
 	}
 }
 
-// Wohnung 1 is rented today since January 2025 but no rent was ever recorded
-// for it: it still asks for the Eingaben of January and February.
+// Wohnung 1 is rented today without a Mietverhaeltnis and no rent was ever
+// recorded for it: it still asks for the Eingaben of January and February.
 func TestBerechne_FehlendeMonate_HeuteVermietetOhneMiete(t *testing.T) {
-	d := hinweisDaten(store.StatusVermietet, "2025-03-01")
+	d := hinweisDaten(store.StatusVermietet, steuerMietzeit("2025-03-01", ""))
 	d.Pruef.Apartments[0].Status = store.StatusVermietet
-	d.Pruef.Apartments[0].MieterSeit = "2025-01-01"
 	d.Pruef.Eingaben = d.Pruef.Eingaben[2:] // without January and February
 
 	got := Berechne(d, 2025, time.Date(2025, 9, 1, 0, 0, 0, 0, time.UTC)).OhneEingabe

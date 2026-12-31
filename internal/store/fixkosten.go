@@ -94,7 +94,7 @@ func SteuerVorgabe(key string) string {
 }
 
 // Kostenpositionen returns all Kostenpositionen in display order (see
-// MoveKostenposition).
+// sortiereKostenpositionenTx).
 func Kostenpositionen(db *sql.DB) ([]Kostenposition, error) {
 	rows, err := db.Query(`SELECT id, key, label, umlagefaehig, steuer FROM kostenpositionen ORDER BY sort, id`)
 	if err != nil {
@@ -113,67 +113,61 @@ func Kostenpositionen(db *sql.DB) ([]Kostenposition, error) {
 	return out, rows.Err()
 }
 
-// ErrKostenpositionNotFound is returned by MoveKostenposition for an unknown id.
-var ErrKostenpositionNotFound = errors.New("kostenposition not found")
+// ErrReihenfolge is returned by SaveStammdaten for an order that does not name
+// every Kostenposition exactly once.
+var ErrReihenfolge = errors.New("reihenfolge der kostenpositionen unvollstaendig")
 
-// MoveKostenposition moves one Kostenposition a step up (earlier) or down
-// (later) in the display order, which Fixkosteneingabe, Stammdaten and
-// Abrechnung share. It swaps with the next one of the same "In der Abrechnung"
-// block (#641), at the edge of that block it changes nothing. The whole order
-// is renumbered, so it stays gap- and tie-free.
-func MoveKostenposition(db *sql.DB, id int64, up bool) error {
-	tx, err := db.Begin()
-	if err != nil {
-		return fmt.Errorf("begin tx: %w", err)
+// sortiereKostenpositionenTx saves the display order, which Fixkosteneingabe,
+// Stammdaten and Abrechnung share. reihenfolge are the ids as the page lists
+// them. The page shows the two blocks of "In der Abrechnung" apart (#641), so
+// each block keeps its places and only its members change among them: saving
+// the shown order changes nothing. The whole order is renumbered, so it stays
+// gap- and tie-free.
+func sortiereKostenpositionenTx(tx *sql.Tx, reihenfolge []int64) error {
+	rang := make(map[int64]int, len(reihenfolge))
+	for i, id := range reihenfolge {
+		rang[id] = i
 	}
-	defer tx.Rollback()
 
 	rows, err := tx.Query(`SELECT id, umlagefaehig FROM kostenpositionen ORDER BY sort, id`)
 	if err != nil {
 		return fmt.Errorf("query kostenpositionen: %w", err)
 	}
+	defer rows.Close()
 	var ids []int64
 	var block []bool
+	bloecke := map[bool][]int64{}
 	for rows.Next() {
-		var kpID int64
+		var id int64
 		var umlagefaehig bool
-		if err := rows.Scan(&kpID, &umlagefaehig); err != nil {
-			rows.Close()
+		if err := rows.Scan(&id, &umlagefaehig); err != nil {
 			return fmt.Errorf("scan kostenposition: %w", err)
 		}
-		ids = append(ids, kpID)
-		block = append(block, umlagefaehig)
+		if _, ok := rang[id]; !ok {
+			return ErrReihenfolge
+		}
+		ids, block = append(ids, id), append(block, umlagefaehig)
+		bloecke[umlagefaehig] = append(bloecke[umlagefaehig], id)
 	}
 	if err := rows.Err(); err != nil {
-		rows.Close()
 		return err
 	}
 	rows.Close()
+	if len(reihenfolge) != len(ids) || len(rang) != len(ids) {
+		return ErrReihenfolge
+	}
 
-	pos := slices.Index(ids, id)
-	if pos < 0 {
-		return ErrKostenpositionNotFound
+	for _, b := range bloecke {
+		slices.SortFunc(b, func(x, y int64) int { return rang[x] - rang[y] })
 	}
-	step := 1
-	if up {
-		step = -1
-	}
-	// The pages show the two blocks of "In der Abrechnung" apart (#641), so the
-	// neighbor is the next one of the same block.
-	other := pos + step
-	for other >= 0 && other < len(ids) && block[other] != block[pos] {
-		other += step
-	}
-	if other < 0 || other >= len(ids) {
-		return nil
-	}
-	ids[pos], ids[other] = ids[other], ids[pos]
-	for i, kpID := range ids {
-		if _, err := tx.Exec(`UPDATE kostenpositionen SET sort = ? WHERE id = ?`, i+1, kpID); err != nil {
-			return fmt.Errorf("set sort for kostenposition %d: %w", kpID, err)
+	for i := range ids {
+		id := bloecke[block[i]][0]
+		bloecke[block[i]] = bloecke[block[i]][1:]
+		if _, err := tx.Exec(`UPDATE kostenpositionen SET sort = ? WHERE id = ?`, i+1, id); err != nil {
+			return fmt.Errorf("set sort for kostenposition %d: %w", id, err)
 		}
 	}
-	return tx.Commit()
+	return nil
 }
 
 // FixkostenPositionWert is one Kostenposition's Logik/Typ/Wert for a single

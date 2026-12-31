@@ -39,6 +39,8 @@ func mitSeitenStand(t *testing.T, mux *http.ServeMux, cookies []*http.Cookie, pf
 		seitenPfad = "/sonderkosten?jahr=alle"
 	case strings.HasPrefix(pfad, "/fixkosten/"):
 		seitenPfad = pfad + "/bearbeiten"
+	case strings.HasPrefix(pfad, "/stammdaten/"):
+		seitenPfad = "/stammdaten"
 	}
 	if form.Has("stand") {
 		return form

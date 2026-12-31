@@ -36,7 +36,9 @@ import (
 // wandleWallboxZuordnungUm). Version 14: fixkosten_eingaben.pv_reihenfolge and
 // pv_wallbox_zuerst (#619, ensurePVReihenfolgeColumns). Version 15:
 // sonderkosten.in_fixkosten (#630, ensureSonderkostenInFixkostenColumn).
-const schemaVersion = 15
+// Version 16: table mietverhaeltnisse (#655), created by schema.sql; the
+// tenant of a rented apartment moves there (uebernehmeMietverhaeltnisse).
+const schemaVersion = 16
 
 // sicherungenBehalten is how many saves made before a migration are kept.
 const sicherungenBehalten = 3
@@ -93,6 +95,9 @@ var migrationen = []migration{
 	{"ensureFixkostenEingabenMonatUnique", ensureFixkostenEingabenMonatUnique},
 	{"ensureFixkostenEingabenPreisColumns", ensureFixkostenEingabenPreisColumns},
 	{"ensurePVReihenfolgeColumns", ensurePVReihenfolgeColumns},
+	// Reads the schema version, so it runs once. It needs the Wohnungsstatus
+	// and periods.monat of the steps above (#655).
+	{"uebernehmeMietverhaeltnisse", uebernehmeMietverhaeltnisse},
 	{"backfillFixkostenEingabenAusAblesungen", backfillFixkostenEingabenAusAblesungen},
 	// Destructive, at the end (#368): only after everything that reads the
 	// columns has run.

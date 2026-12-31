@@ -46,8 +46,17 @@ func formularWerte(t *testing.T, body, start string) url.Values {
 		t.Fatalf("Formular %q fehlt", start)
 	}
 	rest, _, _ = strings.Cut(rest, "</form>")
+	felder := reFeld.FindAllStringSubmatch(rest, -1)
+	// Some fields of the Stammdaten form stand outside of it.
+	if strings.HasPrefix(start, `stammdaten-form"`) {
+		for _, m := range reFeld.FindAllStringSubmatch(body, -1) {
+			if attribute(m[2] + m[4] + m[7])["form"] == "stammdaten-form" {
+				felder = append(felder, m)
+			}
+		}
+	}
 	werte := url.Values{}
-	for _, m := range reFeld.FindAllStringSubmatch(rest, -1) {
+	for _, m := range felder {
 		a := attribute(m[2] + m[4] + m[7])
 		if _, aus := a["disabled"]; aus || a["name"] == "" {
 			continue
@@ -259,7 +268,7 @@ func TestFixkostenDetail_LogikUnterDemNamen(t *testing.T) {
 func TestStammdaten_AbschnitteZugeklappt(t *testing.T) {
 	mux, _, cookies := vermieterDemo(t)
 	body := seite(t, mux, cookies, "/stammdaten")
-	want := []string{"Wohnung 1", "Wohnung 2", "Vermieter:innen und Objekt", "Heizung und Warmwasser", "Jahresabrechnung", "Berechtigungen", "Reihenfolge der Kostenpositionen"}
+	want := []string{"Wohnung 1", "Wohnung 2", "Vermieter:innen und Objekt", "Mietverhältnisse", "Heizung und Warmwasser", "Jahresabrechnung", "Berechtigungen"}
 	if got := koepfe(body, "klapp panel"); !slices.Equal(got, want) {
 		t.Errorf("zugeklappte Abschnitte = %q, want %q", got, want)
 	}
@@ -269,10 +278,10 @@ func TestStammdaten_AbschnitteZugeklappt(t *testing.T) {
 		}
 	}
 	// "Speichern" stands outside its form and reaches it by the id (#649).
-	mustContain(t, body, `class="btn-row speichern-leiste"`, `data-bestaetigen-knopf="Trotzdem verschieben"`,
-		`id="stammdaten-form"`, `<button type="submit" form="stammdaten-form" class="primary dirty-save" disabled>`)
-	if strings.Index(body, `form="stammdaten-form"`) < strings.Index(body, `id="reihenfolge"`) {
-		t.Error(`"Speichern" steht vor der Reihenfolge, nicht am Ende der Seite`)
+	mustContain(t, body, `class="btn-row speichern-leiste"`, `data-richtung="hoch"`,
+		`id="stammdaten-form"`, `<button type="submit" form="stammdaten-form" name="speichern" value="1" class="primary dirty-save" disabled>`)
+	if strings.Index(body, `class="btn-row speichern-leiste"`) < strings.Index(body, `id="berechtigungen"`) {
+		t.Error(`"Speichern" steht vor den Berechtigungen, nicht am Ende der Seite`)
 	}
 }
 
@@ -282,10 +291,14 @@ func TestStammdatenSpeichern_UnveraendertAendertNichts(t *testing.T) {
 	if _, err := db.Exec(`UPDATE haus SET vermieter_name = 'A & B "C"', vermieter_anschrift = 'Weg 1' || char(10) || '<12345> Ort', iban = 'DE00'`); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := db.Exec(`UPDATE apartments SET mieter_name = 'M', mieter_seit = '2024-03-01' WHERE status = 'vermietet'`); err != nil {
+	if _, err := db.Exec(`UPDATE apartments SET mieter_name = 'M' WHERE status = 'vermietet'`); err != nil {
 		t.Fatal(err)
 	}
 	form := formularWerte(t, seite(t, mux, cookies, "/stammdaten"), `stammdaten-form" data-fehler-overlay autocomplete="off">`)
+	// Without these the save would change nothing and prove nothing.
+	if len(form["berechtigung_zelle"]) != 3 || form.Get("heizung_gewichtung") == "" {
+		t.Fatalf("Felder außerhalb des Formulars fehlen: %v", form)
+	}
 	vorher := dbAbzug(t, db)
 	rechte, err := store.GetBerechtigungen(db)
 	if err != nil {
@@ -304,7 +317,7 @@ func TestStammdatenSpeichern_FehlerNenntDasFeld(t *testing.T) {
 	mux, _, cookies := vermieterDemo(t)
 	form := formularWerte(t, seite(t, mux, cookies, "/stammdaten"), `stammdaten-form" data-fehler-overlay autocomplete="off">`)
 	for feld, wert := range map[string]string{
-		"qm_2": "x", "flurstueck_groesse_1": "", "status_1": "leer", "mieter_seit_2": "gestern",
+		"qm_2": "x", "flurstueck_groesse_1": "", "status_1": "leer",
 		"heizung_gewichtung": "0.8", "steuer_3": "egal",
 	} {
 		f := url.Values{}
@@ -366,5 +379,26 @@ func TestSonderkosten_EinmalAufklappen(t *testing.T) {
 	offen := muster.FindAllStringSubmatch(anonym, -1)
 	if len(offen) != 1 || offen[0][1] != "Beschreibung" || !strings.Contains(offen[0][2], "Dichtung getauscht") {
 		t.Errorf("%d Einträge zum Aufklappen für nicht Angemeldete, want 1 mit Beschreibung", len(offen))
+	}
+}
+
+// A field outside its form that does not name it is dropped by the browser:
+// saving would silently reset the setting.
+func TestStammdaten_FelderGehoerenZumFormular(t *testing.T) {
+	mux, _, cookies := vermieterDemo(t)
+	_, stapel, ok := strings.Cut(seite(t, mux, cookies, "/stammdaten"), `<div class="stammdaten-stapel">`)
+	if !ok {
+		t.Fatal("Stapel fehlt")
+	}
+	stapel, _, _ = strings.Cut(stapel, "<script>")
+	ohneFormulare := regexp.MustCompile(`(?s)<form\b.*?</form>`).ReplaceAllString(stapel, "")
+	felder := reFeld.FindAllStringSubmatch(ohneFormulare, -1)
+	if len(felder) == 0 {
+		t.Fatal("keine Felder außerhalb der Formulare gefunden")
+	}
+	for _, m := range felder {
+		if a := attribute(m[2] + m[4] + m[7]); a["name"] != "" && a["form"] != "stammdaten-form" {
+			t.Errorf("Feld %q ohne form=\"stammdaten-form\"", a["name"])
+		}
 	}
 }

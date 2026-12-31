@@ -10,29 +10,33 @@ import (
 // balance) into every month of monate that has a Fixkosteneingabe, plus its
 // AbschlagProzent. monate is sorted newest-first and index-aligned with keys,
 // the Abrechnungsmonat of each. The balance itself is calc.Verlauf over werte
-// (oldest first), the same accumulation the Jahresabrechnung uses. The gate is
+// (oldest first), the same accumulation the Jahresabrechnung uses, started at
+// 0 for every konto. The gate is
 // HatFixkosten, not HatVerbrauch: the Abschlag comes exclusively from a
 // Fixkosteneingabe, so a month with only a reading but (still) no entry has
 // no recorded advance-payment value and is skipped like a month with no data,
 // instead of being computed with Abschlag 0 (#94: "no data" instead of an
 // implicit jump).
-func applySaldo(monate []dashboardMonat, keys []string, werte []calc.Monatswert) {
-	var reihe []calc.Monatswert
+func applySaldo(monate []dashboardMonat, keys []string, werte []calc.Monatswert, konto saldoKonto) {
+	reihen := map[int64][]calc.Monatswert{}
 	for _, w := range werte {
 		// A month with only Sonderkosten has a row and a balance as well.
-		if w.HatFixkosten || w.HatSonderkosten {
-			reihe = append(reihe, w)
+		if !w.HatFixkosten && !w.HatSonderkosten {
+			continue
+		}
+		if id, ok := konto(w.Monat); ok {
+			reihen[id] = append(reihen[id], w)
 		}
 	}
-	zeilen, _ := calc.Verlauf(0, reihe)
-	saldi := make(map[string]float64, len(zeilen))
-	einmal := make(map[string]float64, len(zeilen))
+	saldi := make(map[string]float64, len(werte))
+	einmal := make(map[string]float64, len(werte))
 	var maxAbsSaldo float64
-	for _, z := range zeilen {
-		saldi[z.Monat] = z.Saldo
-		einmal[z.Monat] = z.Einmalzahlung
-		if abs := math.Abs(z.Saldo); abs > maxAbsSaldo {
-			maxAbsSaldo = abs
+	for _, reihe := range reihen {
+		zeilen, _ := calc.Verlauf(0, reihe)
+		for _, z := range zeilen {
+			saldi[z.Monat] = z.Saldo
+			einmal[z.Monat] = z.Einmalzahlung
+			maxAbsSaldo = max(maxAbsSaldo, math.Abs(z.Saldo))
 		}
 	}
 	for i, key := range keys {

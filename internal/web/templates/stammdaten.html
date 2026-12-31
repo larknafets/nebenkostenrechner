@@ -4,11 +4,13 @@
 
 <style>
   /* Flex, not grid: a grid item cannot stick beyond its own row, "Speichern" has to (#604). */
-  .stammdaten-form { display: flex; flex-direction: column; gap: 1rem; }
+  .stammdaten-stapel, .stammdaten-form { display: flex; flex-direction: column; gap: 1rem; }
   /* An opened section does not stretch its closed neighbour. */
   .stammdaten-form .grid { align-items: start; }
   /* A header and its help "?" stay on one line (#632). */
   table.kostenpositionen th { white-space: nowrap; }</style>
+{{/* The sections stand in the order of the page (#647); those after the form reach it by form="stammdaten-form". */}}
+<div class="stammdaten-stapel">
 <form method="post" action="{{.Base}}/stammdaten" id="stammdaten-form" class="dirty-form stammdaten-form" data-fehler-overlay autocomplete="off">
   <input type="hidden" name="stand" value="{{.Stand}}">
   <div class="grid grid-2">
@@ -18,7 +20,7 @@
       <div class="field"><label for="f-qm_{{.ID}}">Wohnungsgröße (m²)</label><input id="f-qm_{{.ID}}" type="number" step="any" name="qm_{{.ID}}" value="{{.QM}}" required {{if not $.Vermieter}}disabled{{end}}></div>
       <div class="field"><label for="f-flurstueck_groesse_{{.ID}}">Flurstücksgröße (m²)</label><input id="f-flurstueck_groesse_{{.ID}}" type="number" step="any" name="flurstueck_groesse_{{.ID}}" value="{{.FlurstueckGroesse}}" required {{if not $.Vermieter}}disabled{{end}}></div>
       <div class="field">
-        {{$h := hilfe "Wohnungsstatus" "Vermietung: mit Nebenkostenabschlag, Miete, Einmalzahlung und Guthaben oder Nachzahlung auf der Jahreskarte." "Eigennutzung: ohne diese, statt der Abrechnung eine interne Übersicht." "Die Aufteilung der Kosten bleibt gleich."}}
+        {{$h := hilfe "Wohnungsstatus" "Vermietung: mit Nebenkostenabschlag, Miete, Einmalzahlung und Guthaben oder Nachzahlung auf der Jahreskarte." "Eigennutzung: ohne diese, statt der Abrechnung eine interne Übersicht." "Die Monate eines Mietverhältnisses zählen auch bei Eigennutzung als vermietet." "Die Aufteilung der Kosten bleibt gleich."}}
         <div class="hilfe-zeile"><label for="f-status_{{.ID}}">Wohnungsstatus</label>{{template "hilfe-knopf" $h}}</div>
         <select id="f-status_{{.ID}}" name="status_{{.ID}}" {{if not $.Vermieter}}disabled{{end}}>
           <option value="vermietet" {{if .Vermietet}}selected{{end}}>Vermietung</option>
@@ -27,9 +29,9 @@
         {{template "hilfe-text" $h}}
       </div>
       {{if $.Personenbezug}}
-      <div class="field"><label for="f-mieter_name_{{.ID}}">Name der Mieter:innen bzw. Bewohner:innen</label><input id="f-mieter_name_{{.ID}}" type="text" name="mieter_name_{{.ID}}" value="{{.MieterName}}"></div>
-      <div class="field"><label for="f-mieter_anschrift_{{.ID}}">Zustellanschrift</label><textarea id="f-mieter_anschrift_{{.ID}}" name="mieter_anschrift_{{.ID}}" rows="3">{{.MieterAnschrift}}</textarea></div>
-      <div class="field mieter-seit" {{if not .Vermietet}}hidden{{end}}><label for="f-mieter_seit_{{.ID}}">Mieter:innen seit (Einzugsmonat)</label><input id="f-mieter_seit_{{.ID}}" type="month" name="mieter_seit_{{.ID}}" aria-required="true" value="{{mieterSeit .MieterSeit}}"><p class="muted klein">Pflichtfeld bei Vermietung. Dashboard und Jahresabrechnung rechnen für diese Wohnung erst ab diesem Monat.</p></div>
+      <div class="field bewohner" {{if .Vermietet}}hidden{{end}}><label for="f-mieter_name_{{.ID}}">Name der Bewohner:innen</label><input id="f-mieter_name_{{.ID}}" type="text" name="mieter_name_{{.ID}}" value="{{if not .Vermietet}}{{.MieterName}}{{end}}"></div>
+      <div class="field bewohner" {{if .Vermietet}}hidden{{end}}><label for="f-mieter_anschrift_{{.ID}}">Zustellanschrift</label><textarea id="f-mieter_anschrift_{{.ID}}" name="mieter_anschrift_{{.ID}}" rows="3">{{if not .Vermietet}}{{.MieterAnschrift}}{{end}}</textarea></div>
+      <p class="muted klein mieter" {{if not .Vermietet}}hidden{{end}}>Name, Zustellanschrift und Einzugsmonat der Mieter:innen stehen unten bei den Mietverhältnissen.</p>
       {{end}}
     </details>
     {{end}}
@@ -46,6 +48,40 @@
     <div class="field"><label for="f-kontoinhaber">Kontoinhaber (optional, sonst die Vermieter:innen)</label><input id="f-kontoinhaber" type="text" name="kontoinhaber" value="{{.Haus.Kontoinhaber}}"></div>
   </details>
   {{end}}
+</form>
+
+{{if .Mietverhaeltnisse}}
+<details class="klapp panel" id="mietverhaeltnisse"{{if or .Angelegt .FixkostenPruefen}} open{{end}}>
+  <summary><h3>Mietverhältnisse</h3></summary>
+  {{with .Angelegt}}<p class="dashboard-hinweis" role="status">Mietverhältnis angelegt. Ändere jetzt das Kennwort der Mieter:innen von {{.Wohnung}} und gib das neue erst ab {{.Einzug}} weiter, denn bis zum Auszugsmonat läuft das bisherige Mietverhältnis. Die App ändert keine Kennwörter.</p>{{end}}
+  {{with .FixkostenPruefen}}<p class="dashboard-hinweis" id="fixkosten-pruefen" role="status">Für diese Monate sind schon Abschlag, Miete oder Einmalzahlung gespeichert, sie gehören jetzt zu diesem Mietverhältnis. Bitte prüfe sie in den Fixkosten, die App ändert und löscht keine Beträge: {{range $i, $m := .}}{{if $i}}, {{end}}<a href="{{$.Base}}/fixkosten/{{$m.ID}}">{{$m.Label}}</a>{{end}}.</p>{{end}}
+  {{range .Mietverhaeltnisse}}
+  <h4>{{.Wohnung}}</h4>
+  {{range .Eintraege}}
+  <details class="klapp">
+    <summary>{{if .Name}}{{.Name}}{{else}}ohne Name{{end}}, {{.Zeitraum}}</summary>
+    <form method="post" action="{{$.Base}}/stammdaten/mietverhaeltnisse/{{.ID}}" class="mietverhaeltnis-form" data-fehler-overlay autocomplete="off">
+      <input type="hidden" name="stand" value="{{.Stand}}">
+      {{template "mietverhaeltnis-felder" .}}
+      <div class="btn-row"><button type="submit" name="speichern" value="1" class="primary">Speichern</button></div>
+    </form>
+    <form method="post" action="{{$.Base}}/stammdaten/mietverhaeltnisse/{{.ID}}/loeschen" data-bestaetigen-titel="Mietverhältnis löschen?" data-bestaetigen="Mietverhältnis {{if .Name}}von {{.Name}}{{else}}ohne Name{{end}}, {{.Zeitraum}}, wirklich löschen? Tippfehler behebst du durch Ändern." data-bestaetigen-zusatz="Monate, die dadurch zu keinem Mietverhältnis mehr gehören, können für andere wieder sichtbar werden. Ohne jedes Mietverhältnis ist die ganze Vorgeschichte der Wohnung sichtbar.">
+      <input type="hidden" name="stand" value="{{.Stand}}">
+      <div class="btn-row"><button type="submit" class="danger">Löschen</button></div>
+    </form>
+  </details>
+  {{end}}
+  <details class="klapp">
+    <summary>Neues Mietverhältnis für {{.Wohnung}}</summary>
+    <form method="post" action="{{$.Base}}/stammdaten/mietverhaeltnisse" class="mietverhaeltnis-form" data-fehler-overlay autocomplete="off">
+      <input type="hidden" name="wohnung" value="{{.Neu.ApartmentID}}">
+      {{template "mietverhaeltnis-felder" .Neu}}
+      <div class="btn-row"><button type="submit" name="speichern" value="1" class="primary">Anlegen</button></div>
+    </form>
+  </details>
+  {{end}}
+</details>
+{{end}}
 
   <details class="klapp panel">
     <summary><h3>Heizung und Warmwasser</h3></summary>
@@ -56,7 +92,7 @@
       {{template "hilfe-text" $h}}
       <div class="radio-options" role="radiogroup" aria-labelledby="gewichtung-titel">
         {{range .GewichtungOpts}}
-        <label class="radio-option"><input type="radio" name="heizung_gewichtung" value="{{.Value}}" {{if .Selected}}checked{{end}} {{if not $.Vermieter}}disabled{{end}}> {{.Label}}</label>
+        <label class="radio-option"><input form="stammdaten-form" type="radio" name="heizung_gewichtung" value="{{.Value}}" {{if .Selected}}checked{{end}} {{if not $.Vermieter}}disabled{{end}}> {{.Label}}</label>
         {{end}}
       </div>
     </div>
@@ -67,10 +103,11 @@
     <p class="muted">Gilt für alle Monate und Jahre, in der Jahresabrechnung und auf dem Dashboard.</p>
     <div class="field">
       {{$h := hilfe "Stromverbrauch weiterberechnen" "Gilt für eine vermietete Wohnung: ohne Häkchen steht ihr Strom nicht in der Abrechnung und zählt auch auf dem Dashboard nicht." "Bei Eigennutzung steht der Strom immer in der Abrechnung."}}
-      <div class="hilfe-zeile"><label><input type="checkbox" name="strom_weiterberechnen" value="1" {{if .Haus.StromWeiterberechnen}}checked{{end}} {{if not .Vermieter}}disabled{{end}}> Stromverbrauch weiterberechnen (ohne Wallbox)</label>{{template "hilfe-knopf" $h}}</div>
+      <div class="hilfe-zeile"><label><input form="stammdaten-form" type="checkbox" name="strom_weiterberechnen" value="1" {{if .Haus.StromWeiterberechnen}}checked{{end}} {{if not .Vermieter}}disabled{{end}}> Stromverbrauch weiterberechnen (ohne Wallbox)</label>{{template "hilfe-knopf" $h}}</div>
       {{template "hilfe-text" $h}}
     </div>
     <h3>Kostenpositionen</h3>
+    {{if .Vermieter}}<p class="muted">Die Pfeile ändern die Reihenfolge für Fixkosteneingabe, Fixkosten-Anzeige und Abrechnung. Gespeichert wird alles mit „Speichern“ unten.</p>{{end}}
     {{/* Once per column at its header, the text above the table */}}
     {{$abrechnung := hilfe "In der Abrechnung" "Nur angehakte Kostenpositionen stehen in der Jahresabrechnung und zählen in ihrem Ergebnis und auf dem Dashboard."}}
     {{$steuer := hilfe "Für die Steuer" "Legt fest, wie eine Kostenposition in der Steuerübersicht zählt, die Abrechnung ändert sich nicht." "Nach Wohnfläche: mit dem Flächenanteil der vermieteten Wohnungen." "Wie in der Abrechnung: mit dem, was nach der Berechnungslogik auf die vermieteten Wohnungen entfällt." "Nicht abziehbar: zählt nicht."}}
@@ -78,30 +115,34 @@
     {{if .Vermieter}}{{template "hilfe-text" $steuer}}{{end}}
     <table class="kostenpositionen" role="table">
       <thead role="rowgroup">
-        <tr role="row"><th role="columnheader">Kostenposition</th><th role="columnheader">In der Abrechnung {{template "hilfe-knopf" $abrechnung}}</th>{{if .Vermieter}}<th role="columnheader">Für die Steuer {{template "hilfe-knopf" $steuer}}</th>{{end}}</tr>
+        <tr role="row"><th role="columnheader">Kostenposition</th><th role="columnheader">In der Abrechnung {{template "hilfe-knopf" $abrechnung}}</th>{{if .Vermieter}}<th role="columnheader">Für die Steuer {{template "hilfe-knopf" $steuer}}</th><th role="columnheader" class="pfeile">Reihenfolge</th>{{end}}</tr>
       </thead>
       <tbody role="rowgroup">
         {{range $i, $kp := .Kostenpositionen}}
-        {{if eq $i $.TrennerAb}}<tr role="row"><th role="rowheader" class="nicht-vereinbart" colspan="{{if $.Vermieter}}3{{else}}2{{end}}" scope="rowgroup">{{template "nichtVereinbart"}}</th></tr>{{end}}
+        {{if eq $i $.TrennerAb}}<tr role="row"><th role="rowheader" class="nicht-vereinbart" colspan="{{if $.Vermieter}}4{{else}}2{{end}}" scope="rowgroup">{{template "nichtVereinbart"}}</th></tr>{{end}}
         <tr role="row">
           <td role="cell">{{.Label}}</td>
-          <td role="cell"><input type="checkbox" name="umlagefaehig_{{.ID}}" value="1" {{if .Umlagefaehig}}checked{{end}} {{if not $.Vermieter}}disabled{{end}} aria-label="{{.Label}}: In der Abrechnung"></td>
-          {{if $.Vermieter}}<td role="cell" data-l="Für die Steuer"><select name="steuer_{{.ID}}" aria-label="{{.Label}}: Für die Steuer">
+          <td role="cell"><input form="stammdaten-form" type="checkbox" name="umlagefaehig_{{.ID}}" value="1" {{if .Umlagefaehig}}checked{{end}} {{if not $.Vermieter}}disabled{{end}} aria-label="{{.Label}}: In der Abrechnung"></td>
+          {{if $.Vermieter}}<td role="cell" data-l="Für die Steuer"><select form="stammdaten-form" name="steuer_{{.ID}}" aria-label="{{.Label}}: Für die Steuer">
             {{$gewaehlt := .Steuer}}{{range $.SteuerOptionen}}<option value="{{.Wert}}" {{if eq .Wert $gewaehlt}}selected{{end}}>{{.Label}}</option>{{end}}
-          </select></td>{{end}}
+          </select></td>
+          <td role="cell" class="pfeile"><input form="stammdaten-form" type="hidden" name="reihenfolge" value="{{$kp.ID}}"><span class="reihenfolge-aktionen">
+            <button class="icon-btn" type="button" data-richtung="hoch" aria-label="{{$kp.Label}} nach oben" title="Nach oben" {{if or (eq $i 0) (eq $i $.TrennerAb)}}disabled{{end}}>{{template "pfeil-hoch"}}</button>
+            <button class="icon-btn" type="button" data-richtung="runter" aria-label="{{$kp.Label}} nach unten" title="Nach unten" {{if or (eq $i $.LetzterIndex) (eq (inc $i) $.TrennerAb)}}disabled{{end}}>{{template "pfeil-runter"}}</button>
+          </span></td>{{end}}
         </tr>
         {{end}}
       </tbody>
     </table>
   </details>
 
-  {{if .Vermieter}}
+{{if .Vermieter}}
   <details class="klapp panel" id="berechtigungen">
     {{$h := hilfe "Berechtigungen" "Was Nicht angemeldete und die Mieter:innen sehen und tun dürfen." "Bei den Wohnungen entscheidet, ob eine Mieter:in ihre eigene oder eine fremde Wohnung betrachtet." "Miete, Einmalzahlung und die Zeile Sonderkosten der Jahreskarte sehen Mieter:innen höchstens für die eigene Wohnung." "Auf der Seite Sonderkosten zählt für die Einträge einer Wohnung dagegen ihr Recht „Wohnung 1“ oder „Wohnung 2“, auch als fremde Wohnung." "Die Vermieter:innen dürfen immer alles." "Nur die Vermieter:innen dürfen: Fixkosten erfassen, ändern und löschen, Sonderkosten korrigieren und löschen, Abrechnung, personenbezogene Stammdaten, Stammdaten und Berechtigungen ändern, vollständige Ablesungen korrigieren, Ablesungen löschen, CSV-Export und -Import."}}
     <summary><h3>Berechtigungen</h3>{{template "hilfe-knopf" $h}}{{template "hilfe-text" $h}}</summary>
-    <input type="hidden" name="berechtigung_zelle" value="nicht_angemeldet">
-    <input type="hidden" name="berechtigung_zelle" value="angemeldet_eigene">
-    <input type="hidden" name="berechtigung_zelle" value="angemeldet_fremde">
+    <input form="stammdaten-form" type="hidden" name="berechtigung_zelle" value="nicht_angemeldet">
+    <input form="stammdaten-form" type="hidden" name="berechtigung_zelle" value="angemeldet_eigene">
+    <input form="stammdaten-form" type="hidden" name="berechtigung_zelle" value="angemeldet_fremde">
     <table class="berechtigungen">
       <thead>
         <tr><th rowspan="2">Recht</th><th rowspan="2">Nicht angemeldet</th><th colspan="2">Angemeldet</th></tr>
@@ -112,16 +153,16 @@
         {{if .NeueGruppe}}<tr class="gruppe"><th colspan="4" scope="colgroup">{{.Gruppe}}</th></tr>{{end}}
         <tr>
           <td>{{.Label}}</td>
-          <td><input type="checkbox" name="recht_nicht_angemeldet_{{.Recht}}" value="1" {{if .NichtAngemeldet}}checked{{end}} aria-label="{{.Label}}, nicht angemeldet"></td>
+          <td><input form="stammdaten-form" type="checkbox" name="recht_nicht_angemeldet_{{.Recht}}" value="1" {{if .NichtAngemeldet}}checked{{end}} aria-label="{{.Label}}, nicht angemeldet"></td>
           {{if .Wohnung}}
-          <td><input type="checkbox" name="recht_angemeldet_eigene_{{.Recht}}" value="1" {{if .Eigene}}checked{{end}} aria-label="{{.Label}}, angemeldet, eigene Wohnung"></td>
+          <td><input form="stammdaten-form" type="checkbox" name="recht_angemeldet_eigene_{{.Recht}}" value="1" {{if .Eigene}}checked{{end}} aria-label="{{.Label}}, angemeldet, eigene Wohnung"></td>
           {{if .HatFremde}}
-          <td><input type="checkbox" name="recht_angemeldet_fremde_{{.Recht}}" value="1" {{if .Fremde}}checked{{end}} aria-label="{{.Label}}, angemeldet, fremde Wohnung"></td>
+          <td><input form="stammdaten-form" type="checkbox" name="recht_angemeldet_fremde_{{.Recht}}" value="1" {{if .Fremde}}checked{{end}} aria-label="{{.Label}}, angemeldet, fremde Wohnung"></td>
           {{else}}
           <td class="muted" title="nur für die eigene Wohnung">&ndash;</td>
           {{end}}
           {{else}}
-          <td><input type="checkbox" name="recht_angemeldet_eigene_{{.Recht}}" value="1" {{if .Eigene}}checked{{end}} aria-label="{{.Label}}, angemeldet, gilt für jede Wohnung"></td>
+          <td><input form="stammdaten-form" type="checkbox" name="recht_angemeldet_eigene_{{.Recht}}" value="1" {{if .Eigene}}checked{{end}} aria-label="{{.Label}}, angemeldet, gilt für jede Wohnung"></td>
           <td class="muted" title="nicht einzeln einstellbar">&ndash;</td>
           {{end}}
         </tr>
@@ -130,37 +171,22 @@
     </table>
   </details>
   {{end}}
-</form>
 
 {{if .Vermieter}}
-<details class="klapp panel" id="reihenfolge" style="margin-top:1rem">
-  <summary><h3>Reihenfolge der Kostenpositionen</h3></summary>
-  <p class="muted">Gilt für Fixkosteneingabe, Fixkosten-Anzeige und Abrechnung. Verschieben speichert sofort, ungespeicherte Änderungen im Formular oben gehen dabei verloren.</p>
-  {{range $i, $kp := .Kostenpositionen}}
-  {{if eq $i $.TrennerAb}}<h4 class="nicht-vereinbart">{{template "nichtVereinbart"}}</h4>{{end}}
-  <div class="reihenfolge-zeile">
-    <span class="reihenfolge-nr">{{inc $i}}</span>
-    <span class="reihenfolge-label">{{$kp.Label}}</span>
-    <form class="reihenfolge-aktionen" method="post" action="{{$.Base}}/stammdaten/sortierung" data-bestaetigen-titel="Ungespeicherte Änderungen" data-bestaetigen-knopf="Trotzdem verschieben">
-      <input type="hidden" name="id" value="{{$kp.ID}}">
-      <button class="icon-btn" type="submit" name="richtung" value="hoch" aria-label="{{$kp.Label}} nach oben" title="Nach oben" {{if or (eq $i 0) (eq $i $.TrennerAb)}}disabled{{end}}>{{template "pfeil-hoch"}}</button>
-      <button class="icon-btn" type="submit" name="richtung" value="runter" aria-label="{{$kp.Label}} nach unten" title="Nach unten" {{if or (eq $i $.LetzterIndex) (eq (inc $i) $.TrennerAb)}}disabled{{end}}>{{template "pfeil-runter"}}</button>
-    </form>
-  </div>
-  {{end}}
-</details>
 {{/* Below the last section, so no part of the page looks left over (#649). */}}
-<div class="btn-row speichern-leiste" style="margin-top:1rem">
-  <button type="submit" form="stammdaten-form" class="primary dirty-save" disabled>Speichern</button>
+<div class="btn-row speichern-leiste">
+  <button type="submit" form="stammdaten-form" name="speichern" value="1" class="primary dirty-save" disabled>Speichern</button>
 </div>
 {{end}}
+</div>
 
 <script>
-  // "Mieter seit" gilt nur bei Vermietung.
+  // Bewohner:innen gibt es nur bei Eigennutzung, Mieter:innen stehen unten.
   document.querySelectorAll('select[name^="status_"]').forEach(function (sel) {
     sel.addEventListener("change", function () {
-      var field = sel.closest(".panel").querySelector(".mieter-seit");
-      if (field) { field.hidden = sel.value !== "vermietet"; }
+      var panel = sel.closest(".panel"), vermietet = sel.value === "vermietet";
+      panel.querySelectorAll(".bewohner").forEach(function (f) { f.hidden = vermietet; });
+      panel.querySelectorAll(".mieter").forEach(function (f) { f.hidden = !vermietet; });
     });
   });
   // A field that differs from the page as the server sent it, as after the
@@ -176,22 +202,68 @@
     var save = document.querySelector('.dirty-save[form="' + form.id + '"]');
     function merke() {
       save.disabled = false;
-      // Moving reloads the page and drops what is unsaved, so it asks first (#604).
-      document.querySelectorAll(".reihenfolge-aktionen").forEach(function (f) {
-        f.setAttribute("data-bestaetigen", "Die ungespeicherten Änderungen im Formular gehen beim Verschieben verloren.");
+      // Saving a Mietverhältnis reloads the page and drops what is unsaved (#604). The button has a name, so
+      // the confirmed form still reaches the error overlay.
+      document.querySelectorAll(".mietverhaeltnis-form").forEach(function (f) {
+        f.setAttribute("data-bestaetigen", "Die ungespeicherten Änderungen an den Stammdaten gehen dabei verloren.");
+        f.setAttribute("data-bestaetigen-titel", "Ungespeicherte Änderungen");
+        f.setAttribute("data-bestaetigen-knopf", "Trotzdem speichern");
       });
     }
-    ["input", "change"].forEach(function (ev) { form.addEventListener(ev, merke); });
+    ["input", "change"].forEach(function (ev) {
+      document.addEventListener(ev, function (e) { if (e.target.form === form) merke(); });
+    });
     window.addEventListener("pageshow", function () { if (geaendert(form)) merke(); });
   });
-  // After a move the page comes back with #reihenfolge: that section stays open.
-  var reihenfolge = document.getElementById("reihenfolge");
-  if (reihenfolge && location.hash === "#reihenfolge") {
-    reihenfolge.open = true;
-    reihenfolge.scrollIntoView();
+  // The other way round: "Speichern" reloads the page and drops what was typed
+  // into a Mietverhältnis. It has a name too, for the error overlay.
+  function warneVorSpeichern() {
+    var form = document.getElementById("stammdaten-form");
+    var offen = Array.from(document.querySelectorAll(".mietverhaeltnis-form")).some(geaendert);
+    form.toggleAttribute("data-bestaetigen", offen);
+    if (!offen) return;
+    form.setAttribute("data-bestaetigen", "Die ungespeicherten Eingaben bei den Mietverhältnissen gehen dabei verloren.");
+    form.setAttribute("data-bestaetigen-titel", "Ungespeicherte Änderungen");
+    form.setAttribute("data-bestaetigen-knopf", "Trotzdem speichern");
+  }
+  ["input", "change", "pageshow"].forEach(function (ev) { window.addEventListener(ev, warneVorSpeichern); });
+  // The arrows move a row, "Speichern" saves the order (#663). The other row
+  // is the one that moves, so the pressed button keeps the focus.
+  var positionen = document.querySelector("table.kostenpositionen tbody");
+  function istPosition(tr) { return !!(tr && tr.querySelector("[data-richtung]")); }
+  positionen.addEventListener("click", function (e) {
+    var knopf = e.target.closest("[data-richtung]");
+    if (!knopf) return;
+    var zeile = knopf.closest("tr"), hoch = knopf.dataset.richtung === "hoch";
+    var nachbar = hoch ? zeile.previousElementSibling : zeile.nextElementSibling;
+    if (!istPosition(nachbar)) return;
+    if (hoch) zeile.after(nachbar); else zeile.before(nachbar);
+    positionen.querySelectorAll("[data-richtung]").forEach(function (k) {
+      var tr = k.closest("tr");
+      k.disabled = !istPosition(k.dataset.richtung === "hoch" ? tr.previousElementSibling : tr.nextElementSibling);
+    });
+    if (knopf.disabled) zeile.querySelector("[data-richtung]:not(:disabled)").focus();
+    zeile.querySelector('[name="reihenfolge"]').dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  // After a Mietverhältnis the page comes back with the section in
+  // the hash: it stays open.
+  var ziel = location.hash === "#mietverhaeltnisse" ? document.querySelector(location.hash) : null;
+  if (ziel) {
+    ziel.open = true;
+    ziel.scrollIntoView();
   }
 </script>
 </div>
+{{end}}
+
+{{define "mietverhaeltnis-felder"}}
+      {{$auszug := hilfe "Auszugsmonat" "Der letzte Monat des Mietverhältnisses, leer solange es läuft." "Eine Schlusszahlung wird im letzten Monat des Mietverhältnisses erfasst."}}
+      <div class="field"><label for="mv-name-{{.P}}">Name der Mieter:innen</label><input id="mv-name-{{.P}}" type="text" name="name" value="{{.Name}}"></div>
+      <div class="field"><label for="mv-anschrift-{{.P}}">Zustellanschrift</label><textarea id="mv-anschrift-{{.P}}" name="anschrift" rows="3">{{.Anschrift}}</textarea></div>
+      <div class="grid grid-2">
+        <div class="field"><label for="mv-einzug-{{.P}}">Einzugsmonat</label><input id="mv-einzug-{{.P}}" type="month" name="einzug" value="{{monatFeld .Einzug}}" required></div>
+        <div class="field"><div class="hilfe-zeile"><label for="mv-auszug-{{.P}}">Auszugsmonat</label>{{template "hilfe-knopf" $auszug}}</div><input id="mv-auszug-{{.P}}" type="month" name="auszug" value="{{monatFeld .Auszug}}">{{template "hilfe-text" $auszug}}</div>
+      </div>
 {{end}}
 
 {{define "pfeil-hoch"}}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>{{end}}

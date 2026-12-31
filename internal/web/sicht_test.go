@@ -51,7 +51,7 @@ func TestSicht_BeschnitteneDatenJeRolle(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			s := sichtFuer(tt.z.Zugriff(neueAnfrage("GET", "/")), ds.Apartments)
+			s := sichtFuer(tt.z.Zugriff(neueAnfrage("GET", "/")), ds.Apartments, nil)
 
 			t.Run("Ablesung", func(t *testing.T) {
 				period := ds.Periods[len(ds.Periods)-1]
@@ -139,7 +139,7 @@ func TestSicht_BeschnitteneDatenJeRolle(t *testing.T) {
 					t.Errorf("Liste: Spalten %v, Summen %+v, want %v / %v", l.Spalten, l.Eingaben, spalten, summen)
 				}
 				m, _ := reihe.Eingabe(eingabeID)
-				d := s.FixkostenDetail(m)
+				d := s.FixkostenDetail(m, nil)
 				if !slices.Equal(d.Spalten, spalten) || !slices.EqualFunc(d.Summen, summen, approx) {
 					t.Errorf("Detail: Spalten %v, Summen %v, want %v / %v", d.Spalten, d.Summen, spalten, summen)
 				}

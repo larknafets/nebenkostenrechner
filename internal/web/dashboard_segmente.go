@@ -51,17 +51,17 @@ type fixkostenKosten struct {
 	Abschlag map[int64]float64 // apartment id -> utility advance payment value, nil/missing entry = no value recorded
 	Personen map[int64]float64 // apartment id -> occupant count of the Fixkosteneingabe (one per Monat)
 	// Einmalzahlung is the effective one-off payment per apartment id
-	// (store.WirksameEinmalzahlung, so none for Eigennutzung), nil for none.
+	// (store.WirksameEinmalzahlung), nil for none.
 	Einmalzahlung map[int64]float64
 }
 
 // alleFixkostenKosten returns every computable fixed-costs entry's result,
 // newest first.
-func alleFixkostenKosten(reihe *calc.Fixkostenreihe, apartments []store.Apartment) []fixkostenKosten {
+func alleFixkostenKosten(reihe *calc.Fixkostenreihe, apartments []store.Apartment, mietverhaeltnisse []store.Mietverhaeltnis) []fixkostenKosten {
 	neueste := reihe.Neueste()
 	out := make([]fixkostenKosten, 0, len(neueste))
 	for _, m := range neueste {
-		out = append(out, fixkostenKosten{Monat: m.Eingabe.Monat, Erg: m.Ergebnis, Abschlag: m.Eingabe.Abschlag, Personen: m.Eingabe.Personen, Einmalzahlung: store.WirksameEinmalzahlung(m.Eingabe, apartments)})
+		out = append(out, fixkostenKosten{Monat: m.Eingabe.Monat, Erg: m.Ergebnis, Abschlag: m.Eingabe.Abschlag, Personen: m.Eingabe.Personen, Einmalzahlung: store.WirksameEinmalzahlung(m.Eingabe, apartments, mietverhaeltnisse)})
 	}
 	return out
 }

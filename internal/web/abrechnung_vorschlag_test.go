@@ -19,7 +19,7 @@ func TestAbrechnungAbschlagsvorschlag(t *testing.T) {
 	if kasten == "" {
 		t.Fatal("no Vorschlag for the rented apartment in the last closed year")
 	}
-	mustContain(t, kasten, "im Monat", "Herkunft der zwölf Monate", "Fixkosteneingabe für")
+	mustContain(t, kasten, "Vorschlag Nebenkostenabschlag für Erika Beispiel</h2>", "im Monat", "Herkunft der zwölf Monate", "Fixkosteneingabe für")
 	for _, name := range store.Monatsnamen {
 		if n := strings.Count(kasten, "<tr><td>"+name+"</td>"); n != 1 {
 			t.Errorf("%s is in %d rows of the table, want 1", name, n)
@@ -86,7 +86,7 @@ func TestAbrechnungAbschlagsvorschlagTexte(t *testing.T) {
 		return between(body, `id="abschlagsvorschlag"`, "\n</div>")
 	}
 
-	exec(`UPDATE apartments SET mieter_seit = '2025-10-01' WHERE id = 2`)
+	einzugAm(t, db, 2, "2025-10-01")
 	exec(`UPDATE fixkosten_personen SET personen = 0 WHERE apartment_id = 2 AND fixkosten_eingabe_id IN
 		(SELECT id FROM fixkosten_eingaben WHERE monat BETWEEN '2025-01-01' AND '2025-09-01')`)
 	mustContain(t, kasten(), "Kein Ersatzmonat seit dem Einzug", "stand damals leer", "(vor dem Einzug)")
@@ -95,6 +95,28 @@ func TestAbrechnungAbschlagsvorschlagTexte(t *testing.T) {
 		SELECT id, 2, 100000 FROM fixkosten_eingaben WHERE monat = '2025-10-01'`)
 	mustContain(t, kasten(), "Guthaben", "Bis dahin 0")
 
-	exec(`UPDATE apartments SET mieter_seit = '2027-01-01' WHERE id = 2`)
+	einzugAm(t, db, 2, "2027-01-01")
 	mustContain(t, kasten(), "lässt sich kein Vorschlag berechnen", "nach dem Jahr 2025")
+}
+
+// Below the Abrechnung of a former Mietverhältnis the Vorschlag names the
+// running one, whose Abschlag it is.
+func TestAbrechnungAbschlagsvorschlagNachWechsel(t *testing.T) {
+	db := openTestDB(t)
+	if err := store.SeedDemoData(db, time.Date(2026, time.October, 15, 0, 0, 0, 0, time.UTC)); err != nil {
+		t.Fatalf("SeedDemoData: %v", err)
+	}
+	mux := NewMux(db, openTestDB(t), "", "")
+	for _, query := range []string{
+		`UPDATE mietverhaeltnisse SET auszug = '2026-06-01' WHERE apartment_id = 2`,
+		`INSERT INTO mietverhaeltnisse (apartment_id, name, einzug) VALUES (2, 'Nina Nachmieter', '2026-07-01')`,
+	} {
+		if _, err := db.Exec(query); err != nil {
+			t.Fatalf("%s: %v", query, err)
+		}
+	}
+
+	_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2&mietverhaeltnis="+abrechnungMvID(t, db, "Erika Beispiel"), nil)
+	mustContain(t, abrechnungBlatt(body), "Erika Beispiel")
+	mustContain(t, body, "Vorschlag Nebenkostenabschlag für Nina Nachmieter</h2>")
 }

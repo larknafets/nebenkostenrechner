@@ -45,11 +45,19 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Vor dem Update
 
-**Vor dem Update:** Das Dashboard zeigt auch für vergangene Monate andere Werte: Es zählt nur noch, was in der Jahresabrechnung steht, bei Vermietung erst ab „Mieter:innen seit“. Auch die Abrechnung eines Einzugsjahres ändert sich. (#653)
+**Vor dem Update:** Die Datenbank wird auf Mietverhältnisse umgestellt, das lässt sich nicht rückgängig machen: Eine ältere Version zeigt Name, Zustellanschrift und Einzugsmonat vermieteter Wohnungen danach nicht mehr. Das Dashboard zeigt auch für vergangene Monate andere Werte: Es zählt nur noch, was in der Jahresabrechnung steht, bei Vermietung erst ab dem Einzugsmonat der Mieter:innen. Auch die Abrechnung eines Einzugsjahres ändert sich. Guthaben und Nachzahlung laufen je Mietverhältnis ab 0, Monate im Leerstand haben keinen Saldo. (#653, #656)
 
 ## Neue Funktionen
 
-- Abrechnung: Für vermietete Wohnungen schlägt die Seite aus dem letzten abgeschlossenen Jahr den neuen Nebenkostenabschlag vor, auch bei Einzug im Lauf des Jahres, und nennt den Monat, ab dem er gilt, bei Guthaben entsprechend später. Nur am Bildschirm, gespeichert oder geändert wird nichts. (#651)
+- Abrechnung: Für vermietete Wohnungen schlägt die Seite aus dem letzten abgeschlossenen Jahr den neuen Nebenkostenabschlag vor, auch bei Einzug im Lauf des Jahres, und nennt den Monat, ab dem er gilt, bei Guthaben entsprechend später. Nur am Bildschirm, gespeichert oder geändert wird nichts. Die Überschrift nennt die Mieter:innen, für die der Betrag gilt. (#651)
+- Stammdaten: Je Wohnung lassen sich mehrere Mietverhältnisse mit Name, Zustellanschrift, Einzugs- und Auszugsmonat anlegen, ändern und löschen. Name und Anschrift einer vermieteten Wohnung stehen dort, nach dem Anlegen erinnert die Seite an das Kennwort der Mieter:innen. Bevor „Speichern“ eine Eingabe bei den Mietverhältnissen verwirft, fragt die Seite nach. (#655)
+- Abrechnung: Jedes Mietverhältnis eines Jahres wird einzeln gewählt und abgerechnet, mit eigenem Namen, Zeitraum und Übertrag, auch nach dem Auszug und wenn die Wohnung heute auf „Eigennutzung“ steht. (#657)
+- Fixkosten: Ob es Nebenkostenabschlag, Miete und Einmalzahlung gibt, entscheiden je Monat die Mietverhältnisse, auch bei heutiger Eigennutzung, im Leerstand fehlen die Felder. Vorbelegt wird nur aus demselben Mietverhältnis. Im CSV folgt die Einmalzahlung derselben Regel. Nach dem Speichern eines Mietverhältnisses nennt die Seite die Monate mit schon gespeicherten Beträgen, die ihm neu zufallen, geändert wird daran nichts. (#658)
+- Steuerübersicht: Die Hinweise richten sich nach den Mietverhältnissen, Leerstand gilt nicht mehr als fehlende Miete. Miete oder Abschlag außerhalb eines Mietverhältnisses wird eigens genannt. (#659)
+- Angemeldete Mieter:innen sehen auf dem Dashboard, bei den Fixkosten und bei den Sonderkosten nichts aus Monaten vor dem Einzug ihres laufenden Mietverhältnisses, weder von der eigenen noch von der anderen Wohnung noch vom ganzen Haus. Ist der Auszug schon eingetragen, sehen sie von der eigenen Wohnung auch nichts aus Monaten danach. Salden und Jahressummen beginnen für sie mit diesem Monat. Läuft in ihrer Wohnung mit Mietverhältnissen keines, sehen sie keine Monatswerte und erfassen keine Sonderkosten. (#660)
+- Auch bei den Ablesungen sehen angemeldete Mieter:innen nichts von vor dem Einzug. Erfassen lässt sich weiter jeder Monat: Das Formular zeigt die vorigen Zählerstände, eine offene Übergabeablesung lässt sich fertig ausfüllen, danach bestätigt die Liste das Speichern. (#661)
+- Nicht Angemeldete und die Mieter:innen der anderen Wohnung sehen von einer Wohnung mit Mietverhältnissen nur die Monate des laufenden, im Leerstand nichts und bei Eigennutzung nur die Monate nach dem letzten Auszug. Die Werte des ganzen Hauses bleiben für Nicht angemeldete sichtbar. (#662)
+- Mieterwechsel: Je Wohnung stehen die Mietverhältnisse in den Stammdaten. Abrechnung, Fixkosten, Steuerübersicht und die Salden richten sich nach ihnen, und weder neu Eingezogene noch die andere Wohnung oder Nicht angemeldete sehen Werte einer Wohnung von vor dem laufenden Mietverhältnis. Gespeicherte Beträge bleiben unverändert. (#655, #656, #657, #658, #659, #660, #661, #662)
 
 ## Verbesserungen
 
@@ -59,14 +67,19 @@ Keep every section, an empty one included. Do not change the headings.
 - Ein Klick auf „Nebenkostenrechner“ führt von jeder Seite zum Dashboard. (#649)
 - Dashboard: „Monatsübersicht“ ist eine Überschrift wie „Jahressummen“, die Pfeile zum Wechsel des Jahres stehen mittig daneben. (#649)
 - Stammdaten: Die Erklärung zum Wohnungsstatus steht direkt am Feld, „Speichern“ steht am Ende der Seite. (#649)
-- Dashboard: Summen, Guthaben und Nachzahlung zählen dieselben Posten wie die Jahresabrechnung, bei Vermietung wie diese erst ab „Mieter:innen seit“. Den nicht vereinbarten Betrag nennt die Jahreskarte nur den Vermieter:innen. (#653)
+- Dashboard: Summen, Guthaben und Nachzahlung zählen dieselben Posten wie die Jahresabrechnung, bei Vermietung wie diese erst ab dem Einzugsmonat. Den nicht vereinbarten Betrag nennt die Jahreskarte nur den Vermieter:innen. (#653)
+- Stammdaten: Die Abschnitte stehen in neuer Reihenfolge: Wohnungen, Vermieter:innen und Objekt, Mietverhältnisse, Heizung und Warmwasser, Jahresabrechnung, Berechtigungen. (#647)
+- Navigation: Wer angemeldet ist, sieht nur noch „Abmelden“, auch als Mieter:in. Als Vermieter:in weiterarbeiten heißt erst abmelden, dann neu anmelden, auch auf der Seite ohne Berechtigung. (#647)
+- Abrechnung: Ein Wechsel von Art, Jahr, Wohnung oder Mietverhältnis zeigt die Seite sofort neu an. „Anzeigen“ braucht es nur noch für den abweichenden Zeitraum. (#647)
+- Stammdaten: Die Reihenfolge der Kostenpositionen änderst du mit Pfeilen in der Tabelle unter „Jahresabrechnung“, der eigene Abschnitt entfällt. Gespeichert wird sie mit „Speichern“ statt bei jedem Klick. (#663)
 
 ## Fehlerkorrekturen
 
-- Jahresabrechnung: Im Einzugsjahr zählten auch die Monate vor dem Einzug mit. Sie beginnt jetzt im Monat von „Mieter:innen seit“. (#653)
+- Jahresabrechnung: Im Einzugsjahr zählten auch die Monate vor dem Einzug mit. Sie beginnt jetzt im Einzugsmonat. (#653)
 - Dashboard: Einträge mit einem Monat vor der ersten Ablesung zählten in Kosten und Saldo mit, in der Jahresabrechnung nicht. Sie zählen dort jetzt nicht mehr mit. (#653)
 
 ## Wartung
 
-- Werte vergangener Jahre ändern sich rückwirkend: auf dem Dashboard alle Positionen ohne „In der Abrechnung“ und nicht weiterberechneter Strom, auf Dashboard und Abrechnung die Monate vor dem Einzug. Die Datenbank bleibt unverändert. (#653)
-- Stammdaten: Bei Vermietung ist „Mieter:innen seit“ ein Pflichtfeld, ohne Eintrag lässt sich nicht speichern. (#653)
+- Werte vergangener Jahre ändern sich rückwirkend: auf dem Dashboard alle Positionen ohne „In der Abrechnung“ und nicht weiterberechneter Strom, auf Dashboard und Abrechnung die Monate vor dem Einzug. (#653)
+- Beim Update werden Name, Zustellanschrift und Einzugsmonat jeder vermieteten Wohnung zu ihrem laufenden Mietverhältnis, ohne Einzugsmonat beginnt es mit der Erfassung. Eine ältere Version zeigt diese Angaben danach nicht mehr. (#655)
+- Guthaben und Nachzahlung vergangener Monate ändern sich, wo Mietverhältnisse eingetragen sind: Jedes beginnt bei 0, Leerstandsmonate haben keinen Saldo. Die Jahreskarte zählt nur die Monate des Mietverhältnisses zum gewählten Monat. (#656)

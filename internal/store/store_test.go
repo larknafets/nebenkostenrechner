@@ -1730,6 +1730,9 @@ func TestSaveStammdaten_FlagsRoundtripUndNeustart(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("SaveStammdaten: %v", err)
 	}
+	if _, err := SaveMietverhaeltnis(db, Mietverhaeltnis{ApartmentID: 2, Name: "Erika Beispiel", Anschrift: "Beispielweg 1\nWohnung 2\n12345 Musterstadt", Einzug: "2000-01-01"}); err != nil {
+		t.Fatalf("SaveMietverhaeltnis: %v", err)
+	}
 	if err := db.Close(); err != nil {
 		t.Fatalf("close: %v", err)
 	}
@@ -1845,12 +1848,15 @@ func TestStammdatenDetails_StartwerteUndNeustart(t *testing.T) {
 		Flags:                   StammdatenFlags{StromWeiterberechnen: true},
 		HeizungWaermeGewichtung: 0.7,
 		Wohnungen: map[int64]WohnungDetails{
-			2: {MieterName: "Erika Beispiel", MieterAnschrift: "Beispielweg 1\nWohnung 2\n12345 Musterstadt", Status: StatusVermietet, MieterSeit: "2000-01-01"},
-			1: {Status: StatusVermietet, MieterSeit: "2000-01-01"},
+			2: {Status: StatusVermietet},
+			1: {Status: StatusVermietet},
 		},
 		Haus: HausDetails{VermieterName: "Max Mustermann", VermieterAnschrift: "Beispielweg 1", ObjektAnschrift: "Beispielweg 1, 12345 Musterstadt", IBAN: "DE00 0000", Kontoinhaber: "Max und Erika Mustermann"},
 	}); err != nil {
 		t.Fatalf("SaveStammdaten: %v", err)
+	}
+	if _, err := SaveMietverhaeltnis(db, Mietverhaeltnis{ApartmentID: 2, Name: "Erika Beispiel", Anschrift: "Beispielweg 1\nWohnung 2\n12345 Musterstadt", Einzug: "2000-01-01"}); err != nil {
+		t.Fatalf("SaveMietverhaeltnis: %v", err)
 	}
 	if err := db.Close(); err != nil {
 		t.Fatalf("close: %v", err)
@@ -2093,6 +2099,9 @@ func TestHeizungGewichtung_SaveUndNeustart(t *testing.T) {
 	if err := SaveStammdaten(db, StammdatenSave{HeizungWaermeGewichtung: 0.6}); err != nil {
 		t.Fatalf("SaveStammdaten: %v", err)
 	}
+	if _, err := SaveMietverhaeltnis(db, Mietverhaeltnis{ApartmentID: 2, Name: "Erika Beispiel", Anschrift: "Beispielweg 1\nWohnung 2\n12345 Musterstadt", Einzug: "2000-01-01"}); err != nil {
+		t.Fatalf("SaveMietverhaeltnis: %v", err)
+	}
 	if err := db.Close(); err != nil {
 		t.Fatalf("close: %v", err)
 	}
@@ -2194,48 +2203,12 @@ func TestEnsureMieterSeitColumn(t *testing.T) {
 	})
 }
 
-// TestSaveStammdaten_MieterSeit verifies "Mieter seit" is saved, is required
-// for a rented apartment (#653), and only an Abrechnungsmonat ("YYYY-MM-01")
-// is accepted.
-func TestSaveStammdaten_MieterSeit(t *testing.T) {
-	db := openTestDB(t)
-	save := func(seit string) error {
-		return SaveStammdaten(db, StammdatenSave{
-			Apartments:              map[int64]StammdatenInput{1: {QM: 100, FlurstueckGroesse: 600}, 2: {QM: 50, FlurstueckGroesse: 400}},
-			HeizungWaermeGewichtung: 0.7,
-			Wohnungen: map[int64]WohnungDetails{
-				1: {Status: StatusEigennutzung},
-				2: {Status: StatusVermietet, MieterSeit: seit},
-			},
-		})
-	}
-	seitVon := func() string {
-		apartments, err := Apartments(db)
-		if err != nil {
-			t.Fatalf("Apartments: %v", err)
-		}
-		return apartments[1].MieterSeit
-	}
-
-	if err := save("2025-07-01"); err != nil {
-		t.Fatalf("save: %v", err)
-	}
-	if got := seitVon(); got != "2025-07-01" {
-		t.Errorf("MieterSeit = %q, want 2025-07-01", got)
-	}
-	for _, bad := range []string{"", "2025-07", "2025-07-15", "juli 2025", "2025-13-01"} {
-		if err := save(bad); err == nil {
-			t.Errorf("save(%q) = nil, want an error", bad)
-		}
-	}
-}
-
 // TestSaveStammdaten_UngueltigeEingabe verifies that SaveStammdaten is the one
 // place that checks the Stammdaten rules: it names the violation as a typed
 // error, before it writes anything.
 func TestSaveStammdaten_UngueltigeEingabe(t *testing.T) {
 	gueltig := func() StammdatenSave {
-		return StammdatenSave{HeizungWaermeGewichtung: 0.7, Wohnungen: map[int64]WohnungDetails{1: {Status: StatusEigennutzung}, 2: {Status: StatusVermietet, MieterSeit: "2026-01-01"}}}
+		return StammdatenSave{HeizungWaermeGewichtung: 0.7, Wohnungen: map[int64]WohnungDetails{1: {Status: StatusEigennutzung}, 2: {Status: StatusVermietet}}}
 	}
 
 	t.Run("Wohnungsstatus", func(t *testing.T) {
@@ -2245,17 +2218,6 @@ func TestSaveStammdaten_UngueltigeEingabe(t *testing.T) {
 		var e *InvalidStatusError
 		if err := SaveStammdaten(db, in); !errors.As(err, &e) || e.ApartmentID != 2 {
 			t.Fatalf("SaveStammdaten err = %v, want *InvalidStatusError für Wohnung 2", err)
-		}
-	})
-	t.Run("Mieter seit", func(t *testing.T) {
-		db := openTestDB(t)
-		for _, seit := range []string{"2026-13-01", "2026-01-15", "2026-01", "01.01.2026"} {
-			in := gueltig()
-			in.Wohnungen[2] = WohnungDetails{Status: StatusVermietet, MieterSeit: seit}
-			var e *InvalidMieterSeitError
-			if err := SaveStammdaten(db, in); !errors.As(err, &e) || e.ApartmentID != 2 {
-				t.Errorf("MieterSeit %q: err = %v, want *InvalidMieterSeitError für Wohnung 2", seit, err)
-			}
 		}
 	})
 	t.Run("Heizungs-Gewichtung", func(t *testing.T) {

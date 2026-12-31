@@ -54,7 +54,7 @@ func TestJahreskarte_WallboxBlockJeStatusUndZuordnung(t *testing.T) {
 			db := openTestDB(t)
 			wallboxAblesungen(t, db, nil, c.einzelW2, false)
 			saveStammdaten(t, db, func(s *store.StammdatenSave) {
-				s.Wohnungen = map[int64]store.WohnungDetails{2: {Status: c.w2Status, MieterSeit: "2000-01-01"}}
+				s.Wohnungen = map[int64]store.WohnungDetails{2: {Status: c.w2Status}}
 			})
 
 			body := dashboardHTML(t, db)

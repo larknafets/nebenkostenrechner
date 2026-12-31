@@ -101,7 +101,7 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 		// switches) appears only for a viewer who may see that apartment, matched
 		// by id (#551). House data stays with the house rights.
 		zugriff := z.Zugriff(r)
-		sicht := sichtFuer(zugriff, ds.Apartments)
+		sicht := sichtFuer(zugriff, ds.Apartments, ds.Mietverhaeltnisse)
 
 		var period *store.LatestPeriod
 		var vorperiode []store.PeriodReadings
@@ -117,19 +117,12 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 				vorperiode = []store.PeriodReadings{{ID: v.ID, ReadingDate: v.ReadingDate, Readings: v.Readings}}
 			}
 		}
-		if period == nil {
+		detail, ok := sicht.AblesungDetail(allPeriods, periodID)
+		if !ok {
 			http.NotFound(w, r)
 			return
 		}
-
-		// ZeitraumStart is the immediately preceding period's ReadingDate -
-		// the values shown here are the *consumption over that interval*,
-		// not just a single point-in-time reading, so the detail view
-		// spells out the whole span, not only its end date.
-		var zeitraumStart string
-		if len(vorperiode) > 0 {
-			zeitraumStart = vorperiode[0].ReadingDate
-		}
+		sicht = detail.Sicht
 
 		status := period.Teilstand()
 
@@ -167,9 +160,11 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			AllPeriods    []periodListItem
 			Apartments    []store.Apartment
 			ZeitraumStart string
-			Meters        []meterZeile
-			Strom         *calc.StromErgebnis
-			Kaskade       []kaskadeZeile
+			// Erste: no Ablesung before this one at all.
+			Erste   bool
+			Meters  []meterZeile
+			Strom   *calc.StromErgebnis
+			Kaskade []kaskadeZeile
 			// PVVorlaeufig marks a cascade in the default order because the month
 			// has no Fixkosteneingabe (#619).
 			PVVorlaeufig bool
@@ -212,15 +207,18 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			TeilstandStatus: status,
 			Aktuell:         "ablesungen-detail",
 			Period:          period,
-			AllPeriods:      periodListItems(allPeriods),
+			AllPeriods:      periodListItems(detail.Auswahl),
 			Apartments:      a.Apartments,
-			ZeitraumStart:   zeitraumStart,
-			Meters:          a.Meters,
-			Strom:           k.Strom,
-			Kaskade:         a.Kaskade,
-			PVVorlaeufig:    eingabeDesMonats == nil,
-			SiehtWallboxen:  a.SiehtWallboxen,
-			WallboxZeilen:   a.WallboxZeilen,
+			// The values are the consumption over an interval, so the view
+			// names its start too.
+			ZeitraumStart:  detail.ZeitraumStart,
+			Erste:          len(vorperiode) == 0,
+			Meters:         a.Meters,
+			Strom:          k.Strom,
+			Kaskade:        a.Kaskade,
+			PVVorlaeufig:   eingabeDesMonats == nil,
+			SiehtWallboxen: a.SiehtWallboxen,
+			WallboxZeilen:  a.WallboxZeilen,
 
 			WallboxNichtZugeordnet: a.WallboxNichtZugeordnet,
 			WallboxEinzelHinweis:   a.WallboxEinzelHinweis,

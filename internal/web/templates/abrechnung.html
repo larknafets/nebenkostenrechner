@@ -117,30 +117,39 @@
 
 <form method="get" action="{{.Base}}/abrechnung" class="no-print">
   <div class="panel">
-    <div class="field" style="max-width:200px">
+    <div class="field" style="max-width:360px">
       <label for="f-art">Art</label>
-      <select id="f-art" name="art">
+      <select id="f-art" name="art" onchange="this.form.submit()">
         <option value=""{{if not .Steuer}} selected{{end}}>Nebenkostenabrechnung</option>
         <option value="steuer"{{if .Steuer}} selected{{end}}>Steuerübersicht</option>
       </select>
     </div>
-    <div class="field" style="max-width:200px">
+    <div class="field" style="max-width:360px">
       <label for="f-jahr">Jahr</label>
-      <select id="f-jahr" name="jahr">
+      <select id="f-jahr" name="jahr" onchange="this.form.submit()">
         {{range .Jahre}}<option value="{{.}}" {{if eq . $.Jahr}}selected{{end}}>{{.}}</option>{{end}}
       </select>
     </div>
     {{if not .Steuer}}
-    <div class="field" style="max-width:200px">
+    <div class="field" style="max-width:360px">
       <label for="f-wohnung">Wohnung</label>
-      <select id="f-wohnung" name="wohnung">
+      <select id="f-wohnung" name="wohnung" onchange="this.form.submit()">
         {{range .Apartments}}<option value="{{.ID}}" {{if eq .ID $.ApartmentID}}selected{{end}}>{{.Name}} ({{if .Vermietet}}Vermietung{{else}}Eigennutzung{{end}})</option>{{end}}
       </select>
     </div>
+    {{with .Mietverhaeltnisse}}
+    <div class="field" style="max-width:360px">
+      <label for="f-mietverhaeltnis">Mietverhältnis</label>
+      <select id="f-mietverhaeltnis" name="mietverhaeltnis" onchange="this.form.submit()">
+        {{range .}}<option value="{{.ID}}" {{if eq .ID $.MietverhaeltnisID}}selected{{end}}>{{.Text}}</option>{{end}}
+      </select>
+    </div>
+    {{end}}
+    {{if .OhneMietverhaeltnis}}<p class="muted">{{.Apartment.Name}} hat in diesem Jahr kein Mietverhältnis.</p>{{end}}
     <div class="field">
-      {{$h := hilfe "Abweichender Zeitraum" "Grenzt die Abrechnung auf volle Monate des Jahres ein." "Auch bei einem Wechsel mitten im Monat wird kein Monat geteilt." "Bei Vermietung beginnt die Abrechnung frühestens im Monat von „Mieter:innen seit“."}}
+      {{$h := hilfe "Abweichender Zeitraum" "Grenzt die Abrechnung auf volle Monate des Jahres ein." "Auch bei einem Wechsel mitten im Monat wird kein Monat geteilt." "Bei Vermietung bleibt die Abrechnung innerhalb des gewählten Mietverhältnisses."}}
       <div class="hilfe-zeile">
-        <label><input type="checkbox" name="teil" value="1" {{if .Teilzeitraum}}checked{{end}} onchange="document.getElementById('zeitraum-felder').hidden=!this.checked"> Abweichender Zeitraum (z. B. Wechsel der Mietpartei)</label>
+        <label><input type="checkbox" name="teil" value="1" {{if .Teilzeitraum}}checked{{end}} onchange="document.getElementById('zeitraum-felder').hidden=!this.checked"> Abweichender Zeitraum</label>
         {{template "hilfe-knopf" $h}}
       </div>
       {{template "hilfe-text" $h}}
@@ -162,7 +171,7 @@
 
 {{with .Vorschlag}}
 <div class="panel vorschlag no-print" id="abschlagsvorschlag" style="margin-top:1rem">
-  <h2>Vorschlag Nebenkostenabschlag</h2>
+  <h2>Vorschlag Nebenkostenabschlag{{with .Mieter}} für {{.}}{{end}}</h2>
   {{if .Gruende}}
   <p>Aus dem Jahr {{.Jahr}} lässt sich kein Vorschlag berechnen:</p>
   <ul>{{range .Gruende}}<li>{{.}}</li>{{end}}</ul>
@@ -204,7 +213,7 @@
 {{end}}
 
 <div class="panel abrechnung" style="margin-top:1rem">
-  {{if .Eigennutzung}}<div class="abr-banner">Interne Übersicht, keine Nebenkostenabrechnung</div>{{end}}
+  {{if .Eigennutzung}}<div class="abr-banner">Interne Übersicht, keine Nebenkostenabrechnung{{if .Mietverhaeltnisse}}. Monate eines Mietverhältnisses zählen nicht mit.{{end}}</div>{{end}}
 
   <h2>{{$ab.Zeitraum.Titel}}</h2>
   <p class="muted">Objekt: <span style="white-space:pre-line">{{.Haus.ObjektAnschrift}}</span><br>
@@ -606,10 +615,10 @@
   {{end}}
   {{end}}
 
-  {{template "steuerTitel" (hilfe "Hinweise" "Monate, die du prüfen solltest: ohne Miete und Abschlag, ohne Fixkosteneingabe oder mit Miete oder Abschlag vor „Mieter:innen seit“.")}}
+  {{template "steuerTitel" (hilfe "Hinweise" "Monate, die du prüfen solltest: ohne Miete und Abschlag, ohne Fixkosteneingabe oder mit Miete oder Abschlag außerhalb eines Mietverhältnisses." "Leerstand zählt nicht als fehlende Miete.")}}
   <ul>
     {{range $s.OhneMiete}}{{$w := .Wohnung}}{{$ungewiss := .Ungewiss}}{{range .Monate}}<li>{{$w}}: {{.}} {{if $ungewiss}}hat weder Miete noch Abschlag und zählt nicht als vermietet.{{else}}sollte vermietet sein, hat aber weder Miete noch Abschlag.{{end}}</li>{{end}}{{end}}
-    {{range $s.VorMieterSeit}}{{$w := .Wohnung}}{{$seit := .Seit}}{{range .Monate}}<li>{{$w}}: {{.}} hat Miete oder Abschlag vor „Mieter:innen seit“ ({{$seit}}), das kann beim Nachtragen aus der Vorbelegung stammen.</li>{{end}}{{end}}
+    {{range $s.Ausserhalb}}{{$w := .Wohnung}}{{range .Monate}}<li>{{$w}}: {{.}} hat Miete oder Abschlag außerhalb eines Mietverhältnisses.</li>{{end}}{{end}}
     {{range $s.OhneEingabe}}<li>{{.}}: Fixkosteneingabe fehlt, der Monat ist nicht in den Summen.</li>{{end}}
     {{range $s.FesteHinweise}}<li>{{.}}</li>{{end}}
   </ul>

@@ -16,11 +16,14 @@ type Datenstand struct {
 	// Eingaben are the Fixkosteneingaben, oldest first.
 	Eingaben []*FixkostenEingabeDetails
 	// Sonderkosten are all entries, oldest Abrechnungsmonat first.
-	Sonderkosten     []Sonderkosten
-	Apartments       []Apartment
-	Haus             Haus
-	Kostenpositionen []Kostenposition
-	Meters           []Meter
+	Sonderkosten []Sonderkosten
+	Apartments   []Apartment
+	// Mietverhaeltnisse are all tenancies, by apartment and Einzug. Whom a
+	// month belongs to says Monatsbesitz.
+	Mietverhaeltnisse []Mietverhaeltnis
+	Haus              Haus
+	Kostenpositionen  []Kostenposition
+	Meters            []Meter
 }
 
 // LadeDatenstand reads the whole Datenstand, every table at most once.
@@ -33,7 +36,11 @@ func LadeDatenstand(db *sql.DB) (*Datenstand, error) {
 	if err != nil {
 		return nil, fmt.Errorf("fixkosten eingaben: %w", err)
 	}
-	apartments, err := Apartments(db)
+	mietverhaeltnisse, err := Mietverhaeltnisse(db)
+	if err != nil {
+		return nil, fmt.Errorf("mietverhaeltnisse: %w", err)
+	}
+	apartments, err := apartmentsMit(db, mietverhaeltnisse)
 	if err != nil {
 		return nil, fmt.Errorf("apartments: %w", err)
 	}
@@ -53,5 +60,5 @@ func LadeDatenstand(db *sql.DB) (*Datenstand, error) {
 	if err != nil {
 		return nil, fmt.Errorf("sonderkosten: %w", err)
 	}
-	return &Datenstand{Periods: periods, Eingaben: eingaben, Sonderkosten: sonderkosten, Apartments: apartments, Haus: haus, Kostenpositionen: kostenpositionen, Meters: meters}, nil
+	return &Datenstand{Periods: periods, Eingaben: eingaben, Sonderkosten: sonderkosten, Apartments: apartments, Mietverhaeltnisse: mietverhaeltnisse, Haus: haus, Kostenpositionen: kostenpositionen, Meters: meters}, nil
 }

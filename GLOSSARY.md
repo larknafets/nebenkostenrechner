@@ -91,6 +91,7 @@ _Avoid_: Auswertungsjahr
 
 **Bis-Monat**:
 Der Abrechnungsmonat, bis zu dem das Dashboard die Jahressummen des Anzeigejahrs rechnet, vom Januar an gezählt. Zur Wahl stehen die Abrechnungsmonate des Anzeigejahrs mit einer Ablesung oder einer Fixkosteneingabe, ohne Wahl gilt der letzte. Er wirkt auf die Jahreskarten samt Kennzahlen, Miete, Saldo und Personen-Schnitt, nicht auf die Monatsübersicht.
+Bei einer vermieteten Wohnung mit **Mietverhältnissen** zählt die Jahreskarte nur die Monate dessen, zu dem der Bis-Monat (ohne Wahl der jüngste Monat) gehört; gehört er zu keinem, nennt sie das statt der Beträge.
 _Avoid_: Stichmonat, Filtermonat
 
 **Netzbezug**:
@@ -147,6 +148,20 @@ Die Handler zeigen die Sicht nur an und kürzen selbst nichts, ein Template, das
 Das Dashboard hat eine eigene Ansicht.
 _Avoid_: Filter (die Sicht entsteht nicht durch nachträgliches Ausblenden)
 
+**Sichtgrenze**:
+Die Monate, aus denen ein Zugriff Daten sieht, zusätzlich zu den **Rechten**, nie statt ihnen; Vermieter:innen haben keine.
+Gehört die eigene Wohnung einer angemeldeten Mieter:in zu einem laufenden **Mietverhältnis**, sieht sie nichts von vor dessen Einzugsmonat: keine Wohnung und keine Werte des ganzen Hauses.
+Von der eigenen Wohnung sieht sie nur die Monate dieses Mietverhältnisses, nach einem eingetragenen Auszug also keine späteren, die Werte des ganzen Hauses bleiben.
+Salden, Summen und Balken rechnen für sie nur mit den sichtbaren Monaten, der Saldo der anderen Wohnung beginnt für sie also mit ihrem Einzug.
+Hat ihre Wohnung Mietverhältnisse, aber kein laufendes, sieht sie keine Monatswerte und erfasst keine Sonderkosten.
+Ohne Mietverhältnis der eigenen Wohnung gibt es für Werte des ganzen Hauses keine Sichtgrenze.
+Von einer Wohnung mit Mietverhältnissen, in der sie nicht wohnen, sehen Mieter:innen und Nicht angemeldete nur die Monate des laufenden Mietverhältnisses, im **Leerstand** nichts, bei **Eigennutzung** nur Monate nach dem letzten Auszug.
+Die Werte des ganzen Hauses bleiben dabei sichtbar, die Aufteilung der Wallbox-Kosten auf die Wohnungen zählt als Wert der Wohnungen.
+Ein ausgeblendeter Datensatz antwortet wie ein fehlender.
+Gilt auf Dashboard, Ablesungen, Fixkosten und Sonderkosten (`internal/web/sichtgrenze.go`).
+Eine **Ablesung** zählt mit ihrem Abrechnungsmonat, ein **Teilstand** ohne einen mit dem Monat, den das Formular vorbelegen würde.
+Ausnahmen sind die Vergleichswerte im Erfassungsformular und der offene **Teilstand**, den fertig ausfüllen darf, wer Ablesungen erfassen darf.
+
 **Login für Vermieter:innen**:
 Die Anmeldung als Vermieter:in mit dem Kennwort der Vermieter:innen (früher "Login"). Ist dieses Kennwort nicht gesetzt, sind alle angemeldet und die App offen.
 Dasselbe Kennwort gilt für das ganze Haus.
@@ -195,12 +210,15 @@ Eines der vier Zahlenfelder je Wohnung einer **Fixkosteneingabe**: Personen, Abs
 Jedes ist im Code einmal beschrieben (samt Regel für einen leeren Wert); Formular, CSV, Fehlertexte und Speichern folgen daraus.
 
 **Stammdaten** (`/stammdaten`):
-Die Seite für Werte, die sich selten ändern und nicht Teil einer monatlichen Erfassung sind: Wohnungsgröße/Flurstücksgröße je Wohnung, Wohnungsstatus, Angaben zu Mieter:innen und Vermieter:innen, das Umlagefähig-Flag und die Auswahl "Für die Steuer" je Kostenposition und das Flag "Stromverbrauch weiterberechnen" (aktuelle Einzelwerte).
+Die Seite für Werte, die sich selten ändern und nicht Teil einer monatlichen Erfassung sind: Wohnungsgröße/Flurstücksgröße je Wohnung, Wohnungsstatus, **Mietverhältnisse**, Angaben zu Bewohner:innen und Vermieter:innen, das Umlagefähig-Flag und die Auswahl "Für die Steuer" je Kostenposition und das Flag "Stromverbrauch weiterberechnen" (aktuelle Einzelwerte).
 Name der Mieter:innen bzw. Bewohner:innen, Zustellanschrift, Vermieter:innen, Objektanschrift und IBAN sind personenbezogen: sie sind nur für die Vermieter:innen sichtbar und änderbar (ohne gesetztes Kennwort der Vermieter:innen haben alle diese Rolle).
 Änderungen wirken sofort auf alle Monate, nicht eingefroren wie ein Ablesungs- oder Fixkosteneingabe-Wert.
 
 **Wohnungsstatus**:
 Je Wohnung "Vermietung" oder "Eigennutzung" (Stammdaten, Startwert Wohnung 1 Eigennutzung, Wohnung 2 Vermietung).
+Name und Anschrift kommen bei Vermietung aus dem **Mietverhältnis**, bei Eigennutzung aus den Angaben zu den Bewohner:innen der Wohnung.
+Auf "Eigennutzung" lässt sich eine Wohnung erst stellen, wenn kein Mietverhältnis mehr läuft.
+Die Monate eines **Mietverhältnisses** zählen auf Dashboard, Abrechnung und Fixkosteneingabe auch bei heutiger Eigennutzung mit den Regeln der Vermietung.
 Steuert die Jahresabrechnung (Block der Mieter:innen, Rechtshinweise, Pflichtfelder und welche Posten darin stehen) und auf dem Dashboard die Bubble "Vermietet" oder "Eigennutzung", **Guthaben / Nachzahlung** der Jahreskarte (nur bei Vermietung) und wie in der Abrechnung, welche Posten zählen.
 Nie die Kostenberechnung oder die Heizungs-Gewichtung.
 Welche Posten in der Abrechnung einer Wohnung stehen und auf dem Dashboard zählen:
@@ -215,14 +233,22 @@ Die PV-Gutschrift folgt ihrer Zuordnung zu Wohnung 1, unabhängig vom Status bei
 Kein Personenbezug, deshalb auch ohne Anmeldung sichtbar (nicht änderbar).
 _Avoid_: Vermietungsstatus, Nutzungsart
 
-**Mieter:innen seit**:
-Ein Monat-Feld je Wohnung in den Stammdaten: der Monat, in dem die aktuellen Mieter:innen eingezogen sind.
-Nur bei Wohnungsstatus "Vermietung" sichtbar und wirksam, dann ein Pflichtfeld.
-Leer ist es nur in Datenbanken von früher, bis zum nächsten Speichern der Stammdaten: Das heißt "ab Erfassungsbeginn".
-Ein einzelner aktueller Wert wie der Mietername, nicht historisiert; als Angabe zu den Mieter:innen personenbezogen und nur für die Vermieter:innen sichtbar und änderbar.
-Davor zählt für die Wohnung nichts, auf dem Dashboard wie in der **Jahresabrechnung**: Die Abrechnung des Einzugsjahres beginnt beim Einzug, der **Übertrag Vorjahre** auch.
-Wer die Abrechnung der früheren Mieter:innen noch braucht, erstellt und sichert sie vor dem Umschreiben als PDF.
-_Avoid_: Mietbeginn, Einzugsdatum (das Feld hat nur den Monat)
+**Mietverhältnis**:
+Wer eine Wohnung von welchem Monat bis zu welchem gemietet hat: Name, Zustellanschrift, **Einzugsmonat** und Auszugsmonat.
+Je Wohnung beliebig viele, gepflegt unter "Mietverhältnisse" in den Stammdaten; personenbezogen, nur die Vermieter:innen sehen und ändern sie.
+Ganze Monate, die App teilt keinen Monat: Der Auszugsmonat ist der letzte, eine Schlusszahlung wird in ihm erfasst.
+Der Einzugsmonat ist Pflicht, Name und Anschrift erst für die **Jahresabrechnung**.
+Ein leerer Auszugsmonat heißt ohne Ende; höchstens eines je Wohnung ist so, und Mietverhältnisse einer Wohnung überschneiden sich nicht.
+Das **laufende** Mietverhältnis ist das, in dessen Zeitraum der heutige Kalendermonat liegt.
+Hat eine Wohnung mindestens eines, gehört jeder Monat zu höchstens einem; ein Monat ohne Mietverhältnis ist bei Status "Vermietung" **Leerstand**, bei "Eigennutzung" Eigennutzung.
+Ohne jedes Mietverhältnis zählen alle Monate wie ohne diese Unterscheidung.
+Vor dem Einzug zählt für die Mieter:innen nichts, auf dem Dashboard wie in der **Jahresabrechnung**.
+Im Code `store.Monatsbesitz`, die eine Regel dafür.
+Die Felder Nebenkostenabschlag, **Miete** und **Einmalzahlung** gibt es in den Monaten eines Mietverhältnisses, auch bei heutiger Eigennutzung, nicht im Leerstand und nicht in der Eigennutzung; ohne jedes Mietverhältnis bei Status Vermietung (`store.FixkostenMietfelder`).
+Abschlag und Miete sind nur aus demselben Mietverhältnis vorbelegt, in seinem ersten Monat leer.
+Nach dem Speichern eines Mietverhältnisses nennt die Seite die Monate mit schon gespeicherten Beträgen, die ihm neu zufallen; geändert oder gelöscht wird nichts.
+Solange eines läuft, lässt sich die Wohnung nicht auf "Eigennutzung" stellen, und für eine Wohnung in Eigennutzung wird kein laufendes gespeichert.
+_Avoid_: Mietvertrag (der Vertrag, nicht der Zeitraum in der App), Mieterwechsel (das Ereignis)
 
 **Bezahlt am**:
 Ein optionales Datum je Sonderkosten-Eintrag: wann die Rechnung bezahlt wurde.
@@ -255,7 +281,9 @@ Sonderkosten zählen im **Steuerjahr** ihres Eintrags (Jahr von **Bezahlt am**, 
 Einträge **Schon in den Fixkosten enthalten** stehen mit diesem Grund unter **Nicht berücksichtigt**, gleich was bei "Für die Steuer" gewählt ist.
 Nicht umlegbare Einträge stehen einzeln (Zahlungsdatum, Art, Betrag, Anteil, abziehbarer Betrag) im Block **Reparaturen und Instandhaltung**, umlegbare einzeln unter **Umgelegte Kosten**.
 Die Zeile **abziehbare Kosten gesamt** addiert die gerundeten Summen der drei Kostenblöcke.
-Am Ende stehen die **Hinweise**: je Wohnung, die heute Status Vermietung hat oder im Jahr vermietet war, die Monate des Jahres ab "Mieter:innen seit" (ohne Einzugsmonat alle erfassten, ebenso in einem Jahr mit Vermietung, wenn er erst nach dem Jahr liegt und damit zu späteren Mieter:innen gehört), die weder Miete noch Abschlag haben (als "sollte vermietet sein" nur, wenn die Wohnung heute vermietet ist und keine späteren Mieter:innen hat), und die Monate mit Miete oder Abschlag vor "Mieter:innen seit" (kann beim Nachtragen aus der Vorbelegung stammen), jeder vergangene Monat ohne Fixkosteneingabe (ab dem frühesten "Mieter:innen seit" der im Jahr oder heute vermieteten Wohnungen, bei früher erfasster Miete ohne diese Grenze, nie vor dem Monat nach der ersten Ablesung), danach feste Hinweise (Verbrauch aus Zählerständen, nicht enthaltene Kosten, Reparaturen voll im Zahlungsjahr, keine Steuerberatung).
+Am Ende stehen die **Hinweise**: je Wohnung die erfassten Monate eines **Mietverhältnisses** ohne Miete und Abschlag ("sollte vermietet sein", gleich welcher Wohnungsstatus heute gilt) und die Monate mit Miete oder Abschlag außerhalb eines Mietverhältnisses, jeder vergangene Monat ohne Fixkosteneingabe, der bei einer Wohnung zu einem Mietverhältnis gehört (nie vor dem Monat nach der ersten Ablesung), danach feste Hinweise (Verbrauch aus Zählerständen, nicht enthaltene Kosten, Reparaturen voll im Zahlungsjahr, keine Steuerberatung).
+Leerstand ist so keine fehlende Miete.
+Für eine Wohnung ohne jedes Mietverhältnis zählt jeder Monat, wenn sie heute Status Vermietung hat oder im Jahr vermietet war (als "sollte vermietet sein" nur bei Status Vermietung heute).
 Jede Zeile ist auf den Cent gerundet, Summen addieren die gerundeten Zeilen; es gibt keine Zeile "Einnahmen minus Kosten" und keine Zeilennummern der Anlage V.
 _Avoid_: Steuerbescheinigung, Anlage V (die Übersicht füllt sie nicht aus)
 
@@ -346,6 +374,7 @@ _Avoid_: Abschlag ohne "Nebenkosten"-Präfix (zu unspezifisch), Vorauszahlung
 **Vorschlag Nebenkostenabschlag**:
 Der monatliche Betrag, den die Seite Abrechnung der Vermieter:in je vermieteter Wohnung aus dem letzten abgeschlossenen Jahr vorschlägt, samt dem Monat, ab dem er gilt.
 Er wird nirgends gespeichert und ändert keinen Nebenkostenabschlag.
+Einzug und Saldo kommen aus dem laufenden **Mietverhältnis**, ohne eines nennt er nur den Betrag.
 Für Monate, die von vor dem Einzug stammen, zeigt er einen Hinweis.
 _Avoid_: neuer Abschlag, Abschlagsberechnung, Prognose
 
@@ -353,17 +382,17 @@ _Avoid_: neuer Abschlag, Abschlagsberechnung, Prognose
 Der gemessene Monat desselben Jahres, dessen Verbrauch im Vorschlag Nebenkostenabschlag für einen Monat vor dem Einzug zählt (für den Januar der Dezember).
 
 **Einmalzahlung**:
-Ein optionaler Betrag je vermieteter Wohnung (Tabelle `einmalzahlungen`), an der Fixkosteneingabe für den Monat erfasst, in dem gezahlt wurde.
+Ein optionaler Betrag je Wohnung und Monat der Vermietung (Tabelle `einmalzahlungen`), an der Fixkosteneingabe für den Monat erfasst, in dem gezahlt wurde.
 Positiv ist eine Einzahlung der Mieter:in (wie ein Abschlag), negativ eine Auszahlung an die Mieter:in.
 Gedacht für den Ausgleich eines Saldos aus einem Vorjahr.
 Format wie der Abschlag (negativ erlaubt), aber nie vorbelegt und kein Pflichtfeld: ein leeres Feld oder 0 (nach Rundung auf 2 Stellen) löscht den gespeicherten Wert, fehlt das Feld ganz, bleibt er.
 Ein fehlender Eintrag zählt als 0.
 Die Betragsprüfung ist dieselbe wie bei den anderen Zahlenfeldern (endlich, höchstens 1.000.000).
-Nur bei Status Vermietung: Bei Eigennutzung gibt es kein Feld, ein gespeicherter Wert zählt nirgends, bleibt aber unverändert in der Datenbank und gilt wieder, sobald die Wohnung vermietet ist.
+Es gibt sie in denselben Monaten wie die Felder eines **Mietverhältnisses**; in anderen zählt ein gespeicherter Wert nirgends, bleibt aber unverändert in der Datenbank und gilt wieder, sobald der Monat vermietet ist.
 Die Regel steht an einer Stelle im Code (`store.WirksameEinmalzahlung`).
 Im CSV die letzten zwei Spalten `einmalzahlung_1`, `einmalzahlung_2` (nach den Preisen und Einstellungen des Monats), Zahlenformat wie bei den anderen CSV-Zahlen.
-Der Export lässt die Zelle einer eigengenutzten Wohnung leer.
-Der Import liest die Spalten, wenn sie da sind (eine ältere Datei ohne sie bleibt gültig), eine leere Zelle oder 0 löscht eine gespeicherte Einmalzahlung (fehlen die Spalten ganz, bleibt sie), und lehnt einen Wert ungleich 0 für eine Wohnung mit Eigennutzung mit der Meldung ab, dass die Stammdaten zuerst wiederhergestellt werden müssen.
+Der Export lässt die Zelle eines Monats ohne das Feld leer.
+Der Import liest die Spalten, wenn sie da sind (eine ältere Datei ohne sie bleibt gültig), eine leere Zelle oder 0 löscht eine gespeicherte Einmalzahlung (fehlen die Spalten ganz, bleibt sie), und lehnt einen Wert ungleich 0 für einen Monat ohne das Feld mit der Meldung ab, dass die Stammdaten bzw. die Mietverhältnisse zuerst wiederhergestellt werden müssen.
 Sichtbarkeit: Die Vermieter:in sieht die Einmalzahlung immer.
 Nicht angemeldete und Mieter:innen sehen sie im Fixkosten-Detail und als Balken im Dashboard nur, wenn die Zelle des Wohnungs-Rechts "Einmalzahlung" (Nicht angemeldet, Standard aus, oder eigene Wohnung, Standard an) und das Wohnungsrecht dieser Wohnung an sind.
 Mieter:innen sehen nie die der fremden Wohnung.
@@ -374,10 +403,10 @@ _Avoid_: Sonderzahlung, Nachzahlung (so heißt das Ergebnis einer Abrechnung)
 **Miete**:
 Die monatliche Miete je Wohnung (Tabelle `mieten`), an der Fixkosteneingabe erfasst wie der Nebenkostenabschlag, aber reine Einnahmen-Information: keine Kostenposition, keine Berechnungslogik, geht in keinen Saldo, Übertrag und keine Abrechnung ein.
 Das Formularfeld und die Anzeige (Jahressumme in der Jahreskarte) heißen "Miete". Im Code und in älteren Texten steht für die Jahressumme auch "Mieteinnahmen".
-Die Jahressumme zählt erst ab **Mieter:innen seit**.
-Wie der Abschlag nur für Wohnungen mit Status Vermietung erfasst (Pflicht, 0 erlaubt, vorbelegt aus der letzten Eingabe), bei Eigennutzung gibt es kein Feld.
-Ein früher gespeicherter Abschlag einer inzwischen eigengenutzten Wohnung zählt weiter und bleibt beim Korrigieren unverändert.
-Im CSV immer `abschlag_1`, `abschlag_2`, `miete_1`, `miete_2`, eine leere Zelle heißt nicht erfasst, der Import übernimmt Werte unabhängig vom Status.
+Die Jahressumme zählt nur die Monate des **Mietverhältnisses** der Jahreskarte.
+Wie der Abschlag in den Monaten eines **Mietverhältnisses** erfasst, ohne jedes bei Status Vermietung (Pflicht, 0 erlaubt, vorbelegt aus demselben Mietverhältnis), sonst gibt es kein Feld.
+Ein früher gespeicherter Abschlag einer inzwischen eigengenutzten Wohnung zählt weiter, im Leerstand zählt er in keinem Saldo; beim Korrigieren bleibt er unverändert.
+Im CSV immer `abschlag_1`, `abschlag_2`, `miete_1`, `miete_2`, eine leere Zelle heißt nicht erfasst, Export und Import übernehmen jeden Wert.
 Sichtbarkeit: Die Vermieter:in sieht die Miete immer.
 Nicht angemeldete und Mieter:innen sehen sie im Fixkosten-Detail und auf der Jahreskarte nur mit dem Wohnungs-Recht "Miete" (Mieter:innen höchstens für die eigene Wohnung), die Liste der Eingaben und der Monatsverlauf zeigen keine Miete.
 Die Steuerübersicht nennt sie "Kaltmiete", wie die Anlage V.
@@ -386,10 +415,10 @@ _Avoid_: Kaltmiete (außerhalb der Steuerübersicht), Mietzahlung
 **Abrechnungszeitraum**:
 Der Zeitraum einer Jahresabrechnung: das Kalenderjahr, im ersten Erfassungsjahr ab dem Datum der ersten Ablesung (dem Ausgangsstand, der selbst keinen Verbrauch liefert) bis 31.12. Fixkosteneingaben und Nebenkostenabschläge sind dort erst ab dem Folgemonat des Ausgangsstands nötig. Der Verbrauch jeder späteren Ablesung ist die Differenz zur vorherigen, deshalb ist er im Zeitraum immer berechenbar.
 
-Bei Vermietung beginnt er frühestens im Monat von **Mieter:innen seit**.
-Auf der Abrechnungsseite lässt sich der Zeitraum per Häkchen auf volle Monate eines Jahres eingrenzen (Wechsel der Mietpartei unterjährig, Von-/Bis-Monat); der Standard bleibt das Kalenderjahr.
+Hat die Wohnung **Mietverhältnisse**, wird je Mietverhältnis abgerechnet: Der Zeitraum ist der Schnitt aus Kalenderjahr, Mietverhältnis und Erfassung.
+Auf der Abrechnungsseite lässt sich der Zeitraum per Häkchen auf volle Monate eingrenzen (Von-/Bis-Monat), nur innerhalb des Mietverhältnisses.
 Ein Monat gehört ganz in den Zeitraum, in den die Ablesung seines Abrechnungsmonats fällt, auch bei einem Wechsel mitten im Monat.
-Mieter:innen und Anschrift kommen immer aus den aktuellen Stammdaten, die App speichert keine Abrechnung: den Stand vor dem Umschreiben als PDF sichern.
+Name und Anschrift kommen aus dem gewählten Mietverhältnis, die App speichert keine Abrechnung: den verschickten Stand als PDF sichern.
 Die Frist nach § 556 Abs. 3 BGB endet am Ende des zwölften Monats nach dem Zeitraumende.
 Ein Zeitraum liegt immer innerhalb eines Kalenderjahres.
 
@@ -399,6 +428,8 @@ _Avoid_: Fehler, Warnung
 
 **Jahresabrechnung**:
 Die Nebenkostenabrechnung einer Wohnung für einen Abrechnungszeitraum, live aus den vorhandenen Daten berechnet und nichts festgeschrieben.
+Jedes **Mietverhältnis** eines Jahres hat seine eigene, nach den Regeln der Vermietung auch bei heutiger Eigennutzung.
+Die interne Übersicht bei Eigennutzung enthält nur die Monate außerhalb der Mietverhältnisse.
 Sie zeigt nur umlagefähige Kostenpositionen: Fixkosten und die Tabelle "Verbrauchsabhängig" mit den Zeilen Heizung, Wasser sowie Strom der Wohnung, wenn es die Tabelle unter **Wohnungsstatus** erlaubt, und ihre Wallbox, wenn ihr ein Anteil zugeordnet ist.
 Wasser, Strom und Wallbox tragen "Gemessener Verbrauch".
 Die Spalte "Anteil / Verbrauch" zeigt Prozent bei Heizung, m³ bei Wasser, kWh bei Strom und Wallbox.
@@ -409,7 +440,8 @@ _Avoid_: Betriebskostenabrechnung ("Betriebskosten" meint nur die Kosten, ohne d
 
 **Übertrag Vorjahre**:
 Der Saldo (Nebenkostenabschlag plus **Einmalzahlung** minus Kosten nach Abrechnungs-Logik) aller Monate vom Startmonat bis zum Monat vor dem Zeitraum der Jahresabrechnung, Anfangswert des kumulierten Saldos der Monatstabelle.
-Startmonat ist der spätere von "Mieter:innen seit" (nur bei Vermietung) und dem Monat der ersten Ablesung.
+Startmonat ist der spätere vom Einzugsmonat des abgerechneten **Mietverhältnisses** und dem Monat der ersten Ablesung, kein Übertrag geht von einem Mietverhältnis ins nächste.
+In der internen Übersicht bei Eigennutzung zählen die Monate außerhalb der Mietverhältnisse.
 Er geht immer in das **Ergebnis** ein.
 Ein bezahlter früherer Saldo ist als Einmalzahlung zu erfassen, sonst bleibt er im Übertrag stehen (die Tabelle nennt das neben der Zeile).
 Hat ein Monat dieses Bereichs einen Mangel, ist er nicht berechenbar und entfällt mit Hinweis.
@@ -436,9 +468,11 @@ Im Code `Jahresabrechnung.Saldo` (nil bei nicht berechenbarem Übertrag) und `Mo
 _Avoid_: Jahressaldo (so heißt der Saldo des Zeitraums ohne Übertrag)
 
 **Guthaben / Nachzahlung**:
-Der fortlaufend seit Erfassungsbeginn, bei Vermietung seit **Mieter:innen seit**, kumulierte Saldo aus Nebenkostenabschlag plus **Einmalzahlung** minus Fixkosten minus Verbräuche einer Wohnung (kein Reset zum Jahreswechsel).
-Bei Eigennutzung zählt ein gespeicherter Wert der Einmalzahlung nicht.
-Auf dem Dashboard beginnt er bei 0 mit der ersten Fixkosteneingabe, bei Vermietung der ersten ab dem Einzug, einen **Übertrag Vorjahre** kennt es nicht.
+Der fortlaufend seit Erfassungsbeginn kumulierte Saldo aus Nebenkostenabschlag plus **Einmalzahlung** minus Fixkosten minus Verbräuche einer Wohnung (kein Reset zum Jahreswechsel).
+Außerhalb der Mietverhältnisse zählt bei Eigennutzung ein gespeicherter Wert der Einmalzahlung nicht.
+Jedes **Mietverhältnis** hat seinen eigenen: Er beginnt bei 0 mit seinem ersten Monat und endet mit seinem letzten, nichts geht ins nächste über.
+Ein **Leerstand** hat keinen Saldo; die Monate der Eigennutzung außerhalb der Mietverhältnisse führen zusammen einen.
+Auf dem Dashboard beginnt er bei 0 mit der ersten Fixkosteneingabe seines Zeitraums, einen **Übertrag Vorjahre** kennt es nicht.
 Bis zum letzten Monat eines Abrechnungszeitraums stimmt er bei lückenlosen Daten mit dem **Ergebnis** der Jahresabrechnung überein.
 Beide zählen dieselben Posten, siehe **Umlagefähig** und **Wohnungsstatus**.
 Die Jahreskarte zeigt ihn nur für eine vermietete Wohnung, der Monatsverlauf (Reiter "Abschlag") für jede.

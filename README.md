@@ -12,13 +12,13 @@ Vorausgesetzt werden Hauptzähler für die Gemeinschaft und Zwischenzähler für
 ## Funktionen
 
 - **Ablesungen:** Zählerstände monatlich in einem Wizard erfassen, auch als Teilstand, mit Warnungen bei negativem Verbrauch und Ausreißern.
-- **Fixkosten:** Je Monat Kostenpositionen, Preise, Personenzahl, Abschlag, Miete, Einmalzahlung, Wallbox-Zuordnung und PV-Reihenfolge.
+- **Fixkosten:** Je Monat Kostenpositionen, Preise, Personenzahl, je Mietverhältnis Abschlag, Miete und Einmalzahlung, Wallbox-Zuordnung und PV-Reihenfolge.
   Positionen, die nicht im Mietvertrag vereinbart sind, stehen in einem eigenen Block.
 - **Sonderkosten:** Einzelne Rechnungen wie Reparaturen, umlegbar oder von den Vermieter:innen getragen, auch als reiner Beleg.
 - **Dashboard:** Jahreskarten je Wohnung, für Wärmepumpe, Wallboxen und PV-Anlage, dazu die Monatsübersicht mit Saldo.
-- **Jahresabrechnung:** Je Wohnung, auch für einen Teilzeitraum, mit Anlagen, druckbar als PDF.
+- **Jahresabrechnung:** Je Wohnung und Mietverhältnis, auch für einen Teilzeitraum, mit Anlagen, druckbar als PDF.
 - **Steuerübersicht:** Arbeitshilfe zum Abtippen der Anlage V für Vermieter:innen, keine Steuerberatung.
-- **Stammdaten:** Wohnungen, Namen, Anschriften, IBAN, Heizungsgewichtung, Kostenpositionen und Berechtigungen.
+- **Stammdaten:** Wohnungen, Mietverhältnisse je Wohnung, Namen, Anschriften, IBAN, Heizungsgewichtung, Kostenpositionen und Berechtigungen.
 - **CSV:** Export und Import von Ablesungen, Fixkosten und Sonderkosten ([Regeln](docs/csv.md)).
 - **Hilfe:** Fragezeichen erklären Auswahlen und berechnete Zahlen direkt an Ort und Stelle.
 
@@ -72,6 +72,20 @@ Die Rollen sind Vermieter:in, Mieter:in je Wohnung und nicht angemeldet.
 "Anmelden" öffnet die Wahl der Rolle mit Kennwort, empfohlen ist ein eigenes Kennwort je Rolle.
 Vermieter:innen dürfen alles und stellen in den Stammdaten unter "Berechtigungen" ein, was die anderen sehen und tun dürfen.
 Sonderkosten korrigieren und löschen sowie CSV-Export und -Import bleiben den Vermieter:innen vorbehalten.
+
+Zusätzlich zu den Berechtigungen gilt nach einem Mieterwechsel eine Sichtgrenze:
+Angemeldete Mieter:innen sehen auf dem Dashboard, bei den Ablesungen, bei den Fixkosten und bei den Sonderkosten nichts aus Monaten vor dem Einzugsmonat ihres laufenden Mietverhältnisses, weder von der eigenen noch von der anderen Wohnung noch vom ganzen Haus.
+Hat ihre Wohnung Mietverhältnisse, aber kein laufendes, sehen sie keine Monatswerte und erfassen keine Sonderkosten.
+Von einer Wohnung mit Mietverhältnissen sehen die Mieter:innen der anderen Wohnung und Nicht angemeldete nur die Monate des laufenden.
+Steht sie leer, sehen sie nichts von ihr, bei Eigennutzung nur die Monate nach dem letzten Auszug.
+Für die Werte des ganzen Hauses (Zählerstände, Wärmepumpe, PV, hausweite Kostenpositionen) ändert sich für Nicht angemeldete nichts.
+Die Aufteilung der Wallbox-Kosten auf „Wallbox 1“ und „Wallbox 2“ zählt dagegen als Wert der Wohnungen.
+Eine Wohnung ohne jedes Mietverhältnis hat keine Sichtgrenze, auch nicht mehr, nachdem das letzte gelöscht wurde.
+
+Die Sichtgrenze gilt auch für die Ablesungen, erfassen lässt sich aber weiter jeder Monat, etwa die Übergabeablesung.
+Liegt die gespeicherte Ablesung vor der Grenze, erscheint danach die Liste mit der Meldung, dass gespeichert wurde.
+Im Erfassungsformular stehen die vorigen Zählerstände als Vergleichswerte, auch die von vor dem Einzug.
+Ein offener Teilstand von davor lässt sich mit dem Recht zum Ablesen fertig ausfüllen und zeigt dabei seine eingetragenen Zählerstände, sein Datum und seinen Abrechnungsmonat.
 
 Die App gehört nicht direkt ins Internet, sondern hinter Home Assistant Ingress oder ins Heimnetz.
 

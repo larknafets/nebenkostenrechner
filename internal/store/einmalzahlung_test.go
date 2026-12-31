@@ -116,14 +116,14 @@ func TestWirksameEinmalzahlung(t *testing.T) {
 	d, _ := GetFixkostenEingabeDetails(db, id)
 	apts, _ := Apartments(db)
 
-	if got := WirksameEinmalzahlung(d, apts); got[2] != 240 || len(got) != 1 {
+	if got := WirksameEinmalzahlung(d, apts, nil); got[2] != 240 || len(got) != 1 {
 		t.Errorf("vermietet = %v, want 2:240", got)
 	}
 	if _, err := db.Exec(`UPDATE apartments SET status = ? WHERE id = 2`, StatusEigennutzung); err != nil {
 		t.Fatal(err)
 	}
 	apts, _ = Apartments(db)
-	if got := WirksameEinmalzahlung(d, apts); len(got) != 0 {
+	if got := WirksameEinmalzahlung(d, apts, nil); len(got) != 0 {
 		t.Errorf("Eigennutzung = %v, want leer", got)
 	}
 	if d2, _ := GetFixkostenEingabeDetails(db, id); d2.Einmalzahlung[2] != 240 {

@@ -210,13 +210,15 @@ func handleWizardForm(z *Zugang) http.HandlerFunc {
 }
 
 // setzeWallboxHinweis fills the Wallbox note for monat ("YYYY-MM") from the
-// Fixkosteneingaben.
-func (d *wizardData) setzeWallboxHinweis(db *sql.DB, monat string) error {
+// Fixkosteneingaben grenze shows.
+func (d *wizardData) setzeWallboxHinweis(db *sql.DB, monat string, grenze sichtgrenze) error {
 	eingaben, err := store.AllFixkostenEingabenDetails(db)
 	if err != nil {
 		return err
 	}
+	eingaben = nurMonate(eingaben, grenze.zeigt, func(e *store.FixkostenEingabeDetails) string { return e.Monat })
 	hinweise := neueWallboxHinweisDaten(eingaben)
+	hinweise.Ab = string(monatInputFromStored(grenze.ab))
 	d.WallboxHinweis = hinweise.text(monat)
 	if d.WarntWallbox2 {
 		_, vorwert := d.PreviousReadings[store.MeterKeyWallboxWohnung2]
@@ -239,7 +241,10 @@ func (d *wizardData) setzeWallboxHinweis(db *sql.DB, monat string) error {
 // protecting here. Only intended for routes with a numeric {id} path
 // parameter that are also already behind withDB (dbFromContext needs its DB in
 // the context).
-func teilstandAnspruch(w http.ResponseWriter, r *http.Request) (Anspruch, bool) {
+//
+// A reading before the Sichtgrenze of zg answers 404 too (#647), unless it is
+// the open Teilstand and zg may complete it.
+func teilstandAnspruch(w http.ResponseWriter, r *http.Request, zg Zugriff) (Anspruch, bool) {
 	db := dbFromContext(r.Context())
 	periodID, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
@@ -254,6 +259,24 @@ func teilstandAnspruch(w http.ResponseWriter, r *http.Request) (Anspruch, bool) 
 		}
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return Anspruch{}, false
+	}
+	verborgen, err := ablesungVerborgen(db, zg, periodID)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return Anspruch{}, false
+	}
+	if verborgen {
+		// Only the open Teilstand, the one "Neue Ablesung" leads to: an older
+		// reading with a gap stays hidden.
+		offen, ok, err := store.OffenerTeilstand(db)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return Anspruch{}, false
+		}
+		if !ok || offen != periodID || !zg.Darf(store.RechtAblesungAnlegen, 0) {
+			http.NotFound(w, r)
+			return Anspruch{}, false
+		}
 	}
 	if !complete {
 		return Braucht(store.RechtAblesungAnlegen), true
@@ -467,7 +490,7 @@ func handleCreateAblesung(z *Zugang) http.HandlerFunc {
 			return
 		}
 
-		ziel, err := ablesungGespeichertURL(r, db, periodID)
+		ziel, err := ablesungGespeichertURL(r, db, z.Zugriff(r), periodID)
 		if err != nil {
 			http.Error(w, "fixkosten: "+err.Error(), http.StatusInternalServerError)
 			return
@@ -534,7 +557,7 @@ func handleUpdateAblesung(z *Zugang) http.HandlerFunc {
 			return
 		}
 
-		ziel, err := ablesungGespeichertURL(r, db, periodID)
+		ziel, err := ablesungGespeichertURL(r, db, zg, periodID)
 		if err != nil {
 			http.Error(w, "fixkosten: "+err.Error(), http.StatusInternalServerError)
 			return

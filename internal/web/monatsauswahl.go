@@ -8,11 +8,12 @@ import (
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
-// wunsch is what the address asks for: the year (0 = none) and the Bis-Monat
-// ("" = none).
+// wunsch is what the request asks for: the year (0 = none) and the Bis-Monat
+// ("" = none), seen by sicht (the zero value has no sichtgrenze).
 type wunsch struct {
-	jahr int
-	bis  string
+	jahr  int
+	bis   string
+	sicht Zugriff
 }
 
 // monatsauswahl is the Dashboard's choice of display year, month set and
@@ -74,6 +75,15 @@ func monateImJahr(monate []string, jahr int) []string {
 // the Bis-Monat, for an older year its last month, "" = no limit.
 func (m monatsauswahl) Grenze() string {
 	if m.Bis == "" && m.Jahr != m.NeuesJahr && len(m.BisMonate) > 0 {
+		return m.BisMonate[0]
+	}
+	return m.Bis
+}
+
+// BisMonat is the month the Jahreskarte stands for: the chosen one, without a
+// choice the newest month of Jahr.
+func (m monatsauswahl) BisMonat() string {
+	if m.Bis == "" && len(m.BisMonate) > 0 {
 		return m.BisMonate[0]
 	}
 	return m.Bis

@@ -69,17 +69,21 @@
   {{end}}
   <div class="abschlag-divider"></div>
 
-  {{/* Abschlag and Miete only exist for apartments with Status Vermietung (#277) */}}
+  {{/* The fields follow the Mietverhältnisse, without any the Wohnungsstatus (#658) */}}
   {{if .Vermietet}}
-  <h3>Nebenkostenabschlag, Miete und Einmalzahlung</h3>
-  {{range .Vermietet}}
-  <fieldset>
+  <div id="f-mietfelder"{{if not .MieteAktiv}} hidden{{end}}>
+  {{$h := hilfe "Nebenkostenabschlag, Miete und Einmalzahlung" "Bei einer Wohnung mit Mietverhältnissen gibt es die Felder für die Monate eines Mietverhältnisses, auch bei heutiger Eigennutzung, im Leerstand nicht." "Abschlag und Miete sind aus demselben Mietverhältnis vorbelegt, in seinem ersten Monat bleiben sie leer." "Ohne Mietverhältnisse gibt es die Felder bei Vermietung."}}
+  <div class="hilfe-zeile"><h3>Nebenkostenabschlag, Miete und Einmalzahlung</h3>{{template "hilfe-knopf" $h}}</div>
+  {{template "hilfe-text" $h}}
+  {{range $w := .Vermietet}}
+  <fieldset{{if .Zeiten}} data-zeiten="{{.Zeiten}}"{{end}}{{if not .Aktiv}} hidden{{end}}>
   <legend><strong>{{.Name}}</strong></legend>
-  <div class="grid grid-3">{{$id := .ID}}{{range .Felder}}
-    <div class="field"><label for="f-{{.Spalte}}_{{$id}}">{{.Label}}{{if .Badge}} <span class="badge">{{.Badge}}</span>{{end}}</label><input id="f-{{.Spalte}}_{{$id}}" type="number" step="any" name="{{.Spalte}}_{{$id}}" value="{{.Wert}}"{{if .Pflicht}} required{{end}}>{{if .Hinweis}}<div class="muted">{{.Hinweis}}</div>{{end}}</div>{{end}}
+  <div class="grid grid-3">{{range .Felder}}
+    <div class="field"><label for="f-{{.Spalte}}_{{$w.ID}}">{{.Label}}{{if .Badge}} <span class="badge">{{.Badge}}</span>{{end}}</label><input id="f-{{.Spalte}}_{{$w.ID}}" type="number" step="any" name="{{.Spalte}}_{{$w.ID}}" value="{{.Wert}}"{{if .Pflicht}} required{{end}}{{if $w.Zeiten}} data-feld="{{.Spalte}}" data-vor="{{.Wert}}"{{end}}{{if not $w.Aktiv}} disabled{{end}}>{{if .Hinweis}}<div class="muted">{{.Hinweis}}</div>{{end}}</div>{{end}}
   </div>
   </fieldset>
   {{end}}
+  </div>
   {{end}}
 
   {{range .Pflichtfelder}}{{$f := .}}
@@ -134,6 +138,20 @@
     <a href="{{.Base}}/fixkosten" role="button" class="button secondary">Abbrechen</a>
   </div>
 </form>
+{{if .Vermietet}}
+<script>
+  {{fixkostenMietfelderJS}}
+  (function () {
+    var monat = document.getElementById("f-monat"), block = document.getElementById("f-mietfelder");
+    function zeige() {
+      fixkostenMietfelder(monat.value, block.querySelectorAll("fieldset[data-zeiten]"));
+      block.hidden = !block.querySelector("fieldset:not([hidden])");
+    }
+    monat.addEventListener("input", zeige);
+    window.addEventListener("pageshow", zeige);
+  })();
+</script>
+{{end}}
 <script>
   // The row of a position follows its fields, also after the browser restores them.
   document.querySelectorAll("details.position").forEach(function (d) {

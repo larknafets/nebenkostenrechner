@@ -23,7 +23,7 @@ func ladeAbrechnungDaten(db *sql.DB) (abr.BerechnungsDaten, error) {
 // abrechnungsDaten is the Abrechnung's view of a Datenstand.
 func abrechnungsDaten(ds *store.Datenstand) abr.BerechnungsDaten {
 	return abr.BerechnungsDaten{
-		Pruef:            abr.Daten{Periods: ds.Periods, Eingaben: ds.Eingaben, Apartments: ds.Apartments, Haus: ds.Haus},
+		Pruef:            abr.Daten{Periods: ds.Periods, Eingaben: ds.Eingaben, Apartments: ds.Apartments, Mietverhaeltnisse: ds.Mietverhaeltnisse, Haus: ds.Haus},
 		Kostenpositionen: ds.Kostenpositionen,
 		Meters:           ds.Meters,
 		Fixkosten:        calc.FixkostenreiheAus(ds),
