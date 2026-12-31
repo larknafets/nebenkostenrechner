@@ -15,14 +15,15 @@ A release is made only when the user asks. The tag is the source of truth, nothi
 
 1. After any direct push to `main`, check it is green (`gh run list --branch main --limit 3`). `scripts/release-prepare` checks it again. A merge by the auto-merge bot (Dependabot) pushes with `GITHUB_TOKEN` and starts no CI on `main`: `release-prepare` then fails with "kein Lauf gefunden". Push a small `docs` or `chore` commit to `main` so CI runs on the head, then continue.
 2. Look at the commits since the last tag (`git log --oneline <last tag>..main`), propose the version.
-3. If the release has big news, write the block **Die größten Neuerungen** first (`changelog.md`) and commit it. Prepare the changelog with `scripts/release-prepare vX.Y.Z --dry-run`, check the shown section and the version hint with the user, then run it without `--dry-run`. It checks that `main` is clean, current and green, runs `scripts/check`, moves `.changelog/unreleased.md` into `CHANGELOG.md` as `## vX.Y.Z - YYYY-MM-DD` (empty sections left out, the collective lines for refactorings and Dependabot added), empties `unreleased.md`, commits as `docs` and sets the tag locally (by hand: `git tag -a vX.Y.Z -m "vX.Y.Z"`). It never pushes. Push the commit with `git push origin HEAD:main`, `main` must be green again before the tag goes out.
-4. Once `main` is green again, push the tag with exactly `git push origin vX.Y.Z`, as its own call (the guard allows only that form). If the guard blocks it anyway, the user pushes it with `! git push origin vX.Y.Z`. A plain push sends no tags.
-5. Wait for `release.yml` and `ha-addon.yml` (background `until` loop, no sleep chains). `release.yml` fails at the start if `CHANGELOG.md` has no `## vX.Y.Z` entry.
-6. Verify and report:
+3. README screenshots are renewed here and only here, they are slow and cost tokens. If the commits since the last tag change something a user sees in the app, run `scripts/screenshots`, commit `docs/screenshots` as `docs(readme)`, push with `git push origin HEAD:main` and wait for `main` to be green. With nothing visible changed, skip this step and say so.
+4. If the release has big news, write the block **Die größten Neuerungen** first (`changelog.md`) and commit it. Prepare the changelog with `scripts/release-prepare vX.Y.Z --dry-run`, check the shown section and the version hint with the user, then run it without `--dry-run`. It checks that `main` is clean, current and green, runs `scripts/check`, moves `.changelog/unreleased.md` into `CHANGELOG.md` as `## vX.Y.Z - YYYY-MM-DD` (empty sections left out, the collective lines for refactorings and Dependabot added), empties `unreleased.md`, commits as `docs` and sets the tag locally (by hand: `git tag -a vX.Y.Z -m "vX.Y.Z"`). It never pushes. Push the commit with `git push origin HEAD:main`, `main` must be green again before the tag goes out.
+5. Once `main` is green again, push the tag with exactly `git push origin vX.Y.Z`, as its own call (the guard allows only that form). If the guard blocks it anyway, the user pushes it with `! git push origin vX.Y.Z`. A plain push sends no tags.
+6. Wait for `release.yml` and `ha-addon.yml` (background `until` loop, no sleep chains). `release.yml` fails at the start if `CHANGELOG.md` has no `## vX.Y.Z` entry.
+7. Verify and report:
    - release notes on GitHub (the section of this version, the last line `Alle Änderungen im Vergleich: vA...vB`)
    - `larknafets/ha-addons` `nebenkostenrechner/config.yaml` shows `version: "X.Y.Z"` (mirrored by the bot)
    - image `ghcr.io/larknafets/nebenkostenrechner:X.Y.Z` exists, `Validate Add-ons` in `ha-addons` is green
-7. Remind the user: back up the database before updating. Never claim a check ran that did not.
+8. Remind the user: back up the database before updating. Never claim a check ran that did not.
 
 A wrong tag that is not pushed yet is deleted locally (`git tag -d`). A pushed tag is never moved without asking.
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Regenerates docs/screenshots from the demo data: starts the app on a temp
 # database, takes full-page screenshots with headless Chrome (scripts/
-# screenshots.mjs) and stores them as WebP. Run it after a visible UI change
-# and commit the result: `scripts/screenshots`.
+# screenshots.mjs) and stores them as WebP. A release step, see
+# docs/agents/releases.md: `scripts/screenshots`.
 # Needs Node, Google Chrome and cwebp (brew install webp).
 set -euo pipefail
 cd "$(dirname "$0")/.."
