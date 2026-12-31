@@ -19,8 +19,8 @@ const warnungNovember = "Zählerwert Wallbox 2 fehlt: November 2026"
 func andereZugaenge() map[string]*Zugang {
 	rechte := []store.Recht{store.RechtWohnung1, store.RechtWohnung2, store.RechtWallboxen, store.RechtAblesungAnlegen}
 	return map[string]*Zugang{
-		"Mieter":       zugangBeziehung(1, rechte),
-		"ohne Wohnung": zugangBeziehung(0, rechte),
+		"Mieter Wohnung 1": zugangBeziehung(1, rechte),
+		"Mieter Wohnung 2": zugangBeziehung(2, rechte),
 	}
 }
 
@@ -53,6 +53,7 @@ func setzeZuordnung(t *testing.T, db *sql.DB, monat string, z store.WallboxZuord
 
 func TestAblesungDetail_WarnungWallbox2Fehlt(t *testing.T) {
 	db, id := warnungDB(t, store.WallboxJeWohnung, nil)
+	mietet(t, db, 1, 2) // the apartments of andereZugaenge
 	if body := detailBody(t, db, id); !strings.Contains(body, warnungNovember) {
 		t.Errorf("Vermieter: Detail ohne %q", warnungNovember)
 	}

@@ -27,6 +27,7 @@ func TestDashboard_WohnungUndMieteJeRolle(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			db := openTestDB(t)
+			mietet(t, db, tt.wohnung)
 			mieteEingabe(t, db, "2026-11-01", map[int64]float64{2: 712.34})
 			body := dashboardHTMLMitAuth(t, db, zugangBeziehung(tt.wohnung, tt.rechte))
 			if got := strings.Contains(body, `data-wohnung="2"`); got != tt.w2 {

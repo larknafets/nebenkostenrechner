@@ -157,6 +157,7 @@ func TestDashboard_SonderkostenZeileJeRolle(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			db := sonderkostenJahreskarteDB(t, vierArtenSonderkosten()...)
+			mietet(t, db, 2)
 			body := dashboardHTMLUnter(t, db, zugangMit(tt.rolle, tt.wohn...), "")
 			if got := sonderkostenZeilen(body); len(got) != tt.zeile {
 				t.Errorf("Zeilen = %q, want %d", got, tt.zeile)

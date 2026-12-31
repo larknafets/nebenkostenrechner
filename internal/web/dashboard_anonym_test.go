@@ -22,6 +22,7 @@ func mieterOhneMiete() *Zugang {
 func eingeschraenktesDashboardSetup(t *testing.T) (mieter, vermieter string) {
 	t.Helper()
 	db := openTestDB(t)
+	mietet(t, db, 2)
 	wallboxPVAblesungen(t, db, true)
 	wallboxMonat(t, db, 2, nil, store.WallboxGetrennt)
 	mieteEingabe(t, db, "2026-11-01", map[int64]float64{1: 300, 2: 712.34})

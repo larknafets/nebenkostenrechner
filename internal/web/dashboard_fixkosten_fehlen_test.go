@@ -46,8 +46,8 @@ func offeneMonateSetup(t *testing.T, db *sql.DB) (novemberEingabe int64) {
 func zugaengeJeRolle() map[string]*Zugang {
 	return map[string]*Zugang{
 		"vermieter": vermieterZugang(),
-		"mieter": NewZugang(festeRolle{rolle: store.RolleMieter, sitz: true},
-			matrixAus{b: berechtigtMit(store.RolleMieter, store.RechtFixkostenAnsehen)}),
+		"mieter": NewZugang(festeRolle{rolle: store.RolleMieter, wohnung: 2, sitz: true},
+			matrixAus{b: berechtigtMit(store.RolleMieter, store.RechtFixkostenAnsehen, store.RechtWohnung2)}),
 	}
 }
 
@@ -55,6 +55,7 @@ func TestDashboard_BannerBeiOffenenMonaten(t *testing.T) {
 	for name, z := range zugaengeJeRolle() {
 		t.Run(name, func(t *testing.T) {
 			db := openTestDB(t)
+			mietet(t, db, 2)
 			offeneMonateSetup(t, db)
 			body := dashboardHTMLMitAuth(t, db, z)
 
@@ -215,5 +216,28 @@ func TestDashboard_JahreskarteNurOffeneMonateDesAnzeigejahres(t *testing.T) {
 	}
 	if got := vorlaeufigText(offen[:1], dd.Jahr); got != "" {
 		t.Errorf("vorlaeufigText ohne offenen Monat im Jahr = %q, want leer", got)
+	}
+}
+
+// Without a card there is neither the hint about missing Fixkosten nor the
+// timeline, and a Mieter with nothing granted reads that sentence only (#674).
+func TestDashboard_OhneKarteNurDerSatz(t *testing.T) {
+	ohneDaten := []string{"Jahressummen", `class="zeit"`, `class="dashboard-hinweis"`, "Noch keine Ablesung", "Stammdaten"}
+	for _, leer := range []bool{false, true} {
+		db := openTestDB(t)
+		mietet(t, db, 2)
+		if !leer {
+			offeneMonateSetup(t, db)
+			// The setup has what the Mieter below must not get.
+			mustContain(t, dashboardHTML(t, db), `class="zeit"`, `class="dashboard-hinweis"`)
+		}
+		for _, rechte := range [][]store.Recht{nil, {store.RechtFixkostenAnsehen}} {
+			body := dashboardHTMLMitAuth(t, db, zugangMit(store.RolleMieter, rechte...))
+			if leer && rechte != nil {
+				continue // a right is granted, the database is just empty
+			}
+			mustContain(t, body, "<h1>Dashboard</h1>", nichtsFreigegeben)
+			mustNotContain(t, body, ohneDaten...)
+		}
 	}
 }

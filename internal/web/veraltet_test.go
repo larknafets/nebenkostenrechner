@@ -149,6 +149,7 @@ func TestVeraltet_Sonderkosten(t *testing.T) {
 // Teilstand: the same message, not 403 or the login.
 func TestVeraltet_TeilstandInzwischenVervollstaendigt(t *testing.T) {
 	mux, db := sonderkostenMux(t)
+	mietet(t, db, 1)
 	v := loginCookies(t, mux, "vermieter", "geheim")
 	m := loginCookies(t, mux, "mieter_wohnung1", "mieter")
 	voll := seedPeriodInputAt("2026-10-01")

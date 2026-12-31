@@ -88,7 +88,7 @@ func TestAblesungDetail_HilfeNurZurSichtbarenZahl(t *testing.T) {
 		z    *Zugang
 		da   []string
 	}{
-		{"ohne eigene Wohnung", zugangBeziehung(0, rechte()), haus},
+		{"ohne eigene Wohnung", zugangBeziehung(1, rechte()), haus},
 		{"Wohnung 2 mit Wallboxen", zugangBeziehung(2, rechte(store.RechtWohnung2, store.RechtWallboxen)), kosten},
 		{"Wohnung 1 ohne Wallboxen", zugangBeziehung(1, rechte(store.RechtWohnung1)), kosten},
 		{"beide Wohnungen mit Wallboxen", vermieterZugang(), ablesungHilfen},
@@ -97,7 +97,7 @@ func TestAblesungDetail_HilfeNurZurSichtbarenZahl(t *testing.T) {
 	}
 
 	// Without a Wohnung the page has no Heizungskosten to point to.
-	ohne := ablesungSeite(t, zugangBeziehung(0, rechte()), db, id)
+	ohne := ablesungSeite(t, zugangBeziehung(1, rechte()), db, id)
 	if got := hilfen(t, ohne, "Stromkosten"); len(got) != 1 || strings.Contains(got[0], "Heizungskosten") {
 		t.Errorf("Hilfe Stromkosten ohne Wohnung = %q", got)
 	}

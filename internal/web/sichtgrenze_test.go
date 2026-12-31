@@ -298,28 +298,10 @@ func TestSichtgrenze_WieOhneVorzeit(t *testing.T) {
 	}
 }
 
-// Without a Mietverhaeltnis of the own apartment the Mieter of Wohnung 1 has no
-// boundary of its own: the months before show. Of Wohnung 2 it shows the
-// running Mietverhaeltnis only (#662).
-func TestSichtgrenze_OhneEigenesMietverhaeltnis(t *testing.T) {
-	mux, db, cookies := sichtMux(t)
-	var alles strings.Builder
-	verborgen, sichtbar := sichtIDs(t, db)
-	pfade := []string{"/dashboard?jahr=2024", "/dashboard", "/fixkosten"}
-	for _, id := range append(verborgen, sichtbar...) {
-		pfade = append(pfade, "/fixkosten/"+id)
-	}
-	for _, p := range pfade {
-		alles.WriteString(seite(t, mux, cookies["mieter1"], p))
-	}
-	mustContain(t, alles.String(), "Okt 2024", "43,43")
-	mustNotContain(t, alles.String(), "Vorzeit-Schloss", "611,13")
-}
-
-// The last Mietverhaeltnis deleted lifts the boundary (the confirmation says
-// so, TestMietverhaeltnis_Anlegen). One that is left, but not running, hides
-// every month.
-func TestSichtgrenze_LoeschenUndKeinLaufendes(t *testing.T) {
+// Without a running Mietverhaeltnis of the own apartment a Mieter sees no value
+// (#674): not with none ever entered, not with an ended one, not after the last
+// one was deleted. Ablesungen stay possible.
+func TestSichtgrenze_OhneLaufendesKeineWerte(t *testing.T) {
 	mux, db, cookies := sichtMux(t)
 	loesche := func(name string) {
 		t.Helper()
@@ -334,35 +316,36 @@ func TestSichtgrenze_LoeschenUndKeinLaufendes(t *testing.T) {
 		}
 		t.Fatalf("no Mietverhältnis %s", name)
 	}
-
-	loesche("Nora Neu")
+	nie := []string{`class="panel stat-card`, "Jahressummen", "Monatsübersicht", `class="zeit"`, `class="dashboard-hinweis"`, "Wärmepumpe</strong>", "Vorzeit-Turm"}
+	for _, m := range wechselMonate {
+		nie = append(nie, store.MonatLabel(m.monat), germanPeriodLabelShort(m.monat), m.monat[:7])
+	}
 	verborgen, sichtbar := sichtIDs(t, db)
-	for _, p := range []string{"/dashboard", "/dashboard?jahr=2024", "/fixkosten"} {
-		body := seite(t, mux, cookies["mieter2"], p)
-		for _, m := range wechselMonate {
-			for _, nicht := range []string{store.MonatLabel(m.monat), germanPeriodLabelShort(m.monat), m.monat[:7]} {
+	pruefe := func(fall, rolle string) {
+		t.Helper()
+		for _, p := range []string{"/dashboard", "/dashboard?jahr=2024", "/dashboard?bis=2025-03-01", "/fixkosten"} {
+			body := seite(t, mux, cookies[rolle], p)
+			for _, nicht := range nie {
 				if strings.Contains(body, nicht) {
-					t.Errorf("%s: contains %q", p, nicht)
+					t.Errorf("%s: %s: contains %q", fall, p, nicht)
 				}
 			}
 		}
-		for _, nicht := range sichtVorzeit() {
-			if nicht != "jahr=2024" && strings.Contains(body, nicht) {
-				t.Errorf("%s: contains %q", p, nicht)
+		for _, id := range append(slices.Clone(verborgen), sichtbar...) {
+			if w := getMitCookies(t, mux, "/fixkosten/"+id, cookies[rolle]); w.Code != http.StatusNotFound {
+				t.Errorf("%s: /fixkosten/%s: %d, want 404", fall, id, w.Code)
 			}
 		}
-	}
-	for _, id := range append(verborgen, sichtbar...) {
-		if w := getMitCookies(t, mux, "/fixkosten/"+id, cookies["mieter2"]); w.Code != http.StatusNotFound {
-			t.Errorf("/fixkosten/%s: %d, want 404", id, w.Code)
-		}
+		// The page is the Mieter's own, not an empty or refused one.
+		mustContain(t, seite(t, mux, cookies[rolle], "/dashboard"), "<h1>Dashboard</h1>", `/ablesungen/neu" role="button"`)
+		seite(t, mux, cookies[rolle], "/ablesungen/neu")
 	}
 
+	pruefe("never one", "mieter1")
+	loesche("Nora Neu")
+	pruefe("ended one", "mieter2")
 	loesche("Viktoria Vorzeit")
-	mustContain(t, seite(t, mux, cookies["mieter2"], "/dashboard?jahr=2024"), "Okt 2024")
-	for _, id := range verborgen {
-		seite(t, mux, cookies["mieter2"], "/fixkosten/"+id)
-	}
+	pruefe("all deleted", "mieter2")
 }
 
 // sichtUebergabe is sichtMux with the Ablesungen up to February 2025 only, the
@@ -495,9 +478,10 @@ func TestSichtgrenze_AblesungVorDemEinzugErfassen(t *testing.T) {
 		{"mieter1", "2025-03-02", "2025-02", false},
 		{"vermieter", "2025-03-02", "2025-02", false},
 	} {
-		mux, _, cookies := sichtUebergabe(t)
+		mux, db, cookies := sichtUebergabe(t)
 		form := sichtAblesungForm(c.datum, c.monat)
 		if c.rolle == "mieter1" {
+			mietet(t, db, 1)
 			for _, k := range []string{"strom_wohnung2", "waerme_wohnung2", "wasser_wohnung2"} {
 				form.Del(k)
 			}

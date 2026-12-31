@@ -7,6 +7,8 @@
 {{if not .HasAnyData}}
 {{if .Vermieter}}
 <p class="muted">Noch keine Ablesung oder Fixkosteneingabe erfasst. <a href="{{.Base}}/ablesungen/neu">Ablesung erfassen</a> oder <a href="{{.Base}}/fixkosten/neu">Fixkosteneingabe erfassen</a>.</p>
+{{else if .NichtsZuSehen}}
+{{if .KannAblesungAnlegen}}<div class="btn-row dash-neu"><a href="{{.Base}}/ablesungen/neu" role="button" class="button success">Neue Ablesung</a></div>{{else}}{{template "nichts-freigegeben"}}{{end}}
 {{else if .KannAblesungAnlegen}}
 <p class="muted">Noch keine Ablesung oder Fixkosteneingabe erfasst. <a href="{{.Base}}/ablesungen/neu">Ablesung erfassen</a>.</p>
 {{else}}
@@ -20,13 +22,13 @@
 {{with .FixkostenHinweis}}<div class="dashboard-hinweis">
   <p>{{.Text}}{{if $.Vermieter}} <a href="{{$.Base}}{{.Pfad}}">{{.LinkText}}</a>{{end}}</p>
 </div>{{end}}
-<div class="jahr-kopf">
+{{if or .HatKarte .VerlaufAuswahl}}<div class="jahr-kopf">
 <h2>Jahressummen {{.AnzeigeJahr}}{{if .BisLabel}} <span class="badge">bis {{.BisLabel}}</span>{{end}}</h2>
 {{if or .JahrZurueck .JahrVor}}<span class="jahr-nav">
   {{if .JahrZurueck}}<a href="{{.JahrZurueck}}" title="Vorjahr" aria-label="Vorjahr">‹</a>{{else}}<span class="aus" aria-hidden="true">‹</span>{{end}}
   {{if .JahrVor}}<a href="{{.JahrVor}}" title="Folgejahr" aria-label="Folgejahr">›</a>{{else}}<span class="aus" aria-hidden="true">›</span>{{end}}
 </span>{{end}}
-</div>
+</div>{{end}}
 {{if gt (len .BisZeitleiste) 1}}
 <nav class="zeit" aria-label="Jahressummen bis Monat" style="--fuell:{{.BisFuell}}%">
   <div class="zeit-linie"></div><div class="zeit-fuell"></div>
@@ -103,7 +105,7 @@
 {{if .WallboxAusgelassen}}
 <p class="muted">Keine Wallbox-Kosten ohne Zuordnung.</p>
 {{else if not .KannAblesungAnlegen}}
-<p class="muted">Für dich ist hier noch nichts freigegeben. Die Vermieter:innen stellen das in den Stammdaten unter "Berechtigungen" ein.</p>
+{{template "nichts-freigegeben"}}
 {{end}}
 {{end}}
 
@@ -248,6 +250,9 @@
 </footer>
 {{end}}
 {{end}}
+
+{{/* A Mieter cannot open the Stammdaten, so no pointer there (#674). */}}
+{{define "nichts-freigegeben"}}<p class="muted">Für dich ist hier noch nichts freigegeben.</p>{{end}}
 
 {{/* wallbox-block is one charger's block on a card. */}}
 {{define "wallbox-block"}}<div class="stat-wallbox">

@@ -1,10 +1,6 @@
 package web
 
-import (
-	"slices"
-
-	"github.com/larknafets/nebenkostenrechner/internal/store"
-)
+import "github.com/larknafets/nebenkostenrechner/internal/store"
 
 // sichtgrenze says which months a viewer may see (#647). It comes on top of the
 // rights, never instead of them. The zero value shows every month.
@@ -28,9 +24,9 @@ func (g sichtgrenze) zeigtWohnung(id int64, monat string) bool {
 
 // sichtgrenze of z. A Mieter whose apartment has a running Mietverhaeltnis sees
 // nothing from before it and, of that apartment, nothing after its Auszug
-// either (the values of the house stay). With Mietverhaeltnisse but none running
-// they see no month at all. Everybody else, and a Mieter of an apartment without
-// any, sees all.
+// either (the values of the house stay). Without a running one, none ever
+// entered included, they see no month at all, so a self used apartment does not
+// show through its login (#674). Everybody else sees all.
 func (z Zugriff) sichtgrenze(alle []store.Mietverhaeltnis) sichtgrenze {
 	if z.Rolle != store.RolleMieter {
 		return sichtgrenze{}
@@ -38,5 +34,5 @@ func (z Zugriff) sichtgrenze(alle []store.Mietverhaeltnis) sichtgrenze {
 	if m, ok := store.MietverhaeltnisIm(alle, z.Wohnung, uhr().Format("2006-01")+"-01"); ok {
 		return sichtgrenze{ab: m.Einzug, eigene: &m}
 	}
-	return sichtgrenze{nichts: slices.ContainsFunc(alle, func(m store.Mietverhaeltnis) bool { return m.ApartmentID == z.Wohnung })}
+	return sichtgrenze{nichts: true}
 }

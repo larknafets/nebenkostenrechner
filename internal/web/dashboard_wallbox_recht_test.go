@@ -25,6 +25,7 @@ func dashboardNurMit(t *testing.T, db *sql.DB, rolle store.Rolle, rechte ...stor
 	t.Setenv("VERMIETER_PASSWORD", "geheim")
 	t.Setenv("MIETER_WOHNUNG1_PASSWORD", "mieter")
 	mux := NewMux(db, openTestDB(t), "", "")
+	mietet(t, db, 1)
 	for _, info := range store.Rechte {
 		setzeRecht(t, db, rolle, info.Recht, false)
 	}

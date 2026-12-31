@@ -144,6 +144,7 @@ func TestFixkostenListe_VollstaendigerMonatKeinHinweis(t *testing.T) {
 
 func TestFixkostenLoeschen_BannerMitLinkNurFuerVermieter(t *testing.T) {
 	db := openTestDB(t)
+	mietet(t, db, 2)
 	id := hinweisSeed(t, db)
 
 	w := fixkostenPost(t, db, handleDeleteFixkosten(), "/fixkosten/x/loeschen", id, nil)
@@ -203,6 +204,7 @@ func TestFixkostenLoeschen_BannerEntfaelltWennMonatWiederErfasst(t *testing.T) {
 
 func TestFixkostenAendern_MonatswechselHinweisAltInfoNeu(t *testing.T) {
 	db := openTestDB(t)
+	mietet(t, db, 2)
 	id := hinweisSeed(t, db)
 	// A third Ablesung in August (no Eingabe yet) becomes berechenbar.
 	aug := seedPeriodInputAt("2026-08-05")

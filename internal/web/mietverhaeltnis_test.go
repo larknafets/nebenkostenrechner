@@ -84,7 +84,7 @@ func TestMietverhaeltnis_Anlegen(t *testing.T) {
 		"Kennwort der Mieter:innen von Wohnung 2", "erst ab Juli 2025 weiter",
 		"Alte Mieterin, März 2024 bis Juni 2025", "Neue Mieterin, ab Juli 2025",
 		"Eine Schlusszahlung wird im letzten Monat des Mietverhältnisses erfasst.",
-		"Mietverhältnis löschen?", "können für andere wieder sichtbar werden", "die ganze Vorgeschichte der Wohnung sichtbar")
+		"Mietverhältnis löschen?", "Läuft danach in der Wohnung kein Mietverhältnis, sehen ihre Mieter:innen keine Werte.")
 	mustNotContain(t, seite(t, mux, nil, "/stammdaten"), "Kennwort der Mieter:innen von")
 
 	apartments, err := store.Apartments(db)

@@ -20,6 +20,7 @@ import (
 // apartments apart and returns the id of the newer one.
 func sichtbarkeitAblesungen(t *testing.T, db *sql.DB) int64 {
 	t.Helper()
+	mietet(t, db, 1, 2)
 	vor := seedPeriodInputAt("2026-10-01")
 	vor.Readings[store.MeterKeyWallboxWohnung1] = 10
 	vor.Readings[store.MeterKeyWallboxWohnung2] = 20
@@ -43,7 +44,7 @@ func sichtbarkeitAblesungen(t *testing.T, db *sql.DB) int64 {
 }
 
 // zugangBeziehung builds a Zugang for the Mieter of apartment wohnung, with
-// these rights. wohnung 0 lives in neither apartment and so sees none.
+// these rights.
 func zugangBeziehung(wohnung int64, rechte []store.Recht) *Zugang {
 	return NewZugang(festeRolle{rolle: store.RolleMieter, wohnung: wohnung, sitz: true}, matrixAus{b: berechtigtMit(store.RolleMieter, rechte...)})
 }
@@ -83,8 +84,6 @@ func TestAblesungDetail_NurSichtbareWohnungenJeBeziehung(t *testing.T) {
 		// wallboxen: the viewer has the right "Wallboxen" (#574).
 		wallboxen bool
 	}{
-		{"Mieter ohne eigene Wohnung, ohne Wohnungsrecht", zugangBeziehung(0, ablesungen), false, false, false},
-		{"Mieter ohne eigene Wohnung, Häkchen Wohnung 2", zugangBeziehung(0, mit(store.RechtWohnung2)), false, false, false},
 		{"Mieter Wohnung 1", zugangBeziehung(1, mit(store.RechtWohnung1)), true, false, false},
 		{"Mieter Wohnung 1, nur Häkchen Wohnung 2", zugangBeziehung(1, mit(store.RechtWohnung2)), false, false, false},
 		{"Mieter Wohnung 2", zugangBeziehung(2, mit(store.RechtWohnung2)), false, true, false},
@@ -147,7 +146,6 @@ func TestAblesungDetail_NurSichtbareWohnungenJeBeziehung(t *testing.T) {
 func TestAblesungListe_ZeigtKeineWohnungsdaten(t *testing.T) {
 	recht := []store.Recht{store.RechtAblesungenAnsehen}
 	for _, z := range []*Zugang{
-		zugangBeziehung(0, recht),
 		zugangBeziehung(1, recht),
 		zugangBeziehung(2, recht),
 	} {

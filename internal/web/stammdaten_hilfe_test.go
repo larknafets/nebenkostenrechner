@@ -30,6 +30,7 @@ func TestStammdaten_Hilfen(t *testing.T) {
 			"Wärmepumpe und PV-Anlage: Jahreskarte und Monatsübersicht. Wallboxen: dazu auch Zähler und Kosten in den Ablesungen. " +
 			"Ablesungen erfassen: neue Ablesung anlegen und eine angefangene vervollständigen. " +
 			"Von der anderen Wohnung sehen Mieter:innen nichts. " +
+			"Von ihrer eigenen sehen sie nur das laufende Mietverhältnis, ohne eines keine Werte. Ablesungen erfassen geht auch dann. " +
 			"Die Vermieter:innen dürfen immer alles. " +
 			"Nur die Vermieter:innen sehen die Seiten Sonderkosten, Stammdaten und Abrechnung. " +
 			"Nur sie dürfen: Fixkosten erfassen, ändern und löschen, vollständige Ablesungen korrigieren, Ablesungen löschen, CSV-Export und -Import.",

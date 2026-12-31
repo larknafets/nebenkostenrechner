@@ -103,6 +103,7 @@ func zugangMit(rolle store.Rolle, rechte ...store.Recht) *Zugang {
 // Mieter:in who sees the row of Wohnung 2.
 func TestFixkostenDetail_MieteOhneRechtNichtImHTML(t *testing.T) {
 	db := openTestDB(t)
+	mietet(t, db, 2)
 	id := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{2: 712.34})
 	body := fixkostenDetailHTML(t, db, mieterOhneMiete(), id)
 	if strings.Contains(body, "Eingabe korrigieren") {
@@ -136,6 +137,7 @@ func TestFixkostenDetail_WohnungszeileUndMieteJeRolle(t *testing.T) {
 		} {
 			t.Run(string(rolle)+" "+tt.name, func(t *testing.T) {
 				db := openTestDB(t)
+				mietet(t, db, 2)
 				id := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{1: 555.55, 2: 712.34})
 				body := fixkostenDetailHTML(t, db, zugangMit(rolle, tt.rechte...), id)
 
@@ -198,6 +200,7 @@ func TestSichtbareWohnungPerID(t *testing.T) {
 // Without any Wohnungsrecht the table of the apartments is left out, head and all.
 func TestFixkostenDetail_OhneWohnungsrechtKeineKopfzeile(t *testing.T) {
 	db := openTestDB(t)
+	mietet(t, db, 2)
 	id := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{2: 712.34})
 	// Without the apartments the tables of prices and positions remain.
 	body := fixkostenDetailHTML(t, db, zugangMit(store.RolleMieter), id)

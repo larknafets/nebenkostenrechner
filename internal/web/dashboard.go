@@ -141,7 +141,7 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 	}
 
 	if len(allPeriods) == 0 && len(fixkostenEingaben) == 0 && len(skMonate) == 0 {
-		return dashboardData{Apartments: apartments, Haus: ds.Haus, Kostenpositionen: ds.Kostenpositionen}, miete, nil, nil
+		return dashboardData{Apartments: apartments, Haus: ds.Haus, Kostenpositionen: ds.Kostenpositionen, grenze: grenze}, miete, nil, nil
 	}
 
 	// Verbrauchskosten newest -> oldest. The very first period ever
@@ -235,11 +235,19 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 		}
 		latestVersion, updateAvailable, upToDate := checkForUpdate(version)
 
+		if err := nav.Fehler(); err != nil {
+			http.Error(w, "berechtigungen: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+
 		if !dd.HasAnyData {
 			data := struct {
 				navData
-				Aktuell         string
-				HasAnyData      bool
+				Aktuell    string
+				HasAnyData bool
+				// NichtsZuSehen: no right puts a card here, or no Mietverhaeltnis
+				// is running for this Mieter (#674).
+				NichtsZuSehen   bool
 				Version         string
 				BuildDate       string
 				UpdateAvailable bool
@@ -248,6 +256,7 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 			}{
 				navData:         nav,
 				Aktuell:         "dashboard",
+				NichtsZuSehen:   !nav.Vermieter && (dd.grenze.nichts || !siehtEineKarte(nav.Zugriff)),
 				Version:         version,
 				BuildDate:       buildDate,
 				UpdateAvailable: updateAvailable,
@@ -261,11 +270,6 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 		}
 		jahr := dd.Jahr
 
-		if err := nav.Fehler(); err != nil {
-			http.Error(w, "berechtigungen: "+err.Error(), http.StatusInternalServerError)
-			return
-		}
-
 		// What the viewer may see is decided in one place (#293, #311).
 		view := sichtbareAnsicht(nav.Zugriff, dd, miete, offen)
 		// The rows of open months link to the form, the template needs the
@@ -275,11 +279,18 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 		}
 		bisPunkte, bisFuell := dd.Zeitleiste()
 		jahrZurueck, jahrVor := dd.JahrLinks()
+		hinweis := fixkostenFehlenHinweis(kontextDashboard, offen, nil)
+		// Without a card there is nothing the hint or the timeline is about (#674).
+		hatKarte := len(view.Cards) > 0 || slices.ContainsFunc(view.Haus, func(s sichtbarerSimple) bool { return !s.Card.Leer })
+		if !hatKarte {
+			hinweis, bisPunkte = nil, nil
+		}
 		data := struct {
 			navData
 			Aktuell            string
 			FixkostenHinweis   *fixkostenHinweis
 			HasAnyData         bool
+			HatKarte           bool
 			AnzeigeJahr        int
 			BisZeitleiste      []bisPunkt
 			BisFuell           int
@@ -299,8 +310,9 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 		}{
 			navData:            nav,
 			Aktuell:            "dashboard",
-			FixkostenHinweis:   fixkostenFehlenHinweis(kontextDashboard, offen, nil),
+			FixkostenHinweis:   hinweis,
 			HasAnyData:         true,
+			HatKarte:           hatKarte,
 			AnzeigeJahr:        jahr,
 			BisLabel:           bisLabel(dd.Bis),
 			BisZeitleiste:      bisPunkte,
@@ -323,6 +335,14 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 		}
 	}
+}
+
+// siehtEineKarte reports whether any right of z puts a card on the Dashboard.
+func siehtEineKarte(z Zugriff) bool {
+	return slices.ContainsFunc([]entitaet{
+		wohnungEntitaet(1), wohnungEntitaet(2),
+		{Art: entitaetWP}, {Art: entitaetWallbox}, {Art: entitaetPV},
+	}, z.Sichtbar)
 }
 
 // bisLabel is the month name for the heading, "" without a limit.

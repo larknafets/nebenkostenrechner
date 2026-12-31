@@ -23,16 +23,21 @@ func TestFixkosten_UnsichtbareWohnungJeBeziehung(t *testing.T) {
 		zugang         *Zugang
 		sieht1, sieht2 bool
 		miete2         bool
+		// wohnt is the apartment the Mieter rents, 0 for none.
+		wohnt int64
 	}{
-		{"Mieter Wohnung 1 sieht nur Wohnung 1", zugangBeziehung(1, alle), true, false, false},
-		{"Mieter Wohnung 2 sieht nur Wohnung 2", zugangBeziehung(2, alle), false, true, true},
+		{"Mieter Wohnung 1 sieht nur Wohnung 1", zugangBeziehung(1, alle), true, false, false, 1},
+		{"Mieter Wohnung 2 sieht nur Wohnung 2", zugangBeziehung(2, alle), false, true, true, 2},
 		{"Vermieter:in sieht alles",
 			zugangMit(RolleVermieter),
-			true, true, true},
+			true, true, true, 0},
 	}
 	for _, tt := range cases {
 		t.Run(tt.name, func(t *testing.T) {
 			db := openTestDB(t)
+			if tt.wohnt != 0 {
+				mietet(t, db, tt.wohnt)
+			}
 			id := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{1: 555.55, 2: 712.34})
 			body := fixkostenDetailHTML(t, db, tt.zugang, id)
 			for _, m := range w1 {
@@ -45,9 +50,10 @@ func TestFixkosten_UnsichtbareWohnungJeBeziehung(t *testing.T) {
 					t.Errorf("Detail Wohnung 2: %q = %v, want %v", m, got, tt.sieht2)
 				}
 			}
-			// Wohnung 1 is Eigennutzung, its stored Miete never shows.
-			if strings.Contains(body, "555,55") {
-				t.Error("Miete der Eigennutzung sichtbar")
+			// Without a Mietverhaeltnis Wohnung 1 is Eigennutzung, its stored
+			// Miete never shows.
+			if got := strings.Contains(body, "555,55"); got != (tt.wohnt == 1) {
+				t.Errorf("Miete Wohnung 1 = %v, want %v", got, tt.wohnt == 1)
 			}
 			if got := strings.Contains(body, "712,34"); got != (tt.sieht2 && tt.miete2) {
 				t.Errorf("Miete Wohnung 2 = %v, want %v", got, tt.sieht2 && tt.miete2)

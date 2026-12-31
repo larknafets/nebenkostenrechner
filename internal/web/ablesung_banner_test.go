@@ -29,6 +29,7 @@ func detailBodyMit(t *testing.T, z *Zugang, db *sql.DB, id int64, query string) 
 // the link "Fixkosten erfassen" only for the Vermieter (#359).
 func TestAblesung_BannerNachDemSpeichernOhneFixkosten(t *testing.T) {
 	db := openTestDB(t)
+	mietet(t, db, 2)
 	form := vollesFormular()
 	w := httptest.NewRecorder()
 	handleCreateAblesung(vermieterZugang())(w, requestWithDB(formRequest(t, form), db))

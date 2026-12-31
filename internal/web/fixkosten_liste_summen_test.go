@@ -31,6 +31,7 @@ func TestFixkostenListe_SummenJeRolle(t *testing.T) {
 	for _, tt := range cases {
 		t.Run(tt.name, func(t *testing.T) {
 			db := openTestDB(t)
+			mietet(t, db, tt.wohnung)
 			if _, err := store.CreateFixkostenEingabe(db, seedFixkostenInput("2026-01-01")); err != nil {
 				t.Fatal(err)
 			}

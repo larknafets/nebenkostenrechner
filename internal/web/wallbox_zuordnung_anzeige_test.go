@@ -18,6 +18,7 @@ import (
 func anzeigeDB(t *testing.T, z store.WallboxZuordnung) (db *sql.DB, ablesungID, eingabeID int64) {
 	t.Helper()
 	db = openTestDB(t)
+	mietet(t, db, 1) // the apartment of anzeigeZugang
 	ablesungID, err := store.CreatePeriod(db, seedPeriodInputAt("2026-11-01"))
 	if err != nil {
 		t.Fatalf("CreatePeriod: %v", err)
@@ -116,6 +117,7 @@ func TestAblesungDetail_WallboxNichtZugeordnetNenntZuordnung(t *testing.T) {
 // Without Fixkosten the page says only that they are missing (ADR 0004).
 func TestAblesungDetail_WallboxZuordnungOhneFixkosten(t *testing.T) {
 	db := openTestDB(t)
+	mietet(t, db, 1)
 	if _, err := store.CreatePeriod(db, seedPeriodInputAt("2026-10-01")); err != nil {
 		t.Fatalf("CreatePeriod: %v", err)
 	}

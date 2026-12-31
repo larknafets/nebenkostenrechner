@@ -80,6 +80,7 @@ type routenUmgebung struct {
 func neueRoutenUmgebung(t *testing.T, rolle store.Rolle, b store.Berechtigungen) routenUmgebung {
 	t.Helper()
 	db := openTestDB(t)
+	mietet(t, db, 1)
 	vollstaendig, err := store.CreatePeriod(db, seedPeriodInputAt("2026-11-01"))
 	if err != nil {
 		t.Fatalf("CreatePeriod (vollständig): %v", err)
@@ -88,7 +89,7 @@ func neueRoutenUmgebung(t *testing.T, rolle store.Rolle, b store.Berechtigungen)
 	if err != nil {
 		t.Fatalf("CreatePeriod (Teilstand): %v", err)
 	}
-	z := NewZugang(festeRolle{rolle: rolle}, matrixAus{b: b})
+	z := NewZugang(festeRolle{rolle: rolle, wohnung: 1}, matrixAus{b: b})
 	return routenUmgebung{muxFuer(z, db, openTestDB(t), "", ""), vollstaendig, teilstand}
 }
 

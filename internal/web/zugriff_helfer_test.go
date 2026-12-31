@@ -17,6 +17,18 @@ func newZugang(vermieter string, demoDB *sql.DB) *Zugang {
 	return zugangFuer(auth{vermieter: vermieter, demoDB: demoDB})
 }
 
+// mietet gives the apartments a Mietverhaeltnis that runs from long before the
+// test data: without a running one a Mieter login sees no value (#674).
+func mietet(t *testing.T, db *sql.DB, wohnungen ...int64) {
+	t.Helper()
+	for _, id := range wohnungen {
+		setStatus(t, db, id, store.StatusVermietet)
+		if _, err := store.SaveMietverhaeltnis(db, store.Mietverhaeltnis{ApartmentID: id, Einzug: "2000-01-01"}); err != nil {
+			t.Fatalf("Mietverhältnis Wohnung %d: %v", id, err)
+		}
+	}
+}
+
 // helferKennwort is the Vermieter password of vermieterMux, told apart from
 // the one a test sets itself.
 const helferKennwort = "helfer-kennwort"

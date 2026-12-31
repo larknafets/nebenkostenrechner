@@ -40,6 +40,7 @@ func TestFixkostenDetail_EinmalzahlungJeRolle(t *testing.T) {
 		} {
 			t.Run(string(rolle)+" "+tt.name, func(t *testing.T) {
 				db := openTestDB(t)
+				mietet(t, db, 2)
 				id := einmalzahlungDetailEingabe(t, db, map[int64]float64{2: 333.21})
 				body := fixkostenDetailHTML(t, db, zugangMit(rolle, tt.rechte...), id)
 				if got := strings.Contains(body, "333,21"); got != tt.sicht {
@@ -96,6 +97,7 @@ func TestFixkostenDetail_EinmalzahlungJeBeziehung(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			db := openTestDB(t)
+			mietet(t, db, 1, 2)
 			id := einmalzahlungDetailEingabe(t, db, map[int64]float64{2: 333.21})
 			body := fixkostenDetailHTML(t, db, zugangBeziehung(tt.own, rechte), id)
 			mustContain(t, body, "<tr><td>Wohnung "+strconv.FormatInt(tt.own, 10)+"</td>")

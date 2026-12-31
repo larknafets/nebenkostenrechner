@@ -14,6 +14,7 @@ import (
 // above the panel, and only the Vermieter sees it on a complete Ablesung.
 func TestAblesungDetail_KorrigierenButtonOben(t *testing.T) {
 	db := openTestDB(t)
+	mietet(t, db, 2)
 	id, err := store.CreatePeriod(db, seedPeriodInputAt("2026-11-01"))
 	if err != nil {
 		t.Fatalf("CreatePeriod: %v", err)

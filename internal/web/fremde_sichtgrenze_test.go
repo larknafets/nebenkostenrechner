@@ -112,6 +112,7 @@ func fremdIDs(fixkostenAlt, fixkostenNeu, ablesungAlt, ablesungNeu []string) fun
 // for every month.
 func TestFremd_Routentabelle(t *testing.T) {
 	mux, db, cookies := sichtMux(t)
+	mietet(t, db, 1) // fremdRollen lives there
 	fremdAlteHaekchen(t, db)
 	alt, neu := sichtIDs(t, db)
 	alteAblesungen, neueAblesungen := sichtAblesungIDs(t, db)
@@ -165,6 +166,7 @@ func TestFremd_Routentabelle(t *testing.T) {
 // the years and months to choose from.
 func TestFremd_MonatsauswahlOhneFremdeSonderkosten(t *testing.T) {
 	mux, db, cookies := sichtMux(t)
+	mietet(t, db, 1)
 	dashboard := func(rolle string) string {
 		return reSichtHilfeID.ReplaceAllString(seite(t, mux, cookies[rolle], "/dashboard"), "hilfe")
 	}
@@ -186,6 +188,7 @@ func TestFremd_MonatsauswahlOhneFremdeSonderkosten(t *testing.T) {
 func TestFremd_Uebergabeablesung(t *testing.T) {
 	for _, monat := range []string{"2025-02-01", ""} {
 		mux, db, cookies := sichtUebergabe(t)
+		mietet(t, db, 1)
 		id, err := store.CreatePeriod(db, store.PeriodInput{ReadingDate: "2025-03-02", Monat: monat, Readings: map[string]float64{"strom_wohnung2": 88123, "strom_gesamt": 99123}})
 		if err != nil {
 			t.Fatal(err)
@@ -205,6 +208,7 @@ func TestFremd_Uebergabeablesung(t *testing.T) {
 // of one apartment sees none, on the card of Wohnung 1 and on the house card.
 func TestFremd_Wallbox(t *testing.T) {
 	mux, db, cookies := sichtMux(t)
+	mietet(t, db, 1)
 	// wechselDB reads no optional meter, the split needs the one of Wallbox 2.
 	if _, err := db.Exec(`INSERT INTO meter_readings (period_id, meter_id, zaehlerstand)
 		SELECT p.id, m.id, 40 * p.id FROM periods p, meters m WHERE m.key = ?`, store.MeterKeyWallboxWohnung2); err != nil {

@@ -143,6 +143,7 @@ func TestFixkostenDetail_ZeigtPreiseUndHaekchen(t *testing.T) {
 	for name, z := range zugaenge {
 		t.Run(name, func(t *testing.T) {
 			db := openTestDB(t)
+			mietet(t, db, 1)
 			voll := seedFixkostenInput("2026-08-01")
 			voll.Strompreis, voll.FrischwasserPreis = store.Float64(0.31), store.Float64(1.9)
 			voll.AbwasserPreis, voll.EinspeisungPreis = store.Float64(2.4), store.Float64(0.0786)

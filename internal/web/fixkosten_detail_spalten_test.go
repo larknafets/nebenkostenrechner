@@ -57,6 +57,7 @@ func TestFixkostenDetail_SpaltenSummenEinstellungenJeRolle(t *testing.T) {
 				}
 				t.Run(string(rolle)+" Wohnung "+strconv.FormatInt(wohnung, 10)+" "+tt.name, func(t *testing.T) {
 					db := openTestDB(t)
+					mietet(t, db, wohnung)
 					id := spaltenEingabe(t, db)
 					body := fixkostenDetailHTML(t, db, z, id)
 

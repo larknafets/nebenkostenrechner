@@ -61,17 +61,17 @@ func TestDashboard_Hilfen(t *testing.T) {
 // The help stands where its number stands.
 func TestDashboard_HilfeNurZurSichtbarenZahl(t *testing.T) {
 	db := demoDB(t)
-	ohneWohnung := func(rechte ...store.Recht) *Zugang {
-		return zugangBeziehung(0, rechte)
+	ohneWohnungsrecht := func(rechte ...store.Recht) *Zugang {
+		return zugangBeziehung(1, rechte)
 	}
 	for _, f := range []struct {
 		fall string
 		z    *Zugang
 		da   []string
 	}{
-		{"ohne eigene Wohnung ohne Rechte", ohneWohnung(), nil},
-		{"nur Wärmepumpe", ohneWohnung(store.RechtWaermepumpe), []string{"PV-Anteil"}},
-		{"nur PV-Anlage", ohneWohnung(store.RechtPVAnlage), nil},
+		{"ohne Rechte", ohneWohnungsrecht(), nil},
+		{"nur Wärmepumpe", ohneWohnungsrecht(store.RechtWaermepumpe), []string{"PV-Anteil"}},
+		{"nur PV-Anlage", ohneWohnungsrecht(store.RechtPVAnlage), nil},
 		{"Wohnung 2", zugangBeziehung(2, []store.Recht{store.RechtWohnung2}), []string{"Summe Wohnung 2", "Saldo Wohnung 2"}},
 		{"Häkchen nur für die andere Wohnung", zugangBeziehung(1, []store.Recht{store.RechtWohnung2}), nil},
 	} {

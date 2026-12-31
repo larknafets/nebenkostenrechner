@@ -83,6 +83,7 @@ func TestDashboard_MieteinnahmenNieBeiEigennutzung(t *testing.T) {
 
 func TestDashboard_MieteinnahmenNurMitRecht(t *testing.T) {
 	db := openTestDB(t)
+	mietet(t, db, 2)
 	mieteEingabe(t, db, "2026-01-01", map[int64]float64{2: 712.34})
 
 	mieter := dashboardHTMLMitAuth(t, db, mieterOhneMiete())

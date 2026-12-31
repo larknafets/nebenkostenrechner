@@ -1913,6 +1913,7 @@ func TestHandleAblesungDetail_VollstaendigKeinBadge(t *testing.T) {
 // otherwise there would be no visible path to the edit route (#130).
 func TestHandleAblesungDetail_TeilstandButtonMieter(t *testing.T) {
 	db := openTestDB(t)
+	mietet(t, db, 2)
 	a := zugangMit(store.RolleMieter, store.RechtAblesungenAnsehen, store.RechtAblesungAnlegen)
 
 	id, err := store.CreatePeriod(db, store.PeriodInput{
