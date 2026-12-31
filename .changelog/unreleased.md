@@ -93,6 +93,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Anmelden und Abmelden: Eine präparierte Adresse konnte danach auf eine fremde Seite weiterleiten. Jetzt geht es nur noch auf Seiten der App. (#670)
 - Abmelden: „Zurück“ im Browser konnte danach noch Seiten mit Daten zeigen. Der Browser speichert Seiten nach der Anmeldung jetzt nicht mehr. (#666)
 - Meldungen im Protokoll und beim Import der Fixkosten sind jetzt durchgehend mit Umlauten geschrieben.
+- Ablesung, Fixkosteneingabe und Sonderkosten: „Löschen“ auf einer alten Seite konnte einen inzwischen geänderten oder neu angelegten Eintrag entfernen. Die App lehnt das jetzt ab und bittet, die Seite neu zu laden. (#685)
 
 ## Wartung
 

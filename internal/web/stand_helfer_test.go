@@ -35,6 +35,8 @@ func mitSeitenStand(t *testing.T, mux *http.ServeMux, cookies []*http.Cookie, pf
 	t.Helper()
 	seitenPfad := pfad
 	switch {
+	case strings.HasPrefix(pfad, "/ablesungen/"), strings.HasPrefix(pfad, "/fixkosten/") && strings.HasSuffix(pfad, "/loeschen"):
+		seitenPfad = strings.TrimSuffix(pfad, "/loeschen")
 	case strings.HasPrefix(pfad, "/sonderkosten/"):
 		seitenPfad = "/sonderkosten?jahr=alle"
 	case strings.HasPrefix(pfad, "/fixkosten/"):

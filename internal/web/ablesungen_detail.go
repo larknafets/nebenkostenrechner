@@ -90,6 +90,13 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			return
 		}
 
+		// For the delete form, read before the values (stand).
+		marke, err := stand(db, store.EintragAblesung, periodID)
+		if err != nil {
+			http.Error(w, "stand: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+
 		// One load serves the Ablesung, its Vorperiode, the dropdown and the
 		// Kosten: ds.Periods is ordered oldest first by reading date, then id.
 		ds, err := store.LadeDatenstand(db)
@@ -202,6 +209,7 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			// KannKorrigieren shows the correct/complete button (Vermieter, or
 			// a Teilstand the user may complete).
 			KannKorrigieren bool
+			Stand           string // marker of the delete form (#685)
 		}{
 			navData:         z.NavData(r),
 			TeilstandStatus: status,
@@ -233,6 +241,7 @@ func handleAblesungDetail(z *Zugang) http.HandlerFunc {
 			MonatLabel:             store.MonatLabel(period.Monat),
 			Fix:                    fix,
 			FixkostenHinweis:       hinweis,
+			Stand:                  marke,
 		}
 		data.WaermeProzent = int(math.Round(ds.Haus.HeizungWaermeGewichtung * 100))
 		data.FlaecheProzent = 100 - data.WaermeProzent

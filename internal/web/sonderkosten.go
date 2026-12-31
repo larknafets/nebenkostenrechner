@@ -273,6 +273,26 @@ func handleSonderkostenLoeschen() http.HandlerFunc {
 			http.Error(w, "invalid sonderkosten id", http.StatusBadRequest)
 			return
 		}
+		// Read before the lock: a slow upload must not block other saves.
+		if err := r.ParseForm(); err != nil {
+			http.Error(w, "invalid form: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		speicherSperre.Lock()
+		defer speicherSperre.Unlock()
+		alle, err := store.AllSonderkosten(dbFromContext(r.Context()))
+		if err != nil {
+			http.Error(w, "sonderkosten: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+		i := slices.IndexFunc(alle, func(e store.Sonderkosten) bool { return e.ID == id })
+		if i < 0 {
+			http.NotFound(w, r)
+			return
+		}
+		if !passtStand(w, r, sonderkostenStand(alle[i]), nil) {
+			return
+		}
 		if err := store.DeleteSonderkosten(dbFromContext(r.Context()), id); err != nil {
 			if errors.Is(err, store.ErrSonderkostenNotFound) {
 				http.NotFound(w, r)

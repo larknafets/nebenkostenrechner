@@ -579,6 +579,27 @@ func handleDeleteAblesung() http.HandlerFunc {
 			return
 		}
 
+		// Read before the lock: a slow upload must not block other saves.
+		if err := r.ParseForm(); err != nil {
+			http.Error(w, "invalid form: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		speicherSperre.Lock()
+		defer speicherSperre.Unlock()
+		existing, err := store.GetPeriodDetails(db, periodID)
+		if err != nil {
+			http.Error(w, "period: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+		if existing == nil {
+			http.NotFound(w, r)
+			return
+		}
+		aktuell, err := stand(db, store.EintragAblesung, periodID)
+		if !passtStand(w, r, aktuell, err) {
+			return
+		}
+
 		if err := store.DeletePeriod(db, periodID); err != nil {
 			if errors.Is(err, store.ErrPeriodNotFound) {
 				http.NotFound(w, r)

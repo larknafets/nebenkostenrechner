@@ -61,6 +61,7 @@
 <div class="btn-row">
   <a href="{{.Base}}/fixkosten/neu" role="button" class="button success">Neue Fixkosteneingabe</a>
   <form method="post" action="{{.Base}}/fixkosten/{{.Eingabe.ID}}/loeschen" data-bestaetigen-titel="Fixkosteneingabe löschen?" data-bestaetigen="Fixkosteneingabe {{.MonatLabel}} wirklich löschen?"{{if .LoeschenFrage}} data-bestaetigen-zusatz="{{.LoeschenFrage}}"{{end}}>
+    <input type="hidden" name="stand" value="{{.Stand}}">
     <button type="submit" class="danger">Fixkosteneingabe löschen</button>
   </form>
 </div>
