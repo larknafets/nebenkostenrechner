@@ -33,6 +33,18 @@ if [ -n "$hyphen" ]; then
   exit 1
 fi
 
+# German text keeps its umlauts (docs/agents/language-convention.md). Only
+# quoted strings are searched, Go identifiers spell them out on purpose. A word
+# list, so it grows with what a review finds.
+umlaut_words='fuer|ueber|heisst|zurueck|koennen|koennte|moeglich|muessen|waehlen|loeschen|aendern|laesst|gueltig|naechste|laenge'
+# Inside the quotes, and not part of a path, an identifier or a longer word.
+ascii=$(git grep -niIE "\"([^\"]*[^\"/A-Za-z_.-])?($umlaut_words)([^\"A-Za-z_-][^\"]*)?\"" -- '*.go' '*.html' ':!*_test.go' || true)
+if [ -n "$ascii" ]; then
+  echo "German text without umlauts, write ä, ö, ü and ß:"
+  echo "$ascii"
+  exit 1
+fi
+
 step "conflict markers"
 # A merge that was resolved halfway leaves the marker lines in a file, and a
 # green build does not notice them in Markdown or a template. The script names
