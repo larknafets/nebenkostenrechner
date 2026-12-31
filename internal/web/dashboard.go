@@ -29,7 +29,7 @@ type dashboardData struct {
 	// Erfassungsbeginn is the month of the first Ablesung, "" without one.
 	Erfassungsbeginn string
 	// sonderkostenAlle are all entries as stored. Only addWohnung reads them,
-	// and only for a viewer with the right Sonderkosten (Jahreskarte): the
+	// and only for a viewer with the right "Summe der Sonderkosten": the
 	// amount that is not umlegbar is computed from them then and not before.
 	sonderkostenAlle []store.Sonderkosten
 	// monatsauswahl is the chosen year, month set and Bis-Monat.

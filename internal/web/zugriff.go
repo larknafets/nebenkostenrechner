@@ -146,8 +146,7 @@ type Zugriff struct {
 	// valid.
 	Demo       bool
 	HatSitzung bool
-	// Wohnung is the apartment ID of the Mieter login, 0 for the Gast and the
-	// Vermieter.
+	// Wohnung is the apartment ID of the Mieter login, 0 without one.
 	Wohnung int64
 	// The rights that decide which pages and buttons the navigation and the
 	// pages show (#311), computed once when the Zugriff is built (not on
@@ -274,8 +273,7 @@ func (a auth) Rolle(r *http.Request) (rolle store.Rolle, demo, hatSitzung bool) 
 	return store.RolleNichtAngemeldet, demo, hatSitzung
 }
 
-// Wohnung returns the apartment ID of the Mieter login of r, 0 for the Gast,
-// the Vermieter and the Demo Vermieter:in.
+// Wohnung returns the apartment ID of the Mieter login of r, 0 without one.
 func (a auth) Wohnung(r *http.Request) int64 {
 	kind, n := a.resolveSession(r)
 	if kind != sitzungMieter && kind != sitzungDemoMieter {
@@ -287,7 +285,7 @@ func (a auth) Wohnung(r *http.Request) int64 {
 // Gate gates next behind a. A visitor who is not logged in is bounced to the
 // login overlay before anything is looked up, so the answer does not tell
 // whether the entry named by the request exists. A Mieter without a gets the
-// page "Nur für den Vermieter" or "Nicht freigegeben". When the
+// page "Nur für Vermieter:innen" or "Nicht freigegeben". When the
 // Berechtigungen cannot be loaded and a needs them, the answer is 500 (fail
 // closed). Only for routes wrapped in withDB (the Berechtigungen come from its
 // database).

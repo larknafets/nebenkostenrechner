@@ -10,8 +10,8 @@ import (
 	"testing"
 )
 
-// Tests for the roles Nicht angemeldet, Mieter and Vermieter and their two
-// logins (ADR 0003).
+// Tests for the roles Mieter and Vermieter, their two logins and the visitor
+// without one (ADR 0003, ADR 0009).
 
 // rollenMux builds the mux with a Vermieter password and the password of
 // Wohnung 1 (the Mieter of Wohnung 1 logs in as "mieter_wohnung1").
@@ -318,9 +318,8 @@ func TestGate_JeRolle(t *testing.T) {
 	}
 }
 
-// The Mieter sees the same as a visitor who is not logged in until the
-// Berechtigungen exist, but is logged in: Abmelden in the nav, no "Anmelden"
-// next to it and no login overlay, no Abrechnung link.
+// The Mieter is logged in: Abmelden in the nav, no "Anmelden" next to it and
+// no login overlay, no Abrechnung link.
 func TestMieter_SichtUndNavigation(t *testing.T) {
 	mux := rollenMux(t, "geheim", "mieter")
 	mieter := loginCookies(t, mux, "mieter_wohnung1", "mieter")

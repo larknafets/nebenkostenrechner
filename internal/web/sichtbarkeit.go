@@ -86,8 +86,8 @@ func sichtbareWohnungen(z Zugriff, apartments []store.Apartment) []store.Apartme
 	return sichtbar
 }
 
-// rechtFuer is the right that lets a Mieter or a visitor who is not logged in
-// see e; ok is false for an entity no right exists for.
+// rechtFuer is the right that lets a Mieter see e; ok is false for an entity no
+// right exists for.
 func (e entitaet) rechtFuer() (recht store.Recht, ok bool) {
 	switch e.Art {
 	case entitaetWP:

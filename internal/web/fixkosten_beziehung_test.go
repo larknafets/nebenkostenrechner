@@ -8,9 +8,9 @@ import (
 )
 
 // Tests for #550: the Fixkosten list and detail page decide per relation to
-// the apartment (Gast, eigene Wohnung, fremde Wohnung, Vermieter:in), not per
-// role. An apartment the relation may not see shows nothing: no row, no
-// column, no Summe, no Miete.
+// the apartment (own one, other one, Vermieter:in), not per role. An apartment
+// the relation may not see shows nothing: no row, no column, no Summe, no
+// Miete.
 
 func TestFixkosten_UnsichtbareWohnungJeBeziehung(t *testing.T) {
 	alle := []store.Recht{store.RechtWohnung1, store.RechtWohnung2, store.RechtMiete}

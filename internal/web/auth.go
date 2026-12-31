@@ -275,8 +275,8 @@ var demoKind = sessionKind{cookieName: demoSessionCookieName, secret: demoSessio
 
 // vermieterKind and wohnungKind are the real logins' cookie/secret pairs for
 // this auth instance - the secret derives from the password of the role, so
-// an empty password's "login disabled" meaning is still entirely the
-// caller's concern, not sessionKind's.
+// whether a role without a password may log in is entirely the caller's
+// concern, not sessionKind's.
 func (a auth) vermieterKind() sessionKind {
 	return sessionKind{cookieName: sessionCookieName, secret: a.vermieter}
 }

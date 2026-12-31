@@ -117,7 +117,7 @@ func TestFixkostenDetail_MieteOhneRechtNichtImHTML(t *testing.T) {
 	}
 }
 
-// Per role (Gast, Mieter), with and without Wohnungsrecht and Recht Miete:
+// For a Mieter:in, with and without Wohnungsrecht and Recht Miete:
 // the row of an apartment only with its Wohnungsrecht, the Miete only with
 // the right Miete and a visible row. Matching runs through the apartment id
 // (Wohnung 2 = RechtWohnung2), not through the position.
