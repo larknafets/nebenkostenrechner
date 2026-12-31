@@ -410,7 +410,7 @@ func ensureFixkostenEingabenMonatUnique(db *sql.DB) error {
 	rows.Close()
 
 	if len(doppelt) > 0 {
-		log.Printf("WARNUNG: mehrere Fixkosteneingaben im selben Monat (%s). Je Monat darf es nur eine geben, bitte die doppelten Eingaben unter /fixkosten loeschen oder in einen freien Monat verschieben. Die Jahresabrechnung ist fuer diese Monate gesperrt.", strings.Join(doppelt, ", "))
+		log.Printf("WARNUNG: mehrere Fixkosteneingaben im selben Monat (%s). Je Monat darf es nur eine geben, bitte die doppelten Eingaben unter /fixkosten löschen oder in einen freien Monat verschieben. Die Jahresabrechnung ist für diese Monate gesperrt.", strings.Join(doppelt, ", "))
 		return nil
 	}
 
