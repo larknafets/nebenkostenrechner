@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Shows that a change alters no page: renders every page of a base ref and of
+# the working tree over a few states of the demo data and compares them byte for
+# byte. For a cleanup that promises the same amounts and texts:
+# `scripts/same-pages [base-ref]`, default origin/main. The states and requests
+# are in internal/web/same_pages_test.go.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+base=${1:-origin/main}
+tmp=$(mktemp -d)
+keep=""
+cleanup() {
+  git worktree remove --force "$tmp/base" 2>/dev/null || true
+  [ -n "$keep" ] || rm -rf "$tmp"
+}
+trap cleanup EXIT
+
+render() { # render <source tree> <out dir>
+  (cd "$1" && SAME_PAGES_DIR="$2" go test -run '^TestSamePages$' -count=1 ./internal/web/)
+  # go test passes too when no test matches.
+  [ -s "$2/requests" ] || { echo "same-pages: $1 rendered nothing" >&2; exit 1; }
+}
+
+git worktree add -q --detach "$tmp/base" "$base"
+cp internal/web/same_pages_test.go "$tmp/base/internal/web/"
+render "$tmp/base" "$tmp/before"
+render . "$tmp/after"
+
+if cmp -s "$tmp/before/requests" "$tmp/after/requests"; then
+  echo "same-pages: $(wc -l <"$tmp/after/requests" | tr -d ' ') requests render like $base"
+  exit 0
+fi
+keep=1
+echo "same-pages: pages differ from $base (state, role, path, status, hash):" >&2
+diff "$tmp/before/requests" "$tmp/after/requests" | head -20 >&2 || true
+echo "Compare the bodies in $tmp/before/pages and $tmp/after/pages by their hash." >&2
+exit 1

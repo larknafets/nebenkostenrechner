@@ -1,8 +1,22 @@
 #!/usr/bin/env bash
 # Runs the same checks as the CI job `test` (.github/workflows/ci.yml), so a
 # red build shows up before the push. `scripts/check --vuln` adds govulncheck,
-# which CI only runs nightly.
+# which CI only runs nightly. `-q` (as the first argument) runs the same and shows
+# the result only: warnings and the last line, or the output of the failed step.
 set -euo pipefail
+
+if [ "${1:-}" = "-q" ]; then
+  shift
+  if out=$("$0" "$@" 2>&1); then
+    grep -E '^(warning:|All checks passed)' <<<"$out"
+    exit 0
+  else
+    status=$?
+    awk '/^==> /{step = ""} {step = step $0 "\n"} END{printf "%s", step}' <<<"$out"
+    exit "$status"
+  fi
+fi
+
 cd "$(dirname "$0")/.."
 
 step() { printf '\n==> %s\n' "$1"; }
