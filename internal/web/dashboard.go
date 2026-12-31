@@ -101,29 +101,29 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 	miete = nurMonate(miete, grenze.zeigt, mieteMonatKey)
 	sonderkostenAlle := nurMonate(ds.Sonderkosten, grenze.zeigt, func(s store.Sonderkosten) string { return s.Monat })
 
-	// Newest first, like store.AllPeriods and store.AllFixkostenEingaben.
-	allPeriods := make([]store.PeriodSummary, len(ds.Periods))
-	for i, p := range ds.Periods {
-		allPeriods[len(ds.Periods)-1-i] = store.PeriodSummary{ID: p.ID, ReadingDate: p.ReadingDate, Monat: p.Monat}
-	}
+	// The months with data: of the Ablesungen, the Fixkosteneingaben and, added
+	// below, the Sonderkosten. monatsauswahl decides year, month set and
+	// Bis-Monat from them.
 	// Teilstand/partial reading (Ticket #129): only the newest period can
 	// be incomplete (enforced on creation, see store.CreatePeriod) -
 	// stays completely excluded here (no yearly-totals/monthly-history
 	// entry, no effect on HasAnyData or the display year) until it's
 	// completed.
-	if len(ds.Periods) > 0 && ds.Periods[len(ds.Periods)-1].Teilstand().IstTeilstand {
-		allPeriods = allPeriods[1:]
+	perioden := ds.Periods
+	if len(perioden) > 0 && perioden[len(perioden)-1].Teilstand().IstTeilstand {
+		perioden = perioden[:len(perioden)-1]
 	}
-	allPeriods = nurMonate(allPeriods, grenze.zeigt, func(p store.PeriodSummary) string { return p.Monat })
-	fixkostenEingaben := make([]store.FixkostenEingabeSummary, len(ds.Eingaben))
-	for i, e := range ds.Eingaben {
-		fixkostenEingaben[len(ds.Eingaben)-1-i] = store.FixkostenEingabeSummary{ID: e.ID, Monat: e.Monat}
+	var monate []string
+	for _, p := range perioden {
+		monate = append(monate, p.Monat)
 	}
-	fixkostenEingaben = nurMonate(fixkostenEingaben, grenze.zeigt, func(e store.FixkostenEingabeSummary) string { return e.Monat })
+	for _, e := range ds.Eingaben {
+		monate = append(monate, e.Monat)
+	}
+	monate = nurMonate(monate, grenze.zeigt, func(monat string) string { return monat })
 
 	reihe := calc.FixkostenreiheAus(ds)
 	sonderkosten := map[int64][]calc.MonatsSonderkosten{}
-	var skMonate []string
 	for _, a := range apartments {
 		// The other apartment's entries do not even offer a month (#673).
 		if w.sicht.Rolle == store.RolleMieter && !w.sicht.Sichtbar(wohnungEntitaet(a.ID)) {
@@ -132,7 +132,7 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 		sonderkosten[a.ID] = nurMonate(calc.SonderkostenMonate(sonderkostenAlle, apartments, reihe, a.ID),
 			func(monat string) bool { return grenze.zeigtWohnung(a.ID, monat) }, skMonat)
 		for _, s := range sonderkosten[a.ID] {
-			skMonate = append(skMonate, s.Monat)
+			monate = append(monate, s.Monat)
 		}
 	}
 
@@ -144,7 +144,7 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 		}
 	}
 
-	if len(allPeriods) == 0 && len(fixkostenEingaben) == 0 && len(skMonate) == 0 {
+	if len(monate) == 0 {
 		return dashboardData{Apartments: apartments, Haus: ds.Haus, Kostenpositionen: ds.Kostenpositionen, grenze: grenze}, miete, nil, nil
 	}
 
@@ -161,17 +161,6 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 	periodenKosten = nurMonate(periodenKosten, grenze.zeigt, pkMonat)
 
 	fixkostenListe := nurMonate(alleFixkostenKosten(reihe, apartments, ds.Mietverhaeltnisse), grenze.zeigt, fkMonat)
-
-	// Months of the counting Ablesungen (the Teilstand is already out, see
-	// above and the rule in calc), the Fixkosteneingaben and the Sonderkosten;
-	// monatsauswahl decides year, month set and Bis-Monat.
-	monate := slices.Clone(skMonate)
-	for _, p := range allPeriods {
-		monate = append(monate, p.Monat)
-	}
-	for _, e := range fixkostenEingaben {
-		monate = append(monate, e.Monat)
-	}
 
 	var kartenwahl map[int64]store.Mietverhaeltnis
 	if w.sicht.Vermieter {

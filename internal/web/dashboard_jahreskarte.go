@@ -74,10 +74,9 @@ type dashboardJahresCard struct {
 
 	// Nebenkostenabschlag-Saldo (utility advance payment balance):
 	// continuously accumulated since recording began (no yearly reset),
-	// as of the latest month - see buildDashboardVerlauf, which computes
-	// the balance per month; taken over from there (handleDashboard), not
-	// computed here in buildJahresCard. nil = no balance calculable (see
-	// AbschlagSaldo).
+	// as of the latest month up to the chosen one. Set by
+	// buildKartenwahlCard (letzterSaldo), not by buildJahresCard. nil = no
+	// balance calculable (see AbschlagSaldo).
 	Saldo *calc.AbschlagSaldo
 
 	// Mieteinnahmen is the yearly sum of the Miete (#278), rounded to the

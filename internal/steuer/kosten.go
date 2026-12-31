@@ -99,10 +99,8 @@ func (u *Uebersicht) laufendeKosten(d abr.BerechnungsDaten, eingaben []*store.Fi
 			}
 		}
 		summe := calc.SummeVerbrauch(calc.Verbrauchsmonate(a.ID, kosten), func(string) bool { return true })
-		miete := a
-		miete.Status = store.StatusVermietet
 		zeilen := []Zeile{{"Heizung und Warmwasser " + a.Name, summe.Heizung}, {"Wasser und Abwasser " + a.Name, summe.Wasser}}
-		if store.NewWohnungsregeln(miete, d.Pruef.Haus).AbrechnungStrom() {
+		if store.NewWohnungsregeln(a.AlsVermietet(), d.Pruef.Haus).AbrechnungStrom() {
 			zeilen = append(zeilen, Zeile{"Strom " + a.Name, summe.Strom})
 		}
 		zeilen = append(zeilen, Zeile{"Wallbox " + a.Name, summe.Wallbox})

@@ -114,11 +114,9 @@ type dashboardVerlaufSpalte struct {
 	MitLink bool
 
 	// LatestSaldo is the newest month with a balance (newest-first, skips
-	// year-summary rows and gapped months) - set directly from the
-	// backward loop in buildDashboardVerlauf, instead of a 2nd function
-	// (latestAbschlagSaldo) walking through Eintraege afterwards to find
-	// the same value again (#99/#102: duplicated code). nil = no balance
-	// calculable.
+	// year-summary rows and gapped months): the view "Abschlag" shows its
+	// help only with one. The Jahreskarte computes the same value without a
+	// Verlauf (letzterSaldo). nil = no balance calculable.
 	LatestSaldo *calc.AbschlagSaldo
 
 	// HatEinmalzahlung shows the legend entry of the one-off payment.
@@ -138,6 +136,19 @@ func groupKostenByMonat(apartmentID int64, periodenKosten []periodKosten) map[st
 		out[m.Monat] = kategorienVon(m)
 	}
 	return out
+}
+
+// monatswerte is calc.Monatswerte over the Dashboard's data of the apartment.
+func monatswerte(apartmentID int64, periodenKosten []periodKosten, fixkostenListe []fixkostenKosten, posten calc.Posten) []calc.Monatswert {
+	kosten := make([]calc.MonatsKosten, len(periodenKosten))
+	for i, pk := range periodenKosten {
+		kosten[i] = calc.MonatsKosten{Monat: pk.Monat, Kosten: pk.K}
+	}
+	fixkosten := make([]calc.MonatsFixkosten, len(fixkostenListe))
+	for i, fk := range fixkostenListe {
+		fixkosten[i] = calc.MonatsFixkosten{Monat: fk.Monat, Ergebnis: fk.Erg, Abschlag: fk.Abschlag, Einmalzahlung: fk.Einmalzahlung}
+	}
+	return calc.Monatswerte(apartmentID, kosten, fixkosten, posten)
 }
 
 // buildDashboardVerlauf merges the given apartment's consumption (from
@@ -199,15 +210,7 @@ func buildDashboardVerlauf(apartmentID int64, apartmentName string, periodenKost
 	// decided by calc.Monatswerte, the same fold the Jahresabrechnung reads.
 	// The posten are those of the Abrechnung (#653). A missing Abschlag value
 	// counts as 0 (#92).
-	kosten := make([]calc.MonatsKosten, len(periodenKosten))
-	for i, pk := range periodenKosten {
-		kosten[i] = calc.MonatsKosten{Monat: pk.Monat, Kosten: pk.K}
-	}
-	fixkosten := make([]calc.MonatsFixkosten, len(fixkostenListe))
-	for i, fk := range fixkostenListe {
-		fixkosten[i] = calc.MonatsFixkosten{Monat: fk.Monat, Ergebnis: fk.Erg, Abschlag: fk.Abschlag, Einmalzahlung: fk.Einmalzahlung}
-	}
-	werte := calc.Monatswerte(apartmentID, kosten, fixkosten, posten)
+	werte := monatswerte(apartmentID, periodenKosten, fixkostenListe, posten)
 	gutschrift := make(map[string]float64, len(werte))
 	verbrauch := map[string]float64{}
 	for _, w := range werte {

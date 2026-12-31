@@ -233,6 +233,65 @@ func TestVeraltet_AblesungLoeschen(t *testing.T) {
 	}
 }
 
+// Every writing route of the table refuses a form without marker (#694): a new
+// one fails here until it checks the marker or is named as an exception.
+func TestVeraltet_Routentabelle(t *testing.T) {
+	// Nothing to go stale: login and logout, new entries and the imports, which
+	// only add.
+	ausnahmen := map[string]bool{
+		"/login": true, "/logout": true,
+		"/ablesungen": true, "/fixkosten": true, "/sonderkosten": true, "/stammdaten/mietverhaeltnisse": true,
+		"/ablesungen/import": true, "/fixkosten/import": true, "/sonderkosten/import": true,
+	}
+	mux, db, c := vermieterDemo(t)
+	perioden, err := store.AllPeriods(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mietverhaeltnisse, err := store.Mietverhaeltnisse(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sonderkosten, err := store.AllSonderkosten(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// An existing entry per "{id}", so that the answer is not "not found".
+	ids := map[string]string{
+		"/ablesungen/":                   strconv.FormatInt(perioden[0].ID, 10),
+		"/fixkosten/":                    neuesteFixkostenID(t, db),
+		"/sonderkosten/":                 strconv.FormatInt(sonderkosten[0].ID, 10),
+		"/stammdaten/mietverhaeltnisse/": strconv.FormatInt(mietverhaeltnisse[0].ID, 10),
+	}
+	vorher := dbAbzug(t, db)
+	for _, r := range testRouten(NewZugang(festeRolle{}, matrixAus{})) {
+		if r.Methode == http.MethodGet {
+			continue
+		}
+		if ausnahmen[r.Pfad] {
+			delete(ausnahmen, r.Pfad)
+			continue
+		}
+		pfad := r.Pfad
+		if sammlung, rest, ok := strings.Cut(pfad, "{id}"); ok {
+			id, da := ids[sammlung]
+			if !da {
+				t.Errorf("%s: kein Eintrag zum Prüfen", r.Pfad)
+				continue
+			}
+			pfad = sammlung + id + rest
+		}
+		w := postRoh(mux, c, pfad, nil)
+		mussVeraltet(t, r.Pfad, w.Code, w.Body.String())
+	}
+	if !slices.Equal(dbAbzug(t, db), vorher) {
+		t.Error("abgelehnt, aber geändert")
+	}
+	for pfad := range ausnahmen {
+		t.Errorf("Ausnahme %s ist keine Route", pfad)
+	}
+}
+
 // The tenant's completion form, after the Vermieter has completed the
 // Teilstand: the same message, not 403 or the login.
 func TestVeraltet_TeilstandInzwischenVervollstaendigt(t *testing.T) {

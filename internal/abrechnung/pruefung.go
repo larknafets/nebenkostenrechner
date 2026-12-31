@@ -143,7 +143,7 @@ func AbrechnungMit(d Daten, m store.Mietverhaeltnis) Daten {
 	d.Apartments = slices.Clone(d.Apartments)
 	for i := range d.Apartments {
 		if a := &d.Apartments[i]; a.ID == m.ApartmentID {
-			a.Status = store.StatusVermietet
+			*a = a.AlsVermietet()
 			a.MieterName, a.MieterAnschrift, a.MieterSeit = m.Name, m.Anschrift, m.Einzug
 		}
 	}
