@@ -50,6 +50,13 @@ func (a Apartment) Vermietet() bool {
 	return a.Status == StatusVermietet
 }
 
+// AlsVermietet is a copy of a that counts as rented, whatever its
+// Wohnungsstatus today: for a Mietverhaeltnis or the rented months of a year.
+func (a Apartment) AlsVermietet() Apartment {
+	a.Status = StatusVermietet
+	return a
+}
+
 // validStatus reports whether s is a known Wohnungsstatus.
 func validStatus(s string) bool {
 	return s == StatusVermietet || s == StatusEigennutzung

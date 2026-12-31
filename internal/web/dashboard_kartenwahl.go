@@ -93,8 +93,7 @@ func (dd dashboardData) kartenwahlStand(a store.Apartment) kartenwahlStand {
 	if m.ID == 0 {
 		return kartenwahlStand{dashboardData: dd, wohnung: a, drin: func(string) bool { return true }, alles: true}
 	}
-	a.Status = store.StatusVermietet
-	s := kartenwahlStand{dashboardData: dd, wohnung: a, drin: m.Enthaelt}
+	s := kartenwahlStand{dashboardData: dd, wohnung: a.AlsVermietet(), drin: m.Enthaelt}
 	monate := nurMonate(dd.Monate, func(monat string) bool { return m.Enthaelt(monat) && dd.erfasst(monat) }, func(monat string) string { return monat })
 	bis := dd.Grenze()
 	switch {
