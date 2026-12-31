@@ -17,8 +17,7 @@ type sicht struct {
 	z Zugriff
 	// grenze are the months z may see, on top of the rights (#647).
 	grenze sichtgrenze
-	// Wohnungen are the apartments z may see, matched by id (#551), without
-	// those the grenze hides altogether (#662).
+	// Wohnungen are the apartments z may see, matched by id (#551).
 	Wohnungen        []store.Apartment
 	SiehtW1, SiehtW2 bool
 	// SiehtWallboxen is the right "Wallboxen" (#574): the house-wide Wallbox
@@ -28,22 +27,19 @@ type sicht struct {
 
 // sichtFuer builds the sicht of z on apartments with these Mietverhaeltnisse.
 func sichtFuer(z Zugriff, apartments []store.Apartment, mietverhaeltnisse []store.Mietverhaeltnis) sicht {
-	grenze := z.sichtgrenze(mietverhaeltnisse).mitFremden(z, apartments, mietverhaeltnisse)
 	return sicht{
-		z:      z,
-		grenze: grenze,
-		Wohnungen: slices.DeleteFunc(sichtbareWohnungen(z, apartments), func(a store.Apartment) bool {
-			return grenze.wohnungFremdLeer(a.ID)
-		}),
-		SiehtW1: z.Sichtbar(wohnungEntitaet(1)) && !grenze.wohnungFremdLeer(1),
-		SiehtW2: z.Sichtbar(wohnungEntitaet(2)) && !grenze.wohnungFremdLeer(2),
+		z:         z,
+		grenze:    z.sichtgrenze(mietverhaeltnisse),
+		Wohnungen: sichtbareWohnungen(z, apartments),
+		SiehtW1:   z.Sichtbar(wohnungEntitaet(1)),
+		SiehtW2:   z.Sichtbar(wohnungEntitaet(2)),
 
 		SiehtWallboxen: z.Sichtbar(entitaet{Art: entitaetWallbox}),
 	}
 }
 
-// fremdImMonat narrows s to the apartments whose data of monat show (#662).
-func (s sicht) fremdImMonat(monat string) sicht {
+// imMonat narrows s to the apartments whose data of monat show.
+func (s sicht) imMonat(monat string) sicht {
 	s.Wohnungen = slices.DeleteFunc(slices.Clone(s.Wohnungen), func(a store.Apartment) bool {
 		return !s.grenze.zeigtWohnung(a.ID, monat)
 	})
@@ -69,7 +65,7 @@ func (s sicht) AblesungenListe(alle []store.PeriodSummary, teilstandID int64) ([
 
 // ablesungDetailSicht is what the detail view of one Ablesung builds from.
 type ablesungDetailSicht struct {
-	// Sicht is narrowed to the apartments that show in its month (#662).
+	// Sicht is narrowed to the apartments that show in its month.
 	Sicht sicht
 	// Auswahl are the visible Ablesungen of the dropdown, newest first.
 	Auswahl []store.PeriodSummary
@@ -86,7 +82,7 @@ func (s sicht) AblesungDetail(alle []store.PeriodSummary, id int64) (d ablesungD
 		return d, false
 	}
 	i := slices.IndexFunc(alle, func(p store.PeriodSummary) bool { return p.ID == id })
-	d = ablesungDetailSicht{Sicht: s.fremdImMonat(ablesungsMonat(alle, i)), Auswahl: sichtbar}
+	d = ablesungDetailSicht{Sicht: s.imMonat(ablesungsMonat(alle, i)), Auswahl: sichtbar}
 	if i+1 < len(alle) && !verborgen {
 		d.ZeitraumStart = alle[i+1].ReadingDate
 	}
@@ -313,7 +309,7 @@ type fixkostenDetailSicht struct {
 
 // FixkostenDetail trims one month of the Fixkostenreihe.
 func (s sicht) FixkostenDetail(m calc.FixkostenMonat, mietverhaeltnisse []store.Mietverhaeltnis) fixkostenDetailSicht {
-	s = s.fremdImMonat(m.Eingabe.Monat)
+	s = s.imMonat(m.Eingabe.Monat)
 	eingabe, erg := m.Eingabe, m.Ergebnis
 	d := fixkostenDetailSicht{Positionen: make([]fixkostenDetailPosition, len(erg.Positionen))}
 	for i, p := range erg.Positionen {

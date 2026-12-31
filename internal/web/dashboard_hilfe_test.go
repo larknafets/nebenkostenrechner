@@ -62,10 +62,7 @@ func TestDashboard_Hilfen(t *testing.T) {
 func TestDashboard_HilfeNurZurSichtbarenZahl(t *testing.T) {
 	db := demoDB(t)
 	ohneWohnung := func(rechte ...store.Recht) *Zugang {
-		return zugangBeziehung(0, rechte, nil)
-	}
-	mieter := func(wohnung int64, eigene, fremde []store.Recht) *Zugang {
-		return zugangBeziehung(wohnung, eigene, fremde)
+		return zugangBeziehung(0, rechte)
 	}
 	for _, f := range []struct {
 		fall string
@@ -75,8 +72,8 @@ func TestDashboard_HilfeNurZurSichtbarenZahl(t *testing.T) {
 		{"ohne eigene Wohnung ohne Rechte", ohneWohnung(), nil},
 		{"nur Wärmepumpe", ohneWohnung(store.RechtWaermepumpe), []string{"PV-Anteil"}},
 		{"nur PV-Anlage", ohneWohnung(store.RechtPVAnlage), nil},
-		{"Wohnung 2", mieter(2, []store.Recht{store.RechtWohnung2}, nil), []string{"Summe Wohnung 2", "Saldo Wohnung 2"}},
-		{"fremde Wohnung ohne Recht", mieter(1, nil, []store.Recht{store.RechtAblesungenAnsehen}), nil},
+		{"Wohnung 2", zugangBeziehung(2, []store.Recht{store.RechtWohnung2}), []string{"Summe Wohnung 2", "Saldo Wohnung 2"}},
+		{"Häkchen nur für die andere Wohnung", zugangBeziehung(1, []store.Recht{store.RechtWohnung2}), nil},
 	} {
 		pruefeHilfen(t, f.fall, dashboardSeite(t, f.z, db), dashboardHilfen, f.da...)
 	}

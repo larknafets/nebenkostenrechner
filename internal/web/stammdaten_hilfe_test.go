@@ -25,10 +25,11 @@ func TestStammdaten_Hilfen(t *testing.T) {
 			"Nach Wohnfläche: mit dem Flächenanteil der vermieteten Wohnungen. " +
 			"Wie in der Abrechnung: mit dem, was nach der Berechnungslogik auf die vermieteten Wohnungen entfällt. " +
 			"Nicht abziehbar: zählt nicht.",
-		"Berechtigungen": "Was die Mieter:innen sehen und tun dürfen. " +
-			"Die Spalte „Nicht angemeldet“ wirkt nicht mehr: Ohne Anmeldung sieht und ändert niemand etwas. " +
-			"Bei den Wohnungen entscheidet, ob eine Mieter:in ihre eigene oder eine fremde Wohnung betrachtet. " +
-			"Miete, Einmalzahlung und die Zeile Sonderkosten der Jahreskarte sehen Mieter:innen höchstens für die eigene Wohnung. " +
+		"Berechtigungen": "Wohnung anzeigen: Jahreskarte, Monatsübersicht, Zähler in den Ablesungen und Anteile in den Fixkosten der eigenen Wohnung. Ohne das Häkchen erfassen Mieter:innen auch ihre Zähler nicht. " +
+			"Miete: Jahreskarte und Fixkosten. Einmalzahlung: Monatsübersicht und Fixkosten. Summe der Sonderkosten: Zeile auf der Jahreskarte. " +
+			"Wärmepumpe und PV-Anlage: Jahreskarte und Monatsübersicht. Wallboxen: dazu auch Zähler und Kosten in den Ablesungen. " +
+			"Ablesungen erfassen: neue Ablesung anlegen und eine angefangene vervollständigen. " +
+			"Von der anderen Wohnung sehen Mieter:innen nichts. " +
 			"Die Vermieter:innen dürfen immer alles. " +
 			"Nur die Vermieter:innen sehen die Seiten Sonderkosten, Stammdaten und Abrechnung. " +
 			"Nur sie dürfen: Fixkosten erfassen, ändern und löschen, vollständige Ablesungen korrigieren, Ablesungen löschen, CSV-Export und -Import.",

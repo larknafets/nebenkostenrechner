@@ -97,14 +97,14 @@ func TestStammdaten_MitgeschickteSteuerauswahlAnderer(t *testing.T) {
 
 func TestStammdatenAusFormular_Steuerauswahl(t *testing.T) {
 	form := gueltigesFormular(url.Values{"steuer_10": {"abrechnung"}})
-	got, err := stammdatenAusFormular(form, testWohnungen, testPositionen, nil)
+	got, err := stammdatenAusFormular(form, testWohnungen, testPositionen)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if want := map[int64]string{10: "abrechnung"}; !reflect.DeepEqual(got.Flags.Steuer, want) {
 		t.Errorf("Steuer = %v, want %v (11 fehlt im Formular und bleibt unberührt)", got.Flags.Steuer, want)
 	}
-	_, err = stammdatenAusFormular(gueltigesFormular(url.Values{"steuer_10": {"quatsch"}}), testWohnungen, testPositionen, nil)
+	_, err = stammdatenAusFormular(gueltigesFormular(url.Values{"steuer_10": {"quatsch"}}), testWohnungen, testPositionen)
 	if status, _, _ := stammdatenFehler(err, ""); err == nil || status != http.StatusBadRequest {
 		t.Errorf("ungültige Steuerauswahl: err = %v, status %d, want 400", err, status)
 	}

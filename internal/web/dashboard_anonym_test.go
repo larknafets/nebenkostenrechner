@@ -15,7 +15,7 @@ import (
 // right Miete taken away.
 func mieterOhneMiete() *Zugang {
 	b := store.DefaultBerechtigungen()
-	b[store.ZelleEigene][store.RechtMiete] = false
+	b[store.RechtMiete] = false
 	return NewZugang(festeRolle{rolle: store.RolleMieter, wohnung: 2, sitz: true}, matrixAus{b: b})
 }
 

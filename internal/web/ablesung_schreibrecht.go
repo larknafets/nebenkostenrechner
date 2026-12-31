@@ -9,9 +9,8 @@ import (
 )
 
 // ablesung_schreibrecht.go decides which meters a Zugriff may write when it
-// creates a reading or completes a Teilstand (#552). Writing does not follow
-// seeing: a Mieter who sees the other apartment ("fremde Wohnung") still
-// writes only the meters of the own apartment and of the house.
+// creates a reading or completes a Teilstand (#552): a Mieter writes only the
+// meters of the own apartment and of the house.
 
 // kannZaehlerSchreiben reports whether z may write the reading of meter key.
 // A house meter (no apartment) is always allowed once the gate let the

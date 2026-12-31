@@ -29,10 +29,10 @@ func TestSicht_BeschnitteneDatenJeRolle(t *testing.T) {
 		want sichtErwartung
 	}{
 		{"Vermieter:in", vermieter, sichtErwartung{true, true, true}},
-		{"nur Wohnung 1, ohne Wallboxen", zugangBeziehung(1, mit(store.RechtWohnung1), nil), sichtErwartung{true, false, false}},
-		{"nur Wohnung 1, mit Wallboxen", zugangBeziehung(1, mit(store.RechtWohnung1, store.RechtWallboxen), nil), sichtErwartung{true, false, true}},
-		{"nur Wohnung 2, ohne Wallboxen", zugangBeziehung(2, mit(store.RechtWohnung2), nil), sichtErwartung{false, true, false}},
-		{"nur Wohnung 2, mit Wallboxen", zugangBeziehung(2, mit(store.RechtWohnung2, store.RechtWallboxen), nil), sichtErwartung{false, true, true}},
+		{"nur Wohnung 1, ohne Wallboxen", zugangBeziehung(1, mit(store.RechtWohnung1)), sichtErwartung{true, false, false}},
+		{"nur Wohnung 1, mit Wallboxen", zugangBeziehung(1, mit(store.RechtWohnung1, store.RechtWallboxen)), sichtErwartung{true, false, true}},
+		{"nur Wohnung 2, ohne Wallboxen", zugangBeziehung(2, mit(store.RechtWohnung2)), sichtErwartung{false, true, false}},
+		{"nur Wohnung 2, mit Wallboxen", zugangBeziehung(2, mit(store.RechtWohnung2, store.RechtWallboxen)), sichtErwartung{false, true, true}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			db := openTestDB(t)

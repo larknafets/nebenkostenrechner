@@ -160,35 +160,24 @@ type Zugriff struct {
 }
 
 // Darf reports whether the Zugriff may use recht. wohnung is the apartment of
-// the card or row the right is asked for: it decides between the cells
-// "eigene" and "fremde Wohnung" of a Wohnungs-Recht (Wohnung 1, Wohnung 2,
-// Miete, Einmalzahlung; the last two are never granted for a foreign one). For a Haus-Recht pass 0, the one checkbox of Angemeldet counts for
-// every apartment. Without a login nothing is granted, whatever the cell
-// "Nicht angemeldet" holds (#671). The
-// Vermieter may do everything and triggers no query. The Vermieter flag is
-// decided once, in bauen; Darf is the only place that turns it into a Recht,
-// Erfuellt (NurVermieter) reads the flag for what is no Recht.
+// the card or row the right is asked for: a right on an apartment (Wohnung 1,
+// Wohnung 2, Miete, Einmalzahlung, Summe der Sonderkosten) counts for the own
+// one only (#673). For a Haus-Recht pass 0. Without a login nothing is granted
+// (#671). The Vermieter may do everything and triggers no query. The Vermieter
+// flag is decided once, in bauen; Darf is the only place that turns it into a
+// Recht, Erfuellt (NurVermieter) reads the flag for what is no Recht.
 func (z Zugriff) Darf(recht store.Recht, wohnung int64) bool {
 	if z.Vermieter {
 		return true
 	}
-	if z.lade == nil {
+	if z.lade == nil || store.IstWohnungsRecht(recht) && (wohnung == 0 || wohnung != z.Wohnung) {
 		return false
 	}
 	b, err := z.lade.get()
 	if err != nil {
 		return false
 	}
-	return b.Erlaubt(z.zelle(recht, wohnung), recht)
-}
-
-// zelle is the cell of the matrix that applies to recht for the apartment
-// wohnung: the relation to the subject decides, not the role alone.
-func (z Zugriff) zelle(recht store.Recht, wohnung int64) store.Zelle {
-	if store.IstWohnungsRecht(recht) && (wohnung == 0 || wohnung != z.Wohnung) {
-		return store.ZelleFremde
-	}
-	return store.ZelleEigene
+	return b.Erlaubt(recht)
 }
 
 // Fehler returns why the Berechtigungen could not be loaded, nil otherwise
@@ -218,10 +207,9 @@ func (z Zugriff) Erfuellt(a Anspruch) bool {
 }
 
 // Sichtbar reports whether the Zugriff may see e on the Dashboard: the
-// Vermieter everything, the others what the right for e grants in the cell of
-// their relation to e (an apartment is the own or a foreign one), nothing for
-// an entity without a right. Whether e exists at all (the Wallboxen card) is
-// up to the Dashboard.
+// Vermieter everything, a Mieter what the right for e grants (of the apartments
+// only the own one), nothing for an entity without a right. Whether e exists at
+// all (the Wallboxen card) is up to the Dashboard.
 func (z Zugriff) Sichtbar(e entitaet) bool {
 	recht, ok := e.rechtFuer()
 	if !ok {

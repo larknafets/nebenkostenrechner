@@ -862,16 +862,15 @@ func ensureSonderkostenRechnungsdatumColumn(db *sql.DB) error {
 const migrationVersionMatrixZellen = 9
 
 // migrateMieterRechteInZellen copies the saved checkboxes of the role
-// "mieter" into the cells of the Berechtigungsmatrix (#549): a Haus-Recht
-// goes into "Angemeldet" (ZelleEigene), a Wohnungs-Recht with the same value
-// into "eigene" and "fremde", so after the update every Mieter:in sees what
-// was visible before. The values of Nicht angemeldet stay as they are, a
-// right that was never saved gets its new default. The rows of "mieter" stay
-// (a way back), the new version does not read them.
+// "mieter" into the cells of the Berechtigungsmatrix (#549): every right goes
+// into "angemeldet_eigene", the right on an apartment with the same value into
+// "angemeldet_fremde" too. That cell is no longer read (#673), the version
+// before it reads it (a way back). The values of Nicht angemeldet stay as they
+// are, a right that was never saved gets its default. The rows of "mieter"
+// stay, the new version does not read them.
 //
 // The step runs once, for a database below schema version 9, and never
-// overwrites a cell that already has a row (INSERT OR IGNORE): a Vermieter who
-// switched "fremde Wohnung" off keeps it off after the next start. It is the
+// overwrites a cell that already has a row (INSERT OR IGNORE). It is the
 // only step that reads the schema version: copying must not run again after
 // the Vermieter changed a cell.
 func migrateMieterRechteInZellen(db *sql.DB) error {
@@ -914,13 +913,17 @@ func migrateMieterRechteInZellen(db *sql.DB) error {
 	rows.Close()
 
 	for _, g := range alt {
-		for _, zelle := range []Zelle{ZelleEigene, ZelleFremde} {
-			if !istZelle(zelle, g.recht) {
-				continue
-			}
+		if _, bekannt := DefaultBerechtigungen()[g.recht]; !bekannt {
+			continue
+		}
+		zellen := []string{zelleMieter}
+		if g.recht == RechtWohnung1 || g.recht == RechtWohnung2 {
+			zellen = append(zellen, "angemeldet_fremde")
+		}
+		for _, zelle := range zellen {
 			if _, err := tx.Exec(
 				`INSERT OR IGNORE INTO berechtigungen (recht, rolle, erlaubt) VALUES (?, ?, ?)`,
-				string(g.recht), string(zelle), g.erlaubt,
+				string(g.recht), zelle, g.erlaubt,
 			); err != nil {
 				return fmt.Errorf("copy mieter right %s: %w", g.recht, err)
 			}

@@ -12,21 +12,8 @@ import (
 // role. An apartment the relation may not see shows nothing: no row, no
 // column, no Summe, no Miete.
 
-// beziehungsZugang is a Zugang whose cells of the matrix hold exactly the
-// given rights, so "eigene" and "fremde Wohnung" can differ. wohnung is the
-// apartment of the Mieter login.
-func beziehungsZugang(rolle store.Rolle, wohnung int64, zellen map[store.Zelle][]store.Recht) *Zugang {
-	b := store.Berechtigungen{}
-	for z, rechte := range zellen {
-		b[z] = map[store.Recht]bool{}
-		for _, r := range rechte {
-			b[z][r] = true
-		}
-	}
-	return NewZugang(festeRolle{rolle: rolle, sitz: rolle != store.RolleNichtAngemeldet, wohnung: wohnung}, matrixAus{b: b})
-}
-
 func TestFixkosten_UnsichtbareWohnungJeBeziehung(t *testing.T) {
+	alle := []store.Recht{store.RechtWohnung1, store.RechtWohnung2, store.RechtMiete}
 	// Markers that appear in the detail HTML only through one apartment.
 	w1 := []string{"397,25", "5,56", "<th>Wohnung 1</th>", "<tr><td>Wohnung 1</td>"}
 	w2 := []string{"386,14", "2,78", "<th>Wohnung 2</th>", "<tr><td>Wohnung 2</td>"}
@@ -37,22 +24,8 @@ func TestFixkosten_UnsichtbareWohnungJeBeziehung(t *testing.T) {
 		sieht1, sieht2 bool
 		miete2         bool
 	}{
-		{"eigene Wohnung sichtbar, fremde nicht",
-			beziehungsZugang(store.RolleMieter, 1, map[store.Zelle][]store.Recht{
-				store.ZelleEigene: {store.RechtWohnung1, store.RechtWohnung2, store.RechtMiete},
-			}),
-			true, false, false},
-		{"fremde Wohnung sichtbar, eigene nicht",
-			beziehungsZugang(store.RolleMieter, 1, map[store.Zelle][]store.Recht{
-				store.ZelleFremde: {store.RechtWohnung1, store.RechtWohnung2, store.RechtMiete},
-			}),
-			false, true, true},
-		{"fremde Wohnung ohne Miete in der Zelle fremde",
-			beziehungsZugang(store.RolleMieter, 1, map[store.Zelle][]store.Recht{
-				store.ZelleEigene: {store.RechtWohnung1, store.RechtWohnung2, store.RechtMiete},
-				store.ZelleFremde: {store.RechtWohnung2},
-			}),
-			true, true, false},
+		{"Mieter Wohnung 1 sieht nur Wohnung 1", zugangBeziehung(1, alle), true, false, false},
+		{"Mieter Wohnung 2 sieht nur Wohnung 2", zugangBeziehung(2, alle), false, true, true},
 		{"Vermieter:in sieht alles",
 			zugangMit(RolleVermieter),
 			true, true, true},

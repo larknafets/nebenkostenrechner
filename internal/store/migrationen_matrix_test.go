@@ -62,27 +62,33 @@ func TestOpen_Schema8KopiertMieterRechteInZellen(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, c := range []struct {
-		zelle Zelle
 		recht Recht
 		want  bool
 	}{
-		{ZelleEigene, RechtWohnung1, false},
-		{ZelleFremde, RechtWohnung1, false},
-		{ZelleEigene, RechtWohnung2, true},
-		{ZelleFremde, RechtWohnung2, true},
-		{ZelleEigene, RechtWallboxen, true},
-		{ZelleFremde, RechtWallboxen, false},
-		{ZelleEigene, RechtAblesungenAnsehen, false},
-		{ZelleNichtAngemeldet, RechtWohnung2, false},
-		{ZelleNichtAngemeldet, RechtWohnung1, true},
-		{ZelleEigene, RechtMiete, true},
-		{ZelleFremde, RechtMiete, false}, // Miete has no cell "fremde"
-		// never saved: the new default
-		{ZelleEigene, RechtFixkostenAnsehen, true},
-		{ZelleFremde, RechtFixkostenAnsehen, false},
+		{RechtWohnung1, false},
+		{RechtWohnung2, true},
+		{RechtWallboxen, true},
+		{RechtAblesungenAnsehen, false},
+		{RechtMiete, true},
+		{RechtFixkostenAnsehen, true}, // never saved: the default
 	} {
-		if got := b.Erlaubt(c.zelle, c.recht); got != c.want {
-			t.Errorf("%s %s = %v, want %v", c.zelle, c.recht, got, c.want)
+		if got := b.Erlaubt(c.recht); got != c.want {
+			t.Errorf("%s = %v, want %v", c.recht, got, c.want)
+		}
+	}
+	// The rows the version before reads, not this one.
+	for _, c := range []struct {
+		rolle, recht string
+		want         bool
+	}{
+		{"angemeldet_fremde", "wohnung1", false},
+		{"angemeldet_fremde", "wohnung2", true},
+		{"nicht_angemeldet", "wohnung2", false},
+		{"nicht_angemeldet", "wohnung1", true},
+	} {
+		var got bool
+		if err := db.QueryRow(`SELECT erlaubt FROM berechtigungen WHERE rolle = ? AND recht = ?`, c.rolle, c.recht).Scan(&got); err != nil || got != c.want {
+			t.Errorf("%s %s = %v (%v), want %v", c.rolle, c.recht, got, err, c.want)
 		}
 	}
 	// The old rows stay (a way back).
@@ -105,8 +111,7 @@ func TestOpen_MatrixMigrationLaeuftNurEinmal(t *testing.T) {
 		t.Fatal(err)
 	}
 	b := DefaultBerechtigungen()
-	b[ZelleFremde][RechtWohnung2] = false // the Vermieter switches fremde off
-	b[ZelleEigene][RechtWohnung2] = true
+	b[RechtWohnung2] = false // the Vermieter switches Wohnung 2 off
 	if err := SaveStammdaten(db, StammdatenSave{HeizungWaermeGewichtung: 0.7, Berechtigungen: b}); err != nil {
 		t.Fatal(err)
 	}
@@ -132,13 +137,10 @@ func TestOpen_MatrixMigrationLaeuftNurEinmal(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.Erlaubt(ZelleFremde, RechtWohnung2) {
-		t.Error("Neustart hat fremde Wohnung 2 wieder eingeschaltet")
+	if got.Erlaubt(RechtWohnung2) {
+		t.Error("Neustart hat Wohnung 2 wieder eingeschaltet")
 	}
-	if !got.Erlaubt(ZelleEigene, RechtWohnung2) {
-		t.Error("Neustart hat eigene Wohnung 2 geändert")
-	}
-	if got.Erlaubt(ZelleEigene, RechtWallboxen) {
+	if got.Erlaubt(RechtWallboxen) {
 		t.Error("Neustart hat die Mieter-Zeile noch einmal kopiert")
 	}
 }

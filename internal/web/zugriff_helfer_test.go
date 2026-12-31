@@ -68,15 +68,6 @@ func (f festeRolle) Rolle(*http.Request) (store.Rolle, bool, bool) { return f.ro
 
 func (f festeRolle) Wohnung(*http.Request) int64 { return f.wohnung }
 
-// zellenVon are the cell a role stands for in the tests that do not care about
-// the relation: Nicht angemeldet for the Gast, "eigene Wohnung" for a Mieter.
-func zellenVon(rolle store.Rolle) []store.Zelle {
-	if rolle == store.RolleMieter {
-		return []store.Zelle{store.ZelleEigene, store.ZelleFremde}
-	}
-	return []store.Zelle{store.ZelleNichtAngemeldet}
-}
-
 // matrixAus is the test adapter of Matrix: a fixed map or an injected error,
 // and a count of the loads.
 type matrixAus struct {
@@ -92,30 +83,14 @@ func (m matrixAus) Lade(context.Context) (store.Berechtigungen, error) {
 	return m.b, m.err
 }
 
-// berechtigtMit grants rechte to rolle and nothing else, for a Mieter in
-// "eigene" and "fremde Wohnung" alike (a Haus-Recht, Miete and Einmalzahlung
-// in "eigene" only, as the matrix has it).
-func berechtigtMit(rolle store.Rolle, rechte ...store.Recht) store.Berechtigungen {
+// berechtigtMit grants rechte and nothing else. Only a Mieter is ever asked
+// for them, the role tells the reader who the test is about.
+func berechtigtMit(_ store.Rolle, rechte ...store.Recht) store.Berechtigungen {
 	b := store.Berechtigungen{}
-	for _, z := range zellenVon(rolle) {
-		b[z] = map[store.Recht]bool{}
-		for _, r := range rechte {
-			if z == store.ZelleFremde && !hatFremde(r) {
-				continue
-			}
-			b[z][r] = true
-		}
+	for _, r := range rechte {
+		b[r] = true
 	}
 	return b
-}
-
-func hatFremde(recht store.Recht) bool {
-	for _, i := range store.Rechte {
-		if i.Recht == recht {
-			return i.Hat(store.ZelleFremde)
-		}
-	}
-	return false
 }
 
 func farFuture() time.Time { return time.Now().Add(time.Hour) }

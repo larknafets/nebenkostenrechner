@@ -17,10 +17,13 @@ import (
 // alteRechte are the rights that are gone. Their rows stay in the database.
 var alteRechte = []store.Recht{"sonderkosten_ansehen", "sonderkosten_erfassen", "stammdaten_ansehen"}
 
+// alteZellen are the values of the column rolle such rows may carry.
+var alteZellen = []string{"nicht_angemeldet", "angemeldet_eigene", "angemeldet_fremde"}
+
 func alteHaekchen(t *testing.T, db *sql.DB) {
 	t.Helper()
 	for _, recht := range alteRechte {
-		for _, zelle := range store.Zellen {
+		for _, zelle := range alteZellen {
 			if _, err := db.Exec(`INSERT OR REPLACE INTO berechtigungen (recht, rolle, erlaubt) VALUES (?, ?, 1)`, recht, zelle); err != nil {
 				t.Fatal(err)
 			}
@@ -71,7 +74,7 @@ func TestNurVermieter_SonderkostenUndStammdaten(t *testing.T) {
 	if err := db.QueryRow(`SELECT count(*) FROM berechtigungen WHERE erlaubt AND recht IN (?, ?, ?)`, alteRechte[0], alteRechte[1], alteRechte[2]).Scan(&zeilen); err != nil {
 		t.Fatal(err)
 	}
-	if want := len(alteRechte) * len(store.Zellen); zeilen != want {
+	if want := len(alteRechte) * len(alteZellen); zeilen != want {
 		t.Errorf("%d old rows, want %d", zeilen, want)
 	}
 }

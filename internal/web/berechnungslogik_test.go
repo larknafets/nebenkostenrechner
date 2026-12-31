@@ -49,9 +49,7 @@ func TestBerechnungslogik_LinkZuDenAblesungen(t *testing.T) {
 	mieter := loginCookies(t, mux, "mieter_wohnung2", "mieter2")
 	const link = `bei den <a href="/ablesungen">Ablesungen</a>`
 	for _, darf := range []bool{false, true} {
-		for _, z := range store.Zellen {
-			setzeZelle(t, db, z, store.RechtAblesungenAnsehen, darf)
-		}
+		setzeRecht(t, db, store.RolleMieter, store.RechtAblesungenAnsehen, darf)
 		body := getMitCookies(t, mux, "/berechnungslogik", mieter).Body.String()
 		if got := strings.Contains(body, link); got != darf {
 			t.Errorf("Recht %v: Link zu den Ablesungen = %v", darf, got)

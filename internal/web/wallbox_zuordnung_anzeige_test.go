@@ -31,14 +31,14 @@ func anzeigeDB(t *testing.T, z store.WallboxZuordnung) (db *sql.DB, ablesungID, 
 	return db, ablesungID, eingabeID
 }
 
-// anzeigeZugang is a Mieter of Wohnung 1 who sees both apartments, with or
-// without the right "Wallboxen".
+// anzeigeZugang is a Mieter of Wohnung 1, with or without the right
+// "Wallboxen".
 func anzeigeZugang(wallboxen bool) *Zugang {
 	rechte := []store.Recht{store.RechtWohnung1, store.RechtAblesungAnlegen}
 	if wallboxen {
 		rechte = append(rechte, store.RechtWallboxen)
 	}
-	return zugangBeziehung(1, rechte, []store.Recht{store.RechtWohnung2})
+	return zugangBeziehung(1, rechte)
 }
 
 func TestFixkostenDetail_WallboxZuordnung(t *testing.T) {

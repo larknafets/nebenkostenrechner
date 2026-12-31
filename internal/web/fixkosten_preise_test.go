@@ -137,7 +137,7 @@ func TestFixkostenDetail_ZeigtPreiseUndHaekchen(t *testing.T) {
 	// The switches belong to Wohnung 1, so every role needs its Wohnungsrecht
 	// to see them (#542).
 	zugaenge := map[string]*Zugang{
-		"mieter":    zugangMit(store.RolleMieter, store.RechtFixkostenAnsehen, store.RechtWohnung1, store.RechtWallboxen),
+		"mieter":    zugangBeziehung(1, []store.Recht{store.RechtFixkostenAnsehen, store.RechtWohnung1, store.RechtWallboxen}),
 		"vermieter": zugangMit(RolleVermieter),
 	}
 	for name, z := range zugaenge {

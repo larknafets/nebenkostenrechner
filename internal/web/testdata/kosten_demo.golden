@@ -15182,7 +15182,7 @@ Dashboard:
   grenze:
     ab: ""
     nichts: false
-    fremd: {0}
+    eigene: nil
   zugriff:
     Rolle: ""
     Vermieter: false

@@ -93,7 +93,7 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 	// What the viewer may not see leaves here, before anything is summed or
 	// scaled. The Ablesungen stay whole until their costs are computed: the
 	// first visible month needs the one before it.
-	grenze := w.sicht.sichtgrenze(ds.Mietverhaeltnisse).mitFremden(w.sicht, apartments, ds.Mietverhaeltnisse)
+	grenze := w.sicht.sichtgrenze(ds.Mietverhaeltnisse)
 	miete = nurMonate(miete, grenze.zeigt, mieteMonatKey)
 	sonderkostenAlle := nurMonate(ds.Sonderkosten, grenze.zeigt, func(s store.Sonderkosten) string { return s.Monat })
 
@@ -121,6 +121,10 @@ func loadDashboardData(db *sql.DB, w wunsch, heute int) (dashboardData, []mieteM
 	sonderkosten := map[int64][]calc.MonatsSonderkosten{}
 	var skMonate []string
 	for _, a := range apartments {
+		// The other apartment's entries do not even offer a month (#673).
+		if w.sicht.Rolle == store.RolleMieter && a.ID != w.sicht.Wohnung {
+			continue
+		}
 		sonderkosten[a.ID] = nurMonate(calc.SonderkostenMonate(sonderkostenAlle, apartments, reihe, a.ID),
 			func(monat string) bool { return grenze.zeigtWohnung(a.ID, monat) }, skMonat)
 		for _, s := range sonderkosten[a.ID] {
@@ -287,7 +291,6 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 			Haus               []sichtbarerSimple
 			VerlaufAuswahl     []verlaufOption
 			WallboxAusgelassen bool
-			WohnungAusgelassen bool
 			Version            string
 			BuildDate          string
 			UpdateAvailable    bool
@@ -309,7 +312,6 @@ func handleDashboard(version, buildDate string, z *Zugang) http.HandlerFunc {
 			Haus:               view.Haus,
 			VerlaufAuswahl:     verlaufAuswahl(view),
 			WallboxAusgelassen: view.WallboxAusgelassen,
-			WohnungAusgelassen: view.WohnungAusgelassen,
 			Version:            version,
 			BuildDate:          buildDate,
 			UpdateAvailable:    updateAvailable,

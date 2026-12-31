@@ -19,8 +19,8 @@ const warnungNovember = "Zählerwert Wallbox 2 fehlt: November 2026"
 func andereZugaenge() map[string]*Zugang {
 	rechte := []store.Recht{store.RechtWohnung1, store.RechtWohnung2, store.RechtWallboxen, store.RechtAblesungAnlegen}
 	return map[string]*Zugang{
-		"Mieter":       zugangBeziehung(1, rechte, rechte),
-		"ohne Wohnung": zugangBeziehung(0, rechte, rechte),
+		"Mieter":       zugangBeziehung(1, rechte),
+		"ohne Wohnung": zugangBeziehung(0, rechte),
 	}
 }
 

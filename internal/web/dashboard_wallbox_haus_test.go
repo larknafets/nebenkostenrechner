@@ -60,15 +60,14 @@ func ansichtFuer(t *testing.T, db *sql.DB, z Zugriff) ansicht {
 
 var vermieterZugriff = Zugriff{Vermieter: true}
 
-// ohneWohnungMit is a Mieter who lives in neither apartment, with the default
-// rights, the card of Wohnung 2 and rechte for both apartments.
-func ohneWohnungMit(rechte ...store.Recht) Zugriff {
+// mieterZweiMit is the Mieter of Wohnung 2 with the default rights and rechte.
+func mieterZweiMit(rechte ...store.Recht) Zugriff {
 	b := store.DefaultBerechtigungen()
-	for _, r := range append(rechte, store.RechtWohnung2) {
-		b[store.ZelleEigene][r] = true
-		b[store.ZelleFremde][r] = true
+	for _, r := range rechte {
+		b[r] = true
 	}
-	return zugriffFuer(store.RolleMieter, matrixAus{b: b})
+	f := festeRolle{rolle: store.RolleMieter, wohnung: 2, sitz: true}
+	return NewZugang(f, matrixAus{b: b}).Zugriff(neueAnfrage(http.MethodGet, "/"))
 }
 
 func wallboxMonate(s dashboardSimpleSpalte) []float64 {
@@ -176,35 +175,24 @@ func TestWallboxenKarte_ReinerPVStrom(t *testing.T) {
 }
 
 // Wallbox 1 is the sum less Wallbox 2: the single values need both
-// apartment rights besides "Wallboxen".
-func TestWallboxenKarte_EinzelwerteMitWohnungsRecht(t *testing.T) {
+// apartments besides "Wallboxen", so only the Vermieter gets them.
+func TestWallboxenKarte_EinzelwerteNurMitBeidenWohnungen(t *testing.T) {
 	db := openTestDB(t)
 	w2 := 15.0
 	wallboxAblesungen(t, db, nil, &w2, false)
 	wallboxMonat(t, db, 2, &w2, store.WallboxGetrennt)
 	for _, c := range []struct {
-		name   string
-		rechte []store.Recht
-		want   int
+		name string
+		z    Zugriff
+		want int
 	}{
-		{"nur Wallboxen und Wohnung 2", []store.Recht{store.RechtWallboxen}, 0},
-		{"beide Wohnungen", []store.Recht{store.RechtWallboxen, store.RechtWohnung1}, 2},
+		{"Mieter mit Wallboxen und beiden Häkchen", mieterZweiMit(store.RechtWallboxen, store.RechtWohnung1), 0},
+		{"Vermieter", vermieterZugriff, 2},
 	} {
-		s := ansichtFuer(t, db, ohneWohnungMit(c.rechte...)).haus("wallbox")
+		s := ansichtFuer(t, db, c.z).haus("wallbox")
 		if s == nil || s.Card.GesamtEUR != 4.40 || len(s.Card.Bloecke) != c.want {
 			t.Errorf("%s: Karte = %+v, want 4.40 mit %d Blöcken", c.name, s, c.want)
 		}
-	}
-	// Without the right of Wohnung 2 there is the sum only, as well.
-	b := store.DefaultBerechtigungen()
-	for _, z := range []store.Zelle{store.ZelleEigene, store.ZelleFremde} {
-		b[z][store.RechtWallboxen] = true
-		b[z][store.RechtWohnung1] = true
-		b[z][store.RechtWohnung2] = false
-	}
-	z := zugriffFuer(store.RolleMieter, matrixAus{b: b})
-	if s := ansichtFuer(t, db, z).haus("wallbox"); s == nil || s.Card.GesamtEUR != 4.40 || s.Card.Bloecke != nil {
-		t.Errorf("ohne Recht Wohnung 2: Karte = %+v, want 4.40 ohne Blöcke", s)
 	}
 }
 

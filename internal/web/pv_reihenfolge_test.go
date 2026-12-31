@@ -131,7 +131,8 @@ func TestAblesungDetail_KaskadeFolgtDerPVReihenfolge(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	zugang := anzeigeZugang(true)
+	// The cascade needs both apartments, so the Vermieter.
+	zugang := vermieterZugang()
 
 	body := detailBodyMit(t, zugang, db, id, "")
 	want := []string{"Netzbezug Gesamt", "1. Wohnung 2", "2. Wärmepumpe", "3. Wallboxen", "4. Wohnung 1 (Rest)"}

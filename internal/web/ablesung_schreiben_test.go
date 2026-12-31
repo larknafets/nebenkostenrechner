@@ -14,8 +14,8 @@ import (
 // ablesung_schreiben_test.go: writing a reading follows the own apartment and
 // the house, not what a Mieter may see (#552).
 
-// mieterZugang is the Zugang of a Mieter of apartment wohnung with "fremde
-// Wohnung" switched on for both apartments.
+// mieterZugang is the Zugang of a Mieter of apartment wohnung with the boxes
+// of both apartments ticked.
 func mieterZugang(wohnung int64) *Zugang {
 	b := berechtigtMit(store.RolleMieter, store.RechtAblesungAnlegen,
 		store.RechtAblesungenAnsehen, store.RechtWohnung1, store.RechtWohnung2)
@@ -31,7 +31,7 @@ func teilFormular(werte map[string]string) url.Values {
 }
 
 func TestAblesungAnlegen_NurEigeneWohnungUndHaus(t *testing.T) {
-	// Mieter 1 sees Wohnung 2 ("fremde" on), but writes only own and house.
+	// Mieter 1 writes only own and house meters.
 	for _, fremd := range []string{"strom_wohnung2", "wasser_wohnung2", "waerme_wohnung2", store.MeterKeyWallboxWohnung2} {
 		t.Run(fremd, func(t *testing.T) {
 			db := openTestDB(t)
@@ -140,7 +140,7 @@ func TestWizard_NurSichtbareZaehler(t *testing.T) {
 		}
 	}
 
-	// Mieter 2 without the right for foreign apartments does not see Wohnung 1.
+	// Mieter 2 does not see Wohnung 1.
 	b := berechtigtMit(store.RolleMieter, store.RechtAblesungAnlegen, store.RechtWohnung2)
 	z := NewZugang(festeRolle{rolle: store.RolleMieter, sitz: true, wohnung: 2}, matrixAus{b: b})
 	body = get(z)

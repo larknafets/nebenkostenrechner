@@ -5,20 +5,17 @@ import (
 	"testing"
 )
 
-// A Haus-Recht has one checkbox for all Angemeldeten and a dash in the
-// "fremde Wohnung" sub-column, a Wohnungs-Recht has two checkboxes (#549).
-func TestStammdaten_HausRechtEinHaekchenUndStrich(t *testing.T) {
+// Every right is one checkbox, "Wohnung anzeigen" has one per apartment (#673).
+func TestStammdaten_EinHaekchenJeRecht(t *testing.T) {
 	mux, _ := rechteMux(t)
 	body := stammdatenSeite(t, mux, loginCookies(t, mux, "vermieter", "geheim"))
-	if !strings.Contains(body, `name="recht_angemeldet_eigene_waermepumpe"`) || strings.Contains(body, `name="recht_angemeldet_fremde_waermepumpe"`) {
-		t.Error("Haus-Recht Wärmepumpe: genau ein Häkchen für Angemeldete erwartet")
+	for _, recht := range []string{"wohnung1", "wohnung2", "miete", "waermepumpe", "ablesung_anlegen"} {
+		if n := strings.Count(body, `name="recht_`+recht+`"`); n != 1 {
+			t.Errorf("%s: %d Häkchen, want 1", recht, n)
+		}
 	}
-	if !strings.Contains(body, `name="recht_angemeldet_fremde_wohnung1"`) {
-		t.Error("Wohnungs-Recht Wohnung 1: Häkchen für fremde Wohnung fehlt")
-	}
-	i := strings.Index(body, `name="recht_angemeldet_eigene_waermepumpe"`)
-	zeile := body[i : i+strings.Index(body[i:], "</tr>")]
-	if !strings.Contains(zeile, "&ndash;") {
-		t.Error("Haus-Recht Wärmepumpe: Strich in der Unterspalte fremde Wohnung fehlt")
-	}
+	_, wohnungen, _ := strings.Cut(body, `aria-label="Wohnung anzeigen"`)
+	wohnungen, _, _ = strings.Cut(wohnungen, "</div>")
+	mustContain(t, wohnungen, `name="recht_wohnung1"`, `name="recht_wohnung2"`)
+	mustNotContain(t, wohnungen, `name="recht_miete"`)
 }

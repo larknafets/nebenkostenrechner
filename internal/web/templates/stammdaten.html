@@ -131,37 +131,22 @@
   </details>
 
   <details class="klapp panel" id="berechtigungen">
-    {{$h := hilfe "Berechtigungen" "Was die Mieter:innen sehen und tun dürfen." "Die Spalte „Nicht angemeldet“ wirkt nicht mehr: Ohne Anmeldung sieht und ändert niemand etwas." "Bei den Wohnungen entscheidet, ob eine Mieter:in ihre eigene oder eine fremde Wohnung betrachtet." "Miete, Einmalzahlung und die Zeile Sonderkosten der Jahreskarte sehen Mieter:innen höchstens für die eigene Wohnung." "Die Vermieter:innen dürfen immer alles." "Nur die Vermieter:innen sehen die Seiten Sonderkosten, Stammdaten und Abrechnung." "Nur sie dürfen: Fixkosten erfassen, ändern und löschen, vollständige Ablesungen korrigieren, Ablesungen löschen, CSV-Export und -Import."}}
+    {{$h := hilfe "Berechtigungen" "Wohnung anzeigen: Jahreskarte, Monatsübersicht, Zähler in den Ablesungen und Anteile in den Fixkosten der eigenen Wohnung. Ohne das Häkchen erfassen Mieter:innen auch ihre Zähler nicht." "Miete: Jahreskarte und Fixkosten. Einmalzahlung: Monatsübersicht und Fixkosten. Summe der Sonderkosten: Zeile auf der Jahreskarte." "Wärmepumpe und PV-Anlage: Jahreskarte und Monatsübersicht. Wallboxen: dazu auch Zähler und Kosten in den Ablesungen." "Ablesungen erfassen: neue Ablesung anlegen und eine angefangene vervollständigen." "Von der anderen Wohnung sehen Mieter:innen nichts." "Die Vermieter:innen dürfen immer alles." "Nur die Vermieter:innen sehen die Seiten Sonderkosten, Stammdaten und Abrechnung." "Nur sie dürfen: Fixkosten erfassen, ändern und löschen, vollständige Ablesungen korrigieren, Ablesungen löschen, CSV-Export und -Import."}}
     <summary><h3>Berechtigungen</h3>{{template "hilfe-knopf" $h}}{{template "hilfe-text" $h}}</summary>
-    <input form="stammdaten-form" type="hidden" name="berechtigung_zelle" value="nicht_angemeldet">
-    <input form="stammdaten-form" type="hidden" name="berechtigung_zelle" value="angemeldet_eigene">
-    <input form="stammdaten-form" type="hidden" name="berechtigung_zelle" value="angemeldet_fremde">
-    <table class="berechtigungen">
-      <thead>
-        <tr><th rowspan="2">Recht</th><th rowspan="2">Nicht angemeldet</th><th colspan="2">Angemeldet</th></tr>
-        <tr><th>eigene Wohnung</th><th>fremde Wohnung</th></tr>
-      </thead>
-      <tbody>
-        {{range .Berechtigungen}}
-        {{if .NeueGruppe}}<tr class="gruppe"><th colspan="4" scope="colgroup">{{.Gruppe}}</th></tr>{{end}}
-        <tr>
-          <td>{{.Label}}</td>
-          <td><input form="stammdaten-form" type="checkbox" name="recht_nicht_angemeldet_{{.Recht}}" value="1" {{if .NichtAngemeldet}}checked{{end}} aria-label="{{.Label}}, nicht angemeldet"></td>
-          {{if .Wohnung}}
-          <td><input form="stammdaten-form" type="checkbox" name="recht_angemeldet_eigene_{{.Recht}}" value="1" {{if .Eigene}}checked{{end}} aria-label="{{.Label}}, angemeldet, eigene Wohnung"></td>
-          {{if .HatFremde}}
-          <td><input form="stammdaten-form" type="checkbox" name="recht_angemeldet_fremde_{{.Recht}}" value="1" {{if .Fremde}}checked{{end}} aria-label="{{.Label}}, angemeldet, fremde Wohnung"></td>
-          {{else}}
-          <td class="muted" title="nur für die eigene Wohnung">&ndash;</td>
-          {{end}}
-          {{else}}
-          <td><input form="stammdaten-form" type="checkbox" name="recht_angemeldet_eigene_{{.Recht}}" value="1" {{if .Eigene}}checked{{end}} aria-label="{{.Label}}, angemeldet, gilt für jede Wohnung"></td>
-          <td class="muted" title="nicht einzeln einstellbar">&ndash;</td>
-          {{end}}
-        </tr>
-        {{end}}
-      </tbody>
-    </table>
+    <h4 class="rechte-titel">Was angemeldete Mieter:innen sehen und tun dürfen.</h4>
+    <input form="stammdaten-form" type="hidden" name="berechtigungen" value="1">
+    {{range .Berechtigungen}}
+    <fieldset class="rechte">
+      <legend>{{.Titel}}</legend>
+      {{if .Wohnungen}}
+      <div class="recht-wohnungen" role="group" aria-label="Wohnung anzeigen">
+        <span>Wohnung anzeigen</span>
+        {{range .Wohnungen}}<label><input form="stammdaten-form" type="checkbox" name="recht_{{.Recht}}" value="1" {{if .An}}checked{{end}} aria-label="{{.Label}} anzeigen"> {{.Label}}</label>{{end}}
+      </div>
+      {{end}}
+      {{range .Rechte}}<label><input form="stammdaten-form" type="checkbox" name="recht_{{.Recht}}" value="1" {{if .An}}checked{{end}}> {{.Label}}</label>{{end}}
+    </fieldset>
+    {{end}}
   </details>
 
 {{/* Below the last section, so no part of the page looks left over (#649). */}}

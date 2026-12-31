@@ -2,6 +2,7 @@ package web
 
 import (
 	"database/sql"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -45,31 +46,36 @@ func TestFixkostenDetail_SpaltenSummenEinstellungenJeRolle(t *testing.T) {
 			{"nur Wohnung 2", []store.Recht{store.RechtWohnung2}, false, true},
 			{"beide Wohnungen", []store.Recht{store.RechtWohnung1, store.RechtWohnung2}, true, true},
 		} {
-			sieht1, sieht2 := tt.sieht1, tt.sieht2
-			if rolle == RolleVermieter {
-				// The Vermieter sees every apartment without a stored right.
-				sieht1, sieht2 = true, true
-			}
-			t.Run(string(rolle)+" "+tt.name, func(t *testing.T) {
-				db := openTestDB(t)
-				id := spaltenEingabe(t, db)
-				body := fixkostenDetailHTML(t, db, zugangMit(rolle, tt.rechte...), id)
+			// The Vermieter sees every apartment without a stored right, a Mieter
+			// the own one only (#673): each of the two in turn.
+			for _, wohnung := range []int64{1, 2} {
+				sieht1, sieht2 := tt.sieht1 && wohnung == 1, tt.sieht2 && wohnung == 2
+				z := zugangBeziehung(wohnung, tt.rechte)
+				if rolle == RolleVermieter {
+					sieht1, sieht2 = true, true
+					z = zugangMit(rolle, tt.rechte...)
+				}
+				t.Run(string(rolle)+" Wohnung "+strconv.FormatInt(wohnung, 10)+" "+tt.name, func(t *testing.T) {
+					db := openTestDB(t)
+					id := spaltenEingabe(t, db)
+					body := fixkostenDetailHTML(t, db, z, id)
 
-				for _, m := range w1 {
-					if got := strings.Contains(body, m); got != sieht1 {
-						t.Errorf("Wohnung 1: %q im HTML = %v, want %v", m, got, sieht1)
+					for _, m := range w1 {
+						if got := strings.Contains(body, m); got != sieht1 {
+							t.Errorf("Wohnung 1: %q im HTML = %v, want %v", m, got, sieht1)
+						}
 					}
-				}
-				for _, m := range w2 {
-					if got := strings.Contains(body, m); got != sieht2 {
-						t.Errorf("Wohnung 2: %q im HTML = %v, want %v", m, got, sieht2)
+					for _, m := range w2 {
+						if got := strings.Contains(body, m); got != sieht2 {
+							t.Errorf("Wohnung 2: %q im HTML = %v, want %v", m, got, sieht2)
+						}
 					}
-				}
-				// The prices are no apartment settings and stay.
-				if !strings.Contains(body, "Strompreis") {
-					t.Error("Strompreis fehlt")
-				}
-			})
+					// The prices are no apartment settings and stay.
+					if !strings.Contains(body, "Strompreis") {
+						t.Error("Strompreis fehlt")
+					}
+				})
+			}
 		}
 	}
 }

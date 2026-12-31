@@ -38,10 +38,8 @@ func sichtMux(t *testing.T) (*http.ServeMux, *sql.DB, map[string][]*http.Cookie)
 func sichtAlleRechte(t *testing.T, db *sql.DB) {
 	t.Helper()
 	b := store.DefaultBerechtigungen()
-	for _, zelle := range store.Zellen {
-		for _, r := range store.Rechte {
-			b[zelle][r.Recht] = r.Hat(zelle)
-		}
+	for _, r := range store.Rechte {
+		b[r.Recht] = true
 	}
 	saveStammdaten(t, db, func(s *store.StammdatenSave) { s.Berechtigungen = b })
 }
@@ -286,17 +284,17 @@ func TestSichtgrenze_WieOhneVorzeit(t *testing.T) {
 		}
 	}
 
-	// The balances of both apartments start at the move-in.
+	// The balance of the own apartment starts at the move-in, the other one has
+	// no Monatsübersicht (#673).
 	body := seite(t, mux, cookies["mieter2"], "/dashboard")
-	for wohnung, gezahlt := range map[int]float64{1: 0, 2: 250} {
-		zeilen := wechselVerlauf(t, body, wohnung)
-		if len(zeilen) != 2 {
-			t.Fatalf("Wohnung %d: months %v, want März and April", wohnung, zeilen)
-		}
-		maerz := deZahl(t, zeilen["Mär 2025"].saldo)
-		if want := gezahlt - zeilen["Mär 2025"].kosten; maerz-want > 0.005 || want-maerz > 0.005 {
-			t.Errorf("Wohnung %d: Saldo März %.2f, want %.2f", wohnung, maerz, want)
-		}
+	mustNotContain(t, body, `data-wohnung="1"`)
+	zeilen := wechselVerlauf(t, body, 2)
+	if len(zeilen) != 2 {
+		t.Fatalf("months %v, want März and April", zeilen)
+	}
+	maerz := deZahl(t, zeilen["Mär 2025"].saldo)
+	if want := 250 - zeilen["Mär 2025"].kosten; maerz-want > 0.005 || want-maerz > 0.005 {
+		t.Errorf("Saldo März %.2f, want %.2f", maerz, want)
 	}
 }
 
@@ -470,7 +468,7 @@ func TestSichtgrenze_AblesungTeilstandOhneRecht(t *testing.T) {
 		t.Fatal(err)
 	}
 	b := store.DefaultBerechtigungen()
-	b[store.ZelleEigene][store.RechtAblesungAnlegen] = false
+	b[store.RechtAblesungAnlegen] = false
 	saveStammdaten(t, db, func(s *store.StammdatenSave) { s.Berechtigungen = b })
 	pfad := "/ablesungen/" + strconv.FormatInt(id, 10)
 	for _, p := range []string{pfad + "/bearbeiten", "/ablesungen/999999/bearbeiten"} {

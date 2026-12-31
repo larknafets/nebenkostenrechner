@@ -132,7 +132,7 @@ func TestFixkostenDetail_WohnungszeileUndMieteJeRolle(t *testing.T) {
 			{"nur Wohnungsrecht 2", []store.Recht{store.RechtWohnung2}, true, false, false},
 			{"nur Recht Miete, Wohnungsrecht aus", []store.Recht{store.RechtMiete}, false, false, false},
 			{"Wohnungsrecht 2 und Miete", []store.Recht{store.RechtWohnung2, store.RechtMiete}, true, true, false},
-			{"nur Wohnungsrecht 1", []store.Recht{store.RechtWohnung1}, false, false, true},
+			{"nur Häkchen der anderen Wohnung", []store.Recht{store.RechtWohnung1}, false, false, false},
 		} {
 			t.Run(string(rolle)+" "+tt.name, func(t *testing.T) {
 				db := openTestDB(t)
@@ -180,12 +180,12 @@ func TestFixkostenDetail_VermieterSiehtAlles(t *testing.T) {
 // The helper "visible Wohnung by ID" asks Zugriff.Sichtbar, never a position.
 func TestSichtbareWohnungPerID(t *testing.T) {
 	aps := []store.Apartment{{ID: 2, Name: "B"}, {ID: 1, Name: "A"}, {ID: 9, Name: "X"}}
-	z := zugriffFuer(store.RolleMieter, matrixAus{b: berechtigtMit(store.RolleMieter, store.RechtWohnung1)})
+	z := zugangBeziehung(1, []store.Recht{store.RechtWohnung1, store.RechtWohnung2}).Zugriff(neueAnfrage(http.MethodGet, "/"))
 	if a, ok := sichtbareWohnungPerID(z, aps, 1); !ok || a.Name != "A" {
 		t.Errorf("Wohnung 1 = %v, %v", a, ok)
 	}
 	if _, ok := sichtbareWohnungPerID(z, aps, 2); ok {
-		t.Error("Wohnung 2 ohne Recht sichtbar")
+		t.Error("die andere Wohnung 2 sichtbar")
 	}
 	if _, ok := sichtbareWohnungPerID(z, aps, 9); ok {
 		t.Error("Wohnung ohne Recht sichtbar für Mieter")
