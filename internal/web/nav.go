@@ -1,6 +1,9 @@
 package web
 
-import "net/http"
+import (
+	"net/http"
+	"strconv"
+)
 
 // navData is every page's shared nav facts: Base, the Zugriff of the request
 // and the login/demo entries, computed once per request by Zugang.NavData.
@@ -40,4 +43,18 @@ func (z *Zugang) NavData(r *http.Request) navData {
 		LoginOptionen:   z.login.loginOptionen(),
 		HatMieter:       z.login.mieterAktiv(),
 	}
+}
+
+// RollenName is the role of a session, "" without one (#665): in an app without
+// Vermieter password everyone is Vermieter, yet nobody is logged in.
+func (z Zugriff) RollenName() string {
+	switch {
+	case !z.HatSitzung:
+		return ""
+	case z.Vermieter:
+		return "Vermieter:in"
+	case z.Wohnung != 0:
+		return "Mieter:in Wohnung " + strconv.FormatInt(z.Wohnung, 10)
+	}
+	return ""
 }

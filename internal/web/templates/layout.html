@@ -290,7 +290,7 @@ document.addEventListener("click", function (e) {
 <li><a href="{{.Base}}/berechnungslogik"{{if eq .Aktuell "berechnungslogik"}} aria-current="page"{{end}}>Wie wird gerechnet?</a></li>{{end}}
 {{define "nav"}}{{if .IsDemoSession}}<div class="demo-banner no-print">Demo-Modus: geteilte Vorführumgebung mit Testdaten - Änderungen wirken sich nie auf echte Daten aus.</div>{{end}}
 <nav>
-<ul><li><a href="{{.Base}}/dashboard" class="marke"><strong>Nebenkostenrechner</strong></a></li></ul>
+<ul><li><a href="{{.Base}}/dashboard" class="marke"><strong>Nebenkostenrechner</strong></a> {{with .RollenName}}<small class="rolle muted">{{.}}</small>{{end}}</li></ul>
 <ul class="nav-wide">{{template "navEintraege" .}}{{if .ShowLogoutEntry}}<li><a href="#" class="logout-link" id="logout-link">Abmelden</a></li>{{end}}{{if .ShowLoginEntry}}<li><a href="#" class="login-open" id="login-open">Anmelden</a></li>{{end}}</ul>
 <ul class="nav-narrow"><li><details class="dropdown"><summary>Menü</summary><ul>{{template "navEintraege" .}}{{if .ShowLogoutEntry}}<li class="nav-konto"><a href="#" class="logout-link"><svg class="nav-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1H6M10.5 11l3-3-3-3M13.5 8H6.5"/></svg> Abmelden</a></li>{{end}}{{if .ShowLoginEntry}}<li class="nav-konto"><a href="#" class="login-open"><svg class="nav-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5h2.5a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10M5.5 11l-3-3 3-3M2.5 8h7"/></svg> Anmelden</a></li>{{end}}</ul></details></li></ul>
 <ul><li><button type="button" id="theme-toggle-btn" class="theme-btn"></button></li></ul>
@@ -612,6 +612,8 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .jahr-kopf { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin: 1.25rem 0 .75rem; }
   .jahr-kopf h2 { margin: 0; }
   header a.marke { color: var(--text); text-decoration: none; }
+  /* The role of the login beside the name (#665), below it where the row is narrow. */
+  header .rolle { display: inline-block; vertical-align: middle; border: 1px solid var(--border); border-radius: 999px; padding: 0 .5rem; font-size: .7rem; line-height: 1.7; white-space: nowrap; }
   .jahr-nav { display: inline-flex; gap: .25rem; }
   .jahr-nav a, .jahr-nav .aus { width: 1.7rem; height: 1.7rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border); background: var(--panel); font-weight: 700; text-decoration: none; }
   .jahr-nav a { color: var(--accent); }
