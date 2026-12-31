@@ -7,7 +7,7 @@
 - Commit messages (format: `git-workflow.md`).
 - Markdown meant for the user: `README.md`, `GLOSSARY.md`, `docs/adr/`, `docs/*.md` describing the product or domain.
 - Text in the app (templates, messages).
-- Roles in UI text, `README.md` and `GLOSSARY.md` are gendered with a colon (Mieter:in, Vermieter:in, plural Mieter:innen). Code, environment variables (`VERMIETER_PASSWORD`, `MIETER_PASSWORD`) and URL parameters keep the short form so existing installations keep running.
+- Roles in UI text, `README.md` and `GLOSSARY.md` are gendered with a colon (Mieter:in, Vermieter:in, plural Mieter:innen). Code, environment variables (`VERMIETER_PASSWORD`, `MIETER_WOHNUNG1_PASSWORD`) and URL parameters keep the short form so existing installations keep running.
 
 ## English
 
