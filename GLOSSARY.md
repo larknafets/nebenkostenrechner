@@ -96,7 +96,7 @@ Eine **Kartenwahl** geht dem vor.
 _Avoid_: Stichmonat, Filtermonat
 
 **Kartenwahl**:
-Die Auswahl auf der Jahreskarte einer Wohnung mit mindestens einem **Mietverhältnis**, nur für Vermieter:innen: "Mieter:in im gewählten Monat" (vorausgewählt, bei Eigennutzung heißt sie "Eigennutzung, ganzes Jahr", siehe **Bis-Monat**), "Alle Monate zusammen" oder ein bestimmtes Mietverhältnis.
+Die Auswahl auf der Jahreskarte einer Wohnung mit mindestens einem **Mietverhältnis**, nur für Vermieter:innen: "Mieter:in im gewählten Monat" (vorausgewählt, bei Eigennutzung heißt sie "Eigennutzung, bis zum gewählten Monat", siehe **Bis-Monat**), "Alle Monate zusammen" oder ein bestimmtes Mietverhältnis.
 Mit einem Mietverhältnis zählt die Karte dessen Monate im **Anzeigejahr** bis zum Bis-Monat, nach den Regeln der Vermietung, auch bei heutiger Eigennutzung.
 Ohne einen Monat dort zeigt sie sein letztes Jahr mit Daten und nennt den Zeitraum, ohne jeden Monat mit Daten nennt sie das statt der Beträge.
 Mit "Alle Monate zusammen" zählt sie alle Monate der Wohnung im Anzeigejahr bis zum Bis-Monat ohne Trennung, jeden nach seinen eigenen Regeln: Mietverhältnisse, **Leerstand** und Eigennutzung.

@@ -71,7 +71,7 @@ func TestKartenwahlAlles_Eigennutzung(t *testing.T) {
 	verlauf := wechselVerlauf(t, seite(t, mux, nil, "/dashboard"), 2)
 
 	karte := kartenwahlKarte(t, seite(t, mux, nil, "/dashboard?kartenwahl2=alles"), "Wohnung 2")
-	mustContain(t, karte, "Eigennutzung</span>", `<option value="">Eigennutzung, ganzes Jahr</option>`,
+	mustContain(t, karte, "Eigennutzung</span>", `<option value="">Eigennutzung, bis zum gewählten Monat</option>`,
 		kartenwahlSumme(verlauf, "Jan 2025", "Feb 2025", "Mär 2025", "Apr 2025"),
 		`<div class="amount">3.119,39&nbsp;€`)
 	if got := kartenwahlSaldo(t, karte); got != calc.Round2(saldo) {
