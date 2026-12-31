@@ -343,6 +343,9 @@ func handleStammdatenForm(z *Zugang) http.HandlerFunc {
 				return
 			}
 			mietverhaeltnisse, angelegt = mietverhaeltnisSeite(apartments, alle, r.URL.Query().Get("angelegt"))
+			if angelegt != nil {
+				angelegt.OhneKennwort = z.login.wohnungOhneKennwort(int(angelegt.ApartmentID))
+			}
 			if pruefen, err = fixkostenPruefHinweis(db, alle, r.URL.Query()); err != nil {
 				http.Error(w, "fixkosten eingaben: "+err.Error(), http.StatusInternalServerError)
 				return

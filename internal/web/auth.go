@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -15,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
@@ -108,16 +110,18 @@ func wohnungAusForm(rolle string) (n int, ok bool) {
 // with "permission denied" for the nonroot container user). Read once at
 // startup, like DB_PATH/LISTEN_ADDR.
 //
-// Empty vermieter means the login system stays disabled - everything
-// visible, everyone is Vermieter. Wohnung passwords without a Vermieter
-// password are ignored (they would make everyone Vermieter anyway). The old
-// house-wide MIETER_PASSWORD / mieter_password is not read any more, a log
-// line names the new variables.
-func ladeKennwoerter() (vermieter string, mieter [anzahlWohnungen]string) {
-	vermieter = os.Getenv("VERMIETER_PASSWORD")
+// The returned auth holds the passwords and whether a role without one may log
+// in (#670): not when the Supervisor could not be asked, and no Mieter while
+// the old house-wide MIETER_PASSWORD / mieter_password is set. That one is not
+// read any more, a log line names the new variables. Without a Vermieter
+// password everyone who is not logged in is Vermieter.
+func ladeKennwoerter() auth {
+	vermieter := os.Getenv("VERMIETER_PASSWORD")
+	var mieter [anzahlWohnungen]string
 	for i := range mieter {
 		mieter[i] = os.Getenv("MIETER_WOHNUNG" + strconv.Itoa(i+1) + "_PASSWORD")
 	}
+	gelesen := true
 	altMieter := os.Getenv("MIETER_PASSWORD") != ""
 	if os.Getenv("LOGIN_PASSWORD") != "" && vermieter == "" {
 		log.Print("login: LOGIN_PASSWORD wird nicht mehr gelesen, das Kennwort der Vermieter:innen heisst jetzt VERMIETER_PASSWORD - die App ist ohne dieses Kennwort offen")
@@ -125,7 +129,8 @@ func ladeKennwoerter() (vermieter string, mieter [anzahlWohnungen]string) {
 	if token := os.Getenv("SUPERVISOR_TOKEN"); token != "" {
 		o, err := fetchSupervisorKennwoerter(token)
 		if err != nil {
-			log.Printf("login: Supervisor API call failed (%v) - passwords stay empty", err)
+			gelesen = false
+			log.Printf("login: die Kennwörter liessen sich nicht vom Supervisor lesen (%v): bis zum Neustart keine Anmeldung ohne Kennwort, nur die Demo und Rollen mit bekanntem Kennwort", err)
 		} else {
 			if vermieter == "" {
 				vermieter = o.Vermieter
@@ -139,35 +144,30 @@ func ladeKennwoerter() (vermieter string, mieter [anzahlWohnungen]string) {
 		}
 	}
 	if altMieter {
-		log.Print("login: MIETER_PASSWORD und mieter_password werden nicht mehr gelesen, jede Wohnung hat ein eigenes Kennwort: MIETER_WOHNUNG1_PASSWORD und MIETER_WOHNUNG2_PASSWORD (Add-on: mieter_wohnung1_password, mieter_wohnung2_password)")
+		log.Print("login: MIETER_PASSWORD und mieter_password werden nicht mehr gelesen, jede Wohnung hat ein eigenes Kennwort: MIETER_WOHNUNG1_PASSWORD und MIETER_WOHNUNG2_PASSWORD (Add-on: mieter_wohnung1_password, mieter_wohnung2_password). Solange das alte Kennwort gesetzt ist, gibt es keine Mieter-Anmeldung ohne Kennwort")
 	}
-	if vermieter == "" {
-		for i := range mieter {
-			if mieter[i] != "" {
-				log.Printf("login: MIETER_WOHNUNG%d_PASSWORD ohne VERMIETER_PASSWORD wird ignoriert, die App bleibt offen", i+1)
-				mieter[i] = ""
-			}
+	for i := range mieter {
+		if vermieter == "" && mieter[i] != "" {
+			log.Printf("login: MIETER_WOHNUNG%d_PASSWORD schützt nichts, solange kein VERMIETER_PASSWORD gesetzt ist", i+1)
 		}
 	}
 	// Equal passwords are allowed, the password is only checked against the
 	// selected role. The log names the roles, never the password.
-	if vermieter != "" {
-		for i := range mieter {
-			if mieter[i] == "" {
-				continue
-			}
-			if mieter[i] == vermieter {
-				log.Printf("login: das Kennwort der Wohnung %d ist gleich dem der Vermieter:innen, empfohlen ist ein eigenes Kennwort je Rolle", i+1)
-			}
-			for k := i + 1; k < len(mieter); k++ {
-				if mieter[k] == mieter[i] {
-					log.Printf("login: die Kennwörter der Wohnungen %d und %d sind gleich, empfohlen ist ein eigenes Kennwort je Rolle", i+1, k+1)
-				}
+	for i := range mieter {
+		if mieter[i] == "" {
+			continue
+		}
+		if mieter[i] == vermieter {
+			log.Printf("login: das Kennwort der Wohnung %d ist gleich dem der Vermieter:innen, empfohlen ist ein eigenes Kennwort je Rolle", i+1)
+		}
+		for k := i + 1; k < len(mieter); k++ {
+			if mieter[k] == mieter[i] {
+				log.Printf("login: die Kennwörter der Wohnungen %d und %d sind gleich, empfohlen ist ein eigenes Kennwort je Rolle", i+1, k+1)
 			}
 		}
 	}
 	log.Printf("login: Kennwort der Vermieter:innen (Laenge %d), Kennwort Wohnung 1 (Laenge %d), Kennwort Wohnung 2 (Laenge %d)", len(vermieter), len(mieter[0]), len(mieter[1]))
-	return vermieter, mieter
+	return auth{vermieter: vermieter, mieter: mieter, vermieterOhne: gelesen, mieterOhne: gelesen && !altMieter}
 }
 
 // supervisorOptionen are the password options of the add-on as the
@@ -206,7 +206,7 @@ func fetchSupervisorKennwoerter(token string) (supervisorOptionen, error) {
 
 	var body struct {
 		Data struct {
-			Options struct {
+			Options *struct {
 				VermieterPassword string `json:"vermieter_password"`
 				Wohnung1Password  string `json:"mieter_wohnung1_password"`
 				Wohnung2Password  string `json:"mieter_wohnung2_password"`
@@ -218,6 +218,10 @@ func fetchSupervisorKennwoerter(token string) (supervisorOptionen, error) {
 		return out, err
 	}
 	o := body.Data.Options
+	// Without options no password was read, which must not pass for "none set".
+	if o == nil {
+		return out, errors.New("no options in the response")
+	}
 	return supervisorOptionen{
 		Vermieter: o.VermieterPassword,
 		Wohnung:   [anzahlWohnungen]string{o.Wohnung1Password, o.Wohnung2Password},
@@ -362,11 +366,21 @@ const (
 	sitzungKeine      = "none"
 )
 
-// wohnungAktiv reports whether the Mieter login of Wohnung n exists: it needs
-// its own password and a Vermieter password (without one everyone is
-// Vermieter).
+// vermieterAktiv and wohnungAktiv report whether the real login of the role
+// exists: with its password or, where allowed, without one. A session of a
+// role that is not active never counts.
+func (a auth) vermieterAktiv() bool {
+	return a.vermieter != "" || a.vermieterOhne
+}
+
 func (a auth) wohnungAktiv(n int) bool {
-	return a.vermieter != "" && a.mieter[n-1] != ""
+	return a.mieter[n-1] != "" || a.mieterOhne
+}
+
+// wohnungOhneKennwort reports whether anybody may log in as the Mieter of
+// Wohnung n.
+func (a auth) wohnungOhneKennwort(n int) bool {
+	return a.mieterOhne && a.mieter[n-1] == ""
 }
 
 // mieterAktiv reports whether any Mieter login exists.
@@ -395,7 +409,7 @@ func (a auth) resolveSession(r *http.Request) (kind string, wohnung int) {
 		}
 	}
 	switch {
-	case a.vermieter != "" && a.vermieterKind().active(r):
+	case a.vermieterAktiv() && a.vermieterKind().active(r):
 		return sitzungVermieter, 0
 	}
 	for n := 1; n <= anzahlWohnungen; n++ {
@@ -410,9 +424,10 @@ func (a auth) resolveSession(r *http.Request) (kind string, wohnung int) {
 type loginOption struct {
 	Wert  string
 	Label string
-	// Echt: the role has a password, "Anmelden" works for it. Without one
-	// only the Demo button does.
+	// Echt: "Anmelden" works for the role. Without it only the Demo button does.
 	Echt bool
+	// Kennwort: the role has a password, the form asks for it.
+	Kennwort bool
 	// Gewaehlt is the preselected entry: the first one with a password, without
 	// any password the Vermieter (its demo shows everything).
 	Gewaehlt bool
@@ -423,12 +438,12 @@ type loginOption struct {
 func (a auth) loginOptionen() []loginOption {
 	var out []loginOption
 	for n := 1; n <= anzahlWohnungen; n++ {
-		out = append(out, loginOption{Wert: rolleFormWohnung(n), Label: "Mieter:in Wohnung " + strconv.Itoa(n), Echt: a.wohnungAktiv(n)})
+		out = append(out, loginOption{Wert: rolleFormWohnung(n), Label: "Mieter:in Wohnung " + strconv.Itoa(n), Echt: a.wohnungAktiv(n), Kennwort: a.mieter[n-1] != ""})
 	}
-	out = append(out, loginOption{Wert: rolleFormVermieter, Label: "Vermieter:in", Echt: a.vermieter != ""})
+	out = append(out, loginOption{Wert: rolleFormVermieter, Label: "Vermieter:in", Echt: a.vermieterAktiv(), Kennwort: a.vermieter != ""})
 	gewaehlt := len(out) - 1 // the Vermieter
 	for i := range out {
-		if out[i].Echt {
+		if out[i].Kennwort {
 			gewaehlt = i
 			break
 		}
@@ -456,8 +471,11 @@ func demoRolle(rolle string) string {
 type auth struct {
 	vermieter string
 	mieter    [anzahlWohnungen]string
-	demoDB    *sql.DB
-	limit     *loginLimit // nil: no throttling (tests)
+	// A role without password may log in; false (the zero value) refuses it.
+	vermieterOhne bool
+	mieterOhne    bool
+	demoDB        *sql.DB
+	limit         *loginLimit // nil: no throttling (tests)
 }
 
 // refererPath extracts just the path(+query) off the Referer header - never
@@ -474,12 +492,20 @@ func refererPath(r *http.Request) string {
 	return u.Path
 }
 
+// lokalerPfad reports whether p stays on this server in a browser too: it
+// reads "\" like "/" and drops tabs and line breaks, so "/\host" and
+// "/<tab>/host" would lead away.
+func lokalerPfad(p string) bool {
+	return strings.HasPrefix(p, "/") && !strings.HasPrefix(p, "//") &&
+		!strings.ContainsFunc(p, func(c rune) bool { return c == '\\' || unicode.IsControl(c) })
+}
+
 // redirectToLoginOverlay bounces to the Dashboard with the Login-Overlay
 // flagged open (?login=1[&fehler=1|&gesperrt=1]) and next carrying where a successful
 // login should actually land - see requireLogin for why it's always the
 // Dashboard, never the originally attempted URL.
 func redirectToLoginOverlay(w http.ResponseWriter, r *http.Request, next, rolle, hinweis string) {
-	if next == "" || !strings.HasPrefix(next, "/") || strings.HasPrefix(next, "//") {
+	if !lokalerPfad(next) {
 		next = "/dashboard"
 	}
 	target := requestBase(r) + "/dashboard?login=1&next=" + url.QueryEscape(next)
@@ -500,14 +526,27 @@ func redirectToLoginOverlay(w http.ResponseWriter, r *http.Request, next, rolle,
 // crafted "next" value.
 func loginRedirectTarget(r *http.Request) string {
 	next := r.FormValue("next")
-	if next == "" || !strings.HasPrefix(next, "/") || strings.HasPrefix(next, "//") {
+	if !lokalerPfad(next) {
 		return requestBase(r) + "/dashboard"
 	}
 	return requestBase(r) + next
 }
 
+// anmeldung returns the password of the role a "rolle" form value names and
+// whether its real login exists; false for any other value.
+func (a auth) anmeldung(rolle string) (kennwort string, aktiv bool) {
+	if rolle == rolleFormVermieter {
+		return a.vermieter, a.vermieterAktiv()
+	}
+	if n, ok := wohnungAusForm(rolle); ok {
+		return a.mieter[n-1], a.wohnungAktiv(n)
+	}
+	return "", false
+}
+
 // HandleLogin logs in as the role the form's "rolle" select names (ADR 0003):
-// the Mieter of a Wohnung and the Vermieter check the password of that role, Demo needs none.
+// the Mieter of a Wohnung and the Vermieter check the password of that role, if
+// it has one, Demo needs none.
 func (a auth) HandleLogin() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if err := r.ParseForm(); err != nil {
@@ -518,11 +557,14 @@ func (a auth) HandleLogin() http.HandlerFunc {
 		if r.FormValue("demo") != "" {
 			rolle = demoRolle(rolle)
 		}
+		kennwort, aktiv := a.anmeldung(rolle)
 		// Every password attempt is counted before the password is checked
-		// (parallel safe); a success takes back exactly its own attempt.
+		// (parallel safe); a success takes back exactly its own attempt. A role
+		// without password has nothing to guess and stays out of the lock.
 		erfolg := func() {}
 		_, demoMieter := demoWohnungAusForm(rolle)
-		if rolle != rolleFormDemo && !demoMieter {
+		ohneKennwort := aktiv && kennwort == ""
+		if rolle != rolleFormDemo && !demoMieter && !ohneKennwort {
 			gesperrt, _, zurueck := a.limit.versuch()
 			if gesperrt {
 				redirectToLoginOverlay(w, r, r.FormValue("next"), rolle, "gesperrt")
@@ -533,9 +575,8 @@ func (a auth) HandleLogin() http.HandlerFunc {
 		fehler := func() {
 			redirectToLoginOverlay(w, r, r.FormValue("next"), rolle, "fehler")
 		}
-		passt := func(want string) bool {
-			return subtle.ConstantTimeCompare([]byte(r.FormValue("password")), []byte(want)) == 1
-		}
+		// A role without password checks nothing, whatever was sent along.
+		passt := aktiv && (kennwort == "" || subtle.ConstantTimeCompare([]byte(r.FormValue("password")), []byte(kennwort)) == 1)
 		switch rolle {
 		case rolleFormDemo:
 			// The demo login needs no password and always works, even when
@@ -557,11 +598,7 @@ func (a auth) HandleLogin() http.HandlerFunc {
 			clearDemoWohnungen(w, 0)
 			demoKind.set(w)
 		case rolleFormVermieter:
-			if a.vermieter == "" {
-				// Login system disabled, everyone is Vermieter already.
-				break
-			}
-			if !passt(a.vermieter) {
+			if !passt {
 				fehler()
 				return
 			}
@@ -582,10 +619,10 @@ func (a auth) HandleLogin() http.HandlerFunc {
 			clearDemoWohnungen(w, n)
 			demoWohnungKind(n).set(w)
 		default:
-			// Wohnung without password and unknown value answer like a wrong
+			// A role without login and an unknown value answer like a wrong
 			// password.
 			n, ok := wohnungAusForm(rolle)
-			if !ok || !a.wohnungAktiv(n) || !passt(a.mieter[n-1]) {
+			if !ok || !passt {
 				fehler()
 				return
 			}

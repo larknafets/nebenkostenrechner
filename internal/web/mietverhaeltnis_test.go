@@ -68,6 +68,7 @@ func monatAb(n int) string {
 // Several Mietverhältnisse per apartment, and after creating one the page asks
 // to change the password of that apartment (#655).
 func TestMietverhaeltnis_Anlegen(t *testing.T) {
+	t.Setenv("MIETER_WOHNUNG2_PASSWORD", "zwei")
 	mux, db := mvUmgebung(t)
 	mvAnlegen(t, mux, nil, mvForm("2", "Alte Mieterin", "2024-03", "2025-06"))
 	ziel := mvAnlegen(t, mux, nil, mvForm("2", "Neue Mieterin", "2025-07", ""))

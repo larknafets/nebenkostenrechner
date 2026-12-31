@@ -59,6 +59,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Nicht Angemeldete und die Mieter:innen der anderen Wohnung sehen von einer Wohnung mit Mietverhältnissen nur die Monate des laufenden, im Leerstand nichts und bei Eigennutzung nur die Monate nach dem letzten Auszug. Die Werte des ganzen Hauses bleiben für Nicht angemeldete sichtbar. (#662)
 - Mieterwechsel: Je Wohnung stehen die Mietverhältnisse in den Stammdaten. Abrechnung, Fixkosten, Steuerübersicht und die Salden richten sich nach ihnen, und weder neu Eingezogene noch die andere Wohnung oder Nicht angemeldete sehen Werte einer Wohnung von vor dem laufenden Mietverhältnis. Gespeicherte Beträge bleiben unverändert. (#655, #656, #657, #658, #659, #660, #661, #662)
 - Kopfzeile: Wer angemeldet ist, sieht neben „Nebenkostenrechner“ die Rolle, am Telefon darunter. (#665)
+- Anmeldung: Jede Rolle steht zur Wahl. Ohne Kennwort genügt der Knopf „Anmelden“, ein Kennwortfeld gibt es dann nicht, und die Sperre nach Fehlversuchen gilt dafür nicht. Ein Mieter-Kennwort wirkt auch ohne Vermieter-Kennwort, schützt aber nichts, solange die Vermieter-Rolle ohne Kennwort ist. Konnte die App die Kennwörter nicht vom Supervisor lesen, gibt es bis zum Neustart keine Anmeldung ohne Kennwort, mit gesetztem altem Mieter-Kennwort keine für Mieter:innen. Nach dem Anlegen eines Mietverhältnisses warnt die Seite, wenn die Mieter-Rolle kein Kennwort hat. (#670)
 
 ## Verbesserungen
 
@@ -78,6 +79,7 @@ Keep every section, an empty one included. Do not change the headings.
 
 - Jahresabrechnung: Im Einzugsjahr zählten auch die Monate vor dem Einzug mit. Sie beginnt jetzt im Einzugsmonat. (#653)
 - Dashboard: Einträge mit einem Monat vor der ersten Ablesung zählten in Kosten und Saldo mit, in der Jahresabrechnung nicht. Sie zählen dort jetzt nicht mehr mit. (#653)
+- Anmelden und Abmelden: Eine präparierte Adresse konnte danach auf eine fremde Seite weiterleiten. Jetzt geht es nur noch auf Seiten der App. (#670)
 
 ## Wartung
 

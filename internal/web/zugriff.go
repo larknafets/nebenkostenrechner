@@ -279,18 +279,16 @@ func (z *Zugang) bauen(r *http.Request) Zugriff {
 }
 
 // Rolle is the cookie adapter of Sitzungen. Demo wins over Vermieter over
-// Mieter (resolveSession); without a Vermieter password everyone is Vermieter
-// (Ticket #112).
+// Mieter (resolveSession); without a Vermieter password everyone who is not
+// logged in is Vermieter (Ticket #112).
 func (a auth) Rolle(r *http.Request) (rolle store.Rolle, demo, hatSitzung bool) {
 	kind, _ := a.resolveSession(r)
 	demo, hatSitzung = kind == sitzungDemo || kind == sitzungDemoMieter, kind != sitzungKeine
 	switch {
-	case kind == sitzungDemoMieter:
+	case kind == sitzungDemoMieter, kind == sitzungMieter:
 		return store.RolleMieter, demo, hatSitzung
 	case kind == sitzungDemo, kind == sitzungVermieter, a.vermieter == "":
 		return RolleVermieter, demo, hatSitzung
-	case kind == sitzungMieter:
-		return store.RolleMieter, demo, hatSitzung
 	}
 	return store.RolleNichtAngemeldet, demo, hatSitzung
 }

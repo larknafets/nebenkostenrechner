@@ -313,7 +313,7 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
     <form method="post" action="{{.Base}}/login" id="login-form">
       <input type="hidden" name="next" id="login-next">
       <div class="field"><label for="login-rolle">Anmelden als</label>
-        <select name="rolle" id="login-rolle">{{range .LoginOptionen}}<option value="{{.Wert}}"{{if .Echt}} data-echt{{end}}{{if .Gewaehlt}} selected{{end}}>{{.Label}}</option>{{end}}</select></div>
+        <select name="rolle" id="login-rolle">{{range .LoginOptionen}}<option value="{{.Wert}}"{{if .Echt}} data-echt{{end}}{{if .Kennwort}} data-kennwort{{end}}{{if .Gewaehlt}} selected{{end}}>{{.Label}}</option>{{end}}</select></div>
       <div class="field" id="login-password-field"><label for="login-password">Kennwort</label><input type="password" name="password" id="login-password" autocomplete="current-password"></div>
       <div class="login-error" id="login-error" hidden>Falsches Kennwort.</div>
       <div class="login-error" id="login-gesperrt" hidden>Zu viele fehlgeschlagene Anmeldungen, bitte eine Minute warten.</div>
@@ -338,11 +338,14 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   var rolleField = document.getElementById("login-rolle");
   var submitBtn = document.getElementById("login-submit");
 
-  // A role without a password only offers the button "Demo".
+  // The password field only for a role with a password, "Anmelden" only for a
+  // role with a real login.
   function applyRolle() {
-    var echt = rolleField.options[rolleField.selectedIndex].hasAttribute("data-echt");
-    pwWrap.hidden = !echt;
-    pwField.disabled = !echt;
+    var gewaehlt = rolleField.options[rolleField.selectedIndex];
+    var echt = gewaehlt.hasAttribute("data-echt");
+    var kennwort = gewaehlt.hasAttribute("data-kennwort");
+    pwWrap.hidden = !kennwort;
+    pwField.disabled = !kennwort;
     submitBtn.hidden = !echt;
     submitBtn.disabled = !echt;
   }

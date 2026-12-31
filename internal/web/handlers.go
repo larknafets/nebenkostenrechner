@@ -114,8 +114,8 @@ var templateFuncs = template.FuncMap{
 // #119/#120) around the Gate of its Anspruch. This is the only place that
 // registers a route of this package (TestRegistrierungNurInNewMux).
 func NewMux(db, demoDB *sql.DB, version, buildDate string) *http.ServeMux {
-	vermieter, mieter := ladeKennwoerter()
-	a := auth{vermieter: vermieter, mieter: mieter, demoDB: demoDB, limit: newLoginLimit(time.Now)}
+	a := ladeKennwoerter()
+	a.demoDB, a.limit = demoDB, newLoginLimit(time.Now)
 	return muxFuer(zugangFuer(a), db, demoDB, version, buildDate)
 }
 
@@ -133,8 +133,12 @@ func muxFuer(z *Zugang, db, demoDB *sql.DB, version, buildDate string) *http.Ser
 // see Ticket #22) into a base to prepend onto every generated link, form
 // action, and redirect, so they still resolve through the proxy. Empty for
 // direct access (no header) - trailing slash trimmed so callers can always
-// just concatenate "<base>/some/path" without a double slash.
+// just concatenate "<base>/some/path" without a double slash. A value that
+// would lead away from this server counts as none.
 func ingressBase(header string) string {
+	if !lokalerPfad(header) {
+		return ""
+	}
 	return strings.TrimSuffix(header, "/")
 }
 
