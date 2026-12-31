@@ -28,9 +28,9 @@ const (
 type Gruppe string
 
 const (
-	GruppeWohnung Gruppe = "Eigene Wohnung"
-	GruppeHaus    Gruppe = "Ganzes Haus"
-	GruppeSeiten  Gruppe = "Seiten"
+	GruppeWohnung     Gruppe = "Eigene Wohnung"
+	GruppeHaus        Gruppe = "Ganzes Haus"
+	GruppeAblesungFix Gruppe = "Ablesungen und Fixkosten"
 )
 
 // Rolle is a role of a request. Only the rights of Mieter are configurable.
@@ -55,14 +55,14 @@ type RechtInfo struct {
 // Rechte lists every configurable right in display order, the one place of
 // the list.
 var Rechte = []RechtInfo{
-	{RechtMiete, "Miete", GruppeWohnung, true, true},
-	{RechtSonderkostenJahreskarte, "Summe der Sonderkosten", GruppeWohnung, true, false},
-	{RechtWaermepumpe, "Wärmepumpe", GruppeHaus, false, true},
-	{RechtWallboxen, "Wallboxen", GruppeHaus, false, false},
-	{RechtPVAnlage, "PV-Anlage", GruppeHaus, false, false},
-	{RechtAblesungenAnsehen, "Ablesungen ansehen", GruppeSeiten, false, true},
-	{RechtAblesungAnlegen, "Ablesungen erfassen", GruppeSeiten, false, true},
-	{RechtFixkostenAnsehen, "Fixkosten ansehen", GruppeSeiten, false, true},
+	{RechtMiete, "Miete sehen", GruppeWohnung, true, true},
+	{RechtSonderkostenJahreskarte, "Sonderkosten sehen", GruppeWohnung, true, false},
+	{RechtWaermepumpe, "Wärmepumpe sehen", GruppeHaus, false, true},
+	{RechtWallboxen, "Wallboxen sehen", GruppeHaus, false, false},
+	{RechtPVAnlage, "PV-Anlage sehen", GruppeHaus, false, false},
+	{RechtAblesungenAnsehen, "Ablesungen sehen", GruppeAblesungFix, false, true},
+	{RechtAblesungAnlegen, "Ablesungen erfassen", GruppeAblesungFix, false, true},
+	{RechtFixkostenAnsehen, "Fixkosten sehen", GruppeAblesungFix, false, true},
 }
 
 // IstWohnungsRecht reports whether recht is a right on an apartment.

@@ -25,7 +25,8 @@ func TestStammdaten_Hilfen(t *testing.T) {
 			"Nach Wohnfläche: mit dem Flächenanteil der vermieteten Wohnungen. " +
 			"Wie in der Abrechnung: mit dem, was nach der Berechnungslogik auf die vermieteten Wohnungen entfällt. " +
 			"Nicht abziehbar: zählt nicht.",
-		"Berechtigungen": "Miete: Jahreskarte und Fixkosten. Summe der Sonderkosten: Zeile auf der Jahreskarte. " +
+		"Berechtigungen": "Miete: Betrag auf der Jahreskarte und in den Fixkosten. " +
+			"Sonderkosten: die Zeile „Sonderkosten“ auf der Jahreskarte, mit dem umgelegten Betrag und dem, den die Vermieter:innen tragen. " +
 			"Wärmepumpe, Wallboxen, PV-Anlage: Jahreskarte und Monatsübersicht, Wallboxen auch in den Ablesungen. " +
 			"Mieter:innen sehen nur ihre eigene Wohnung und das laufende Mietverhältnis. " +
 			"Vermieter:innen dürfen immer alles.",

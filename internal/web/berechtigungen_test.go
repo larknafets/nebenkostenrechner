@@ -329,16 +329,16 @@ func TestStammdaten_BerechtigungenInDreiGruppen(t *testing.T) {
 	for _, want := range []string{
 		">Was angemeldete Mieter:innen sehen und tun dürfen.<",
 		">Eigene Wohnung</legend>",
-		"> Miete<",
-		"> Summe der Sonderkosten<",
+		"> Miete sehen<",
+		"> Sonderkosten sehen<",
 		">Ganzes Haus</legend>",
-		"> Wärmepumpe<",
-		"> Wallboxen<",
-		"> PV-Anlage<",
-		">Seiten</legend>",
-		"> Ablesungen ansehen<",
+		"> Wärmepumpe sehen<",
+		"> Wallboxen sehen<",
+		"> PV-Anlage sehen<",
+		">Ablesungen und Fixkosten</legend>",
+		"> Ablesungen sehen<",
 		"> Ablesungen erfassen<",
-		"> Fixkosten ansehen<",
+		"> Fixkosten sehen<",
 	} {
 		i := strings.Index(rest, want)
 		if i < 0 {
@@ -357,5 +357,5 @@ func TestStammdaten_BerechtigungenInDreiGruppen(t *testing.T) {
 		}
 	}
 	// Where a right takes effect stands in the help, not in its name.
-	mustContain(t, body, "Summe der Sonderkosten: Zeile auf der Jahreskarte.", "Mieter:innen sehen nur ihre eigene Wohnung und das laufende Mietverhältnis.")
+	mustContain(t, body, "Sonderkosten: die Zeile „Sonderkosten“ auf der Jahreskarte", "Mieter:innen sehen nur ihre eigene Wohnung und das laufende Mietverhältnis.")
 }
