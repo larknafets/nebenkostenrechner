@@ -92,7 +92,15 @@ _Avoid_: Auswertungsjahr
 **Bis-Monat**:
 Der Abrechnungsmonat, bis zu dem das Dashboard die Jahressummen des Anzeigejahrs rechnet, vom Januar an gezählt. Zur Wahl stehen die Abrechnungsmonate des Anzeigejahrs mit einer Ablesung oder einer Fixkosteneingabe, ohne Wahl gilt der letzte. Er wirkt auf die Jahreskarten samt Kennzahlen, Miete, Saldo und Personen-Schnitt, nicht auf die Monatsübersicht.
 Bei einer vermieteten Wohnung mit **Mietverhältnissen** zählt die Jahreskarte nur die Monate dessen, zu dem der Bis-Monat (ohne Wahl der jüngste Monat) gehört; gehört er zu keinem, nennt sie das statt der Beträge.
+Eine **Kartenwahl** geht dem vor.
 _Avoid_: Stichmonat, Filtermonat
+
+**Kartenwahl**:
+Die Auswahl auf der Jahreskarte einer Wohnung mit mindestens einem **Mietverhältnis**, nur für Vermieter:innen: "passend zum gewählten Monat" (vorausgewählt, siehe **Bis-Monat**) oder ein bestimmtes Mietverhältnis.
+Die Karte zählt dann dessen Monate im **Anzeigejahr** bis zum Bis-Monat, nach den Regeln der Vermietung, auch bei heutiger Eigennutzung.
+Ohne einen Monat dort zeigt sie sein letztes Jahr mit Daten und nennt den Zeitraum, ohne jeden Monat mit Daten nennt sie das statt der Beträge.
+Sie wirkt nur auf diese Karte, steht in der Adresse und wird nicht gespeichert.
+_Avoid_: Filter, Mieterfilter
 
 **Netzbezug**:
 Die vom Stromnetz bezogene Energiemenge (Zähler `strom_gesamt`) - bereits netto nach PV-Eigenverbrauch, da PV-Eigenverbrauch nie durch diesen Zähler läuft.
@@ -478,6 +486,6 @@ Ein **Leerstand** hat keinen Saldo; die Monate der Eigennutzung außerhalb der M
 Auf dem Dashboard beginnt er bei 0 mit der ersten Fixkosteneingabe seines Zeitraums, einen **Übertrag Vorjahre** kennt es nicht.
 Bis zum letzten Monat eines Abrechnungszeitraums stimmt er bei lückenlosen Daten mit dem **Ergebnis** der Jahresabrechnung überein.
 Beide zählen dieselben Posten, siehe **Umlagefähig** und **Wohnungsstatus**.
-Die Jahreskarte zeigt ihn nur für eine vermietete Wohnung, der Monatsverlauf (Reiter "Abschlag") für jede.
+Die Jahreskarte zeigt ihn nur für eine vermietete Wohnung oder mit einer **Kartenwahl**, der Monatsverlauf (Reiter "Abschlag") für jede.
 Positiv heißt Guthaben, negativ Nachzahlung, exakt null Ausgeglichen.
 Im Code der Typ `calc.AbschlagSaldo` (`internal/calc/abschlagsaldo.go`), die Monatswerte und die Monat-für-Monat-Summierung (`calc.Monatswerte`, `calc.Verlauf`, darunter `calc.Saldoverlauf`; `internal/calc/monatsverlauf.go`) gelten für Dashboard und Jahresabrechnung gleich, mit denselben Posten.
