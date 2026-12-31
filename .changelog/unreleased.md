@@ -66,6 +66,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Mieter:innen sehen nur das laufende Mietverhältnis ihrer Wohnung. Läuft keines, auch wenn nie eines eingetragen war, sehen sie keine Werte, Ablesungen erfassen geht weiter. Wo auf dem Dashboard keine Karte steht, fehlen auch der Hinweis auf fehlende Fixkosten und die Zeitleiste. (#674)
 - Berechtigungen: Das Recht „Einmalzahlung“ entfällt. Mieter:innen sehen die Einmalzahlung ihrer Wohnung jetzt immer, auf dem Dashboard und bei den Fixkosten, auch wenn das Häkchen dafür abgewählt war. (#679)
 - Berechtigungen: Das Recht „Wohnung anzeigen“ entfällt, die Hilfe der Seite ist kürzer. Mieter:innen mit laufendem Mietverhältnis sehen ihre Wohnung immer. Ohne eines steht auf dem Dashboard „Für deine Wohnung ist kein laufendes Mietverhältnis eingetragen.“ (#680)
+- Dashboard: In der Monatsübersicht einer Wohnung sehen Vermieter:innen Trennzeilen mit Namen für Einzug, Auszug und Mieterwechsel. (#678)
 
 ## Verbesserungen
 

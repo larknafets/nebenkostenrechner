@@ -674,6 +674,8 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   .dashboard-hinweis a { color: inherit; font-weight: 600; }
   .vorlaeufig { font-size: .75rem; }
   .verlauf-row-offen { flex-wrap: wrap; }
+  .verlauf-trennzeile { display: flex; align-items: center; gap: .6rem; padding: .35rem 0; font-size: .72rem; font-weight: 600; text-align: center; overflow-wrap: anywhere; }
+  .verlauf-trennzeile::before, .verlauf-trennzeile::after { content: ""; flex: 1; min-width: 1rem; border-top: 1px solid var(--border); }
   .verlauf-none { display: flex; align-items: center; justify-content: center; flex: 1; height: 100%; text-align: center; font-size: .72rem; color: var(--muted); }
   .verlauf-year-row { display: flex; justify-content: space-between; align-items: center; background: var(--accent-soft); border-radius: 6px; padding: .5rem .7rem; margin-bottom: .5rem; font-weight: 700; font-size: .85rem; color: var(--accent); gap: 1rem; }
 
