@@ -263,6 +263,8 @@ Die Felder Nebenkostenabschlag, **Miete** und **Einmalzahlung** gibt es in den M
 Abschlag und Miete sind nur aus demselben Mietverhältnis vorbelegt, in seinem ersten Monat leer.
 Nach dem Speichern eines Mietverhältnisses nennt die Seite die Monate mit schon gespeicherten Beträgen, die ihm neu zufallen; geändert oder gelöscht wird nichts.
 Solange eines läuft, lässt sich die Wohnung nicht auf "Eigennutzung" stellen, und für eine Wohnung in Eigennutzung wird kein laufendes gespeichert.
+In der Monatsübersicht einer Wohnung sehen die Vermieter:innen zwischen zwei gelisteten Monaten eine **Trennzeile**: "Mieterwechsel: A → B", wenn ein Mietverhältnis unmittelbar auf ein anderes folgt, sonst "Auszug A" und "Einzug B"; an einer Jahresgrenze steht sie im Block des neueren Jahres.
+Mieter:innen und die hausweiten Übersichten haben keine.
 _Avoid_: Mietvertrag (der Vertrag, nicht der Zeitraum in der App), Mieterwechsel (das Ereignis)
 
 **Bezahlt am**:

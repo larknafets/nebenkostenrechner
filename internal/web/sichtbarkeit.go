@@ -138,9 +138,12 @@ func (v *ansicht) addWohnung(z Zugriff, dd dashboardData, a store.Apartment, mie
 	offen = nurMonate(offen, zeigt, offenMonat)
 	s := dd.kartenwahlStand(a)
 	card, verlauf := buildEntityView(dd, offen, a.ID)
-	// The amount that does not count is information for the Vermieter only.
+	// The amount that does not count is information for the Vermieter only, the
+	// Trennzeilen name the tenants (#678).
 	if !z.Vermieter {
 		card.NichtVereinbartEUR = 0
+	} else {
+		verlauf.setzeTrennzeilen(dd.Mietverhaeltnisse)
 	}
 	// Miete (#278, #311, #549): only for a rented apartment and a viewer with
 	// the right for this card, so the rent stays out of the view otherwise.

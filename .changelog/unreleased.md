@@ -67,6 +67,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Berechtigungen: Das Recht „Einmalzahlung“ entfällt. Mieter:innen sehen die Einmalzahlung ihrer Wohnung jetzt immer, auf dem Dashboard und bei den Fixkosten, auch wenn das Häkchen dafür abgewählt war. (#679)
 - Berechtigungen: Das Recht „Wohnung anzeigen“ entfällt, die Hilfe der Seite ist kürzer. Mieter:innen mit laufendem Mietverhältnis sehen ihre Wohnung immer. Ohne eines steht auf dem Dashboard „Für deine Wohnung ist kein laufendes Mietverhältnis eingetragen.“ (#680)
 - Dashboard: Vermieter:innen wählen auf der Jahreskarte je Wohnung ein Mietverhältnis, auch ein beendetes. Liegt es außerhalb des gezeigten Zeitraums, zeigt die Karte sein letztes Jahr. Die andere Wohnung und die Monatsübersicht bleiben, gespeichert wird die Wahl nicht. (#676)
+- Dashboard: In der Monatsübersicht einer Wohnung sehen Vermieter:innen Trennzeilen mit Namen für Einzug, Auszug und Mieterwechsel. (#678)
 
 ## Verbesserungen
 

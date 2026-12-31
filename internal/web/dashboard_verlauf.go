@@ -60,6 +60,12 @@ type dashboardMonat struct {
 	// width. 0 for none or for a viewer without the right.
 	Einmalzahlung        float64
 	EinmalzahlungProzent float64
+
+	// Trennzeilen stand below the month's rows: what changed in the tenancies
+	// since the next older listed month, newest first. Set for the
+	// Vermieter:innen only, they carry names (setzeTrennzeilen).
+	Trennzeilen     []string
+	trennzeileMonat string // "YYYY-MM-01"
 }
 
 // dashboardJahreszeile is the Monatsverlauf's per-year summary row (Issue
@@ -214,7 +220,7 @@ func buildDashboardVerlauf(apartmentID int64, apartmentName string, periodenKost
 	monate := make([]dashboardMonat, 0, len(order))
 	for _, key := range order {
 		b := buckets[key]
-		dm := dashboardMonat{Label: b.label, Jahr: b.jahr}
+		dm := dashboardMonat{Label: b.label, Jahr: b.jahr, trennzeileMonat: key}
 		dm.FixkostenFehlen = b.offen && b.fixErg == nil
 		dm.VerbrauchOffen = b.offen && b.fixErg != nil
 
