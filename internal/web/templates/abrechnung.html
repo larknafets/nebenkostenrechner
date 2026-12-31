@@ -171,7 +171,7 @@
 
 {{with .Vorschlag}}
 <div class="panel vorschlag no-print" id="abschlagsvorschlag" style="margin-top:1rem">
-  <h2>Vorschlag Nebenkostenabschlag</h2>
+  <h2>Vorschlag Nebenkostenabschlag{{with .Mieter}} für {{.}}{{end}}</h2>
   {{if .Gruende}}
   <p>Aus dem Jahr {{.Jahr}} lässt sich kein Vorschlag berechnen:</p>
   <ul>{{range .Gruende}}<li>{{.}}</li>{{end}}</ul>

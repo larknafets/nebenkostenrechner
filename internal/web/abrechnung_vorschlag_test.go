@@ -19,7 +19,7 @@ func TestAbrechnungAbschlagsvorschlag(t *testing.T) {
 	if kasten == "" {
 		t.Fatal("no Vorschlag for the rented apartment in the last closed year")
 	}
-	mustContain(t, kasten, "im Monat", "Herkunft der zwölf Monate", "Fixkosteneingabe für")
+	mustContain(t, kasten, "Vorschlag Nebenkostenabschlag für Erika Beispiel</h2>", "im Monat", "Herkunft der zwölf Monate", "Fixkosteneingabe für")
 	for _, name := range store.Monatsnamen {
 		if n := strings.Count(kasten, "<tr><td>"+name+"</td>"); n != 1 {
 			t.Errorf("%s is in %d rows of the table, want 1", name, n)

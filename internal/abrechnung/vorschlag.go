@@ -66,6 +66,9 @@ func (m VorschlagMonat) MonatName() string {
 type Vorschlag struct {
 	// Jahr is the closed year the consumption comes from.
 	Jahr int
+	// Mieter names the tenants the amount is for, "" without a name. The page
+	// may show the Abrechnung of a former Mietverhaeltnis below.
+	Mieter string
 	// Gruende say why there is no amount; all fields below are then empty.
 	Gruende []string
 
@@ -116,7 +119,7 @@ func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt i
 		einzug = seit
 	}
 
-	v := &Vorschlag{Jahr: jahr}
+	v := &Vorschlag{Jahr: jahr, Mieter: apartment.MieterName}
 	januar := time.Date(jahr, time.January, 1, 0, 0, 0, 0, time.UTC)
 	dezember := januar.AddDate(0, 11, 0)
 	if einzug.After(dezember) {
