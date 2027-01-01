@@ -150,3 +150,36 @@ func TestAbrechnungAbschlagsvorschlagAb3112(t *testing.T) {
 	}
 	mustContain(t, seite("2026-12-31"), hinweis)
 }
+
+// In the first year of recording the month of the first Ablesung counts once it
+// has consumption, and September stands in for an August without (#698).
+func TestAbrechnungAbschlagsvorschlagErstesJahr(t *testing.T) {
+	for name, erste := range map[string][2]string{
+		"Ausgangsstand Ende August im Monat September": {"2026-08-31", "2026-09-01"},
+		"im August nur der Ausgangsstand":              {"2026-08-01", "2026-08-01"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			db := openTestDB(t)
+			einzugAm(t, db, 2, "2026-09-01")
+			for i, ablesung := range [][2]string{erste, {"2026-09-30", "2026-09-01"}, {"2026-10-31", "2026-10-01"}, {"2026-11-30", "2026-11-01"}, {"2026-12-31", "2026-12-01"}} {
+				in := seedPeriodInputAt(ablesung[0])
+				in.Monat = ablesung[1]
+				for key := range in.Readings {
+					in.Readings[key] = float64(i * 10)
+				}
+				in.Readings["strom_gesamt"], in.Readings["wasser_gesamt"] = float64(i*100), float64(i*100)
+				if _, err := createPeriod(db, in); err != nil {
+					t.Fatalf("%s: %v", ablesung[0], err)
+				}
+			}
+			mux := vermieterMux(t, db, openTestDB(t), "", "")
+
+			_, body := getAbrechnung(t, mux, "?jahr=2026&wohnung=2", nil)
+			kasten := between(body, `id="abschlagsvorschlag"`, "</details>")
+			mustContain(t, kasten, "im Monat",
+				"<tr><td>September</td><td>September 2026</td>",
+				"<tr><td>Juni</td><td>September 2026 (Ersatzmonat)</td>",
+				"<tr><td>August</td><td>September 2026 (Ersatzmonat)</td>")
+		})
+	}
+}

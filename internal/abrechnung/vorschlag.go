@@ -33,7 +33,9 @@ var ersatzmonat = map[time.Month]time.Month{
 }
 
 // quellmonat is the month whose consumption counts for m. erster is the first
-// own month of the Mietpartei in the year (1 for a whole year).
+// own month of the Mietpartei in the year (1 for a whole year). In the first
+// year of recording August may hold no consumption: September then stands in
+// (#698), the caller does that.
 func quellmonat(m, erster time.Month) (time.Month, string) {
 	if m >= erster {
 		return m, HerkunftEigen
@@ -159,11 +161,10 @@ func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt i
 		gemessen[a.Period.Monat] = append(gemessen[a.Period.Monat], a.Kosten)
 	}
 
-	// The month of the Ausgangsstand holds no month's consumption, at most that
-	// between two Ablesungen: it is no own month and no source.
-	delete(gemessen, beginn.Format("2006-01-02"))
+	// The month of the first Ablesung is an own month and a source once later
+	// Ablesungen measured consumption in it (#698).
 	erster := einzug
-	if erster.Equal(beginn) {
+	if erster.Equal(beginn) && gemessen[beginn.Format("2006-01-02")] == nil {
 		erster = erster.AddDate(0, 1, 0)
 	}
 	ersterImJahr := time.January
@@ -178,8 +179,16 @@ func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt i
 	if von := januar.AddDate(0, int(ersterImJahr)-1, 0); !von.After(dezember) {
 		maengel = PruefeMonate(d.Pruef, von, dezember, FixkostenBeginn(beginn, von))
 	}
+	august := januar.AddDate(0, int(time.August)-1, 0)
+	augustOhne := !august.After(beginn) && gemessen[august.Format("2006-01-02")] == nil
 	for i := range 12 {
 		q, herkunft := quellmonat(time.Month(i+1), ersterImJahr)
+		if q == time.August && augustOhne {
+			q, herkunft = time.September, HerkunftErsatz
+			if q < ersterImJahr {
+				herkunft = HerkunftVorEinzug
+			}
+		}
 		monat := januar.AddDate(0, int(q)-1, 0)
 		quelle := monat.Format("2006-01-02")
 		v.Monate = append(v.Monate, VorschlagMonat{Monat: januar.AddDate(0, i, 0).Format("2006-01-02"), Quelle: quelle, Herkunft: herkunft})
