@@ -501,7 +501,8 @@ _Avoid_: Vortrag, Saldovortrag
 **Anlage**:
 Ein nummerierter Teil des Anhangs der Jahresabrechnung (1 Verteilung des PV-Stroms mit der PV-Reihenfolge des Zeitraums, 2 Verteilerschlüssel bis 7 Verbrauchsübersicht, dann Sonderkosten nur mit umlegbaren Sonderkosten, dann die Hochrechnung der zwölf Monate nur mit neuem Abschlag, dann der **Zahlungsplan** mit neuem Abschlag oder bei einer **Verrechnung**, zuletzt Zählerstände, ohne Lücke nummeriert), aufgelistet auf der ersten Seite der Abrechnung (nach dem **Anschreiben**) und im Druck nicht umbrechend.
 Die Zählerstände stehen als letzte Anlage allein im Querformat.
-Verbrauchsübersicht und Zählerstände einer vermieteten Wohnung zeigen nur die Zähler, die in mindestens einem Monat des Zeitraums in einen ihrer Beträge eingehen (direkt, über einen Anteil oder über die PV-Verrechnungskaskade), fett nur die, deren Verbrauch ihr eigene Kosten zuordnet. Die interne Übersicht bei Eigennutzung zeigt alle.
+Verbrauchsübersicht und Zählerstände einer vermieteten Wohnung zeigen nur die Zähler, die in mindestens einem Monat des Zeitraums in einen ihrer Beträge eingehen (direkt, über einen Anteil oder über die PV-Verrechnungskaskade), fett nur die, deren Verbrauch ihr eigene Kosten zuordnet.
+Die interne Übersicht bei Eigennutzung zeigt alle.
 
 **Jahressaldo**:
 Der Saldo des Abrechnungszeitraums allein, ohne Übertrag: Vorauszahlungen (Nebenkostenabschläge des Zeitraums, ein fehlender zählt als 0) plus die **Einmalzahlung** des Zeitraums minus die Betriebskosten der Jahresabrechnung minus den Strom der Wohnung minus die Wallbox plus die PV-Gutschrift, jeweils nur, wenn der Posten laut Tabelle unter **Wohnungsstatus** in der Abrechnung steht.
