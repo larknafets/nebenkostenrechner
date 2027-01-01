@@ -10,5 +10,5 @@ function leseZahl(s, punktDezimal) {
   } else if (!/^-?\d*\.?\d*$/.test(s) || (!punktDezimal && /^-?(\d{4,}|0\d+)\.\d{3}$/.test(s))) {
     return NaN;
   }
-  return /\d/.test(s) ? Number(s) : NaN;
+  return /\d/.test(s) && isFinite(s) ? Number(s) : NaN;
 }

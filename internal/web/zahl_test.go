@@ -54,6 +54,7 @@ func TestParseZahlDE(t *testing.T) {
 		{Raw: "1.23.4", wantNichtZahl: true},
 		{Raw: "1,2,3", wantNichtZahl: true},
 		{Raw: "1234.567", wantNichtZahl: true},
+		{Raw: strings.Repeat("9", 400), wantNichtZahl: true},
 		{Raw: "012.500", PunktDezimal: true, want: 12.5},
 	}
 	for _, c := range cases {
@@ -146,5 +147,19 @@ func TestFixkostenFormular_WertVorbelegtMitKomma(t *testing.T) {
 	name := "wert_" + strconv.FormatInt(kp.ID, 10)
 	if tag := inputTag(t, getFixkostenForm(t, db, strconv.FormatInt(id, 10)), name); !strings.Contains(tag, `value="1,234"`) {
 		t.Errorf("%s: %s", name, tag)
+	}
+
+	form := fixkostenForm("2026-08")
+	form.Set(name, "1,234")
+	sid := strconv.FormatInt(id, 10)
+	if w := postFixkostenForm(t, db, "/fixkosten/"+sid, form, sid); w.Code != http.StatusFound {
+		t.Fatalf("status %d (%s)", w.Code, w.Body.String())
+	}
+	got, err := store.GetFixkostenEingabeDetails(db, id)
+	if err != nil {
+		t.Fatalf("Details: %v", err)
+	}
+	if w := got.Werte[kp.ID].Wert; w != 1.234 {
+		t.Errorf("gespeichert %v, want 1.234", w)
 	}
 }
