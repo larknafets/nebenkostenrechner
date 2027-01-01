@@ -206,6 +206,8 @@ type abrechnungSeite struct {
 	// Vorschlag is the suggested Nebenkostenabschlag, nil unless the page
 	// shows the last closed year of a rented apartment (#651). Screen only.
 	Vorschlag *abr.Vorschlag
+	// Anschreiben is the letter in front of the Abrechnung, nil without one.
+	Anschreiben *anschreiben
 	// Von/Bis are the period's days ("YYYY-MM-DD") and Erstellt the day of
 	// the call, for the head.
 	Von, Bis, Erstellt string
@@ -318,7 +320,8 @@ func handleAbrechnung(z *Zugang, jahrJetzt func() int) http.HandlerFunc {
 		}
 		// On 31 December the year is closed once December is recorded (#698).
 		data.Vorschlag = abr.Abschlagsvorschlag(daten, data.ApartmentID, data.Jahr, uhr().AddDate(0, 0, 1).Year())
-		data.Erstellt = time.Now().Format("2006-01-02")
+		heute := uhr()
+		data.Erstellt = heute.Format("2006-01-02")
 		if ab := data.Ergebnis.Abrechnung; ab != nil {
 			data.Von, data.Bis = ab.Zeitraum.Von.Format("2006-01-02"), ab.Zeitraum.Bis.Format("2006-01-02")
 			if ab.Saldo != nil {
@@ -331,6 +334,16 @@ func handleAbrechnung(z *Zugang, jahrJetzt func() int) http.HandlerFunc {
 			data.PVSaetze = abrechnungPVSaetze(daten.Kosten, ab.Zeitraum)
 			if !data.Eigennutzung && len(data.PVSaetze) > 1 {
 				data.Hinweise = append(data.Hinweise, pvWechselHinweis)
+			}
+			// A letter only for one Mietverhältnis and its whole Zeitraum.
+			i := slices.IndexFunc(daten.Pruef.Mietverhaeltnisse, func(m store.Mietverhaeltnis) bool { return m.ID == data.MietverhaeltnisID })
+			switch {
+			case i < 0 || data.Bereich != abr.GanzesJahr:
+			case ab.Saldo == nil:
+				data.Hinweise = append(data.Hinweise, "Kein Anschreiben, das Ergebnis ist nicht berechenbar. "+ab.Monatsverlauf.Uebertrag.Hinweis)
+			default:
+				letztesJahr := abr.LetztesAbgeschlossenesJahr(daten.Pruef, heute.AddDate(0, 0, 1).Year())
+				data.Anschreiben = neuesAnschreiben(ab, daten.Pruef.Mietverhaeltnisse[i], haus, letztesJahr, heute)
 			}
 		}
 

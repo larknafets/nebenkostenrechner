@@ -99,3 +99,19 @@ func TestSteuerUebersicht_HilfeNurMitDemBlock(t *testing.T) {
 	w := getMitCookies(t, mux, "/abrechnung"+steuerAnfrage+"2025", loginCookies(t, mux, "mieter_wohnung2", "mieter"))
 	steuerHilfenNur(t, w.Body.String())
 }
+
+// The help of the Anschreiben only stands where there is one.
+func TestAbrechnung_HilfeZumAnschreiben(t *testing.T) {
+	const label, want = "Mit Anschreiben", "Die erste Seite ist das Anschreiben für ein DIN-lang-Kuvert mit Fenster. Bei 100 % drucken, sonst liegt die Anschrift nicht im Fenster. " +
+		"Anrede und Vornamen stehen in den Stammdaten beim Mietverhältnis, Telefon und E-Mail bei den Vermieter:innen. " +
+		"Die Bitte um Überweisung steht nur im zuletzt abgeschlossenen Jahr."
+	mux := demoMux(t)
+	_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
+	if got := hilfen(t, body, label); len(got) != 1 || got[0] != want {
+		t.Errorf("Hilfe %q = %q, want %q", label, got, want)
+	}
+	_, intern := getAbrechnung(t, mux, "?jahr=2025&wohnung=1", nil)
+	if got := hilfen(t, intern, label); got != nil {
+		t.Errorf("interne Übersicht: Hilfe %q = %q, want none", label, got)
+	}
+}

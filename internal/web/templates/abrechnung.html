@@ -46,11 +46,31 @@
   .tabwrap th { vertical-align: bottom; }
   .tabwrap th .einheit { display: block; font-weight: 400; text-transform: none; }
 
-  /* Druck und PDF: immer DIN A4, hell, ohne Bedienelemente. */
-  @page { size: A4; margin: 14mm 15mm; }
+  /* Anschreiben fürs Fensterkuvert nach DIN 5008 Form B. Die Maße der Spec gelten
+     ab der Blattkante, im Druck kommen die Seitenränder (14mm oben, 15mm links)
+     zu den Maßen hier: Rücksendeangabe bei 57mm, Anschrift ab 62,7mm, Betreff ab
+     98mm, alles 25mm von links und höchstens 75mm breit. */
+  .anschreiben { margin-top: 1rem; padding-inline: 10mm; font-size: 10.5pt; line-height: 1.4; }
+  .anschreiben p { margin: 0 0 3mm; }
+  .anschreiben .fenster { box-sizing: border-box; width: 75mm; height: 84.4mm; padding-top: 39.3mm; }
+  .anschreiben .fenster p { margin: 0; line-height: 1.35; }
+  /* Eine zweizeilige Rücksendeangabe wächst nach oben, nicht in die Anschrift. */
+  .anschreiben .fenster .ruecksende { display: flex; flex-direction: column; justify-content: flex-end; height: 7.4mm; margin-bottom: 2mm; font-size: 7.5pt; line-height: 3.7mm; text-decoration: underline; }
+  .anschreiben .datum { height: 8.4mm; margin: -8.4mm 0 0; text-align: right; }
+  .anschreiben h2 { font-size: 12.5pt; line-height: normal; color: inherit; margin: 0 0 1mm; }
+  .anschreiben table { width: 80mm; margin: 0 0 3mm; }
+  .anschreiben td { padding: .5mm 0; border: 0; background: transparent; color: inherit; }
+  .anschreiben td:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .anschreiben tr.summe td { border-top: 1.5px solid var(--text); font-weight: 700; }
+  .anschreiben .gruss { margin-bottom: 12mm; }
+  .anschreiben .kontakt { font-size: 8.5pt; }
+
+  /* Druck und PDF: immer DIN A4, hell, ohne Bedienelemente. Die Seitenzahl
+     steht im Seitenrand, Browser ohne diese Fähigkeit drucken ohne sie. */
+  @page { size: A4; margin: 14mm 15mm 16mm; @bottom-right { content: "Seite " counter(page) " von " counter(pages); font: 8pt sans-serif; } }
   /* Benannte Seite für die Zählerstände: Querformat. Muss NACH der Regel oben stehen,
      sonst überschreibt Chrome sie und alles bleibt Hochformat. */
-  @page quer { size: A4 landscape; margin: 14mm 12mm; }
+  @page quer { size: A4 landscape; margin: 14mm 12mm 16mm; @bottom-right { content: "Seite " counter(page) " von " counter(pages); font: 8pt sans-serif; } }
   .anlage-quer { page: quer; break-before: page; }
   @media print {
     :root, :root[data-theme="dark"], :root[data-theme="light"] {
@@ -63,6 +83,7 @@
     body { background: #fff !important; color: #000 !important; font-size: 10pt; }
     .app { max-width: none; padding: 0; }
     .abrechnung { border: 0; padding: 0; background: #fff; box-shadow: none; }
+    .anschreiben { border: 0; margin: 0; padding-block: 0; background: #fff; box-shadow: none; break-after: page; }
     .abrechnung table { font-size: 8.5pt; margin-bottom: .4rem; }
     .abrechnung th, .abrechnung td { padding: .15rem .3rem; }
     .abrechnung h3 { margin: .6rem 0 .25rem; }
@@ -166,6 +187,14 @@
       {{if or .Steuer .Ergebnis.Abrechnung}}<button type="button" class="primary" onclick="window.print()">Drucken</button>{{end}}
     </div>
     {{if or .Steuer .Ergebnis.Abrechnung}}<p class="muted">Zum Sichern als PDF: Drucken, Ziel PDF.</p>{{end}}
+    {{if .Anschreiben}}
+    {{$h := hilfe "Mit Anschreiben" "Die erste Seite ist das Anschreiben für ein DIN-lang-Kuvert mit Fenster." "Bei 100 % drucken, sonst liegt die Anschrift nicht im Fenster." "Anrede und Vornamen stehen in den Stammdaten beim Mietverhältnis, Telefon und E-Mail bei den Vermieter:innen." "Die Bitte um Überweisung steht nur im zuletzt abgeschlossenen Jahr."}}
+    <div class="hilfe-zeile">
+      <span class="muted">Mit Anschreiben</span>
+      {{template "hilfe-knopf" $h}}
+    </div>
+    {{template "hilfe-text" $h}}
+    {{end}}
   </div>
 </form>
 
@@ -212,6 +241,8 @@
   <ul>{{range .Hinweise}}<li>{{.}}</li>{{end}}</ul>
 </div>
 {{end}}
+
+{{if .Anschreiben}}{{template "anschreiben" .}}{{end}}
 
 <div class="panel abrechnung" style="margin-top:1rem">
   {{if .Eigennutzung}}<div class="abr-banner">Interne Übersicht, keine Nebenkostenabrechnung{{if .Mietverhaeltnisse}}. Monate eines Mietverhältnisses zählen nicht mit.{{end}}</div>{{end}}
@@ -545,6 +576,50 @@
 {{end}}
 
 {{end}}
+{{end}}
+
+{{/* The letter in front of the Abrechnung (#705). */}}
+{{define "anschreiben"}}
+{{$a := .Anschreiben}}
+{{$ab := .Ergebnis.Abrechnung}}
+<div class="panel anschreiben" id="anschreiben">
+  <div class="fenster">
+    <p class="ruecksende">{{$a.Absender}}</p>
+    <p style="white-space:pre-line">{{.Apartment.MieterName}}
+{{.Apartment.MieterAnschrift}}</p>
+  </div>
+  <p class="datum">{{deDatum .Erstellt}}</p>
+
+  <h2>Nebenkostenabrechnung {{.Jahr}}</h2>
+  <p>{{.Apartment.Name}}, {{$a.Objekt}}, {{deDatum .Von}} bis {{deDatum .Bis}}</p>
+  <p>{{if $a.Du}}Hallo{{else}}Guten Tag{{end}} {{$a.Name}},</p>
+  <p>{{if $a.Du}}anbei bekommst du deine{{else}}anbei erhalten Sie Ihre{{end}} Nebenkostenabrechnung für {{.Jahr}}.</p>
+
+  {{/* The amounts and signs of the Saldoberechnung, the costs in one line. */}}
+  <table>
+    <tbody>
+      <tr><td>{{if $a.Du}}Deine{{else}}Ihre{{end}} Kosten</td><td>{{deEUR $a.Kosten}}&nbsp;€</td></tr>
+      {{if $ab.PVGutschrift}}<tr><td>PV-Gutschrift</td><td>- {{deEUR $ab.PVGutschrift.Betrag}}&nbsp;€</td></tr>{{end}}
+      <tr><td>{{if $a.Du}}Deine{{else}}Ihre{{end}} Vorauszahlungen</td><td>- {{deEUR $ab.Vorauszahlungen}}&nbsp;€</td></tr>
+      {{if $ab.HatEinmalzahlungen}}<tr><td>Einmalzahlungen</td><td>{{deAbzug $ab.Einmalzahlungen}}&nbsp;€</td></tr>{{end}}
+      {{if $ab.Monatsverlauf.Uebertrag.Vorhanden}}<tr><td>Übertrag Vorjahre</td><td>{{deAbzug $ab.Monatsverlauf.Uebertrag.Betrag}}&nbsp;€</td></tr>{{end}}
+      <tr class="summe"><td>{{$ab.Saldo.Label}}</td><td>{{.SaldoText}}</td></tr>
+    </tbody>
+  </table>
+
+  {{if and $a.Aktuell $ab.Saldo.Nachzahlung}}
+  <p>Die Nachzahlung beträgt {{deEUR $ab.Saldo.Betrag}}&nbsp;€. {{if $a.Du}}Bitte überweise{{else}}Bitte überweisen Sie{{end}} den Betrag innerhalb von 30 Tagen{{if .Haus.IBAN}} auf dieses Konto{{end}}.</p>
+  {{if .Haus.IBAN}}
+  <p>Kontoinhaber: {{or .Haus.Kontoinhaber .Haus.VermieterName}}<br>
+  IBAN: {{.Haus.IBAN}}<br>
+  Verwendungszweck: Nebenkosten {{.Jahr}} Wohnung {{.ApartmentID}}</p>
+  {{end}}
+  {{end}}
+
+  <p class="gruss">{{if $a.Du}}Viele Grüße{{else}}Mit freundlichen Grüßen{{end}}</p>
+  <p>{{.Haus.VermieterName}}
+    {{if or .Haus.Telefon .Haus.Email}}<br><span class="kontakt">{{with .Haus.Telefon}}Telefon: {{.}}{{end}}{{if and .Haus.Telefon .Haus.Email}} · {{end}}{{with .Haus.Email}}E-Mail: {{.}}{{end}}</span>{{end}}</p>
+</div>
 {{end}}
 
 {{define "steuer"}}

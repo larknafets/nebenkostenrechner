@@ -293,8 +293,10 @@ func TestAbrechnungSeite_Layout(t *testing.T) {
 	})
 
 	t.Run("Druck: immer DIN A4, hell, ohne Bedienelemente", func(t *testing.T) {
+		const seitenzahl = `@bottom-right { content: "Seite " counter(page) " von " counter(pages); font: 8pt sans-serif; }`
 		mustContain(t, body,
-			"@page { size: A4; margin: 14mm 15mm; }",
+			"@page { size: A4; margin: 14mm 15mm 16mm; "+seitenzahl+" }",
+			"@page quer { size: A4 landscape; margin: 14mm 12mm 16mm; "+seitenzahl+" }",
 			"break-before: page",
 			".anlage { break-inside: avoid; }", "thead { display: table-header-group; }",
 			"--bg: #fff !important", "--text: #000 !important",

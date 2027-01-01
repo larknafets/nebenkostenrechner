@@ -5901,6 +5901,8 @@ Dashboard:
       ApartmentID: 1
       Name: "Max Mustermann"
       Anschrift: "Beispielweg 1\n12345 Musterstadt"
+      Du: true
+      Vornamen: "Max"
       Einzug: "2023-08-01"
       Auszug: ""
     [1]:
@@ -5908,6 +5910,8 @@ Dashboard:
       ApartmentID: 2
       Name: "Erika Beispiel"
       Anschrift: "Beispielweg 1, Wohnung 2\n12345 Musterstadt"
+      Du: false
+      Vornamen: ""
       Einzug: "2023-08-01"
       Auszug: ""
   kartenwahl: {0}
@@ -14202,6 +14206,8 @@ Dashboard:
     ObjektAnschrift: "Beispielweg 1\n12345 Musterstadt"
     IBAN: "DE00 0000 0000 0000 0000 00"
     Kontoinhaber: "Max Mustermann"
+    Telefon: "01234 567890"
+    Email: "vermieter@example.com"
   Kostenpositionen: [17]
     [0]:
       ID: 1

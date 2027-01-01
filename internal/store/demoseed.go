@@ -60,6 +60,8 @@ func seedDemoStammdaten(db *sql.DB, now time.Time) error {
 			ObjektAnschrift:    "Beispielweg 1\n12345 Musterstadt",
 			IBAN:               "DE00 0000 0000 0000 0000 00",
 			Kontoinhaber:       "Max Mustermann",
+			Telefon:            "01234 567890",
+			Email:              "vermieter@example.com",
 		},
 	}); err != nil {
 		return err
@@ -67,7 +69,7 @@ func seedDemoStammdaten(db *sql.DB, now time.Time) error {
 	// The tenants moved in with the first month of the demo data.
 	einzug := demoMonth(now, 0).Format("2006-01") + "-01"
 	for _, m := range []Mietverhaeltnis{
-		{ApartmentID: 1, Name: "Max Mustermann", Anschrift: "Beispielweg 1\n12345 Musterstadt", Einzug: einzug},
+		{ApartmentID: 1, Name: "Max Mustermann", Du: true, Vornamen: "Max", Anschrift: "Beispielweg 1\n12345 Musterstadt", Einzug: einzug},
 		{ApartmentID: 2, Name: "Erika Beispiel", Anschrift: "Beispielweg 1, Wohnung 2\n12345 Musterstadt", Einzug: einzug},
 	} {
 		if _, err := SaveMietverhaeltnis(db, m); err != nil {

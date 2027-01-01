@@ -330,6 +330,29 @@ func ensureHausDetailsColumns(db *sql.DB) error {
 	return nil
 }
 
+// ensureAnschreibenColumns adds the fields of the Anschreiben (#705), empty. A
+// brand-new database gets them from schema.sql.
+func ensureAnschreibenColumns(db *sql.DB) error {
+	for _, c := range []struct{ table, column, stmt string }{
+		{"haus", "telefon", `ALTER TABLE haus ADD COLUMN telefon TEXT NOT NULL DEFAULT ''`},
+		{"haus", "email", `ALTER TABLE haus ADD COLUMN email TEXT NOT NULL DEFAULT ''`},
+		{"mietverhaeltnisse", "du", `ALTER TABLE mietverhaeltnisse ADD COLUMN du INTEGER NOT NULL DEFAULT 0`},
+		{"mietverhaeltnisse", "vornamen", `ALTER TABLE mietverhaeltnisse ADD COLUMN vornamen TEXT NOT NULL DEFAULT ''`},
+	} {
+		has, err := hasColumn(db, c.table, c.column)
+		if err != nil {
+			return err
+		}
+		if has {
+			continue
+		}
+		if _, err := db.Exec(c.stmt); err != nil {
+			return fmt.Errorf("add %s column %s: %w", c.table, c.column, err)
+		}
+	}
+	return nil
+}
+
 // migrateHeizungGewichtungToHaus moves the Heizungs-Gewichtung from every
 // Ablesung (periods.heizung_waerme_gewichtung) to a single Stammdaten value
 // (haus.heizung_waerme_gewichtung, Issue #162): the contract fixes the

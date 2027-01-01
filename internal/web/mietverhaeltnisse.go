@@ -135,6 +135,8 @@ func handleMietverhaeltnisSpeichern() http.HandlerFunc {
 		m := store.Mietverhaeltnis{
 			Name:      formText(r.Form, "name"),
 			Anschrift: formText(r.Form, "anschrift"),
+			Du:        r.Form.Get("anrede") == "du",
+			Vornamen:  formText(r.Form, "vornamen"),
 			Einzug:    monatInput(r.Form.Get("einzug")).toStored(),
 			Auszug:    monatInput(r.Form.Get("auszug")).toStored(),
 		}

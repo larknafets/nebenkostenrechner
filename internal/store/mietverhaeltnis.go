@@ -15,6 +15,10 @@ type Mietverhaeltnis struct {
 	ApartmentID int64
 	Name        string
 	Anschrift   string
+	// Du and Vornamen are how the Anschreiben addresses the tenants: "du"
+	// instead of "Sie", and by these names (#705).
+	Du       bool
+	Vornamen string
 	// Einzug is the first month, Auszug the last one, "" = no end.
 	Einzug string
 	Auszug string
@@ -44,7 +48,7 @@ func Mietverhaeltnisse(db *sql.DB) ([]Mietverhaeltnis, error) {
 }
 
 func mietverhaeltnisse(q querier) ([]Mietverhaeltnis, error) {
-	rows, err := q.Query(`SELECT id, apartment_id, name, anschrift, einzug, auszug FROM mietverhaeltnisse ORDER BY apartment_id, einzug, id`)
+	rows, err := q.Query(`SELECT id, apartment_id, name, anschrift, du, vornamen, einzug, auszug FROM mietverhaeltnisse ORDER BY apartment_id, einzug, id`)
 	if err != nil {
 		return nil, fmt.Errorf("query mietverhaeltnisse: %w", err)
 	}
@@ -53,7 +57,7 @@ func mietverhaeltnisse(q querier) ([]Mietverhaeltnis, error) {
 	var out []Mietverhaeltnis
 	for rows.Next() {
 		var m Mietverhaeltnis
-		if err := rows.Scan(&m.ID, &m.ApartmentID, &m.Name, &m.Anschrift, &m.Einzug, &m.Auszug); err != nil {
+		if err := rows.Scan(&m.ID, &m.ApartmentID, &m.Name, &m.Anschrift, &m.Du, &m.Vornamen, &m.Einzug, &m.Auszug); err != nil {
 			return nil, fmt.Errorf("scan mietverhaeltnis: %w", err)
 		}
 		out = append(out, m)
@@ -212,14 +216,14 @@ func SaveMietverhaeltnis(db *sql.DB, m Mietverhaeltnis) (int64, error) {
 			return err
 		}
 		if m.ID != 0 {
-			if _, err := tx.Exec(`UPDATE mietverhaeltnisse SET name = ?, anschrift = ?, einzug = ?, auszug = ? WHERE id = ?`,
-				m.Name, m.Anschrift, m.Einzug, m.Auszug, m.ID); err != nil {
+			if _, err := tx.Exec(`UPDATE mietverhaeltnisse SET name = ?, anschrift = ?, du = ?, vornamen = ?, einzug = ?, auszug = ? WHERE id = ?`,
+				m.Name, m.Anschrift, m.Du, m.Vornamen, m.Einzug, m.Auszug, m.ID); err != nil {
 				return fmt.Errorf("update mietverhaeltnis %d: %w", m.ID, err)
 			}
 			return nil
 		}
-		res, err := tx.Exec(`INSERT INTO mietverhaeltnisse (apartment_id, name, anschrift, einzug, auszug) VALUES (?, ?, ?, ?, ?)`,
-			m.ApartmentID, m.Name, m.Anschrift, m.Einzug, m.Auszug)
+		res, err := tx.Exec(`INSERT INTO mietverhaeltnisse (apartment_id, name, anschrift, du, vornamen, einzug, auszug) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+			m.ApartmentID, m.Name, m.Anschrift, m.Du, m.Vornamen, m.Einzug, m.Auszug)
 		if err != nil {
 			return fmt.Errorf("insert mietverhaeltnis: %w", err)
 		}

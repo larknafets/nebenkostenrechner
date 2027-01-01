@@ -109,7 +109,7 @@ func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt i
 			apartment = a
 		}
 	}
-	if !apartment.Vermietet() || jahr == 0 || jahr != letztesAbgeschlossenesJahr(d.Pruef, jahrJetzt) {
+	if !apartment.Vermietet() || jahr == 0 || jahr != LetztesAbgeschlossenesJahr(d.Pruef, jahrJetzt) {
 		return nil
 	}
 	_, beginn, err := Erfassungsbeginn(d.Pruef.Periods[0])
@@ -323,9 +323,9 @@ func saldoUndStart(d BerechnungsDaten, v *Vorschlag, apartment store.Apartment, 
 	v.Start = start.Format("2006-01-02")
 }
 
-// letztesAbgeschlossenesJahr is the newest year before jahrJetzt whose
+// LetztesAbgeschlossenesJahr is the newest year before jahrJetzt whose
 // December has a complete Ablesung and a Fixkosteneingabe, 0 without one.
-func letztesAbgeschlossenesJahr(d Daten, jahrJetzt int) int {
+func LetztesAbgeschlossenesJahr(d Daten, jahrJetzt int) int {
 	eingaben := map[string]bool{}
 	for _, e := range d.Eingaben {
 		eingaben[e.Monat] = true

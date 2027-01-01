@@ -53,3 +53,4 @@ Keep every section, an empty one included. Do not change the headings.
 - Die Abrechnung zeigt in Verbrauchsübersicht und Zählerständen nur noch die Zähler, die in die Rechnung der Wohnung eingehen, und fett nur die mit eigenen Kosten. Vorher standen dort auch fremde Zählerstände, und eine Wallbox erschien fett, die der Wohnung nie zugeordnet war (#701)
 
 ## Wartung
+- Neue freiwillige Felder in den Stammdaten: Anrede und Vornamen je Mietverhältnis, Telefon und E-Mail der Vermieter:innen. Die Datenbank wird beim Start automatisch angepasst (#705)
