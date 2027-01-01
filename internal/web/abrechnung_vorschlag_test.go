@@ -137,7 +137,9 @@ func TestAbrechnungAbschlagsvorschlagAb3112(t *testing.T) {
 	}
 	const hinweis = "Für Januar 2027 gibt es noch keine Fixkosteneingabe"
 
-	if strings.Contains(seite("2026-12-30"), `id="abschlagsvorschlag"`) {
+	frueher := seite("2026-12-30")
+	mustContain(t, frueher, `class="panel abrechnung"`)
+	if strings.Contains(frueher, `id="abschlagsvorschlag"`) {
 		t.Error("Vorschlag on 30 December")
 	}
 	body := seite("2026-12-31")

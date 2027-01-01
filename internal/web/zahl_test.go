@@ -8,6 +8,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/larknafets/nebenkostenrechner/internal/store"
@@ -38,7 +40,7 @@ func TestParseZahlDE(t *testing.T) {
 		{Raw: "-12.345", want: -12345},
 		{Raw: "12.50", want: 12.5},
 		{Raw: "0.500", want: 0.5},
-		{Raw: "1234.567", want: 1234.567},
+		{Raw: "1234.567", PunktDezimal: true, want: 1234.567},
 		// No numbers.
 		{Raw: "", wantNichtZahl: true},
 		{Raw: ".", wantNichtZahl: true},
@@ -51,6 +53,8 @@ func TestParseZahlDE(t *testing.T) {
 		{Raw: "1.23,4", wantNichtZahl: true},
 		{Raw: "1.23.4", wantNichtZahl: true},
 		{Raw: "1,2,3", wantNichtZahl: true},
+		{Raw: "1234.567", wantNichtZahl: true},
+		{Raw: "012.500", PunktDezimal: true, want: 12.5},
 	}
 	for _, c := range cases {
 		got, err := parseZahlDE(c.Raw, c.PunktDezimal)
@@ -127,4 +131,20 @@ func TestFormulare_DeutscheZahlen(t *testing.T) {
 			}
 		}
 	})
+}
+
+// Prefilled values carry a comma, so an unchanged save keeps them (#698).
+func TestFixkostenFormular_WertVorbelegtMitKomma(t *testing.T) {
+	db := openTestDB(t)
+	in := seedFixkostenInput("2026-08-01")
+	kp := store.KostenpositionDefaults[0]
+	in.Werte[kp.ID] = store.FixkostenPositionWert{Logik: kp.Logik, Typ: kp.Typ, Wert: 1.234}
+	id, err := store.CreateFixkostenEingabe(db, in)
+	if err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	name := "wert_" + strconv.FormatInt(kp.ID, 10)
+	if tag := inputTag(t, getFixkostenForm(t, db, strconv.FormatInt(id, 10)), name); !strings.Contains(tag, `value="1,234"`) {
+		t.Errorf("%s: %s", name, tag)
+	}
 }

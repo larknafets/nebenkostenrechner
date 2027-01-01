@@ -3,6 +3,7 @@ package web
 import (
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
@@ -83,7 +84,7 @@ func baueSonderkostenListe(alle []store.Sonderkosten, fixMonate []string, f sond
 			Betreff: s.Betreff, Beschreibung: s.Beschreibung, Art: sonderkostenArtLabel(s.Art), Objekt: sonderkostenObjektLabel(s.Objekt), Firma: s.Firma,
 			Rechnungsnummer: s.Rechnungsnummer, Rechnungsdatum: s.Rechnungsdatum, Betrag: s.Betrag, Umlegbar: s.Umlegbar, InFixkosten: s.InFixkosten, Zuordnung: sonderkostenZuordnung(s),
 			NichtBerechenbar: s.BrauchtFixkosteneingabe() && !slices.Contains(fixMonate, s.Monat[:7]),
-			ID:               s.ID, Maske: neueMaske("sk-"+strconv.FormatInt(s.ID, 10), s, s.Monat[:7], formatDecimalDE2(s.Betrag)),
+			ID:               s.ID, Maske: neueMaske("sk-"+strconv.FormatInt(s.ID, 10), s, s.Monat[:7], strings.ReplaceAll(formatDecimalDE2(s.Betrag), ".", "")),
 		}
 		if s.Umlegbar {
 			m.Umlegbar += s.Betrag

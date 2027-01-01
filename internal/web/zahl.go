@@ -20,13 +20,16 @@ var (
 	zahlMitKomma = regexp.MustCompile(`^-?(\d*|[1-9]\d{0,2}(\.\d{3})+),\d*$`)
 	zahlGruppen  = regexp.MustCompile(`^-?[1-9]\d{0,2}(\.\d{3})+$`)
 	zahlOhne     = regexp.MustCompile(`^-?\d*\.?\d*$`)
+	// Three digits behind a point whose integer part cannot head a group.
+	zahlFalsch = regexp.MustCompile(`^-?(\d{4,}|0\d+)\.\d{3}$`)
 )
 
 // parseZahlDE reads a number typed into a form (#698). With a comma, the comma
 // is the decimal separator and points group thousands. Two or more points
 // without a comma group thousands too. A single point is the decimal separator
 // with punktDezimal (readings, prices), else it groups thousands when exactly
-// three digits follow it (amounts, areas). The CSV files use the strict
+// three digits follow it (amounts, areas), "1234.567" is then misplaced and
+// no number. The CSV files use the strict
 // parseCSVZahl (#539).
 func parseZahlDE(s string, punktDezimal bool) (float64, error) {
 	s = strings.TrimSpace(s)
@@ -38,7 +41,7 @@ func parseZahlDE(s string, punktDezimal bool) (float64, error) {
 		s = strings.Replace(strings.ReplaceAll(s, ".", ""), ",", ".", 1)
 	case zahlGruppen.MatchString(s) && (!punktDezimal || strings.Count(s, ".") > 1):
 		s = strings.ReplaceAll(s, ".", "")
-	case !zahlOhne.MatchString(s):
+	case !zahlOhne.MatchString(s), !punktDezimal && zahlFalsch.MatchString(s):
 		return 0, fmt.Errorf("keine Zahl: %q", s)
 	}
 	return strconv.ParseFloat(s, 64)

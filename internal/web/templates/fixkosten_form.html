@@ -128,7 +128,7 @@
           <option value="monatlich" {{if eq $posTyp "monatlich"}}selected{{end}}>Monatlich</option>
         </select>
       </div>
-      <div class="field"><label for="f-wert_{{.ID}}">Wert (EUR)</label><input id="f-wert_{{.ID}}" aria-describedby="pos-{{.ID}}" type="text" inputmode="decimal" name="wert_{{.ID}}" value="{{.Wert}}" required></div>
+      <div class="field"><label for="f-wert_{{.ID}}">Wert (EUR)</label><input id="f-wert_{{.ID}}" aria-describedby="pos-{{.ID}}" type="text" inputmode="decimal" name="wert_{{.ID}}" value="{{inputNumber .Wert}}" required></div>
     </div>
   </details>
   {{end}}

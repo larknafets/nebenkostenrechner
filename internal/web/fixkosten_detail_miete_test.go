@@ -112,6 +112,7 @@ func TestFixkostenDetail_MieteOhneRechtNichtImHTML(t *testing.T) {
 	if strings.Contains(body, "712,34") {
 		t.Error("Miete ohne Recht im HTML")
 	}
+	apartmentRow(t, body, "Wohnung 2")
 	if strings.Contains(body, "<th>Miete</th>") {
 		t.Error("Spalte Miete ohne Recht vorhanden")
 	}
