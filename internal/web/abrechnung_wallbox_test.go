@@ -55,6 +55,10 @@ func TestAbrechnungSeite_EinzelzaehlerInDenAnlagen(t *testing.T) {
 	mux, _ := demoDBMux(t)
 
 	_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
+	mustContain(t, body, "Wallbox Whg 2", "Wallbox Wohnung 2")
+	mustNotContain(t, body, "Wallbox Whg 1<br>", `data-l="Zähler">Wallbox Wohnung 1<`)
+	// Wohnung 1 sees both (#704).
+	_, body = getAbrechnung(t, mux, "?jahr=2025&wohnung=1", nil)
 	mustContain(t, body, "Wallbox Whg 1", "Wallbox Whg 2", "Wallbox Wohnung 1", "Wallbox Wohnung 2")
 	// "Wallboxen" comes first, the Einzelzähler directly after it.
 	i, j := strings.Index(body, "Wallboxen<br>"), strings.Index(body, "Wallbox Whg 1<br>")

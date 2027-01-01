@@ -275,7 +275,7 @@ Abrechnung 2023 Wohnung 1:
       Endsaldo: 13.62
       HatEinmalzahlung: false
     Zaehlerstaende:
-      Spalten: [10]
+      Spalten: [9]
         [0]:
           Zaehler: "Strom gesamt"
           Einheit: "kWh"
@@ -312,16 +312,12 @@ Abrechnung 2023 Wohnung 1:
           Zaehler: "Wärme Whg 2"
           Einheit: "MWh"
           Eigen: false
-        [9]:
-          Zaehler: "Einspeisung (PV)"
-          Einheit: "kWh"
-          Eigen: false
       Zeilen: [5]
         [0]:
           Ablesedatum: "2023-08-01"
           Monat: "2023-08-01"
           Ausgangsstand: true
-          Staende: [10]
+          Staende: [9]
             [0]:
               Wert: 38858.00
               Eigen: false
@@ -358,15 +354,11 @@ Abrechnung 2023 Wohnung 1:
               Wert: 38.10
               Eigen: false
               Fehlt: false
-            [9]:
-              Wert: 11849.50
-              Eigen: false
-              Fehlt: false
         [1]:
           Ablesedatum: "2023-09-01"
           Monat: "2023-09-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [9]
             [0]:
               Wert: 39622.75
               Eigen: false
@@ -403,15 +395,11 @@ Abrechnung 2023 Wohnung 1:
               Wert: 38.23
               Eigen: false
               Fehlt: false
-            [9]:
-              Wert: 12298.00
-              Eigen: false
-              Fehlt: false
         [2]:
           Ablesedatum: "2023-10-01"
           Monat: "2023-10-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [9]
             [0]:
               Wert: 40744.50
               Eigen: false
@@ -448,15 +436,11 @@ Abrechnung 2023 Wohnung 1:
               Wert: 38.55
               Eigen: false
               Fehlt: false
-            [9]:
-              Wert: 12545.50
-              Eigen: false
-              Fehlt: false
         [3]:
           Ablesedatum: "2023-11-01"
           Monat: "2023-11-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [9]
             [0]:
               Wert: 42205.90
               Eigen: false
@@ -493,15 +477,11 @@ Abrechnung 2023 Wohnung 1:
               Wert: 39.09
               Eigen: false
               Fehlt: false
-            [9]:
-              Wert: 12679.10
-              Eigen: false
-              Fehlt: false
         [4]:
           Ablesedatum: "2023-12-01"
           Monat: "2023-12-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [9]
             [0]:
               Wert: 44095.30
               Eigen: false
@@ -538,11 +518,7 @@ Abrechnung 2023 Wohnung 1:
               Wert: 39.99
               Eigen: false
               Fehlt: false
-            [9]:
-              Wert: 12779.20
-              Eigen: false
-              Fehlt: false
-    Verbrauch: [10]
+    Verbrauch: [9]
       [0]:
         Zaehler: "Stromzähler Gesamt"
         Einheit: "kWh"
@@ -621,15 +597,6 @@ Abrechnung 2023 Wohnung 1:
         Beginn: 38.10
         Ende: 39.99
         Verbrauch: 1.89
-        BeginnFehlt: false
-        EndeFehlt: false
-        Eigen: false
-      [9]:
-        Zaehler: "Einspeisezähler (PV)"
-        Einheit: "kWh"
-        Beginn: 11849.50
-        Ende: 12779.20
-        Verbrauch: 929.70
         BeginnFehlt: false
         EndeFehlt: false
         Eigen: false
@@ -970,7 +937,7 @@ Abrechnung 2023 Wohnung 2:
       Endsaldo: 2.21
       HatEinmalzahlung: false
     Zaehlerstaende:
-      Spalten: [10]
+      Spalten: [7]
         [0]:
           Zaehler: "Strom gesamt"
           Einheit: "kWh"
@@ -984,39 +951,27 @@ Abrechnung 2023 Wohnung 2:
           Einheit: "kWh"
           Eigen: false
         [3]:
-          Zaehler: "Wallboxen"
-          Einheit: "kWh"
-          Eigen: false
-        [4]:
-          Zaehler: "Wasser gesamt"
-          Einheit: "m³"
-          Eigen: false
-        [5]:
           Zaehler: "Wasser Whg 2"
           Einheit: "m³"
           Eigen: true
-        [6]:
+        [4]:
           Zaehler: "Warmwasser"
           Einheit: "m³"
           Eigen: false
-        [7]:
+        [5]:
           Zaehler: "Wärme Whg 1"
           Einheit: "MWh"
           Eigen: false
-        [8]:
+        [6]:
           Zaehler: "Wärme Whg 2"
           Einheit: "MWh"
           Eigen: true
-        [9]:
-          Zaehler: "Einspeisung (PV)"
-          Einheit: "kWh"
-          Eigen: false
       Zeilen: [5]
         [0]:
           Ablesedatum: "2023-08-01"
           Monat: "2023-08-01"
           Ausgangsstand: true
-          Staende: [10]
+          Staende: [7]
             [0]:
               Wert: 38858.00
               Eigen: false
@@ -1030,38 +985,26 @@ Abrechnung 2023 Wohnung 2:
               Eigen: false
               Fehlt: false
             [3]:
-              Wert: 5215.00
-              Eigen: false
-              Fehlt: false
-            [4]:
-              Wert: 628.55
-              Eigen: false
-              Fehlt: false
-            [5]:
               Wert: 172.20
               Eigen: true
               Fehlt: false
-            [6]:
+            [4]:
               Wert: 96.50
               Eigen: false
               Fehlt: false
-            [7]:
+            [5]:
               Wert: 52.40
               Eigen: false
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 38.10
               Eigen: true
-              Fehlt: false
-            [9]:
-              Wert: 11849.50
-              Eigen: false
               Fehlt: false
         [1]:
           Ablesedatum: "2023-09-01"
           Monat: "2023-09-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [7]
             [0]:
               Wert: 39622.75
               Eigen: false
@@ -1075,38 +1018,26 @@ Abrechnung 2023 Wohnung 2:
               Eigen: false
               Fehlt: false
             [3]:
-              Wert: 5333.00
-              Eigen: false
-              Fehlt: false
-            [4]:
-              Wert: 644.20
-              Eigen: false
-              Fehlt: false
-            [5]:
               Wert: 176.40
               Eigen: true
               Fehlt: false
-            [6]:
+            [4]:
               Wert: 99.00
               Eigen: false
               Fehlt: false
-            [7]:
+            [5]:
               Wert: 52.59
               Eigen: false
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 38.23
               Eigen: true
-              Fehlt: false
-            [9]:
-              Wert: 12298.00
-              Eigen: false
               Fehlt: false
         [2]:
           Ablesedatum: "2023-10-01"
           Monat: "2023-10-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [7]
             [0]:
               Wert: 40744.50
               Eigen: false
@@ -1120,38 +1051,26 @@ Abrechnung 2023 Wohnung 2:
               Eigen: false
               Fehlt: false
             [3]:
-              Wert: 5455.00
-              Eigen: false
-              Fehlt: false
-            [4]:
-              Wert: 658.95
-              Eigen: false
-              Fehlt: false
-            [5]:
               Wert: 180.60
               Eigen: true
               Fehlt: false
-            [6]:
+            [4]:
               Wert: 101.50
               Eigen: false
               Fehlt: false
-            [7]:
+            [5]:
               Wert: 53.02
               Eigen: false
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 38.55
               Eigen: true
-              Fehlt: false
-            [9]:
-              Wert: 12545.50
-              Eigen: false
               Fehlt: false
         [3]:
           Ablesedatum: "2023-11-01"
           Monat: "2023-11-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [7]
             [0]:
               Wert: 42205.90
               Eigen: false
@@ -1165,38 +1084,26 @@ Abrechnung 2023 Wohnung 2:
               Eigen: false
               Fehlt: false
             [3]:
-              Wert: 5582.00
-              Eigen: false
-              Fehlt: false
-            [4]:
-              Wert: 673.19
-              Eigen: false
-              Fehlt: false
-            [5]:
               Wert: 184.80
               Eigen: true
               Fehlt: false
-            [6]:
+            [4]:
               Wert: 104.00
               Eigen: false
               Fehlt: false
-            [7]:
+            [5]:
               Wert: 53.77
               Eigen: false
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 39.09
               Eigen: true
-              Fehlt: false
-            [9]:
-              Wert: 12679.10
-              Eigen: false
               Fehlt: false
         [4]:
           Ablesedatum: "2023-12-01"
           Monat: "2023-12-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [7]
             [0]:
               Wert: 44095.30
               Eigen: false
@@ -1210,34 +1117,22 @@ Abrechnung 2023 Wohnung 2:
               Eigen: false
               Fehlt: false
             [3]:
-              Wert: 5717.00
-              Eigen: false
-              Fehlt: false
-            [4]:
-              Wert: 687.28
-              Eigen: false
-              Fehlt: false
-            [5]:
               Wert: 189.00
               Eigen: true
               Fehlt: false
-            [6]:
+            [4]:
               Wert: 106.50
               Eigen: false
               Fehlt: false
-            [7]:
+            [5]:
               Wert: 55.02
               Eigen: false
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 39.99
               Eigen: true
               Fehlt: false
-            [9]:
-              Wert: 12779.20
-              Eigen: false
-              Fehlt: false
-    Verbrauch: [10]
+    Verbrauch: [7]
       [0]:
         Zaehler: "Stromzähler Gesamt"
         Einheit: "kWh"
@@ -1266,24 +1161,6 @@ Abrechnung 2023 Wohnung 2:
         EndeFehlt: false
         Eigen: false
       [3]:
-        Zaehler: "Zwischenzähler Wallboxen"
-        Einheit: "kWh"
-        Beginn: 5215.00
-        Ende: 5717.00
-        Verbrauch: 502.00
-        BeginnFehlt: false
-        EndeFehlt: false
-        Eigen: false
-      [4]:
-        Zaehler: "Wasserzähler Gesamt"
-        Einheit: "m³"
-        Beginn: 628.55
-        Ende: 687.28
-        Verbrauch: 58.73
-        BeginnFehlt: false
-        EndeFehlt: false
-        Eigen: false
-      [5]:
         Zaehler: "Zwischenwasserzähler Wohnung 2"
         Einheit: "m³"
         Beginn: 172.20
@@ -1292,7 +1169,7 @@ Abrechnung 2023 Wohnung 2:
         BeginnFehlt: false
         EndeFehlt: false
         Eigen: true
-      [6]:
+      [4]:
         Zaehler: "Zwischenwasserzähler Warmwasseraufbereitung"
         Einheit: "m³"
         Beginn: 96.50
@@ -1301,7 +1178,7 @@ Abrechnung 2023 Wohnung 2:
         BeginnFehlt: false
         EndeFehlt: false
         Eigen: false
-      [7]:
+      [5]:
         Zaehler: "Wärmemengenzähler Wohnung 1"
         Einheit: "MWh"
         Beginn: 52.40
@@ -1310,7 +1187,7 @@ Abrechnung 2023 Wohnung 2:
         BeginnFehlt: false
         EndeFehlt: false
         Eigen: false
-      [8]:
+      [6]:
         Zaehler: "Wärmemengenzähler Wohnung 2"
         Einheit: "MWh"
         Beginn: 38.10
@@ -1319,15 +1196,6 @@ Abrechnung 2023 Wohnung 2:
         BeginnFehlt: false
         EndeFehlt: false
         Eigen: true
-      [9]:
-        Zaehler: "Einspeisezähler (PV)"
-        Einheit: "kWh"
-        Beginn: 11849.50
-        Ende: 12779.20
-        Verbrauch: 929.70
-        BeginnFehlt: false
-        EndeFehlt: false
-        Eigen: false
     HeizungMonate: [4]
       [0]:
         Monat: "2023-09-01"
@@ -1721,7 +1589,7 @@ Abrechnung 2024 Wohnung 1:
       Endsaldo: -174.35
       HatEinmalzahlung: false
     Zaehlerstaende:
-      Spalten: [10]
+      Spalten: [9]
         [0]:
           Zaehler: "Strom gesamt"
           Einheit: "kWh"
@@ -1758,16 +1626,12 @@ Abrechnung 2024 Wohnung 1:
           Zaehler: "Wärme Whg 2"
           Einheit: "MWh"
           Eigen: false
-        [9]:
-          Zaehler: "Einspeisung (PV)"
-          Einheit: "kWh"
-          Eigen: false
       Zeilen: [13]
         [0]:
           Ablesedatum: "2023-12-01"
           Monat: "2023-12-01"
           Ausgangsstand: true
-          Staende: [10]
+          Staende: [9]
             [0]:
               Wert: 44095.30
               Eigen: false
@@ -1804,15 +1668,11 @@ Abrechnung 2024 Wohnung 1:
               Wert: 39.99
               Eigen: false
               Fehlt: false
-            [9]:
-              Wert: 12779.20
-              Eigen: false
-              Fehlt: false
         [1]:
           Ablesedatum: "2024-01-01"
           Monat: "2024-01-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [9]
             [0]:
               Wert: 45984.70
               Eigen: false
@@ -1849,15 +1709,11 @@ Abrechnung 2024 Wohnung 1:
               Wert: 40.89
               Eigen: false
               Fehlt: false
-            [9]:
-              Wert: 12879.30
-              Eigen: false
-              Fehlt: false
         [2]:
           Ablesedatum: "2024-02-01"
           Monat: "2024-02-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [9]
             [0]:
               Wert: 47848.10
               Eigen: false
@@ -1894,15 +1750,11 @@ Abrechnung 2024 Wohnung 1:
               Wert: 41.79
               Eigen: false
               Fehlt: false
-            [9]:
-              Wert: 13012.90
-              Eigen: false
-              Fehlt: false
         [3]:
           Ablesedatum: "2024-03-01"
           Monat: "2024-03-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [9]
             [0]:
               Wert: 49221.10
               Eigen: false
@@ -1939,15 +1791,11 @@ Abrechnung 2024 Wohnung 1:
               Wert: 42.33
               Eigen: false
               Fehlt: false
-            [9]:
-              Wert: 13260.40
-              Eigen: false
-              Fehlt: false
         [4]:
           Ablesedatum: "2024-04-01"
           Monat: "2024-04-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [9]
             [0]:
               Wert: 50186.85
               Eigen: false
@@ -1984,15 +1832,11 @@ Abrechnung 2024 Wohnung 1:
               Wert: 42.64
               Eigen: false
               Fehlt: false
-            [9]:
-              Wert: 13708.90
-              Eigen: false
-              Fehlt: false
         [5]:
           Ablesedatum: "2024-05-01"
           Monat: "2024-05-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [9]
             [0]:
               Wert: 50795.60
               Eigen: false
@@ -2029,15 +1873,11 @@ Abrechnung 2024 Wohnung 1:
               Wert: 42.78
               Eigen: false
               Fehlt: false
-            [9]:
-              Wert: 14358.40
-              Eigen: false
-              Fehlt: false
         [6]:
           Ablesedatum: "2024-06-01"
           Monat: "2024-06-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [9]
             [0]:
               Wert: 51175.60
               Eigen: false
@@ -2074,15 +1914,11 @@ Abrechnung 2024 Wohnung 1:
               Wert: 42.78
               Eigen: false
               Fehlt: false
-            [9]:
-              Wert: 15108.40
-              Eigen: false
-              Fehlt: false
         [7]:
           Ablesedatum: "2024-07-01"
           Monat: "2024-07-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [9]
             [0]:
               Wert: 51555.60
               Eigen: false
@@ -2119,15 +1955,11 @@ Abrechnung 2024 Wohnung 1:
               Wert: 42.78
               Eigen: false
               Fehlt: false
-            [9]:
-              Wert: 15858.40
-              Eigen: false
-              Fehlt: false
         [8]:
           Ablesedatum: "2024-08-01"
           Monat: "2024-08-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [9]
             [0]:
               Wert: 52013.60
               Eigen: false
@@ -2164,15 +1996,11 @@ Abrechnung 2024 Wohnung 1:
               Wert: 42.78
               Eigen: false
               Fehlt: false
-            [9]:
-              Wert: 16507.90
-              Eigen: false
-              Fehlt: false
         [9]:
           Ablesedatum: "2024-09-01"
           Monat: "2024-09-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [9]
             [0]:
               Wert: 52778.35
               Eigen: false
@@ -2209,15 +2037,11 @@ Abrechnung 2024 Wohnung 1:
               Wert: 42.91
               Eigen: false
               Fehlt: false
-            [9]:
-              Wert: 16956.40
-              Eigen: false
-              Fehlt: false
         [10]:
           Ablesedatum: "2024-10-01"
           Monat: "2024-10-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [9]
             [0]:
               Wert: 53900.10
               Eigen: false
@@ -2254,15 +2078,11 @@ Abrechnung 2024 Wohnung 1:
               Wert: 43.23
               Eigen: false
               Fehlt: false
-            [9]:
-              Wert: 17203.90
-              Eigen: false
-              Fehlt: false
         [11]:
           Ablesedatum: "2024-11-01"
           Monat: "2024-11-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [9]
             [0]:
               Wert: 55361.50
               Eigen: false
@@ -2299,15 +2119,11 @@ Abrechnung 2024 Wohnung 1:
               Wert: 43.77
               Eigen: false
               Fehlt: false
-            [9]:
-              Wert: 17337.50
-              Eigen: false
-              Fehlt: false
         [12]:
           Ablesedatum: "2024-12-01"
           Monat: "2024-12-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [9]
             [0]:
               Wert: 57250.90
               Eigen: false
@@ -2344,11 +2160,7 @@ Abrechnung 2024 Wohnung 1:
               Wert: 44.67
               Eigen: false
               Fehlt: false
-            [9]:
-              Wert: 17437.60
-              Eigen: false
-              Fehlt: false
-    Verbrauch: [10]
+    Verbrauch: [9]
       [0]:
         Zaehler: "Stromzähler Gesamt"
         Einheit: "kWh"
@@ -2427,15 +2239,6 @@ Abrechnung 2024 Wohnung 1:
         Beginn: 39.99
         Ende: 44.67
         Verbrauch: 4.68
-        BeginnFehlt: false
-        EndeFehlt: false
-        Eigen: false
-      [9]:
-        Zaehler: "Einspeisezähler (PV)"
-        Einheit: "kWh"
-        Beginn: 12779.20
-        Ende: 17437.60
-        Verbrauch: 4658.40
         BeginnFehlt: false
         EndeFehlt: false
         Eigen: false
@@ -2915,7 +2718,7 @@ Abrechnung 2024 Wohnung 2:
       Endsaldo: -246.13
       HatEinmalzahlung: false
     Zaehlerstaende:
-      Spalten: [10]
+      Spalten: [7]
         [0]:
           Zaehler: "Strom gesamt"
           Einheit: "kWh"
@@ -2929,39 +2732,27 @@ Abrechnung 2024 Wohnung 2:
           Einheit: "kWh"
           Eigen: false
         [3]:
-          Zaehler: "Wallboxen"
-          Einheit: "kWh"
-          Eigen: false
-        [4]:
-          Zaehler: "Wasser gesamt"
-          Einheit: "m³"
-          Eigen: false
-        [5]:
           Zaehler: "Wasser Whg 2"
           Einheit: "m³"
           Eigen: true
-        [6]:
+        [4]:
           Zaehler: "Warmwasser"
           Einheit: "m³"
           Eigen: false
-        [7]:
+        [5]:
           Zaehler: "Wärme Whg 1"
           Einheit: "MWh"
           Eigen: false
-        [8]:
+        [6]:
           Zaehler: "Wärme Whg 2"
           Einheit: "MWh"
           Eigen: true
-        [9]:
-          Zaehler: "Einspeisung (PV)"
-          Einheit: "kWh"
-          Eigen: false
       Zeilen: [13]
         [0]:
           Ablesedatum: "2023-12-01"
           Monat: "2023-12-01"
           Ausgangsstand: true
-          Staende: [10]
+          Staende: [7]
             [0]:
               Wert: 44095.30
               Eigen: false
@@ -2975,38 +2766,26 @@ Abrechnung 2024 Wohnung 2:
               Eigen: false
               Fehlt: false
             [3]:
-              Wert: 5717.00
-              Eigen: false
-              Fehlt: false
-            [4]:
-              Wert: 687.28
-              Eigen: false
-              Fehlt: false
-            [5]:
               Wert: 189.00
               Eigen: true
               Fehlt: false
-            [6]:
+            [4]:
               Wert: 106.50
               Eigen: false
               Fehlt: false
-            [7]:
+            [5]:
               Wert: 55.02
               Eigen: false
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 39.99
               Eigen: true
-              Fehlt: false
-            [9]:
-              Wert: 12779.20
-              Eigen: false
               Fehlt: false
         [1]:
           Ablesedatum: "2024-01-01"
           Monat: "2024-01-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [7]
             [0]:
               Wert: 45984.70
               Eigen: false
@@ -3020,38 +2799,26 @@ Abrechnung 2024 Wohnung 2:
               Eigen: false
               Fehlt: false
             [3]:
-              Wert: 5852.00
-              Eigen: false
-              Fehlt: false
-            [4]:
-              Wert: 701.37
-              Eigen: false
-              Fehlt: false
-            [5]:
               Wert: 193.20
               Eigen: true
               Fehlt: false
-            [6]:
+            [4]:
               Wert: 109.00
               Eigen: false
               Fehlt: false
-            [7]:
+            [5]:
               Wert: 56.27
               Eigen: false
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 40.89
               Eigen: true
-              Fehlt: false
-            [9]:
-              Wert: 12879.30
-              Eigen: false
               Fehlt: false
         [2]:
           Ablesedatum: "2024-02-01"
           Monat: "2024-02-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [7]
             [0]:
               Wert: 47848.10
               Eigen: false
@@ -3065,38 +2832,26 @@ Abrechnung 2024 Wohnung 2:
               Eigen: false
               Fehlt: false
             [3]:
-              Wert: 5987.00
-              Eigen: false
-              Fehlt: false
-            [4]:
-              Wert: 715.61
-              Eigen: false
-              Fehlt: false
-            [5]:
               Wert: 197.40
               Eigen: true
               Fehlt: false
-            [6]:
+            [4]:
               Wert: 111.50
               Eigen: false
               Fehlt: false
-            [7]:
+            [5]:
               Wert: 57.52
               Eigen: false
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 41.79
               Eigen: true
-              Fehlt: false
-            [9]:
-              Wert: 13012.90
-              Eigen: false
               Fehlt: false
         [3]:
           Ablesedatum: "2024-03-01"
           Monat: "2024-03-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [7]
             [0]:
               Wert: 49221.10
               Eigen: false
@@ -3110,38 +2865,26 @@ Abrechnung 2024 Wohnung 2:
               Eigen: false
               Fehlt: false
             [3]:
-              Wert: 6114.00
-              Eigen: false
-              Fehlt: false
-            [4]:
-              Wert: 730.36
-              Eigen: false
-              Fehlt: false
-            [5]:
               Wert: 201.60
               Eigen: true
               Fehlt: false
-            [6]:
+            [4]:
               Wert: 114.00
               Eigen: false
               Fehlt: false
-            [7]:
+            [5]:
               Wert: 58.27
               Eigen: false
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 42.33
               Eigen: true
-              Fehlt: false
-            [9]:
-              Wert: 13260.40
-              Eigen: false
               Fehlt: false
         [4]:
           Ablesedatum: "2024-04-01"
           Monat: "2024-04-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [7]
             [0]:
               Wert: 50186.85
               Eigen: false
@@ -3155,38 +2898,26 @@ Abrechnung 2024 Wohnung 2:
               Eigen: false
               Fehlt: false
             [3]:
-              Wert: 6236.00
-              Eigen: false
-              Fehlt: false
-            [4]:
-              Wert: 746.01
-              Eigen: false
-              Fehlt: false
-            [5]:
               Wert: 205.80
               Eigen: true
               Fehlt: false
-            [6]:
+            [4]:
               Wert: 116.50
               Eigen: false
               Fehlt: false
-            [7]:
+            [5]:
               Wert: 58.71
               Eigen: false
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 42.64
               Eigen: true
-              Fehlt: false
-            [9]:
-              Wert: 13708.90
-              Eigen: false
               Fehlt: false
         [5]:
           Ablesedatum: "2024-05-01"
           Monat: "2024-05-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [7]
             [0]:
               Wert: 50795.60
               Eigen: false
@@ -3200,38 +2931,26 @@ Abrechnung 2024 Wohnung 2:
               Eigen: false
               Fehlt: false
             [3]:
-              Wert: 6354.00
-              Eigen: false
-              Fehlt: false
-            [4]:
-              Wert: 762.56
-              Eigen: false
-              Fehlt: false
-            [5]:
               Wert: 210.00
               Eigen: true
               Fehlt: false
-            [6]:
+            [4]:
               Wert: 119.00
               Eigen: false
               Fehlt: false
-            [7]:
+            [5]:
               Wert: 58.90
               Eigen: false
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 42.78
               Eigen: true
-              Fehlt: false
-            [9]:
-              Wert: 14358.40
-              Eigen: false
               Fehlt: false
         [6]:
           Ablesedatum: "2024-06-01"
           Monat: "2024-06-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [7]
             [0]:
               Wert: 51175.60
               Eigen: false
@@ -3245,38 +2964,26 @@ Abrechnung 2024 Wohnung 2:
               Eigen: false
               Fehlt: false
             [3]:
-              Wert: 6469.00
-              Eigen: false
-              Fehlt: false
-            [4]:
-              Wert: 779.56
-              Eigen: false
-              Fehlt: false
-            [5]:
               Wert: 214.20
               Eigen: true
               Fehlt: false
-            [6]:
+            [4]:
               Wert: 121.50
               Eigen: false
               Fehlt: false
-            [7]:
+            [5]:
               Wert: 58.90
               Eigen: false
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 42.78
               Eigen: true
-              Fehlt: false
-            [9]:
-              Wert: 15108.40
-              Eigen: false
               Fehlt: false
         [7]:
           Ablesedatum: "2024-07-01"
           Monat: "2024-07-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [7]
             [0]:
               Wert: 51555.60
               Eigen: false
@@ -3290,38 +2997,26 @@ Abrechnung 2024 Wohnung 2:
               Eigen: false
               Fehlt: false
             [3]:
-              Wert: 6584.00
-              Eigen: false
-              Fehlt: false
-            [4]:
-              Wert: 796.56
-              Eigen: false
-              Fehlt: false
-            [5]:
               Wert: 218.40
               Eigen: true
               Fehlt: false
-            [6]:
+            [4]:
               Wert: 124.00
               Eigen: false
               Fehlt: false
-            [7]:
+            [5]:
               Wert: 58.90
               Eigen: false
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 42.78
               Eigen: true
-              Fehlt: false
-            [9]:
-              Wert: 15858.40
-              Eigen: false
               Fehlt: false
         [8]:
           Ablesedatum: "2024-08-01"
           Monat: "2024-08-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [7]
             [0]:
               Wert: 52013.60
               Eigen: false
@@ -3335,38 +3030,26 @@ Abrechnung 2024 Wohnung 2:
               Eigen: false
               Fehlt: false
             [3]:
-              Wert: 6699.00
-              Eigen: false
-              Fehlt: false
-            [4]:
-              Wert: 813.11
-              Eigen: false
-              Fehlt: false
-            [5]:
               Wert: 222.60
               Eigen: true
               Fehlt: false
-            [6]:
+            [4]:
               Wert: 126.50
               Eigen: false
               Fehlt: false
-            [7]:
+            [5]:
               Wert: 58.90
               Eigen: false
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 42.78
               Eigen: true
-              Fehlt: false
-            [9]:
-              Wert: 16507.90
-              Eigen: false
               Fehlt: false
         [9]:
           Ablesedatum: "2024-09-01"
           Monat: "2024-09-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [7]
             [0]:
               Wert: 52778.35
               Eigen: false
@@ -3380,38 +3063,26 @@ Abrechnung 2024 Wohnung 2:
               Eigen: false
               Fehlt: false
             [3]:
-              Wert: 6817.00
-              Eigen: false
-              Fehlt: false
-            [4]:
-              Wert: 828.76
-              Eigen: false
-              Fehlt: false
-            [5]:
               Wert: 226.80
               Eigen: true
               Fehlt: false
-            [6]:
+            [4]:
               Wert: 129.00
               Eigen: false
               Fehlt: false
-            [7]:
+            [5]:
               Wert: 59.09
               Eigen: false
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 42.91
               Eigen: true
-              Fehlt: false
-            [9]:
-              Wert: 16956.40
-              Eigen: false
               Fehlt: false
         [10]:
           Ablesedatum: "2024-10-01"
           Monat: "2024-10-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [7]
             [0]:
               Wert: 53900.10
               Eigen: false
@@ -3425,38 +3096,26 @@ Abrechnung 2024 Wohnung 2:
               Eigen: false
               Fehlt: false
             [3]:
-              Wert: 6939.00
-              Eigen: false
-              Fehlt: false
-            [4]:
-              Wert: 843.51
-              Eigen: false
-              Fehlt: false
-            [5]:
               Wert: 231.00
               Eigen: true
               Fehlt: false
-            [6]:
+            [4]:
               Wert: 131.50
               Eigen: false
               Fehlt: false
-            [7]:
+            [5]:
               Wert: 59.52
               Eigen: false
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 43.23
               Eigen: true
-              Fehlt: false
-            [9]:
-              Wert: 17203.90
-              Eigen: false
               Fehlt: false
         [11]:
           Ablesedatum: "2024-11-01"
           Monat: "2024-11-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [7]
             [0]:
               Wert: 55361.50
               Eigen: false
@@ -3470,38 +3129,26 @@ Abrechnung 2024 Wohnung 2:
               Eigen: false
               Fehlt: false
             [3]:
-              Wert: 7066.00
-              Eigen: false
-              Fehlt: false
-            [4]:
-              Wert: 857.75
-              Eigen: false
-              Fehlt: false
-            [5]:
               Wert: 235.20
               Eigen: true
               Fehlt: false
-            [6]:
+            [4]:
               Wert: 134.00
               Eigen: false
               Fehlt: false
-            [7]:
+            [5]:
               Wert: 60.27
               Eigen: false
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 43.77
               Eigen: true
-              Fehlt: false
-            [9]:
-              Wert: 17337.50
-              Eigen: false
               Fehlt: false
         [12]:
           Ablesedatum: "2024-12-01"
           Monat: "2024-12-01"
           Ausgangsstand: false
-          Staende: [10]
+          Staende: [7]
             [0]:
               Wert: 57250.90
               Eigen: false
@@ -3515,34 +3162,22 @@ Abrechnung 2024 Wohnung 2:
               Eigen: false
               Fehlt: false
             [3]:
-              Wert: 7201.00
-              Eigen: false
-              Fehlt: false
-            [4]:
-              Wert: 871.84
-              Eigen: false
-              Fehlt: false
-            [5]:
               Wert: 239.40
               Eigen: true
               Fehlt: false
-            [6]:
+            [4]:
               Wert: 136.50
               Eigen: false
               Fehlt: false
-            [7]:
+            [5]:
               Wert: 61.52
               Eigen: false
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 44.67
               Eigen: true
               Fehlt: false
-            [9]:
-              Wert: 17437.60
-              Eigen: false
-              Fehlt: false
-    Verbrauch: [10]
+    Verbrauch: [7]
       [0]:
         Zaehler: "Stromzähler Gesamt"
         Einheit: "kWh"
@@ -3571,24 +3206,6 @@ Abrechnung 2024 Wohnung 2:
         EndeFehlt: false
         Eigen: false
       [3]:
-        Zaehler: "Zwischenzähler Wallboxen"
-        Einheit: "kWh"
-        Beginn: 5717.00
-        Ende: 7201.00
-        Verbrauch: 1484.00
-        BeginnFehlt: false
-        EndeFehlt: false
-        Eigen: false
-      [4]:
-        Zaehler: "Wasserzähler Gesamt"
-        Einheit: "m³"
-        Beginn: 687.28
-        Ende: 871.84
-        Verbrauch: 184.56
-        BeginnFehlt: false
-        EndeFehlt: false
-        Eigen: false
-      [5]:
         Zaehler: "Zwischenwasserzähler Wohnung 2"
         Einheit: "m³"
         Beginn: 189.00
@@ -3597,7 +3214,7 @@ Abrechnung 2024 Wohnung 2:
         BeginnFehlt: false
         EndeFehlt: false
         Eigen: true
-      [6]:
+      [4]:
         Zaehler: "Zwischenwasserzähler Warmwasseraufbereitung"
         Einheit: "m³"
         Beginn: 106.50
@@ -3606,7 +3223,7 @@ Abrechnung 2024 Wohnung 2:
         BeginnFehlt: false
         EndeFehlt: false
         Eigen: false
-      [7]:
+      [5]:
         Zaehler: "Wärmemengenzähler Wohnung 1"
         Einheit: "MWh"
         Beginn: 55.02
@@ -3615,7 +3232,7 @@ Abrechnung 2024 Wohnung 2:
         BeginnFehlt: false
         EndeFehlt: false
         Eigen: false
-      [8]:
+      [6]:
         Zaehler: "Wärmemengenzähler Wohnung 2"
         Einheit: "MWh"
         Beginn: 39.99
@@ -3624,15 +3241,6 @@ Abrechnung 2024 Wohnung 2:
         BeginnFehlt: false
         EndeFehlt: false
         Eigen: true
-      [9]:
-        Zaehler: "Einspeisezähler (PV)"
-        Einheit: "kWh"
-        Beginn: 12779.20
-        Ende: 17437.60
-        Verbrauch: 4658.40
-        BeginnFehlt: false
-        EndeFehlt: false
-        Eigen: false
     HeizungMonate: [12]
       [0]:
         Monat: "2024-01-01"
@@ -4112,7 +3720,7 @@ Abrechnung 2025 Wohnung 1:
       Endsaldo: -436.80
       HatEinmalzahlung: false
     Zaehlerstaende:
-      Spalten: [12]
+      Spalten: [11]
         [0]:
           Zaehler: "Strom gesamt"
           Einheit: "kWh"
@@ -4157,16 +3765,12 @@ Abrechnung 2025 Wohnung 1:
           Zaehler: "Wärme Whg 2"
           Einheit: "MWh"
           Eigen: false
-        [11]:
-          Zaehler: "Einspeisung (PV)"
-          Einheit: "kWh"
-          Eigen: false
       Zeilen: [13]
         [0]:
           Ablesedatum: "2024-12-01"
           Monat: "2024-12-01"
           Ausgangsstand: true
-          Staende: [12]
+          Staende: [11]
             [0]:
               Wert: 57250.90
               Eigen: false
@@ -4211,15 +3815,11 @@ Abrechnung 2025 Wohnung 1:
               Wert: 44.67
               Eigen: false
               Fehlt: false
-            [11]:
-              Wert: 17437.60
-              Eigen: false
-              Fehlt: false
         [1]:
           Ablesedatum: "2025-01-01"
           Monat: "2025-01-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [11]
             [0]:
               Wert: 59140.30
               Eigen: false
@@ -4264,15 +3864,11 @@ Abrechnung 2025 Wohnung 1:
               Wert: 45.57
               Eigen: false
               Fehlt: false
-            [11]:
-              Wert: 17537.70
-              Eigen: false
-              Fehlt: false
         [2]:
           Ablesedatum: "2025-02-01"
           Monat: "2025-02-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [11]
             [0]:
               Wert: 61003.70
               Eigen: false
@@ -4317,15 +3913,11 @@ Abrechnung 2025 Wohnung 1:
               Wert: 46.47
               Eigen: false
               Fehlt: false
-            [11]:
-              Wert: 17671.30
-              Eigen: false
-              Fehlt: false
         [3]:
           Ablesedatum: "2025-03-01"
           Monat: "2025-03-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [11]
             [0]:
               Wert: 62376.70
               Eigen: false
@@ -4370,15 +3962,11 @@ Abrechnung 2025 Wohnung 1:
               Wert: 47.01
               Eigen: false
               Fehlt: false
-            [11]:
-              Wert: 17918.80
-              Eigen: false
-              Fehlt: false
         [4]:
           Ablesedatum: "2025-04-01"
           Monat: "2025-04-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [11]
             [0]:
               Wert: 63342.45
               Eigen: false
@@ -4423,15 +4011,11 @@ Abrechnung 2025 Wohnung 1:
               Wert: 47.32
               Eigen: false
               Fehlt: false
-            [11]:
-              Wert: 18367.30
-              Eigen: false
-              Fehlt: false
         [5]:
           Ablesedatum: "2025-05-01"
           Monat: "2025-05-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [11]
             [0]:
               Wert: 63951.20
               Eigen: false
@@ -4476,15 +4060,11 @@ Abrechnung 2025 Wohnung 1:
               Wert: 47.46
               Eigen: false
               Fehlt: false
-            [11]:
-              Wert: 19016.80
-              Eigen: false
-              Fehlt: false
         [6]:
           Ablesedatum: "2025-06-01"
           Monat: "2025-06-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [11]
             [0]:
               Wert: 64331.20
               Eigen: false
@@ -4529,15 +4109,11 @@ Abrechnung 2025 Wohnung 1:
               Wert: 47.46
               Eigen: false
               Fehlt: false
-            [11]:
-              Wert: 19766.80
-              Eigen: false
-              Fehlt: false
         [7]:
           Ablesedatum: "2025-07-01"
           Monat: "2025-07-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [11]
             [0]:
               Wert: 64711.20
               Eigen: false
@@ -4582,15 +4158,11 @@ Abrechnung 2025 Wohnung 1:
               Wert: 47.46
               Eigen: false
               Fehlt: false
-            [11]:
-              Wert: 20516.80
-              Eigen: false
-              Fehlt: false
         [8]:
           Ablesedatum: "2025-08-01"
           Monat: "2025-08-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [11]
             [0]:
               Wert: 65169.20
               Eigen: false
@@ -4635,15 +4207,11 @@ Abrechnung 2025 Wohnung 1:
               Wert: 47.46
               Eigen: false
               Fehlt: false
-            [11]:
-              Wert: 21166.30
-              Eigen: false
-              Fehlt: false
         [9]:
           Ablesedatum: "2025-09-01"
           Monat: "2025-09-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [11]
             [0]:
               Wert: 65933.95
               Eigen: false
@@ -4688,15 +4256,11 @@ Abrechnung 2025 Wohnung 1:
               Wert: 47.59
               Eigen: false
               Fehlt: false
-            [11]:
-              Wert: 21614.80
-              Eigen: false
-              Fehlt: false
         [10]:
           Ablesedatum: "2025-10-01"
           Monat: "2025-10-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [11]
             [0]:
               Wert: 67055.70
               Eigen: false
@@ -4741,15 +4305,11 @@ Abrechnung 2025 Wohnung 1:
               Wert: 47.91
               Eigen: false
               Fehlt: false
-            [11]:
-              Wert: 21862.30
-              Eigen: false
-              Fehlt: false
         [11]:
           Ablesedatum: "2025-11-01"
           Monat: "2025-11-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [11]
             [0]:
               Wert: 68517.10
               Eigen: false
@@ -4794,15 +4354,11 @@ Abrechnung 2025 Wohnung 1:
               Wert: 48.45
               Eigen: false
               Fehlt: false
-            [11]:
-              Wert: 21995.90
-              Eigen: false
-              Fehlt: false
         [12]:
           Ablesedatum: "2025-12-01"
           Monat: "2025-12-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [11]
             [0]:
               Wert: 70406.50
               Eigen: false
@@ -4847,11 +4403,7 @@ Abrechnung 2025 Wohnung 1:
               Wert: 49.35
               Eigen: false
               Fehlt: false
-            [11]:
-              Wert: 22096.00
-              Eigen: false
-              Fehlt: false
-    Verbrauch: [12]
+    Verbrauch: [11]
       [0]:
         Zaehler: "Stromzähler Gesamt"
         Einheit: "kWh"
@@ -4948,15 +4500,6 @@ Abrechnung 2025 Wohnung 1:
         Beginn: 44.67
         Ende: 49.35
         Verbrauch: 4.68
-        BeginnFehlt: false
-        EndeFehlt: false
-        Eigen: false
-      [11]:
-        Zaehler: "Einspeisezähler (PV)"
-        Einheit: "kWh"
-        Beginn: 17437.60
-        Ende: 22096.00
-        Verbrauch: 4658.40
         BeginnFehlt: false
         EndeFehlt: false
         Eigen: false
@@ -5439,7 +4982,7 @@ Abrechnung 2025 Wohnung 2:
       Endsaldo: -545.85
       HatEinmalzahlung: false
     Zaehlerstaende:
-      Spalten: [12]
+      Spalten: [9]
         [0]:
           Zaehler: "Strom gesamt"
           Einheit: "kWh"
@@ -5457,43 +5000,31 @@ Abrechnung 2025 Wohnung 2:
           Einheit: "kWh"
           Eigen: false
         [4]:
-          Zaehler: "Wallbox Whg 1"
-          Einheit: "kWh"
-          Eigen: false
-        [5]:
           Zaehler: "Wallbox Whg 2"
           Einheit: "kWh"
           Eigen: true
-        [6]:
-          Zaehler: "Wasser gesamt"
-          Einheit: "m³"
-          Eigen: false
-        [7]:
+        [5]:
           Zaehler: "Wasser Whg 2"
           Einheit: "m³"
           Eigen: true
-        [8]:
+        [6]:
           Zaehler: "Warmwasser"
           Einheit: "m³"
           Eigen: false
-        [9]:
+        [7]:
           Zaehler: "Wärme Whg 1"
           Einheit: "MWh"
           Eigen: false
-        [10]:
+        [8]:
           Zaehler: "Wärme Whg 2"
           Einheit: "MWh"
           Eigen: true
-        [11]:
-          Zaehler: "Einspeisung (PV)"
-          Einheit: "kWh"
-          Eigen: false
       Zeilen: [13]
         [0]:
           Ablesedatum: "2024-12-01"
           Monat: "2024-12-01"
           Ausgangsstand: true
-          Staende: [12]
+          Staende: [9]
             [0]:
               Wert: 57250.90
               Eigen: false
@@ -5512,41 +5043,29 @@ Abrechnung 2025 Wohnung 2:
               Fehlt: false
             [4]:
               Wert: 0.00
-              Eigen: false
-              Fehlt: true
-            [5]:
-              Wert: 0.00
               Eigen: true
               Fehlt: true
-            [6]:
-              Wert: 871.84
-              Eigen: false
-              Fehlt: false
-            [7]:
+            [5]:
               Wert: 239.40
               Eigen: true
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 136.50
               Eigen: false
               Fehlt: false
-            [9]:
+            [7]:
               Wert: 61.52
               Eigen: false
               Fehlt: false
-            [10]:
+            [8]:
               Wert: 44.67
               Eigen: true
-              Fehlt: false
-            [11]:
-              Wert: 17437.60
-              Eigen: false
               Fehlt: false
         [1]:
           Ablesedatum: "2025-01-01"
           Monat: "2025-01-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [9]
             [0]:
               Wert: 59140.30
               Eigen: false
@@ -5565,41 +5084,29 @@ Abrechnung 2025 Wohnung 2:
               Fehlt: false
             [4]:
               Wert: 0.00
-              Eigen: false
-              Fehlt: true
-            [5]:
-              Wert: 0.00
               Eigen: true
               Fehlt: true
-            [6]:
-              Wert: 885.93
-              Eigen: false
-              Fehlt: false
-            [7]:
+            [5]:
               Wert: 243.60
               Eigen: true
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 139.00
               Eigen: false
               Fehlt: false
-            [9]:
+            [7]:
               Wert: 62.77
               Eigen: false
               Fehlt: false
-            [10]:
+            [8]:
               Wert: 45.57
               Eigen: true
-              Fehlt: false
-            [11]:
-              Wert: 17537.70
-              Eigen: false
               Fehlt: false
         [2]:
           Ablesedatum: "2025-02-01"
           Monat: "2025-02-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [9]
             [0]:
               Wert: 61003.70
               Eigen: false
@@ -5618,41 +5125,29 @@ Abrechnung 2025 Wohnung 2:
               Fehlt: false
             [4]:
               Wert: 0.00
-              Eigen: false
-              Fehlt: true
-            [5]:
-              Wert: 0.00
               Eigen: true
               Fehlt: true
-            [6]:
-              Wert: 900.17
-              Eigen: false
-              Fehlt: false
-            [7]:
+            [5]:
               Wert: 247.80
               Eigen: true
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 141.50
               Eigen: false
               Fehlt: false
-            [9]:
+            [7]:
               Wert: 64.03
               Eigen: false
               Fehlt: false
-            [10]:
+            [8]:
               Wert: 46.47
               Eigen: true
-              Fehlt: false
-            [11]:
-              Wert: 17671.30
-              Eigen: false
               Fehlt: false
         [3]:
           Ablesedatum: "2025-03-01"
           Monat: "2025-03-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [9]
             [0]:
               Wert: 62376.70
               Eigen: false
@@ -5671,41 +5166,29 @@ Abrechnung 2025 Wohnung 2:
               Fehlt: false
             [4]:
               Wert: 0.00
-              Eigen: false
-              Fehlt: true
-            [5]:
-              Wert: 0.00
               Eigen: true
               Fehlt: true
-            [6]:
-              Wert: 914.92
-              Eigen: false
-              Fehlt: false
-            [7]:
+            [5]:
               Wert: 252.00
               Eigen: true
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 144.00
               Eigen: false
               Fehlt: false
-            [9]:
+            [7]:
               Wert: 64.78
               Eigen: false
               Fehlt: false
-            [10]:
+            [8]:
               Wert: 47.01
               Eigen: true
-              Fehlt: false
-            [11]:
-              Wert: 17918.80
-              Eigen: false
               Fehlt: false
         [4]:
           Ablesedatum: "2025-04-01"
           Monat: "2025-04-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [9]
             [0]:
               Wert: 63342.45
               Eigen: false
@@ -5724,41 +5207,29 @@ Abrechnung 2025 Wohnung 2:
               Fehlt: false
             [4]:
               Wert: 0.00
-              Eigen: false
-              Fehlt: true
-            [5]:
-              Wert: 0.00
               Eigen: true
               Fehlt: true
-            [6]:
-              Wert: 930.57
-              Eigen: false
-              Fehlt: false
-            [7]:
+            [5]:
               Wert: 256.20
               Eigen: true
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 146.50
               Eigen: false
               Fehlt: false
-            [9]:
+            [7]:
               Wert: 65.21
               Eigen: false
               Fehlt: false
-            [10]:
+            [8]:
               Wert: 47.32
               Eigen: true
-              Fehlt: false
-            [11]:
-              Wert: 18367.30
-              Eigen: false
               Fehlt: false
         [5]:
           Ablesedatum: "2025-05-01"
           Monat: "2025-05-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [9]
             [0]:
               Wert: 63951.20
               Eigen: false
@@ -5777,41 +5248,29 @@ Abrechnung 2025 Wohnung 2:
               Fehlt: false
             [4]:
               Wert: 0.00
-              Eigen: false
-              Fehlt: true
-            [5]:
-              Wert: 0.00
               Eigen: true
               Fehlt: true
-            [6]:
-              Wert: 947.12
-              Eigen: false
-              Fehlt: false
-            [7]:
+            [5]:
               Wert: 260.40
               Eigen: true
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 149.00
               Eigen: false
               Fehlt: false
-            [9]:
+            [7]:
               Wert: 65.40
               Eigen: false
               Fehlt: false
-            [10]:
+            [8]:
               Wert: 47.46
               Eigen: true
-              Fehlt: false
-            [11]:
-              Wert: 19016.80
-              Eigen: false
               Fehlt: false
         [6]:
           Ablesedatum: "2025-06-01"
           Monat: "2025-06-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [9]
             [0]:
               Wert: 64331.20
               Eigen: false
@@ -5830,41 +5289,29 @@ Abrechnung 2025 Wohnung 2:
               Fehlt: false
             [4]:
               Wert: 0.00
-              Eigen: false
-              Fehlt: true
-            [5]:
-              Wert: 0.00
               Eigen: true
               Fehlt: true
-            [6]:
-              Wert: 964.12
-              Eigen: false
-              Fehlt: false
-            [7]:
+            [5]:
               Wert: 264.60
               Eigen: true
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 151.50
               Eigen: false
               Fehlt: false
-            [9]:
+            [7]:
               Wert: 65.40
               Eigen: false
               Fehlt: false
-            [10]:
+            [8]:
               Wert: 47.46
               Eigen: true
-              Fehlt: false
-            [11]:
-              Wert: 19766.80
-              Eigen: false
               Fehlt: false
         [7]:
           Ablesedatum: "2025-07-01"
           Monat: "2025-07-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [9]
             [0]:
               Wert: 64711.20
               Eigen: false
@@ -5883,41 +5330,29 @@ Abrechnung 2025 Wohnung 2:
               Fehlt: false
             [4]:
               Wert: 0.00
-              Eigen: false
-              Fehlt: true
-            [5]:
-              Wert: 0.00
               Eigen: true
               Fehlt: true
-            [6]:
-              Wert: 981.12
-              Eigen: false
-              Fehlt: false
-            [7]:
+            [5]:
               Wert: 268.80
               Eigen: true
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 154.00
               Eigen: false
               Fehlt: false
-            [9]:
+            [7]:
               Wert: 65.40
               Eigen: false
               Fehlt: false
-            [10]:
+            [8]:
               Wert: 47.46
               Eigen: true
-              Fehlt: false
-            [11]:
-              Wert: 20516.80
-              Eigen: false
               Fehlt: false
         [8]:
           Ablesedatum: "2025-08-01"
           Monat: "2025-08-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [9]
             [0]:
               Wert: 65169.20
               Eigen: false
@@ -5936,41 +5371,29 @@ Abrechnung 2025 Wohnung 2:
               Fehlt: false
             [4]:
               Wert: 0.00
-              Eigen: false
-              Fehlt: true
-            [5]:
-              Wert: 0.00
               Eigen: true
               Fehlt: true
-            [6]:
-              Wert: 997.67
-              Eigen: false
-              Fehlt: false
-            [7]:
+            [5]:
               Wert: 273.00
               Eigen: true
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 156.50
               Eigen: false
               Fehlt: false
-            [9]:
+            [7]:
               Wert: 65.40
               Eigen: false
               Fehlt: false
-            [10]:
+            [8]:
               Wert: 47.46
               Eigen: true
-              Fehlt: false
-            [11]:
-              Wert: 21166.30
-              Eigen: false
               Fehlt: false
         [9]:
           Ablesedatum: "2025-09-01"
           Monat: "2025-09-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [9]
             [0]:
               Wert: 65933.95
               Eigen: false
@@ -5989,41 +5412,29 @@ Abrechnung 2025 Wohnung 2:
               Fehlt: false
             [4]:
               Wert: 0.00
-              Eigen: false
-              Fehlt: true
-            [5]:
-              Wert: 0.00
               Eigen: true
               Fehlt: true
-            [6]:
-              Wert: 1013.32
-              Eigen: false
-              Fehlt: false
-            [7]:
+            [5]:
               Wert: 277.20
               Eigen: true
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 159.00
               Eigen: false
               Fehlt: false
-            [9]:
+            [7]:
               Wert: 65.59
               Eigen: false
               Fehlt: false
-            [10]:
+            [8]:
               Wert: 47.59
               Eigen: true
-              Fehlt: false
-            [11]:
-              Wert: 21614.80
-              Eigen: false
               Fehlt: false
         [10]:
           Ablesedatum: "2025-10-01"
           Monat: "2025-10-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [9]
             [0]:
               Wert: 67055.70
               Eigen: false
@@ -6042,41 +5453,29 @@ Abrechnung 2025 Wohnung 2:
               Fehlt: false
             [4]:
               Wert: 0.00
-              Eigen: false
-              Fehlt: true
-            [5]:
-              Wert: 0.00
               Eigen: true
               Fehlt: true
-            [6]:
-              Wert: 1028.07
-              Eigen: false
-              Fehlt: false
-            [7]:
+            [5]:
               Wert: 281.40
               Eigen: true
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 161.50
               Eigen: false
               Fehlt: false
-            [9]:
+            [7]:
               Wert: 66.03
               Eigen: false
               Fehlt: false
-            [10]:
+            [8]:
               Wert: 47.91
               Eigen: true
-              Fehlt: false
-            [11]:
-              Wert: 21862.30
-              Eigen: false
               Fehlt: false
         [11]:
           Ablesedatum: "2025-11-01"
           Monat: "2025-11-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [9]
             [0]:
               Wert: 68517.10
               Eigen: false
@@ -6094,42 +5493,30 @@ Abrechnung 2025 Wohnung 2:
               Eigen: false
               Fehlt: false
             [4]:
-              Wert: 876.20
-              Eigen: false
-              Fehlt: false
-            [5]:
               Wert: 350.80
               Eigen: true
               Fehlt: false
-            [6]:
-              Wert: 1042.31
-              Eigen: false
-              Fehlt: false
-            [7]:
+            [5]:
               Wert: 285.60
               Eigen: true
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 164.00
               Eigen: false
               Fehlt: false
-            [9]:
+            [7]:
               Wert: 66.78
               Eigen: false
               Fehlt: false
-            [10]:
+            [8]:
               Wert: 48.45
               Eigen: true
-              Fehlt: false
-            [11]:
-              Wert: 21995.90
-              Eigen: false
               Fehlt: false
         [12]:
           Ablesedatum: "2025-12-01"
           Monat: "2025-12-01"
           Ausgangsstand: false
-          Staende: [12]
+          Staende: [9]
             [0]:
               Wert: 70406.50
               Eigen: false
@@ -6147,38 +5534,26 @@ Abrechnung 2025 Wohnung 2:
               Eigen: false
               Fehlt: false
             [4]:
-              Wert: 957.20
-              Eigen: false
-              Fehlt: false
-            [5]:
               Wert: 404.80
               Eigen: true
               Fehlt: false
-            [6]:
-              Wert: 1056.40
-              Eigen: false
-              Fehlt: false
-            [7]:
+            [5]:
               Wert: 289.80
               Eigen: true
               Fehlt: false
-            [8]:
+            [6]:
               Wert: 166.50
               Eigen: false
               Fehlt: false
-            [9]:
+            [7]:
               Wert: 68.03
               Eigen: false
               Fehlt: false
-            [10]:
+            [8]:
               Wert: 49.35
               Eigen: true
               Fehlt: false
-            [11]:
-              Wert: 22096.00
-              Eigen: false
-              Fehlt: false
-    Verbrauch: [12]
+    Verbrauch: [9]
       [0]:
         Zaehler: "Stromzähler Gesamt"
         Einheit: "kWh"
@@ -6216,15 +5591,6 @@ Abrechnung 2025 Wohnung 2:
         EndeFehlt: false
         Eigen: false
       [4]:
-        Zaehler: "Wallbox Wohnung 1"
-        Einheit: "kWh"
-        Beginn: 0.00
-        Ende: 957.20
-        Verbrauch: 0.00
-        BeginnFehlt: true
-        EndeFehlt: false
-        Eigen: false
-      [5]:
         Zaehler: "Wallbox Wohnung 2"
         Einheit: "kWh"
         Beginn: 0.00
@@ -6233,16 +5599,7 @@ Abrechnung 2025 Wohnung 2:
         BeginnFehlt: true
         EndeFehlt: false
         Eigen: true
-      [6]:
-        Zaehler: "Wasserzähler Gesamt"
-        Einheit: "m³"
-        Beginn: 871.84
-        Ende: 1056.40
-        Verbrauch: 184.56
-        BeginnFehlt: false
-        EndeFehlt: false
-        Eigen: false
-      [7]:
+      [5]:
         Zaehler: "Zwischenwasserzähler Wohnung 2"
         Einheit: "m³"
         Beginn: 239.40
@@ -6251,7 +5608,7 @@ Abrechnung 2025 Wohnung 2:
         BeginnFehlt: false
         EndeFehlt: false
         Eigen: true
-      [8]:
+      [6]:
         Zaehler: "Zwischenwasserzähler Warmwasseraufbereitung"
         Einheit: "m³"
         Beginn: 136.50
@@ -6260,7 +5617,7 @@ Abrechnung 2025 Wohnung 2:
         BeginnFehlt: false
         EndeFehlt: false
         Eigen: false
-      [9]:
+      [7]:
         Zaehler: "Wärmemengenzähler Wohnung 1"
         Einheit: "MWh"
         Beginn: 61.52
@@ -6269,7 +5626,7 @@ Abrechnung 2025 Wohnung 2:
         BeginnFehlt: false
         EndeFehlt: false
         Eigen: false
-      [10]:
+      [8]:
         Zaehler: "Wärmemengenzähler Wohnung 2"
         Einheit: "MWh"
         Beginn: 44.67
@@ -6278,15 +5635,6 @@ Abrechnung 2025 Wohnung 2:
         BeginnFehlt: false
         EndeFehlt: false
         Eigen: true
-      [11]:
-        Zaehler: "Einspeisezähler (PV)"
-        Einheit: "kWh"
-        Beginn: 17437.60
-        Ende: 22096.00
-        Verbrauch: 4658.40
-        BeginnFehlt: false
-        EndeFehlt: false
-        Eigen: false
     HeizungMonate: [12]
       [0]:
         Monat: "2025-01-01"

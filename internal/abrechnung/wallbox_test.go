@@ -2,6 +2,8 @@ package abrechnung
 
 import (
 	"reflect"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -145,11 +147,11 @@ func spaltenNamen(z Zaehlerstaende) []string {
 }
 
 func TestBerechne_EinzelzaehlerInDenAnlagen(t *testing.T) {
-	berechne := func(t *testing.T, d BerechnungsDaten) *Jahresabrechnung {
+	berechne := func(t *testing.T, d BerechnungsDaten, wohnung int64) *Jahresabrechnung {
 		t.Helper()
 		// store.Meters lists the optional Einzelzähler too, after the required ones.
 		d.Meters = append(append([]store.Meter{}, einzelzaehlerMeters...), meterDefs(store.OptionalMeterKeys...)...)
-		erg, err := Berechne(d, 2027, GanzesJahr, 2)
+		erg, err := Berechne(d, 2027, GanzesJahr, wohnung)
 		if err != nil || erg.Abrechnung == nil {
 			t.Fatalf("Berechne: err %v, Maengel %v (Einzelzähler dürfen nie ein Mangel sein)", err, maengelTexte(erg.Pruefung))
 		}
@@ -161,7 +163,7 @@ func TestBerechne_EinzelzaehlerInDenAnlagen(t *testing.T) {
 		for _, p := range d.Pruef.Periods {
 			p.Readings[store.MeterKeyWallboxWohnung1] = p.Readings[store.MeterKeyWallboxWohnung2] * 2
 		}
-		ab := berechne(t, d)
+		ab := berechne(t, d, 1)
 		want := []string{"Strom gesamt", "Wallboxen", "Wallbox Whg 1", "Wallbox Whg 2", "Wasser gesamt"}
 		if got := spaltenNamen(ab.Zaehlerstaende); !reflect.DeepEqual(got, want) {
 			t.Errorf("Spalten = %v, want %v", got, want)
@@ -173,9 +175,9 @@ func TestBerechne_EinzelzaehlerInDenAnlagen(t *testing.T) {
 		if want := []string{"Stromzähler Gesamt", "Zwischenzähler Wallboxen", "Wallbox Wohnung 1", "Wallbox Wohnung 2", "Wasserzähler Gesamt"}; !reflect.DeepEqual(zeilen, want) {
 			t.Errorf("Verbrauchsübersicht = %v, want %v", zeilen, want)
 		}
-		// Wohnung 2 is settled: its Einzelzähler is the own one.
+		// Wohnung 1 is settled, "je Wohnung eine": its Einzelzähler is the bold one.
 		for i, s := range ab.Zaehlerstaende.Spalten {
-			if want := s.Zaehler == "Wallbox Whg 2"; s.Eigen != want {
+			if want := s.Zaehler == "Wallbox Whg 1"; s.Eigen != want {
 				t.Errorf("Spalte %d %s: Eigen = %v, want %v", i, s.Zaehler, s.Eigen, want)
 			}
 		}
@@ -184,8 +186,8 @@ func TestBerechne_EinzelzaehlerInDenAnlagen(t *testing.T) {
 	t.Run("fehlender Stand wird als fehlend markiert, nicht als 0", func(t *testing.T) {
 		d := wallboxDaten(store.StatusEigennutzung, store.StatusVermietet, false, false)
 		delete(d.Pruef.Periods[2].Readings, store.MeterKeyWallboxWohnung2) // Dezember 2026, the Ausgangsstand of 2027
-		ab := berechne(t, d)
-		if got := spaltenNamen(ab.Zaehlerstaende); !reflect.DeepEqual(got, []string{"Strom gesamt", "Wallboxen", "Wallbox Whg 2", "Wasser gesamt"}) {
+		ab := berechne(t, d, 2)
+		if got := spaltenNamen(ab.Zaehlerstaende); !reflect.DeepEqual(got, []string{"Strom gesamt", "Wallboxen", "Wallbox Whg 2"}) {
 			t.Fatalf("Spalten = %v", got)
 		}
 		erste, zweite := ab.Zaehlerstaende.Zeilen[0], ab.Zaehlerstaende.Zeilen[1]
@@ -204,12 +206,12 @@ func TestBerechne_EinzelzaehlerInDenAnlagen(t *testing.T) {
 		for _, p := range d.Pruef.Periods {
 			delete(p.Readings, store.MeterKeyWallboxWohnung2)
 		}
-		ab := berechne(t, d)
-		if got := spaltenNamen(ab.Zaehlerstaende); !reflect.DeepEqual(got, []string{"Strom gesamt", "Wallboxen", "Wasser gesamt"}) {
+		ab := berechne(t, d, 2)
+		if got := spaltenNamen(ab.Zaehlerstaende); !reflect.DeepEqual(got, []string{"Strom gesamt", "Wallboxen"}) {
 			t.Errorf("Spalten = %v, want without Einzelzähler", got)
 		}
-		if len(ab.Verbrauch) != len(einzelzaehlerMeters) {
-			t.Errorf("Verbrauchsübersicht hat %d Zeilen, want %d", len(ab.Verbrauch), len(einzelzaehlerMeters))
+		if len(ab.Verbrauch) != 2 {
+			t.Errorf("Verbrauchsübersicht hat %d Zeilen, want 2", len(ab.Verbrauch))
 		}
 	})
 }
@@ -224,4 +226,186 @@ func jahressaldoOhneUebertrag(ab *Jahresabrechnung) float64 {
 func gleich(a, b float64) bool {
 	d := a - b
 	return d > -0.005 && d < 0.005
+}
+
+// zaehlerSichtDaten is wallboxDaten with every meter, both apartments rented
+// and the Wallbox-Zuordnung of the months given by zuordnung.
+func zaehlerSichtDaten(zuordnung func(monat string) store.WallboxZuordnung) BerechnungsDaten {
+	d := wallboxDaten(store.StatusVermietet, store.StatusVermietet, false, false)
+	d.Meters = store.MeterDefs()
+	for k, p := range d.Pruef.Periods {
+		p.Readings[store.MeterKeyWallboxWohnung1] = 20 * float64(k)
+	}
+	for _, m := range d.Fixkosten.Neueste() {
+		m.Eingabe.WallboxZuordnung = zuordnung(m.Eingabe.Monat)
+	}
+	d.Kosten = verbrauchskostenVon(d)
+	return d
+}
+
+// zaehlerZeilen lists the meters of the Abrechnung of wohnung, "*" marking a
+// bold one, and checks that Verbrauchsübersicht and Zählerstände agree.
+func zaehlerZeilen(t *testing.T, d BerechnungsDaten, wohnung int64) []string {
+	t.Helper()
+	erg, err := Berechne(d, 2027, GanzesJahr, wohnung)
+	if err != nil || erg.Abrechnung == nil {
+		t.Fatalf("Berechne: err %v, Maengel %v", err, maengelTexte(erg.Pruefung))
+	}
+	name := func(n string, eigen bool) string {
+		if eigen {
+			return n + "*"
+		}
+		return n
+	}
+	var zeilen, spalten []string
+	for _, v := range erg.Abrechnung.Verbrauch {
+		m := meterByLabel(t, v.Zaehler)
+		zeilen = append(zeilen, name(m.Key, v.Eigen))
+	}
+	for i, s := range erg.Abrechnung.Zaehlerstaende.Spalten {
+		for _, m := range store.MeterDefs() {
+			if m.Kurzname == s.Zaehler {
+				spalten = append(spalten, name(m.Key, s.Eigen))
+			}
+		}
+		if erg.Abrechnung.Zaehlerstaende.Zeilen[0].Staende[i].Eigen != s.Eigen {
+			t.Errorf("column %s: Eigen differs between header and cell", s.Zaehler)
+		}
+	}
+	if !reflect.DeepEqual(zeilen, spalten) {
+		t.Errorf("Verbrauchsübersicht %v, Zählerstände %v, want the same meters", zeilen, spalten)
+	}
+	return zeilen
+}
+
+func meterByLabel(t *testing.T, label string) store.Meter {
+	t.Helper()
+	for _, m := range store.MeterDefs() {
+		if m.Label == label {
+			return m
+		}
+	}
+	t.Fatalf("unknown meter %q", label)
+	return store.Meter{}
+}
+
+// wallboxEinzel keeps the Wallbox-Einzelzähler of zeilen.
+func wallboxEinzel(zeilen []string) []string {
+	var out []string
+	for _, z := range zeilen {
+		if strings.HasPrefix(z, "strom_wallbox_") {
+			out = append(out, z)
+		}
+	}
+	return out
+}
+
+func TestBerechne_WallboxZaehlerNachZuordnung(t *testing.T) {
+	const wb1, wb2 = store.MeterKeyWallboxWohnung1, store.MeterKeyWallboxWohnung2
+	for _, tc := range []struct {
+		zuordnung store.WallboxZuordnung
+		w1, w2    []string
+	}{
+		{store.WallboxWohnung1, []string{wb1 + "*", wb2 + "*"}, nil},
+		{store.WallboxJeWohnung, []string{wb1 + "*", wb2}, []string{wb2 + "*"}},
+		{store.WallboxGetrennt, nil, nil},
+	} {
+		d := zaehlerSichtDaten(func(string) store.WallboxZuordnung { return tc.zuordnung })
+		for wohnung, want := range map[int64][]string{1: tc.w1, 2: tc.w2} {
+			if got := wallboxEinzel(zaehlerZeilen(t, d, wohnung)); !reflect.DeepEqual(got, want) {
+				t.Errorf("%s, Wohnung %d: %v, want %v", tc.zuordnung, wohnung, got, want)
+			}
+		}
+	}
+
+	t.Run("Wechsel im Zeitraum: ein Monat genügt", func(t *testing.T) {
+		d := zaehlerSichtDaten(func(monat string) store.WallboxZuordnung {
+			switch monat {
+			case "2027-03-01":
+				return store.WallboxWohnung1
+			case "2027-04-01":
+				return store.WallboxJeWohnung
+			}
+			return store.WallboxGetrennt
+		})
+		for wohnung, want := range map[int64][]string{1: {wb1 + "*", wb2 + "*"}, 2: {wb2 + "*"}} {
+			if got := wallboxEinzel(zaehlerZeilen(t, d, wohnung)); !reflect.DeepEqual(got, want) {
+				t.Errorf("Wohnung %d: %v, want %v", wohnung, got, want)
+			}
+		}
+	})
+}
+
+// TestBerechne_ZaehlerNachKaskade: a Zwischenzähler counts for the other
+// apartment only if the Netzbezug reaches it before something that apartment
+// pays, so it depends on the PV order and on "Strom weiterberechnen" (#704).
+func TestBerechne_ZaehlerNachKaskade(t *testing.T) {
+	// The first of a PV order gets the PV first and the Netzbezug last.
+	reihenfolge := func(teile ...store.PVVerbraucher) store.PVReihenfolge {
+		var s []string
+		for _, v := range teile {
+			s = append(s, string(v))
+		}
+		return store.PVReihenfolge(strings.Join(s, "|"))
+	}
+	wbZuerst := reihenfolge(store.PVWallboxen, store.PVWaermepumpe, store.PVWohnung2)
+	wbZuletzt := reihenfolge(store.PVWohnung2, store.PVWaermepumpe, store.PVWallboxen)
+
+	const (
+		gesamt, w2, wp, wb = "strom_gesamt", "strom_wohnung2", "strom_waermepumpe", "strom_wallbox"
+		wasser, wasserW2   = "wasser_gesamt", "wasser_wohnung2"
+		warm, einspeisung  = "wasser_warmwasseraufbereitung", "strom_einspeisung"
+		waerme1, waerme2   = "waerme_wohnung1", "waerme_wohnung2"
+		wallbox1, wallbox2 = store.MeterKeyWallboxWohnung1, store.MeterKeyWallboxWohnung2
+	)
+	for _, tc := range []struct {
+		name        string
+		wohnung     int64
+		reihenfolge store.PVReihenfolge
+		strom, pv   bool
+		zuordnung   store.WallboxZuordnung
+		want        []string
+	}{
+		{"Wohnung 1, Strom weiterberechnet: alles, was vor ihrem Rest kommt", 1, wbZuerst, true, false, store.WallboxGetrennt,
+			[]string{gesamt, w2, wp, wb, wasser, wasserW2, warm, waerme1 + "*", waerme2}},
+		{"Wohnung 1 ohne Strom: Wallboxen nach der Wärmepumpe zählen nicht", 1, wbZuerst, false, false, store.WallboxGetrennt,
+			[]string{gesamt, w2, wp, wasser, wasserW2, warm, waerme1 + "*", waerme2}},
+		{"Wohnung 1 ohne Strom: nichts nach der Wärmepumpe", 1, wbZuletzt, false, false, store.WallboxGetrennt,
+			[]string{gesamt, wp, wb, wasser, wasserW2, warm, waerme1 + "*", waerme2}},
+		{"Wohnung 1 mit PV-Gutschrift", 1, wbZuerst, false, true, store.WallboxGetrennt,
+			[]string{gesamt, w2, wp, wasser, wasserW2, warm, waerme1 + "*", waerme2, einspeisung}},
+		{"Wohnung 2, Strom weiterberechnet", 2, wbZuerst, true, true, store.WallboxGetrennt,
+			[]string{gesamt, w2 + "*", wp, wasserW2 + "*", warm, waerme1, waerme2 + "*"}},
+		{"Wohnung 2 ohne Strom: ihr Zähler kommt vor der Wärmepumpe, nicht fett", 2, wbZuerst, false, false, store.WallboxGetrennt,
+			[]string{gesamt, w2, wp, wasserW2 + "*", warm, waerme1, waerme2 + "*"}},
+		{"Wohnung 2 ohne Strom: eigener Zähler nach der Wärmepumpe", 2, wbZuletzt, false, false, store.WallboxGetrennt,
+			[]string{gesamt, wp, wb, wasserW2 + "*", warm, waerme1, waerme2 + "*"}},
+		{"Wohnung 2 zahlt ihre Wallbox: Zwischenzähler dazu", 2, wbZuerst, false, false, store.WallboxJeWohnung,
+			[]string{gesamt, w2, wp, wb, wasserW2 + "*", warm, waerme1, waerme2 + "*", wallbox2 + "*"}},
+		{"Wohnung 1 zahlt beide Wallboxen", 1, wbZuletzt, false, false, store.WallboxWohnung1,
+			[]string{gesamt, wp, wb, wasser, wasserW2, warm, waerme1 + "*", waerme2, wallbox1 + "*", wallbox2 + "*"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			d := zaehlerSichtDaten(func(string) store.WallboxZuordnung { return tc.zuordnung })
+			d.Pruef.Haus.StromWeiterberechnen = tc.strom
+			for _, m := range d.Fixkosten.Neueste() {
+				m.Eingabe.PVReihenfolge, m.Eingabe.PVGutschriftW1 = tc.reihenfolge, tc.pv
+			}
+			d.Kosten = verbrauchskostenVon(d)
+			got := zaehlerZeilen(t, d, tc.wohnung)
+			slices.Sort(got)
+			slices.Sort(tc.want)
+			if !slices.Equal(got, tc.want) {
+				t.Errorf("Zähler = %v, want %v", got, tc.want)
+			}
+		})
+	}
+
+	t.Run("interne Übersicht: alle Zähler", func(t *testing.T) {
+		d := zaehlerSichtDaten(func(string) store.WallboxZuordnung { return store.WallboxGetrennt })
+		d.Pruef.Apartments[1].Status = store.StatusEigennutzung
+		if got := zaehlerZeilen(t, d, 2); len(got) != len(store.MeterDefs()) {
+			t.Errorf("Zähler = %v, want all %d", got, len(store.MeterDefs()))
+		}
+	})
 }

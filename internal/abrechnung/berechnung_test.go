@@ -26,7 +26,7 @@ func TestZaehlerstaende_UntermonatigeAblesungenEigeneZeilenTeilstandFehlt(t *tes
 		ablesung(1, "2026-01-10", "2026-01-01", 10, true),
 	}
 	imZeitraum := map[string]bool{"2026-02-01": true, "2026-03-01": true}
-	z := zaehlerstaende(periods, meters, imZeitraum, 2)
+	z := zaehlerstaende(periods, meters, imZeitraum, map[string]bool{"strom_gesamt": false})
 	var datum []string
 	for _, r := range z.Zeilen {
 		datum = append(datum, r.Ablesedatum)

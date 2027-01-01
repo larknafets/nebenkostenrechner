@@ -516,7 +516,7 @@ func TestAbrechnungSeite_Monatsverlauf(t *testing.T) {
 	}
 }
 
-// TestAbrechnungSeite_Zaehlerstaende checks the Zählerstände: all meters as columns,
+// TestAbrechnungSeite_Zaehlerstaende checks the Zählerstände: the meters as columns,
 // the Ausgangsstand, the landscape page rule in the right order and the
 // Anlage as the last block of the Anhang.
 func TestAbrechnungSeite_Zaehlerstaende(t *testing.T) {
@@ -525,7 +525,9 @@ func TestAbrechnungSeite_Zaehlerstaende(t *testing.T) {
 
 	mustContain(t, body,
 		"<h3>Anlage 8: Zählerstände</h3>", `id="anlage-zaehlerstaende"`, "Ausgangsstand",
-		"Ablesedatum", "Abrechnungsmonat", "Einspeisung (PV)", "Wallboxen", "01.12.2024", "Dezember 2024")
+		"Ablesedatum", "Abrechnungsmonat", "Wallboxen", "01.12.2024", "Dezember 2024")
+	// Nothing Wohnung 2 does not pay by (#704).
+	mustNotContain(t, body, "Einspeisung (PV)", "Wasser gesamt", "Einspeisezähler")
 
 	// The named page must come after the default @page rule, or Chrome keeps
 	// everything in portrait.
