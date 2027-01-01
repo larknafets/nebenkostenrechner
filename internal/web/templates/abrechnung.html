@@ -46,15 +46,15 @@
   .tabwrap th { vertical-align: bottom; }
   .tabwrap th .einheit { display: block; font-weight: 400; text-transform: none; }
 
-  /* Anschreiben fürs Fensterkuvert nach DIN 5008 Form B. Die Maße der Spec gelten
-     ab der Blattkante, im Druck kommen die Seitenränder (14mm oben, 15mm links)
-     zu den Maßen hier: Rücksendeangabe bei 57mm, Anschrift ab 62,7mm, Betreff ab
-     98mm, alles 25mm von links und höchstens 75mm breit. */
+  /* Anschreiben for a window envelope, DIN 5008 form B. The spec measures from
+     the edge of the sheet, in print the page margins (14mm top, 15mm left) add to
+     the measures here: return line at 57mm, address from 62.7mm, subject from
+     98mm, all 25mm from the left and 75mm wide at most. */
   .anschreiben { margin-top: 1rem; padding-inline: 10mm; font-size: 10.5pt; line-height: 1.4; }
   .anschreiben p { margin: 0 0 3mm; }
   .anschreiben .fenster { box-sizing: border-box; width: 75mm; height: 84.4mm; padding-top: 39.3mm; }
   .anschreiben .fenster p { margin: 0; line-height: 1.35; }
-  /* Eine zweizeilige Rücksendeangabe wächst nach oben, nicht in die Anschrift. */
+  /* A return line of two lines grows upwards, not into the address. */
   .anschreiben .fenster .ruecksende { display: flex; flex-direction: column; justify-content: flex-end; height: 7.4mm; margin-bottom: 2mm; font-size: 7.5pt; line-height: 3.7mm; text-decoration: underline; }
   .anschreiben .datum { height: 8.4mm; margin: -8.4mm 0 0; text-align: right; }
   .anschreiben h2 { font-size: 12.5pt; line-height: normal; color: inherit; margin: 0 0 1mm; }
@@ -66,8 +66,8 @@
   .anschreiben .gruss { margin-bottom: 12mm; }
   .anschreiben .kontakt { font-size: 8.5pt; }
 
-  /* Druck und PDF: immer DIN A4, hell, ohne Bedienelemente. Die Seitenzahl
-     steht im Seitenrand, Browser ohne diese Fähigkeit drucken ohne sie. */
+  /* Print and PDF: always DIN A4, light, without controls. The page number
+     stands in the page margin, browsers that cannot do this print without it. */
   @page { size: A4; margin: 14mm 15mm 16mm; @bottom-right { content: "Seite " counter(page) " von " counter(pages); font: 8pt sans-serif; } }
   /* Benannte Seite für die Zählerstände: Querformat. Muss NACH der Regel oben stehen,
      sonst überschreibt Chrome sie und alles bleibt Hochformat. */

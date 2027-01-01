@@ -320,8 +320,9 @@ func handleAbrechnung(z *Zugang, jahrJetzt func() int) http.HandlerFunc {
 			return
 		}
 		// On 31 December the year is closed once December is recorded (#698).
-		data.Vorschlag = abr.Abschlagsvorschlag(daten, data.ApartmentID, data.Jahr, uhr().AddDate(0, 0, 1).Year())
 		heute := uhr()
+		jahrMorgen := heute.AddDate(0, 0, 1).Year()
+		data.Vorschlag = abr.Abschlagsvorschlag(daten, data.ApartmentID, data.Jahr, jahrMorgen)
 		data.Erstellt = heute.Format("2006-01-02")
 		if ab := data.Ergebnis.Abrechnung; ab != nil {
 			data.Von, data.Bis = ab.Zeitraum.Von.Format("2006-01-02"), ab.Zeitraum.Bis.Format("2006-01-02")
@@ -343,7 +344,7 @@ func handleAbrechnung(z *Zugang, jahrJetzt func() int) http.HandlerFunc {
 			case ab.Saldo == nil:
 				data.Hinweise = append(data.Hinweise, "Kein Anschreiben, das Ergebnis ist nicht berechenbar. "+ab.Monatsverlauf.Uebertrag.Hinweis)
 			default:
-				letztesJahr := abr.LetztesAbgeschlossenesJahr(daten.Pruef, heute.AddDate(0, 0, 1).Year())
+				letztesJahr := abr.LetztesAbgeschlossenesJahr(daten.Pruef, jahrMorgen)
 				data.Anschreiben = neuesAnschreiben(ab, daten.Pruef.Mietverhaeltnisse[i], haus, data.Vorschlag, r.URL.Query(), letztesJahr, heute)
 			}
 		}
