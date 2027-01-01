@@ -123,7 +123,7 @@ Beispiel: 115 kWh an den Wallboxen, davon 43 kWh aus dem Netz, Wallbox 2 zeigt 4
 
 ## Vorschlag Nebenkostenabschlag
 
-Die Seite Abrechnung schlägt der Vermieter:in für eine vermietete Wohnung den monatlichen Nebenkostenabschlag vor. Grundlage ist das letzte abgeschlossene Jahr: Es liegt vor dem laufenden Jahr, und für seinen Dezember sind Ablesung und Fixkosteneingabe erfasst.
+Die Seite Abrechnung schlägt der Vermieter:in für eine vermietete Wohnung den monatlichen Nebenkostenabschlag vor. Grundlage ist das letzte abgeschlossene Jahr: Ein Jahr zählt ab seinem 31.12. als abgeschlossen, und für seinen Dezember sind Ablesung und Fixkosteneingabe erfasst.
 
 **Monate vor dem Einzug.** Sind die Mieter:innen erst im Lauf des Jahres eingezogen, zählt für die fehlenden Monate der Verbrauch eines passenden Monats desselben Jahres:
 
@@ -137,9 +137,11 @@ Die Seite Abrechnung schlägt der Vermieter:in für eine vermietete Wohnung den 
 
 Liegt auch dieser Monat vor dem Einzug, zählt, was in ihm im Haus gemessen wurde. Fehlt August, September, Oktober oder November, gilt das für denselben Monat. Die Tabelle auf der Seite kennzeichnet beides.
 
+**Erstes Erfassungsjahr.** Der Monat der ersten Ablesung zählt als eigener Monat, wenn spätere Ablesungen in ihm einen Verbrauch messen. Hat der August keinen Verbrauch, weil er vor der Erfassung liegt oder nur die erste Ablesung enthält, steht der September für Juni, Juli und August ein, auch wenn er dann mehr als einen Monat umfasst.
+
 **Hinweise.** Stammen Monate von vor dem Einzug, nennt die Seite sie. Waren für diese Monate 0 Personen erfasst, fällt der Vorschlag zu niedrig aus. Waren es weniger oder mehr Personen als heute, kann er zu niedrig oder zu hoch ausfallen.
 
-**Was ein Monat kostet.** Die gemessenen Mengen des Monats, gerechnet mit Preisen, Fixkosten und Personenzahl aus der Fixkosteneingabe für Januar des Folgejahres, falls es sie gibt, sonst aus der neuesten. Es zählt, was die Jahresabrechnung zählt, aber ohne Sonderkosten.
+**Was ein Monat kostet.** Die gemessenen Mengen des Monats, gerechnet mit Preisen, Fixkosten und Personenzahl aus der Fixkosteneingabe für Januar des Folgejahres, falls es sie gibt, sonst aus der neuesten, dann weist die Seite darauf hin. Es zählt, was die Jahresabrechnung zählt, aber ohne Sonderkosten.
 
 **Betrag.** Die Summe der zwölf Monate geteilt durch 12, aufgerundet auf volle Euro.
 
