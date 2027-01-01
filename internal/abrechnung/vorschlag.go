@@ -82,6 +82,9 @@ type Vorschlag struct {
 	// Preisstand is the month of the Fixkosteneingabe whose prices, Fixkosten
 	// and Personenzahl count.
 	Preisstand string
+	// OhnePreiseAb is the January after Jahr while it has no Fixkosteneingabe,
+	// else "": the costs that change then are not in Betrag yet (#698).
+	OhnePreiseAb string
 
 	// Saldo is the balance from the Einzug up to the month SaldoBis, nil with
 	// the reason in SaldoGrund.
@@ -96,7 +99,7 @@ type Vorschlag struct {
 
 // Abschlagsvorschlag returns the Vorschlag of apartmentID for jahr. It is nil
 // unless the apartment is rented and jahr is the last closed year before
-// jahrJetzt.
+// jahrJetzt. The page counts 31 December as the next year (#698).
 func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt int) *Vorschlag {
 	var apartment store.Apartment
 	for _, a := range d.Pruef.Apartments {
@@ -129,9 +132,11 @@ func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt i
 
 	// The prices: the Eingabe of January after the basis year, else the newest.
 	preisstand := d.Pruef.Eingaben[len(d.Pruef.Eingaben)-1]
+	folgeJanuar := januar.AddDate(1, 0, 0).Format("2006-01-02")
+	v.OhnePreiseAb = folgeJanuar
 	for _, e := range d.Pruef.Eingaben {
-		if e.Monat == januar.AddDate(1, 0, 0).Format("2006-01-02") {
-			preisstand = e
+		if e.Monat == folgeJanuar {
+			preisstand, v.OhnePreiseAb = e, ""
 		}
 	}
 	if !preisstand.PreiseVollstaendig() {

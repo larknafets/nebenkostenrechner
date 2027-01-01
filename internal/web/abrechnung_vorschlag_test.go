@@ -120,3 +120,33 @@ func TestAbrechnungAbschlagsvorschlagNachWechsel(t *testing.T) {
 	mustContain(t, abrechnungBlatt(body), "Erika Beispiel")
 	mustContain(t, body, "Vorschlag Nebenkostenabschlag für Nina Nachmieter</h2>")
 }
+
+// A year is closed from 31 December, never before, and while January after it
+// has no Fixkosteneingabe the Vorschlag says so (#698).
+func TestAbrechnungAbschlagsvorschlagAb3112(t *testing.T) {
+	db := openTestDB(t)
+	if err := store.SeedDemoData(db, time.Date(2027, time.January, 15, 0, 0, 0, 0, time.UTC)); err != nil {
+		t.Fatalf("SeedDemoData: %v", err)
+	}
+	mux := vermieterMux(t, db, openTestDB(t), "", "")
+	seite := func(datum string) string {
+		t.Helper()
+		mitUhr(t, datum)
+		_, body := getAbrechnung(t, mux, "?jahr=2026&wohnung=2", nil)
+		return body
+	}
+	const hinweis = "Für Januar 2027 gibt es noch keine Fixkosteneingabe"
+
+	if strings.Contains(seite("2026-12-30"), `id="abschlagsvorschlag"`) {
+		t.Error("Vorschlag on 30 December")
+	}
+	body := seite("2026-12-31")
+	mustContain(t, body, `id="abschlagsvorschlag"`, "im Monat")
+	if strings.Contains(body, hinweis) {
+		t.Error("hint although January 2027 is recorded")
+	}
+	if err := store.DeleteFixkostenEingabe(db, fixkostenEingabeVon(t, db, "2027-01-01").ID); err != nil {
+		t.Fatal(err)
+	}
+	mustContain(t, seite("2026-12-31"), hinweis)
+}

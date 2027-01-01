@@ -316,7 +316,8 @@ func handleAbrechnung(z *Zugang, jahrJetzt func() int) http.HandlerFunc {
 			http.Error(w, "abrechnung: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
-		data.Vorschlag = abr.Abschlagsvorschlag(daten, data.ApartmentID, data.Jahr, jahrJetzt())
+		// On 31 December the year is closed once December is recorded (#698).
+		data.Vorschlag = abr.Abschlagsvorschlag(daten, data.ApartmentID, data.Jahr, uhr().AddDate(0, 0, 1).Year())
 		data.Erstellt = time.Now().Format("2006-01-02")
 		if ab := data.Ergebnis.Abrechnung; ab != nil {
 			data.Von, data.Bis = ab.Zeitraum.Von.Format("2006-01-02"), ab.Zeitraum.Bis.Format("2006-01-02")
