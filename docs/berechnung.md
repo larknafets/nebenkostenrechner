@@ -168,6 +168,22 @@ Liegt auch dieser Monat vor dem Einzug, zählt, was in ihm im Haus gemessen wurd
 
 Fehlt ein benötigter Monat, nennt die Seite ihn und zeigt keine Zahl. Benötigt wird auch die Ablesung des Monats davor, sonst enthielte ein Monat den Verbrauch von zweien. Gespeichert oder geändert wird nichts.
 
+## Verrechnung und Zahlungsplan
+
+Ein Guthaben aus dem zuletzt abgeschlossenen Jahr wird mit den nächsten Nebenkostenabschlägen verrechnet. Das gilt nur für die Jahresabrechnung eines Mietverhältnisses über seinen ganzen Zeitraum. Verrechnet wird das Ergebnis samt Übertrag Vorjahre.
+
+**Bisheriger Abschlag.** Der letzte im Abrechnungszeitraum erfasste Nebenkostenabschlag über 0 €. Einträge des Folgejahres zählen nicht. Gibt es keinen, wird nichts verrechnet.
+
+**Zeitraum.** Zwölf Monate ab dem Monat nach dem Druckdatum. Wird im Januar nach dem Abrechnungsjahr gedruckt, schon ab diesem Januar.
+
+**Monate mit 0 €.** Solange das Guthaben einen ganzen Monat des bisherigen Abschlags deckt, ist in diesem Monat nichts zu zahlen. Danach gilt der bisherige Abschlag, der Rest geht mit dem Übertrag in die nächste Abrechnung. Deckt das Guthaben alle zwölf Monate, sind alle zwölf 0 €. Deckt es keinen, gibt es keinen Zahlungsplan.
+
+| Guthaben | bisher | Druck | Zahlungen | Rest |
+|---|---|---|---|---|
+| 450 € | 300 € | Januar | Januar 0 €, ab Februar 300 € | 150 € |
+
+**Auszug.** Endet das Mietverhältnis vor dem ersten Planmonat, wird das Guthaben ausgezahlt. Endet es später, endet der Plan mit dem Auszugsmonat.
+
 ## Rundung und Nachkommastellen
 
 - Jede Kostenposition wird einzeln je Wohnung kaufmännisch auf Cent gerundet, erst nach der Rechnung mit float-Genauigkeit. Summen können deshalb um Cent abweichen.
