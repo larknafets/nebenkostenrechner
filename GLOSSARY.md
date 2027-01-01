@@ -391,6 +391,7 @@ _Avoid_: Abschlag ohne "Nebenkosten"-Präfix (zu unspezifisch), Vorauszahlung
 
 **Vorschlag Nebenkostenabschlag**:
 Der monatliche Betrag, den die Seite Abrechnung der Vermieter:in je vermieteter Wohnung aus dem letzten abgeschlossenen Jahr vorschlägt, samt dem Monat, ab dem er gilt.
+Ein Jahr ist dafür ab dem 31.12. abgeschlossen, sobald der Dezember erfasst ist.
 Er wird nirgends gespeichert und ändert keinen Nebenkostenabschlag.
 Einzug und Saldo kommen aus dem laufenden **Mietverhältnis**, ohne eines nennt er nur den Betrag.
 Für Monate, die von vor dem Einzug stammen, zeigt er einen Hinweis.
@@ -398,6 +399,7 @@ _Avoid_: neuer Abschlag, Abschlagsberechnung, Prognose
 
 **Ersatzmonat**:
 Der gemessene Monat desselben Jahres, dessen Verbrauch im Vorschlag Nebenkostenabschlag für einen Monat vor dem Einzug zählt (für den Januar der Dezember).
+Hat der August im ersten Erfassungsjahr keinen Verbrauch, steht der September für ihn ein, auch wenn er dann mehr als einen Monat umfasst.
 
 **Einmalzahlung**:
 Ein optionaler Betrag je Wohnung und Monat der Vermietung (Tabelle `einmalzahlungen`), an der Fixkosteneingabe für den Monat erfasst, in dem gezahlt wurde.
