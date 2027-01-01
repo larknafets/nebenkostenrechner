@@ -114,6 +114,8 @@ func TestBerechne_FehlendeMonate(t *testing.T) {
 		"ohne Mietverhältnisse": {store.StatusVermietet, nil, "2025-09-01", 2025, rest[:2]},
 		"erstes Jahr":           {store.StatusVermietet, nil, "2025-09-01", 2024, []string{"Oktober 2024", "November 2024"}},
 		"Einzug vor Erfassung":  {store.StatusVermietet, seit("2024-08-01"), "2025-09-01", 2024, []string{"Oktober 2024", "November 2024"}},
+		"Einzug im ersten Monat": {store.StatusVermietet, seit("2024-09-01"), "2025-09-01", 2024,
+			[]string{"September 2024", "Oktober 2024", "November 2024"}},
 		"vor der Erfassung":     {store.StatusVermietet, nil, "2025-09-01", 2023, nil},
 		"Status seither anders": {store.StatusEigennutzung, nil, "2026-03-15", 2025, rest},
 		"neue Mieter:innen":     {store.StatusVermietet, seit("2026-03-01"), "2026-04-01", 2025, nil},

@@ -221,6 +221,17 @@ func TestPruefeAbrechnung_ErstesErfassungsjahr(t *testing.T) {
 			t.Errorf("Zusatz = %q", got.Zeitraum.Zusatz)
 		}
 	})
+	t.Run("beim Einzug im ersten Monat ist die Eingabe Pflicht", func(t *testing.T) {
+		d := ersteJahrDaten()
+		d.Apartments[1].MieterSeit = "2026-09-01"
+		got, _ := Pruefe(d, 2026, GanzesJahr, 2)
+		if fmt.Sprint(maengelTexte(got)) != "[Fixkosteneingabe fehlt: September 2026]" {
+			t.Errorf("Maengel = %v, want Fixkosteneingabe fehlt: September 2026", maengelTexte(got))
+		}
+		if !strings.Contains(got.Zeitraum.Zusatz, "ab September 2026") {
+			t.Errorf("Zusatz = %q", got.Zeitraum.Zusatz)
+		}
+	})
 	t.Run("zwei Eingaben im ersten Monat sind mehrdeutig", func(t *testing.T) {
 		d := ersteJahrDaten()
 		d.Eingaben = append(d.Eingaben, volleEingabe(1, "2026-09-01"), volleEingabe(2, "2026-09-01"))
@@ -432,7 +443,7 @@ func TestPruefeAbrechnung_AbrechenbarHeisstKeineOffeneAblesung(t *testing.T) {
 			continue
 		}
 		_, ersterMonat, _ := Erfassungsbeginn(tc.d.Periods[0])
-		von := FixkostenBeginn(ersterMonat, got.Zeitraum.ErsterMonat).Format("2006-01-02")
+		von := FixkostenBeginn(ersterMonat, got.Zeitraum.ErsterMonat, "").Format("2006-01-02")
 		bis := got.Zeitraum.LetzterMonat.Format("2006-01-02")
 		kosten := calc.New(calc.Daten{Periods: tc.d.Periods, Eingaben: tc.d.Eingaben, Apartments: tc.d.Apartments, Haus: tc.d.Haus})
 		for _, p := range tc.d.Periods {

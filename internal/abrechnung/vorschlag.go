@@ -177,7 +177,7 @@ func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt i
 
 	var maengel []Mangel
 	if von := januar.AddDate(0, int(ersterImJahr)-1, 0); !von.After(dezember) {
-		maengel = PruefeMonate(d.Pruef, von, dezember, FixkostenBeginn(beginn, von))
+		maengel = PruefeMonate(d.Pruef, von, dezember, FixkostenBeginn(beginn, von, apartment.Einzug()))
 	}
 	august := januar.AddDate(0, int(time.August)-1, 0)
 	augustOhne := !august.After(beginn) && gemessen[august.Format("2006-01-02")] == nil
@@ -193,7 +193,7 @@ func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt i
 		quelle := monat.Format("2006-01-02")
 		v.Monate = append(v.Monate, VorschlagMonat{Monat: januar.AddDate(0, i, 0).Format("2006-01-02"), Quelle: quelle, Herkunft: herkunft})
 		if herkunft == HerkunftVorEinzug {
-			maengel = append(maengel, PruefeMonate(d.Pruef, monat, monat, FixkostenBeginn(beginn, monat))...)
+			maengel = append(maengel, PruefeMonate(d.Pruef, monat, monat, FixkostenBeginn(beginn, monat, apartment.Einzug()))...)
 		}
 		// The consumption is the difference to the Ablesung before: without one
 		// in the month before, the source would hold more than a month.
@@ -303,7 +303,7 @@ func saldoUndStart(d BerechnungsDaten, v *Vorschlag, apartment store.Apartment, 
 		v.SaldoGrund = "Seit dem Einzug ist noch kein Monat vollständig erfasst."
 		return
 	}
-	if maengel := PruefeMonate(d.Pruef, einzug, bis, FixkostenBeginn(beginn, einzug)); len(maengel) > 0 {
+	if maengel := PruefeMonate(d.Pruef, einzug, bis, FixkostenBeginn(beginn, einzug, apartment.Einzug())); len(maengel) > 0 {
 		v.SaldoGrund = fruehester(maengel).Text
 		return
 	}
