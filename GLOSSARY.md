@@ -228,7 +228,7 @@ Jedes ist im Code einmal beschrieben (samt Regel für einen leeren Wert); Formul
 
 **Stammdaten** (`/stammdaten`):
 Die Seite für Werte, die sich selten ändern und nicht Teil einer monatlichen Erfassung sind: Wohnungsgröße/Flurstücksgröße je Wohnung, Wohnungsstatus, **Mietverhältnisse**, Angaben zu Bewohner:innen und Vermieter:innen, das Umlagefähig-Flag und die Auswahl "Für die Steuer" je Kostenposition und das Flag "Stromverbrauch weiterberechnen" (aktuelle Einzelwerte).
-Name der Mieter:innen bzw. Bewohner:innen, Zustellanschrift, Vermieter:innen, Objektanschrift und IBAN sind personenbezogen: die Seite und damit auch diese Angaben sehen und ändern nur die Vermieter:innen (ohne gesetztes Kennwort kann sich jede Person, die die App erreicht, als Vermieter:in anmelden).
+Name und Vornamen der Mieter:innen bzw. Bewohner:innen, Zustellanschrift, Vermieter:innen mit Telefon und E-Mail (beide freiwillig), Objektanschrift und IBAN sind personenbezogen: die Seite und damit auch diese Angaben sehen und ändern nur die Vermieter:innen (ohne gesetztes Kennwort kann sich jede Person, die die App erreicht, als Vermieter:in anmelden).
 Änderungen wirken sofort auf alle Monate, nicht eingefroren wie ein Ablesungs- oder Fixkosteneingabe-Wert.
 
 **Wohnungsstatus**:
@@ -252,6 +252,7 @@ _Avoid_: Vermietungsstatus, Nutzungsart
 
 **Mietverhältnis**:
 Wer eine Wohnung von welchem Monat bis zu welchem gemietet hat: Name, Zustellanschrift, **Einzugsmonat** und Auszugsmonat.
+Dazu für das **Anschreiben** die Anrede ("Sie", Vorgabe, oder "du") und freiwillig die Vornamen für die Anrede.
 Je Wohnung beliebig viele, gepflegt unter "Mietverhältnisse" in den Stammdaten; personenbezogen, nur die Vermieter:innen sehen und ändern sie.
 Ganze Monate, die App teilt keinen Monat: Der Auszugsmonat ist der letzte, eine Schlusszahlung wird in ihm erfasst.
 Der Einzugsmonat ist Pflicht, Name und Anschrift erst für die **Jahresabrechnung**.
@@ -457,6 +458,14 @@ Wechselt die Berechnungslogik einer Position im Zeitraum, gibt es je zusammenhä
 Eine Position, für die die abgerechnete Wohnung nichts zahlt (z. B. voll der anderen Wohnung zugerechnet), erscheint nicht.
 _Avoid_: Betriebskostenabrechnung ("Betriebskosten" meint nur die Kosten, ohne den Strom der Wohnung)
 
+**Anschreiben**:
+Die erste Seite der **Jahresabrechnung** einer vermieteten Wohnung, für ein DIN-lang-Kuvert mit Fenster: Rücksendeangabe, Anschrift, Datum, Betreff, Anrede, Übersicht, ein Absatz zum Ergebnis und Gruß.
+Es steht nur vor der Abrechnung eines **Mietverhältnisses** über seinen ganzen Zeitraum, nicht vor der internen Übersicht, nicht bei abweichendem Zeitraum und nicht ohne berechenbares Ergebnis.
+Die Übersicht zeigt die Beträge der Saldoberechnung, Betriebskosten, Strom und Wallbox als eine Zeile Kosten.
+Nur im zuletzt abgeschlossenen Jahr bittet es bei einer Nachzahlung um Überweisung innerhalb von 30 Tagen, ohne IBAN ohne Kontoangaben.
+Es spricht die Mieter:innen mit "Sie" oder "du" an und sagt nie "wir", "uns" oder "ich".
+_Avoid_: Begleitschreiben, Deckblatt
+
 **Übertrag Vorjahre**:
 Der Saldo (Nebenkostenabschlag plus **Einmalzahlung** minus Kosten nach Abrechnungs-Logik) aller Monate vom Startmonat bis zum Monat vor dem Zeitraum der Jahresabrechnung, Anfangswert des kumulierten Saldos der Monatstabelle.
 Startmonat ist der spätere vom Einzugsmonat des abgerechneten **Mietverhältnisses** und dem Monat der ersten Ablesung, kein Übertrag geht von einem Mietverhältnis ins nächste.
@@ -469,7 +478,7 @@ Im Code `abrechnung.Berechne` (`internal/abrechnung/berechnung.go`): Übertrag u
 _Avoid_: Vortrag, Saldovortrag
 
 **Anlage**:
-Ein nummerierter Teil des Anhangs der Jahresabrechnung (1 Verteilung des PV-Stroms mit der PV-Reihenfolge des Zeitraums, 2 Verteilerschlüssel bis 7 Verbrauchsübersicht, dann Sonderkosten nur mit umlegbaren Sonderkosten, zuletzt Zählerstände, ohne Lücke nummeriert), aufgelistet auf Seite 1 und im Druck nicht umbrechend.
+Ein nummerierter Teil des Anhangs der Jahresabrechnung (1 Verteilung des PV-Stroms mit der PV-Reihenfolge des Zeitraums, 2 Verteilerschlüssel bis 7 Verbrauchsübersicht, dann Sonderkosten nur mit umlegbaren Sonderkosten, zuletzt Zählerstände, ohne Lücke nummeriert), aufgelistet auf der ersten Seite der Abrechnung (nach dem **Anschreiben**) und im Druck nicht umbrechend.
 Die Zählerstände stehen als letzte Anlage allein im Querformat.
 Verbrauchsübersicht und Zählerstände einer vermieteten Wohnung zeigen nur die Zähler, die in mindestens einem Monat des Zeitraums in einen ihrer Beträge eingehen (direkt, über einen Anteil oder über die PV-Verrechnungskaskade), fett nur die, deren Verbrauch ihr eigene Kosten zuordnet. Die interne Übersicht bei Eigennutzung zeigt alle.
 
