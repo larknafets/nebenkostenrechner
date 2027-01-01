@@ -49,10 +49,10 @@ Keep every section, an empty one included. Do not change the headings.
 
 ## Verbesserungen
 - Der Vorschlag Nebenkostenabschlag erscheint schon am 31.12., wenn der Dezember erfasst ist, und erinnert an die Fixkosten für Januar, solange sie fehlen (#698)
-- Die Detailansicht der Fixkosten zeigt die Spalte „Miete“ nur noch denen, die die Miete einer der gezeigten Wohnungen sehen dürfen (#698)
 - Eine Ablesung lässt sich auf jeder Seite speichern, nicht erst auf der letzten (#698)
 
 ## Fehlerkorrekturen
+- Die Detailansicht der Fixkosten zeigt die Spalte „Miete“ nur noch denen, die die Miete einer der gezeigten Wohnungen sehen dürfen (#698)
 - Beim Einzug im Monat der ersten Ablesung verlangt die Abrechnung jetzt die Fixkosteneingabe für diesen Monat. Bisher fiel der Monat ohne Eingabe stillschweigend weg (#698)
 - Im ersten Erfassungsjahr nennt die Abrechnung richtig, ab welchem Monat Fixkosten und Vorauszahlungen zählen (#698)
 - Auch nach dem ersten, angebrochenen Erfassungsjahr gibt es einen Vorschlag Nebenkostenabschlag: Der Monat der ersten Ablesung zählt, und ein September steht für den fehlenden August ein (#698)
