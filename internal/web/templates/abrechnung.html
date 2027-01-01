@@ -591,7 +591,7 @@
           {{end}}
         </tbody>
       </table>
-      <p class="muted klein">{{if $ab.Saldo.Guthaben}}Guthaben {{deEUR $ab.Saldo.Betrag}}&nbsp;€, davon verrechnet {{deEUR .Verrechnet}}&nbsp;€, Rest {{deEUR .Rest}}&nbsp;€.{{end}}{{if eq (len .Monate) 12}} Der Betrag gilt bis zur nächsten Abrechnung.{{end}}</p>
+      <p class="muted klein">{{if $ab.Saldo.Guthaben}}Guthaben {{deEUR $ab.Saldo.Betrag}}&nbsp;€, davon verrechnet {{deEUR .Verrechnet}}&nbsp;€, Rest {{deEUR .Rest}}&nbsp;€.{{end}}{{if and (eq (len .Monate) 12) (index .Monate 11).Betrag}} Der Betrag gilt bis zur nächsten Abrechnung.{{end}}</p>
     </section>
     {{end}}{{end}}
     {{/* Die Zählerstände stehen allein auf einer Querseite und bleiben das

@@ -135,6 +135,31 @@ func TestAbschlagswahl_SpaetererStart(t *testing.T) {
 	pruefeOhneWir(t, brief)
 }
 
+// A later start with a Guthaben that also covers months from the start on: each
+// part names its own months.
+func TestAbschlagswahl_SpaetererStartGuthabenUeberDenStart(t *testing.T) {
+	db, mux := abschlagDB(t)
+	setzeGuthaben(t, db, mux, 2700)
+	_, body := getAbrechnung(t, mux, abschlagQuery+"&betrag=500&ab=2027-07-01", nil)
+
+	want := "Bis Juni gilt noch 300 €, davon deckt das Guthaben 6 Monate (1.800 €), ab Juli mit 500 € noch 1 Monat (500 €). Januar bis Juli 0 €, ab August 500 €. Rest 400 € geht in die nächste Abrechnung."
+	if got := wahlRechnung(body); got != want {
+		t.Errorf("Rechnung = %q, want %q", got, want)
+	}
+}
+
+// A Guthaben above all months of the plan is no division with their number.
+func TestAbschlagswahl_GuthabenUeberAlleMonate(t *testing.T) {
+	db, mux := abschlagDB(t)
+	setzeGuthaben(t, db, mux, 5000)
+	_, body := getAbrechnung(t, mux, abschlagQuery+"&betrag=200", nil)
+
+	want := "5.000 € Guthaben decken alle Monate des Plans (12 × 200 € = 2.400 €). Januar bis Dezember 0 €. Rest 2.600 € geht in die nächste Abrechnung."
+	if got := wahlRechnung(body); got != want {
+		t.Errorf("Rechnung = %q, want %q", got, want)
+	}
+}
+
 func TestAbschlagswahl_OhneHaekchen(t *testing.T) {
 	_, mux := abschlagDB(t)
 	_, body := getAbrechnung(t, mux, abschlagQuery+"&neu=0&betrag=200&ab=2027-04-01", nil)

@@ -93,7 +93,7 @@ func TestAbrechnungAbschlagsvorschlagTexte(t *testing.T) {
 
 	exec(`INSERT INTO einmalzahlungen (fixkosten_eingabe_id, apartment_id, wert)
 		SELECT id, 2, 100000 FROM fixkosten_eingaben WHERE monat = '2025-10-01'`)
-	mustContain(t, kasten(), "Guthaben ÷", "= 12 volle Monate")
+	mustContain(t, kasten(), "Guthaben decken alle Monate des Plans (12 × ")
 
 	einzugAm(t, db, 2, "2027-01-01")
 	mustContain(t, kasten(), "lässt sich kein Vorschlag berechnen", "nach dem Jahr 2025")

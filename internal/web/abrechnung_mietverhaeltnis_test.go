@@ -186,7 +186,7 @@ func TestAbrechnungVorschlagLaufendesMietverhaeltnis(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
-	mustContain(t, text(wahlTeil(body)), formatKurzDE(abrechnungErgebnis(t, body))+" € Guthaben ÷ ")
+	mustContain(t, text(wahlTeil(body)), formatKurzDE(abrechnungErgebnis(t, body))+" € Guthaben decken alle Monate des Plans")
 
 	_, body = getAbrechnung(t, mux, fmt.Sprintf("?jahr=2025&wohnung=2&mietverhaeltnis=%d", frueher), nil)
 	mustNotContain(t, body, abschlagHaekchen)

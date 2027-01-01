@@ -170,12 +170,21 @@ func planSpannen(monate []abr.PlanMonat) []planSpanne {
 // rechnung says under the choice which amount is paid when and why. The months
 // stand without their year: the plan has twelve at most.
 func rechnung(v abr.ZahlungsplanVorgabe, p abr.Zahlungsplan) string {
-	frei := 0
-	for _, m := range p.Monate {
-		if m.Betrag == 0 {
-			frei++
+	nullMonate := func(monate []abr.PlanMonat) (n int) {
+		for _, m := range monate {
+			if m.Betrag == 0 {
+				n++
+			}
 		}
+		return n
 	}
+	anzahl := func(n int) string {
+		if n == 1 {
+			return "1 Monat"
+		}
+		return fmt.Sprintf("%d Monate", n)
+	}
+	frei := nullMonate(p.Monate)
 	// teiler is the amount the Guthaben is divided by.
 	teiler := v.Bisher
 	if v.Neu > 0 {
@@ -184,6 +193,10 @@ func rechnung(v abr.ZahlungsplanVorgabe, p abr.Zahlungsplan) string {
 	var saetze []string
 	switch spaeter := p.Start > p.Fruehester; {
 	case v.Guthaben <= 0 || teiler <= 0:
+	// More than the months of the plan take: their number is no quotient.
+	case !spaeter && p.Rest >= teiler:
+		saetze = append(saetze, fmt.Sprintf("%s € Guthaben decken alle Monate des Plans (%d × %s € = %s €).",
+			formatKurzDE(v.Guthaben), frei, formatKurzDE(teiler), formatKurzDE(p.Verrechnet)))
 	case !spaeter:
 		wort := "volle Monate"
 		if frei == 1 {
@@ -192,14 +205,16 @@ func rechnung(v abr.ZahlungsplanVorgabe, p abr.Zahlungsplan) string {
 		saetze = append(saetze, fmt.Sprintf("%s € Guthaben ÷ %s € = %d %s (%s €).",
 			formatKurzDE(v.Guthaben), formatKurzDE(teiler), frei, wort, formatKurzDE(p.Verrechnet)))
 	case v.Bisher > 0:
-		wort := "Monate"
-		if frei == 1 {
-			wort = "Monat"
-		}
 		start := slices.IndexFunc(p.Monate, func(m abr.PlanMonat) bool { return m.Monat == p.Start })
 		davor := p.Monate[start-1].Monat
-		saetze = append(saetze, fmt.Sprintf("Bis %s gilt noch %s €, davon deckt das Guthaben %d %s (%s €).",
-			monatsSpanne(davor, davor, false), formatKurzDE(v.Bisher), frei, wort, formatKurzDE(p.Verrechnet)))
+		vorher := nullMonate(p.Monate[:start])
+		satz := fmt.Sprintf("Bis %s gilt noch %s €, davon deckt das Guthaben %s (%s €)",
+			monatsSpanne(davor, davor, false), formatKurzDE(v.Bisher), anzahl(vorher), formatKurzDE(calc.Round2(float64(vorher)*v.Bisher)))
+		if danach := frei - vorher; danach > 0 {
+			satz += fmt.Sprintf(", ab %s mit %s € noch %s (%s €)",
+				monatsSpanne(p.Start, p.Start, false), formatKurzDE(v.Neu), anzahl(danach), formatKurzDE(calc.Round2(float64(danach)*v.Neu)))
+		}
+		saetze = append(saetze, satz+".")
 	}
 	var teile []string
 	for _, s := range planSpannen(p.Monate) {

@@ -108,10 +108,13 @@ func TestZahlungsplan_Zeitspannen(t *testing.T) {
 		guthaben(euro)
 		mustContain(t, anschreibenText(t, mux, "?jahr=2026&wohnung=2"), want)
 	}
+	guthaben(5000) // the map above has no order
 	_, body := getAbrechnung(t, mux, "?jahr=2026&wohnung=2", nil)
 	if n := strings.Count(planTeil(body), " 2027 0 €"); n != 12 {
 		t.Errorf("%d months of 0 €, want 12", n)
 	}
+	// With nothing to pay in any month no amount applies afterwards.
+	mustNotContain(t, planTeil(body), "Der Betrag gilt")
 
 	// An Abschlag with Cent keeps them.
 	if _, err := db.Exec(`UPDATE nebenkosten_abschlaege SET wert = 300.5 WHERE wert = 300`); err != nil {
