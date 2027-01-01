@@ -303,6 +303,8 @@ type fixkostenDetailSicht struct {
 	// WallboxZuordnung is the choice of the month, "" without the right
 	// "Wallboxen" (#612).
 	WallboxZuordnung string
+	// MieteSpalte is true with the right "Miete" for a visible row (#698).
+	MieteSpalte bool
 	// EinmalzahlungSpalte is true if a visible row has one.
 	EinmalzahlungSpalte bool
 }
@@ -325,6 +327,7 @@ func (s sicht) FixkostenDetail(m calc.FixkostenMonat, mietverhaeltnisse []store.
 			// A rented apartment shows what a Leerstand still has stored.
 			Vermietet: (ap.Vermietet() || store.FixkostenMietfelder(mietverhaeltnisse, ap, eingabe.Monat)) && s.z.Darf(store.RechtMiete, ap.ID),
 		}
+		d.MieteSpalte = d.MieteSpalte || s.z.Darf(store.RechtMiete, ap.ID)
 		if w.Vermietet {
 			w.Miete, w.MieteErfasst = eingabe.Miete[ap.ID]
 		}

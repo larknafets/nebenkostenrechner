@@ -48,6 +48,7 @@ Keep every section, an empty one included. Do not change the headings.
 ## Neue Funktionen
 
 ## Verbesserungen
+- Die Detailansicht der Fixkosten zeigt die Spalte „Miete“ nur, wer die Miete einer gezeigten Wohnung sehen darf (#698)
 - Eine Ablesung lässt sich auf jeder Seite speichern, nicht erst auf der letzten (#698)
 
 ## Fehlerkorrekturen
