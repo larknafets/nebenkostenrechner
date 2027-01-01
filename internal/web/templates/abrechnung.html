@@ -33,8 +33,8 @@
   .abr-seite h3:first-child { margin-top: 0; }
   .abr-seite td.r { white-space: nowrap; }
   .abr-aktionen { justify-content: flex-start; }
-  .zeitraum-felder { display: flex; gap: 1rem; flex-wrap: wrap; }
-  .zeitraum-felder .field { min-width: 160px; flex: 0 1 200px; }
+  .zeitraum-felder, .wahl-felder { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .zeitraum-felder .field, .wahl-felder .field { min-width: 160px; flex: 0 1 200px; }
   .zeitraum-felder[hidden] { display: none; }
   .vorschlag h2 { font-size: 1.15rem; margin: 0 0 .25rem; }
   .vorschlag .betrag { font-size: 1.5rem; }
@@ -58,6 +58,7 @@
   .anschreiben .fenster .ruecksende { display: flex; flex-direction: column; justify-content: flex-end; height: 7.4mm; margin-bottom: 2mm; font-size: 7.5pt; line-height: 3.7mm; text-decoration: underline; }
   .anschreiben .datum { height: 8.4mm; margin: -8.4mm 0 0; text-align: right; }
   .anschreiben h2 { font-size: 12.5pt; line-height: normal; color: inherit; margin: 0 0 1mm; }
+  .anschreiben h3 { font-size: 10.5pt; line-height: normal; color: inherit; margin: 0 0 1mm; }
   .anschreiben table { width: 80mm; margin: 0 0 3mm; }
   .anschreiben td { padding: .5mm 0; border: 0; background: transparent; color: inherit; }
   .anschreiben td:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -188,7 +189,7 @@
     </div>
     {{if or .Steuer .Ergebnis.Abrechnung}}<p class="muted">Zum Sichern als PDF: Drucken, Ziel PDF.</p>{{end}}
     {{if .Anschreiben}}
-    {{$h := hilfe "Mit Anschreiben" "Die erste Seite ist das Anschreiben für ein DIN-lang-Kuvert mit Fenster." "Bei 100 % drucken, sonst liegt die Anschrift nicht im Fenster." "Anrede und Vornamen stehen in den Stammdaten beim Mietverhältnis, Telefon und E-Mail bei den Vermieter:innen." "Ein Guthaben wird mit ganzen Monaten des bisherigen Abschlags verrechnet, der Zahlungsplan steht dann im Anhang." "Die Bitte um Überweisung und die Verrechnung stehen nur im zuletzt abgeschlossenen Jahr."}}
+    {{$h := hilfe "Mit Anschreiben" "Die erste Seite ist das Anschreiben für ein DIN-lang-Kuvert mit Fenster." "Bei 100 % drucken, sonst liegt die Anschrift nicht im Fenster." "Anrede und Vornamen stehen in den Stammdaten beim Mietverhältnis, Telefon und E-Mail bei den Vermieter:innen." "Ein Guthaben wird mit ganzen Monaten des Abschlags verrechnet, der Zahlungsplan steht dann im Anhang." "Die Bitte um Überweisung, die Verrechnung und ein neuer Abschlag stehen nur im zuletzt abgeschlossenen Jahr."}}
     <div class="hilfe-zeile">
       <span class="muted">Mit Anschreiben</span>
       {{template "hilfe-knopf" $h}}
@@ -205,13 +206,35 @@
   <p>Aus dem Jahr {{.Jahr}} lässt sich kein Vorschlag berechnen:</p>
   <ul>{{range .Gruende}}<li>{{.}}</li>{{end}}</ul>
   {{else}}
-  <p><strong class="betrag">{{de0 .Betrag}}&nbsp;€</strong> im Monat{{with .Start}}, ab {{monat .}}{{end}}</p>
-  {{if .NullMonate}}<p>Bis dahin 0&nbsp;€, das Guthaben deckt diese Monate.</p>{{end}}
+  <p><strong class="betrag">{{de0 .Betrag}}&nbsp;€</strong> im Monat</p>
   {{range .Hinweise}}<p class="text-warning">{{.}}</p>{{end}}
   {{with .OhnePreiseAb}}<p class="text-warning">Für {{monat .}} gibt es noch keine Fixkosteneingabe. Haben sich Kosten geändert, trag sie jetzt ein: Dann rechnet der Vorschlag damit.</p>{{end}}
-  {{if .Saldo}}<p>{{.Saldo.Label}}{{if or .Saldo.Guthaben .Saldo.Nachzahlung}}: {{deEUR .Saldo.Betrag}}&nbsp;€{{end}} (Stand {{monat .SaldoBis}}){{if .Saldo.Nachzahlung}}, nicht in den Nebenkostenabschlag eingerechnet{{end}}</p>
-  {{else}}<p class="text-warning">Ab wann der Betrag gilt, lässt sich nicht berechnen: {{.SaldoGrund}}</p>{{end}}
   <p class="muted">Erwartete Kosten für ein volles Jahr aus dem Verbrauch {{.Jahr}}: {{deEUR .Jahressumme}}&nbsp;€, ohne Sonderkosten. Preise, Fixkosten und Personenzahl aus der Fixkosteneingabe für {{monat .Preisstand}}.</p>
+  {{with $.Anschreiben}}{{with .Wahl}}
+  <form method="get" action="{{$.Base}}/abrechnung" id="abschlagswahl">
+    <input type="hidden" name="jahr" value="{{$.Jahr}}">
+    <input type="hidden" name="wohnung" value="{{$.ApartmentID}}">
+    <input type="hidden" name="mietverhaeltnis" value="{{$.MietverhaeltnisID}}">
+    {{$h := hilfe "Neuen Abschlag mitschicken" "Das Anschreiben kündigt den neuen Nebenkostenabschlag an, der Anhang bekommt Hochrechnung und Zahlungsplan." "Frühester Startmonat ist der erste nach den Monaten, die das Guthaben mit dem neuen Betrag voll deckt. Bei einem späteren gilt bis dahin der bisherige Abschlag." "Gespeichert wird nichts: Den Abschlag trägst du weiter in der Fixkosteneingabe ein."}}
+    <div class="hilfe-zeile">
+      <label><input type="checkbox" name="neu" value="1" {{if .Mit}}checked{{end}} onchange="this.form.submit()"> Neuen Abschlag mitschicken</label>
+      {{template "hilfe-knopf" $h}}
+    </div>
+    {{template "hilfe-text" $h}}
+    {{/* Behind the checkbox: the first value of neu counts. */}}
+    <input type="hidden" name="neu" value="0">
+    {{if .Mit}}
+    <div class="wahl-felder">
+      <div class="field"><label for="f-betrag">Betrag im Monat (€)</label>
+        <input type="number" id="f-betrag" name="betrag" min="1" step="1" required value="{{.Betrag}}" onchange="this.form.submit()"></div>
+      <div class="field"><label for="f-ab">Ab Monat</label>
+        <select id="f-ab" name="ab" onchange="this.form.submit()">{{range .Starts}}<option value="{{.Wert}}"{{if .Gewaehlt}} selected{{end}}>{{monat .Monat}}</option>{{end}}</select></div>
+    </div>
+    {{end}}
+    <p class="rechnung">{{.Rechnung}}</p>
+    <div class="btn-row abr-aktionen"><button type="submit">Übernehmen</button></div>
+  </form>
+  {{end}}{{end}}
   <details class="klapp">
     <summary>Herkunft der zwölf Monate</summary>
     <table>
@@ -366,6 +389,11 @@
           {{else}}<tr class="summe"><td data-l="Ergebnis">Ergebnis</td><td class="r">nicht berechenbar</td></tr>{{end}}
         </tbody>
       </table>
+
+      {{with .Anschreiben}}{{if .Neu}}
+      <h3>Neuer Nebenkostenabschlag</h3>
+      <p class="klein"><strong>{{deKurz .Neu}}&nbsp;€</strong> im Monat ab {{monat .Plan.Start}}. Zahlungsplan: Anlage {{anlageNr $ "zahlungsplan"}}.</p>
+      {{end}}{{end}}
 
       {{if not .Eigennutzung}}
       <h3>Hinweise</h3>
@@ -538,7 +566,22 @@
       </table>
     </section>
     {{end}}
-    {{with .Anschreiben}}{{with .Plan}}
+    {{with .Anschreiben}}{{if .Neu}}
+    <section class="anlage" id="anlage-hochrechnung">
+      <h3>{{anlage $ "hochrechnung"}}</h3>
+      {{with $.Vorschlag}}
+      <table>
+        <thead><tr><th>Monat</th><th>Verbrauch aus</th><th class="r">Erwartete Kosten</th></tr></thead>
+        <tbody>
+          {{range .Monate}}<tr><td data-l="Monat">{{.MonatName}}</td><td data-l="Verbrauch aus">{{monat .Quelle}}{{with .Herkunft}} ({{.}}){{end}}</td><td class="r" data-l="Erwartete Kosten">{{deEUR .Kosten}}&nbsp;€</td></tr>
+          {{end}}
+          <tr class="summe"><td data-l="Monat">Summe</td><td></td><td class="r" data-l="Erwartete Kosten">{{deEUR .Jahressumme}}&nbsp;€</td></tr>
+        </tbody>
+      </table>
+      <p class="muted klein">Ohne Sonderkosten. Preise, Fixkosten und Personenzahl aus der Fixkosteneingabe für {{monat .Preisstand}}. Vorgeschlagener Abschlag: {{deEUR .Jahressumme}}&nbsp;€ geteilt durch 12, aufgerundet {{de0 .Betrag}}&nbsp;€.</p>
+      {{end}}
+    </section>
+    {{end}}{{with .Plan}}
     <section class="anlage" id="anlage-zahlungsplan">
       <h3>{{anlage $ "zahlungsplan"}}</h3>
       <table>
@@ -548,7 +591,7 @@
           {{end}}
         </tbody>
       </table>
-      <p class="muted klein">Guthaben {{deEUR $ab.Saldo.Betrag}}&nbsp;€, davon verrechnet {{deEUR .Verrechnet}}&nbsp;€, Rest {{deEUR .Rest}}&nbsp;€.{{if eq (len .Monate) 12}} Der Betrag gilt bis zur nächsten Abrechnung.{{end}}</p>
+      <p class="muted klein">{{if $ab.Saldo.Guthaben}}Guthaben {{deEUR $ab.Saldo.Betrag}}&nbsp;€, davon verrechnet {{deEUR .Verrechnet}}&nbsp;€, Rest {{deEUR .Rest}}&nbsp;€.{{end}}{{if eq (len .Monate) 12}} Der Betrag gilt bis zur nächsten Abrechnung.{{end}}</p>
     </section>
     {{end}}{{end}}
     {{/* Die Zählerstände stehen allein auf einer Querseite und bleiben das
@@ -632,11 +675,16 @@
   {{if and $a.Aktuell $ab.Saldo.Guthaben}}
   {{if $a.Auszahlung}}
   <p>{{if $a.Du}}Bitte teile deine{{else}}Bitte teilen Sie Ihre{{end}} Kontoverbindung mit. Das Guthaben wird innerhalb von 30 Tagen überwiesen.</p>
-  {{else if $a.Plan}}
-  <p>{{if $a.Du}}Dein{{else}}Ihr{{end}} Guthaben von {{deEUR $ab.Saldo.Betrag}}&nbsp;€ wird mit {{if $a.Du}}deinen{{else}}Ihren{{end}} nächsten Abschlägen verrechnet: Für {{$a.NullMonate}} {{if $a.Du}}zahlst du{{else}}zahlen Sie{{end}} 0&nbsp;€{{with $a.Ab}}, ab {{.}} {{deKurz $a.Bisher}}&nbsp;€ im Monat wie bisher{{end}}.{{if $a.Plan.Rest}} Die übrigen {{deEUR $a.Plan.Rest}}&nbsp;€ werden in die nächste Abrechnung übernommen.{{end}}</p>
+  {{else if $a.Spannen}}
+  <p>{{if $a.Du}}Dein{{else}}Ihr{{end}} Guthaben von {{deEUR $ab.Saldo.Betrag}}&nbsp;€ wird mit {{if $a.Du}}deinen{{else}}Ihren{{end}} nächsten Abschlägen verrechnet: {{range $i, $s := $a.Spannen}}{{if not $i}}Für {{$s.Monate}} {{if $a.Du}}zahlst du{{else}}zahlen Sie{{end}} {{deKurz $s.Betrag}}&nbsp;€{{else if $s.Offen}}, ab {{monat $s.Von}} {{deKurz $s.Betrag}}&nbsp;€ im Monat{{else}}, für {{$s.Monate}} {{deKurz $s.Betrag}}&nbsp;€{{end}}{{end}}{{if and (not $a.Neu) (gt (len $a.Spannen) 1)}} wie bisher{{end}}.{{if $a.Plan.Rest}} Die übrigen {{deEUR $a.Plan.Rest}}&nbsp;€ werden in die nächste Abrechnung übernommen.{{end}}</p>
   {{else}}
   <p>{{if $a.Du}}Dein{{else}}Ihr{{end}} Guthaben von {{deEUR $ab.Saldo.Betrag}}&nbsp;€ wird in die nächste Abrechnung übernommen.</p>
   {{end}}
+  {{end}}
+
+  {{if $a.Neu}}
+  <h3>Neuer Nebenkostenabschlag</h3>
+  <p>Ab {{monat $a.Plan.Start}} beträgt {{if $a.Du}}dein{{else}}Ihr{{end}} Abschlag {{deKurz $a.Neu}}&nbsp;€ im Monat{{if $a.Bisher}}, bisher waren es {{deKurz $a.Bisher}}&nbsp;€{{end}}. Grundlage sind die erwarteten Kosten eines Jahres von {{deEUR .Vorschlag.Jahressumme}}&nbsp;€ (Anlage {{anlageNr . "hochrechnung"}}). Wann wie viel zu zahlen ist, steht in Anlage {{anlageNr . "zahlungsplan"}}. {{if $a.Du}}Bitte pass deinen{{else}}Bitte passen Sie Ihren{{end}} Dauerauftrag an.</p>
   {{end}}
 
   <p class="gruss">{{if $a.Du}}Viele Grüße{{else}}Mit freundlichen Grüßen{{end}}</p>

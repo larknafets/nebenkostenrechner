@@ -34,38 +34,18 @@ func TestQuellmonat(t *testing.T) {
 // uebertragDaten: Wohnung 2 costs 100 per month in Fixkosten, no consumption
 // costs, first Ablesung in October 2026, data up to December 2027.
 func TestAbschlagsvorschlag(t *testing.T) {
-	for _, tc := range []struct {
-		name      string
-		abschlag  float64
-		mieterin  string
-		start     string
-		nullMonat bool
-	}{
-		// 14 months of -10 since November 2026.
-		{name: "Nachzahlung", abschlag: 90, start: "2028-01-01"},
-		// 14 months of +30 = 420: four months are covered, May is not.
-		{name: "Guthaben", abschlag: 130, start: "2028-05-01", nullMonat: true},
-		// From the Einzug on: 9 months of +30 = 270, two months covered.
-		{name: "Einzug im April", abschlag: 130, mieterin: "2027-04-01", start: "2028-03-01", nullMonat: true},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			d := uebertragDaten(monat(2026, time.October), monat(2026, time.November), nil, nil)
-			for _, e := range d.Pruef.Eingaben {
-				e.Abschlag[2] = tc.abschlag
-			}
-			d.Pruef.Apartments[1].MieterSeit = tc.mieterin
+	// Twelve months count, whenever in the year the tenants moved in.
+	for _, mieterin := range []string{"", "2027-04-01"} {
+		d := uebertragDaten(monat(2026, time.October), monat(2026, time.November), nil, nil)
+		d.Pruef.Apartments[1].MieterSeit = mieterin
 
-			v := Abschlagsvorschlag(d, 2, 2027, 2028)
-			if v == nil || len(v.Gruende) > 0 {
-				t.Fatalf("no Vorschlag: %+v", v)
-			}
-			if v.Betrag != 100 || v.Jahressumme != 1200 || len(v.Monate) != 12 {
-				t.Errorf("Betrag %v, Jahressumme %v, %d Monate, want 100, 1200, 12", v.Betrag, v.Jahressumme, len(v.Monate))
-			}
-			if v.Start != tc.start || v.NullMonate != tc.nullMonat {
-				t.Errorf("Start %q NullMonate %v, want %q %v", v.Start, v.NullMonate, tc.start, tc.nullMonat)
-			}
-		})
+		v := Abschlagsvorschlag(d, 2, 2027, 2028)
+		if v == nil || len(v.Gruende) > 0 {
+			t.Fatalf("Einzug %q: no Vorschlag: %+v", mieterin, v)
+		}
+		if v.Betrag != 100 || v.Jahressumme != 1200 || len(v.Monate) != 12 {
+			t.Errorf("Einzug %q: Betrag %v, Jahressumme %v, %d Monate, want 100, 1200, 12", mieterin, v.Betrag, v.Jahressumme, len(v.Monate))
+		}
 	}
 }
 

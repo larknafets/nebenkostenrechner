@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/larknafets/nebenkostenrechner/internal/calc"
 	"github.com/larknafets/nebenkostenrechner/internal/store"
 )
 
@@ -40,15 +41,21 @@ func guthabenDB(t *testing.T) (*sql.DB, *http.ServeMux, func(euro float64)) {
 	mux := vermieterMux(t, db, openTestDB(t), "", "")
 	return db, mux, func(euro float64) {
 		t.Helper()
-		if _, err := db.Exec(`DELETE FROM einmalzahlungen`); err != nil {
-			t.Fatal(err)
-		}
-		_, body := getAbrechnung(t, mux, "?jahr=2026&wohnung=2", nil)
-		saldo := cent(t, text(between(body, `<span class="betrag nachzahlung">`, "</span>")))
-		if _, err := db.Exec(`INSERT INTO einmalzahlungen (fixkosten_eingabe_id, apartment_id, wert)
-			SELECT id, 2, ? FROM fixkosten_eingaben WHERE monat = '2026-12-01'`, euro-float64(saldo)/100); err != nil {
-			t.Fatal(err)
-		}
+		setzeGuthaben(t, db, mux, euro)
+	}
+}
+
+// setzeGuthaben makes the Ergebnis of 2026 of Wohnung 2 a balance of euro, by
+// the Einmalzahlung of December.
+func setzeGuthaben(t *testing.T, db *sql.DB, mux *http.ServeMux, euro float64) {
+	t.Helper()
+	if _, err := db.Exec(`DELETE FROM einmalzahlungen`); err != nil {
+		t.Fatal(err)
+	}
+	_, body := getAbrechnung(t, mux, "?jahr=2026&wohnung=2", nil)
+	if _, err := db.Exec(`INSERT INTO einmalzahlungen (fixkosten_eingabe_id, apartment_id, wert)
+		SELECT id, 2, ? FROM fixkosten_eingaben WHERE monat = '2026-12-01'`, calc.Round2(euro-abrechnungErgebnis(t, body))); err != nil {
+		t.Fatal(err)
 	}
 }
 

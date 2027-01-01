@@ -86,6 +86,7 @@ var templateFuncs = template.FuncMap{
 	"monatFeld":           func(stored string) monatInput { return monatInputFromStored(stored) },
 	"gemessenerVerbrauch": func() string { return abr.GemessenerVerbrauch },
 	"anlage":              anlageUeberschrift,
+	"anlageNr":            anlageNr,
 	"anlagen":             anlagenListe,
 	"sonderkostenArt":     sonderkostenArtLabel,
 	"sonderkostenObjekt":  sonderkostenObjektLabel,

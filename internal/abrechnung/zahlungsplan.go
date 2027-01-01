@@ -8,7 +8,8 @@ import (
 )
 
 // The Zahlungsplan Nebenkostenabschlag (#706): what is to pay in the next
-// twelve months, a Guthaben counted against them as whole months of 0 €.
+// twelve months, a Guthaben counted against them as whole months of 0 €. A new
+// Abschlag may apply from one of them on (#707).
 
 // ZahlungsplanVorgabe is what a Zahlungsplan is computed from.
 type ZahlungsplanVorgabe struct {
@@ -20,6 +21,10 @@ type ZahlungsplanVorgabe struct {
 	Guthaben, Bisher float64
 	// Auszug is the last month of the tenancy ("YYYY-MM-01"), "" while it runs.
 	Auszug string
+	// Neu is the new monthly Abschlag, 0 without one, Start the chosen month it
+	// applies from ("YYYY-MM-01"), "" for the earliest.
+	Neu   float64
+	Start string
 }
 
 // PlanMonat is one month of the Zahlungsplan.
@@ -34,6 +39,9 @@ type Zahlungsplan struct {
 	// months and a Guthaben is paid out.
 	Ausgezogen bool
 	Monate     []PlanMonat
+	// Start is the month from which Neu applies, Fruehester the first it can,
+	// both "" without Neu.
+	Start, Fruehester string
 	// Verrechnet is the part of the Guthaben the months of 0 € use up, Rest the
 	// part left for the next Abrechnung.
 	Verrechnet, Rest float64
@@ -53,17 +61,36 @@ func BerechneZahlungsplan(v ZahlungsplanVorgabe) Zahlungsplan {
 		p.Ausgezogen = true
 		return p
 	}
-	deckt := true
+	var monate []string
 	for i := range 12 {
 		monat := erster.AddDate(0, i, 0).Format("2006-01-02")
 		if v.Auszug != "" && monat > v.Auszug {
 			break
 		}
+		monate = append(monate, monat)
+	}
+	// The earliest start is after the months the Guthaben covers in full at Neu.
+	var frueh, ab int
+	if v.Neu > 0 {
+		frueh = min(max(0, int(v.Guthaben/v.Neu)), len(monate)-1)
+		ab = max(frueh, slices.Index(monate, v.Start))
+		p.Start, p.Fruehester = monate[ab], monate[frueh]
+	}
+	deckt := true
+	for i, monat := range monate {
 		betrag := v.Bisher
-		deckt = deckt && betrag > 0 && p.Rest >= betrag
-		if deckt {
-			p.Rest = calc.Round2(p.Rest - betrag)
-			betrag = 0
+		// At the earliest start the months before it count at Neu already, a
+		// later one leaves them at the bisherige Abschlag.
+		if v.Neu > 0 && (i >= ab || ab == frueh) {
+			betrag = v.Neu
+		}
+		if deckt && betrag > 0 {
+			if p.Rest >= betrag {
+				p.Rest = calc.Round2(p.Rest - betrag)
+				betrag = 0
+			} else {
+				deckt = false
+			}
 		}
 		p.Monate = append(p.Monate, PlanMonat{Monat: monat, Betrag: betrag})
 	}

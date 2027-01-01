@@ -13,12 +13,17 @@ func TestBerechneZahlungsplan(t *testing.T) {
 	for _, tc := range []struct {
 		name             string
 		guthaben, bisher float64
-		heute            time.Time
-		auszug           string
-		ausgezogen       bool
-		erster, letzter  string
-		betraege         []float64
-		verrechnet, rest float64
+		// neu and start are the choice of a new Abschlag (#707), wantStart and
+		// fruehester the months it may apply from.
+		neu                   float64
+		start                 string
+		wantStart, fruehester string
+		heute                 time.Time
+		auszug                string
+		ausgezogen            bool
+		erster, letzter       string
+		betraege              []float64
+		verrechnet, rest      float64
 	}{
 		{name: "Beispiel der Spec", guthaben: 450, bisher: 300, heute: januar,
 			erster: "2027-01-01", letzter: "2027-12-01",
@@ -53,10 +58,32 @@ func TestBerechneZahlungsplan(t *testing.T) {
 		{name: "späterer Auszug", guthaben: 450, bisher: 300, heute: januar,
 			auszug: "2027-03-01", erster: "2027-01-01", letzter: "2027-03-01",
 			betraege: []float64{0, 300, 300}, verrechnet: 300, rest: 150},
+		{name: "neuer Betrag, frühester Start", guthaben: 450, bisher: 300, neu: 200, heute: januar,
+			wantStart: "2027-03-01", fruehester: "2027-03-01", erster: "2027-01-01", letzter: "2027-12-01",
+			betraege: append(alle(2, 0), alle(10, 200)...), verrechnet: 400, rest: 50},
+		{name: "neuer Betrag, späterer Start", guthaben: 450, bisher: 300, neu: 200, start: "2027-04-01", heute: januar,
+			wantStart: "2027-04-01", fruehester: "2027-03-01", erster: "2027-01-01", letzter: "2027-12-01",
+			betraege: append([]float64{0, 300, 300}, alle(9, 200)...), verrechnet: 300, rest: 150},
+		{name: "zu früher Start", guthaben: 450, bisher: 300, neu: 200, start: "2027-01-01", heute: januar,
+			wantStart: "2027-03-01", fruehester: "2027-03-01", erster: "2027-01-01", letzter: "2027-12-01",
+			betraege: append(alle(2, 0), alle(10, 200)...), verrechnet: 400, rest: 50},
+		{name: "neuer Betrag, Guthaben über zwölf Monate", guthaben: 5000, bisher: 300, neu: 200, heute: januar,
+			wantStart: "2027-12-01", fruehester: "2027-12-01", erster: "2027-01-01", letzter: "2027-12-01",
+			betraege: alle(12, 0), verrechnet: 2400, rest: 2600},
+		{name: "neuer Betrag ohne Guthaben, später Start", bisher: 300, neu: 200, start: "2027-03-01", heute: januar,
+			wantStart: "2027-03-01", fruehester: "2027-01-01", erster: "2027-01-01", letzter: "2027-12-01",
+			betraege: append(alle(2, 300), alle(10, 200)...)},
+		{name: "neuer Betrag ohne bisherigen Abschlag", guthaben: 450, neu: 200, start: "2027-04-01", heute: januar,
+			wantStart: "2027-04-01", fruehester: "2027-03-01", erster: "2027-01-01", letzter: "2027-12-01",
+			betraege: append(alle(5, 0), alle(7, 200)...), verrechnet: 400, rest: 50},
+		{name: "neuer Betrag bis zum Auszug", guthaben: 1000, bisher: 300, neu: 200, auszug: "2027-03-01", heute: januar,
+			wantStart: "2027-03-01", fruehester: "2027-03-01", erster: "2027-01-01", letzter: "2027-03-01",
+			betraege: alle(3, 0), verrechnet: 600, rest: 400},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			p := BerechneZahlungsplan(ZahlungsplanVorgabe{
 				Jahr: 2026, Heute: tc.heute, Guthaben: tc.guthaben, Bisher: tc.bisher, Auszug: tc.auszug,
+				Neu: tc.neu, Start: tc.start,
 			})
 			var betraege []float64
 			var erster, letzter string
@@ -69,6 +96,9 @@ func TestBerechneZahlungsplan(t *testing.T) {
 			}
 			if !slices.Equal(betraege, tc.betraege) || erster != tc.erster || letzter != tc.letzter {
 				t.Errorf("%v from %q to %q, want %v from %q to %q", betraege, erster, letzter, tc.betraege, tc.erster, tc.letzter)
+			}
+			if p.Start != tc.wantStart || p.Fruehester != tc.fruehester {
+				t.Errorf("Start %q, frühestens %q, want %q, %q", p.Start, p.Fruehester, tc.wantStart, tc.fruehester)
 			}
 			if p.Verrechnet != tc.verrechnet || p.Rest != tc.rest || p.Ausgezogen != tc.ausgezogen {
 				t.Errorf("verrechnet %v, Rest %v, ausgezogen %v, want %v, %v, %v", p.Verrechnet, p.Rest, p.Ausgezogen, tc.verrechnet, tc.rest, tc.ausgezogen)

@@ -104,8 +104,8 @@ func TestSteuerUebersicht_HilfeNurMitDemBlock(t *testing.T) {
 func TestAbrechnung_HilfeZumAnschreiben(t *testing.T) {
 	const label, want = "Mit Anschreiben", "Die erste Seite ist das Anschreiben für ein DIN-lang-Kuvert mit Fenster. Bei 100 % drucken, sonst liegt die Anschrift nicht im Fenster. " +
 		"Anrede und Vornamen stehen in den Stammdaten beim Mietverhältnis, Telefon und E-Mail bei den Vermieter:innen. " +
-		"Ein Guthaben wird mit ganzen Monaten des bisherigen Abschlags verrechnet, der Zahlungsplan steht dann im Anhang. " +
-		"Die Bitte um Überweisung und die Verrechnung stehen nur im zuletzt abgeschlossenen Jahr."
+		"Ein Guthaben wird mit ganzen Monaten des Abschlags verrechnet, der Zahlungsplan steht dann im Anhang. " +
+		"Die Bitte um Überweisung, die Verrechnung und ein neuer Abschlag stehen nur im zuletzt abgeschlossenen Jahr."
 	mux := demoMux(t)
 	_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
 	if got := hilfen(t, body, label); len(got) != 1 || got[0] != want {

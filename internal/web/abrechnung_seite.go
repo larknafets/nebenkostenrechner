@@ -204,7 +204,8 @@ type abrechnungSeite struct {
 
 	Ergebnis abr.Ergebnis
 	// Vorschlag is the suggested Nebenkostenabschlag, nil unless the page
-	// shows the last closed year of a rented apartment (#651). Screen only.
+	// shows the last closed year of a rented apartment (#651). In print it
+	// stands only as the Hochrechnung of the Anhang (#707).
 	Vorschlag *abr.Vorschlag
 	// Anschreiben is the letter in front of the Abrechnung, nil without one.
 	Anschreiben *anschreiben
@@ -343,7 +344,7 @@ func handleAbrechnung(z *Zugang, jahrJetzt func() int) http.HandlerFunc {
 				data.Hinweise = append(data.Hinweise, "Kein Anschreiben, das Ergebnis ist nicht berechenbar. "+ab.Monatsverlauf.Uebertrag.Hinweis)
 			default:
 				letztesJahr := abr.LetztesAbgeschlossenesJahr(daten.Pruef, heute.AddDate(0, 0, 1).Year())
-				data.Anschreiben = neuesAnschreiben(ab, daten.Pruef.Mietverhaeltnisse[i], haus, letztesJahr, heute)
+				data.Anschreiben = neuesAnschreiben(ab, daten.Pruef.Mietverhaeltnisse[i], haus, data.Vorschlag, r.URL.Query(), letztesJahr, heute)
 			}
 		}
 

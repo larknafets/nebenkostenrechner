@@ -1,6 +1,10 @@
 package web
 
 import (
+	"fmt"
+	"net/url"
+	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -27,17 +31,40 @@ type anschreiben struct {
 
 	// Auszahlung: a Guthaben after a move-out is paid out (#706).
 	Auszahlung bool
-	// Plan is the Zahlungsplan of the Anhang, nil without one. NullMonate names
-	// its months of 0 € ("Januar und Februar 2027"), Ab the first month after
-	// them ("" without one), in which Bisher is paid again.
-	Plan           *abr.Zahlungsplan
-	NullMonate, Ab string
-	Bisher         float64
+	// Wahl is the choice of a new Abschlag, nil while it is not offered (#707).
+	// Neu is the chosen amount, 0 without the Häkchen.
+	Wahl *abschlagWahl
+	Neu  float64
+	// Plan is the Zahlungsplan of the Anhang, nil without one. Spannen are its
+	// months by amount while a Guthaben is set off, Bisher the Abschlag paid so
+	// far.
+	Plan    *abr.Zahlungsplan
+	Spannen []planSpanne
+	Bisher  float64
+}
+
+// abschlagWahl is the choice of a new Abschlag above the Abrechnung. It stands
+// in the address of the page (neu, betrag, ab) and is not stored.
+type abschlagWahl struct {
+	// Mit is the Häkchen, Betrag and Starts are only set with it.
+	Mit      bool
+	Betrag   int
+	Starts   []startMonat
+	Rechnung string
+}
+
+// startMonat is one month the new Abschlag can apply from. Wert is "" for the
+// earliest, so that a new Betrag moves the start along until a later one is
+// chosen.
+type startMonat struct {
+	Wert, Monat string
+	Gewaehlt    bool
 }
 
 // neuesAnschreiben is the letter to the tenants of m about ab, printed heute.
-// letztesJahr is the last closed year. ab needs a Saldo.
-func neuesAnschreiben(ab *abr.Jahresabrechnung, m store.Mietverhaeltnis, haus store.Haus, letztesJahr int, heute time.Time) *anschreiben {
+// letztesJahr is the last closed year, v the Vorschlag of the page or nil, wahl
+// the query with the choice of a new Abschlag. ab needs a Saldo.
+func neuesAnschreiben(ab *abr.Jahresabrechnung, m store.Mietverhaeltnis, haus store.Haus, v *abr.Vorschlag, wahl url.Values, letztesJahr int, heute time.Time) *anschreiben {
 	zeile := func(anschrift, trenner string) string { return strings.ReplaceAll(anschrift, "\n", trenner) }
 	a := &anschreiben{
 		Du:       m.Du,
@@ -63,47 +90,152 @@ func neuesAnschreiben(ab *abr.Jahresabrechnung, m store.Mietverhaeltnis, haus st
 		kosten += ab.Wallbox.Kosten
 	}
 	a.Kosten = calc.Round2(kosten)
-	if a.Aktuell && ab.Saldo.Guthaben() {
-		a.verrechne(ab, m.Auszug, heute)
+	if a.Aktuell {
+		a.plane(ab, m, v, wahl, heute)
 	}
 	return a
 }
 
-// verrechne sets the Guthaben of ab off against the next Abschläge.
-func (a *anschreiben) verrechne(ab *abr.Jahresabrechnung, auszug string, heute time.Time) {
+// plane sets the Guthaben of ab off against the next Abschläge, and announces a
+// new one if the page offers it and the Häkchen is set.
+func (a *anschreiben) plane(ab *abr.Jahresabrechnung, m store.Mietverhaeltnis, v *abr.Vorschlag, wahl url.Values, heute time.Time) {
 	a.Bisher = ab.BisherigerAbschlag()
-	p := abr.BerechneZahlungsplan(abr.ZahlungsplanVorgabe{
-		Jahr: ab.Jahr, Heute: heute, Guthaben: ab.Saldo.Betrag(), Bisher: a.Bisher, Auszug: auszug,
-	})
-	a.Auszahlung = p.Ausgezogen
-	if p.Verrechnet == 0 {
+	vorgabe := abr.ZahlungsplanVorgabe{Jahr: ab.Jahr, Heute: heute, Bisher: a.Bisher, Auszug: m.Auszug}
+	if ab.Saldo.Guthaben() {
+		vorgabe.Guthaben = ab.Saldo.Betrag()
+	}
+	// A new Abschlag needs a Vorschlag and a running tenancy.
+	angeboten := v != nil && v.Betrag >= 1 && m.Enthaelt(heute.Format("2006-01")+"-01")
+	mit := angeboten && wahl.Get("neu") != "0"
+	betrag := 0
+	if mit {
+		var err error
+		if betrag, err = strconv.Atoi(wahl.Get("betrag")); err != nil || betrag < 1 {
+			betrag = int(v.Betrag)
+		}
+		vorgabe.Neu, vorgabe.Start = float64(betrag), wahl.Get("ab")
+	}
+	p := abr.BerechneZahlungsplan(vorgabe)
+	if a.Auszahlung = p.Ausgezogen; p.Ausgezogen {
 		return
 	}
-	a.Plan = &p
-	// The months of 0 € are the first ones.
-	n := 1
-	for n < len(p.Monate) && p.Monate[n].Betrag == 0 {
-		n++
+	a.Neu = vorgabe.Neu
+	if angeboten {
+		a.Wahl = &abschlagWahl{Mit: mit, Betrag: betrag, Rechnung: rechnung(vorgabe, p)}
+		for _, pm := range p.Monate {
+			if !mit || pm.Monat < p.Fruehester {
+				continue
+			}
+			start := startMonat{Wert: pm.Monat, Monat: pm.Monat, Gewaehlt: pm.Monat == p.Start}
+			if pm.Monat == p.Fruehester {
+				start.Wert = ""
+			}
+			a.Wahl.Starts = append(a.Wahl.Starts, start)
+		}
 	}
-	a.NullMonate = monatsSpanne(p.Monate[0].Monat, p.Monate[n-1].Monat)
-	if n < len(p.Monate) {
-		a.Ab = store.MonatLabel(p.Monate[n].Monat)
+	if mit || p.Verrechnet > 0 {
+		a.Plan = &p
+	}
+	if p.Verrechnet > 0 {
+		a.Spannen = planSpannen(p.Monate)
 	}
 }
 
+// planSpanne is a run of months of a Zahlungsplan with the same amount. Offen
+// marks the last one if something is paid in it: it goes on.
+type planSpanne struct {
+	Von, Bis string
+	Betrag   float64
+	Offen    bool
+}
+
+// Monate names the months of the run with their year.
+func (s planSpanne) Monate() string { return monatsSpanne(s.Von, s.Bis, true) }
+
+func planSpannen(monate []abr.PlanMonat) []planSpanne {
+	var out []planSpanne
+	for _, m := range monate {
+		if n := len(out); n > 0 && out[n-1].Betrag == m.Betrag {
+			out[n-1].Bis = m.Monat
+			continue
+		}
+		out = append(out, planSpanne{Von: m.Monat, Bis: m.Monat, Betrag: m.Betrag})
+	}
+	if n := len(out); n > 0 {
+		out[n-1].Offen = out[n-1].Betrag > 0
+	}
+	return out
+}
+
+// rechnung says under the choice which amount is paid when and why. The months
+// stand without their year: the plan has twelve at most.
+func rechnung(v abr.ZahlungsplanVorgabe, p abr.Zahlungsplan) string {
+	frei := 0
+	for _, m := range p.Monate {
+		if m.Betrag == 0 {
+			frei++
+		}
+	}
+	// teiler is the amount the Guthaben is divided by.
+	teiler := v.Bisher
+	if v.Neu > 0 {
+		teiler = v.Neu
+	}
+	var saetze []string
+	switch spaeter := p.Start > p.Fruehester; {
+	case v.Guthaben <= 0 || teiler <= 0:
+	case !spaeter:
+		wort := "volle Monate"
+		if frei == 1 {
+			wort = "voller Monat"
+		}
+		saetze = append(saetze, fmt.Sprintf("%s € Guthaben ÷ %s € = %d %s (%s €).",
+			formatKurzDE(v.Guthaben), formatKurzDE(teiler), frei, wort, formatKurzDE(p.Verrechnet)))
+	case v.Bisher > 0:
+		wort := "Monate"
+		if frei == 1 {
+			wort = "Monat"
+		}
+		start := slices.IndexFunc(p.Monate, func(m abr.PlanMonat) bool { return m.Monat == p.Start })
+		davor := p.Monate[start-1].Monat
+		saetze = append(saetze, fmt.Sprintf("Bis %s gilt noch %s €, davon deckt das Guthaben %d %s (%s €).",
+			monatsSpanne(davor, davor, false), formatKurzDE(v.Bisher), frei, wort, formatKurzDE(p.Verrechnet)))
+	}
+	var teile []string
+	for _, s := range planSpannen(p.Monate) {
+		monate := monatsSpanne(s.Von, s.Bis, false)
+		if s.Offen {
+			monate = "ab " + monatsSpanne(s.Von, s.Von, false)
+		}
+		teile = append(teile, monate+" "+formatKurzDE(s.Betrag)+" €")
+	}
+	kette := strings.Join(teile, ", ") + "."
+	if rest, ok := strings.CutPrefix(kette, "ab "); ok {
+		kette = "Ab " + rest
+	}
+	saetze = append(saetze, kette)
+	if v.Guthaben > 0 && p.Rest > 0 {
+		saetze = append(saetze, "Rest "+formatKurzDE(p.Rest)+" € geht in die nächste Abrechnung.")
+	}
+	return strings.Join(saetze, " ")
+}
+
 // monatsSpanne names the months from von to bis ("YYYY-MM-01"): "Januar 2027",
-// "Januar und Februar 2027", "Dezember 2027 bis Februar 2028".
-func monatsSpanne(von, bis string) string {
+// "Januar und Februar 2027", "Dezember 2027 bis Februar 2028", without mitJahr
+// "Januar und Februar".
+func monatsSpanne(von, bis string, mitJahr bool) string {
+	name := func(monat string, mitJahr bool) string {
+		if mitJahr {
+			return store.MonatLabel(monat)
+		}
+		return strings.TrimSuffix(store.MonatLabel(monat), " "+monat[:4])
+	}
 	if von == bis {
-		return store.MonatLabel(von)
+		return name(von, mitJahr)
 	}
 	wort := " bis "
 	if t, err := time.Parse("2006-01-02", von); err == nil && t.AddDate(0, 1, 0).Format("2006-01-02") == bis {
 		wort = " und "
 	}
-	erster := store.MonatLabel(von)
-	if von[:4] == bis[:4] {
-		erster = strings.TrimSuffix(erster, " "+von[:4])
-	}
-	return erster + wort + store.MonatLabel(bis)
+	return name(von, mitJahr && von[:4] != bis[:4]) + wort + name(bis, mitJahr)
 }
