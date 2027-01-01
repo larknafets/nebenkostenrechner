@@ -89,7 +89,7 @@
   <div class="wizard-actions">
     <button type="button" class="secondary" id="btn-prev">← Zurück</button>
     <button type="button" class="secondary" id="btn-next">Weiter →</button>
-    <button type="submit" class="primary" id="btn-save" style="display:none">Speichern &amp; berechnen</button>
+    <button type="submit" class="primary" id="btn-save">Speichern &amp; berechnen</button>
   </div>
 </form>
 
@@ -105,7 +105,6 @@
     document.querySelectorAll('.c-step-dot').forEach(el => el.classList.toggle('active', el.dataset.step === steps[current]));
     document.getElementById('btn-prev').style.visibility = current === 0 ? 'hidden' : 'visible';
     document.getElementById('btn-next').style.display = current === steps.length - 1 ? 'none' : 'inline-block';
-    document.getElementById('btn-save').style.display = current === steps.length - 1 ? 'inline-block' : 'none';
   }
 
   document.getElementById('btn-prev').addEventListener('click', () => { current = Math.max(0, current - 1); render(); });

@@ -118,7 +118,7 @@ func TestWizard_KorrigierenBleibt(t *testing.T) {
 	id := wallboxAblesungen(t, db, nil, nil, true)
 	body := editWizardBody(t, db, id)
 
-	for _, want := range []string{`id="teilstand-progress-bar"`, `>1 · Strom</div>`} {
+	for _, want := range []string{`id="teilstand-progress-bar"`, `>1 · Strom</div>`, `id="btn-save">`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("Korrigieren ohne %s", want)
 		}

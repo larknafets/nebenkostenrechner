@@ -553,7 +553,8 @@ document.querySelectorAll(".logout-link").forEach(function (a) {
   table.kostenpositionen td.pfeile { width: 1%; white-space: nowrap; }
   table.kostenpositionen .icon-btn { margin: 0; }
   .btn-row { display: flex; gap: .75rem; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 1.25rem; }
-  .wizard-actions { display: flex; justify-content: space-between; margin-top: 1.25rem; }
+  .wizard-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-top: 1.25rem; }
+  .wizard-actions #btn-prev { margin-right: auto; }
   .c-steps { display: flex; gap: .5rem; margin-bottom: 1.25rem; }
   .c-step-dot { flex: 1; text-align: center; padding: .5rem; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: .8rem; font-weight: 600; }
   .c-step-dot.active { background: var(--accent); color: white; }
