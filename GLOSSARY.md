@@ -430,7 +430,7 @@ Die Steuerübersicht nennt sie "Kaltmiete", wie die Anlage V.
 _Avoid_: Kaltmiete (außerhalb der Steuerübersicht), Mietzahlung
 
 **Abrechnungszeitraum**:
-Der Zeitraum einer Jahresabrechnung: das Kalenderjahr, im ersten Erfassungsjahr ab dem Datum der ersten Ablesung (dem Ausgangsstand, der selbst keinen Verbrauch liefert) bis 31.12. Fixkosteneingaben und Nebenkostenabschläge sind dort erst ab dem Folgemonat des Ausgangsstands nötig. Der Verbrauch jeder späteren Ablesung ist die Differenz zur vorherigen, deshalb ist er im Zeitraum immer berechenbar.
+Der Zeitraum einer Jahresabrechnung: das Kalenderjahr, im ersten Erfassungsjahr ab dem Datum der ersten Ablesung (dem Ausgangsstand, der selbst keinen Verbrauch liefert) bis 31.12. Fixkosteneingaben und Nebenkostenabschläge sind dort erst ab dem Folgemonat des Ausgangsstands nötig, beginnt das Mietverhältnis im Monat des Ausgangsstands, schon in diesem: Der Einzugsmonat zählt. Der Verbrauch jeder späteren Ablesung ist die Differenz zur vorherigen, deshalb ist er im Zeitraum immer berechenbar.
 
 Hat die Wohnung **Mietverhältnisse**, wird je Mietverhältnis abgerechnet: Der Zeitraum ist der Schnitt aus Kalenderjahr, Mietverhältnis und Erfassung.
 Auf der Abrechnungsseite lässt sich der Zeitraum per Häkchen auf volle Monate eingrenzen (Von-/Bis-Monat), nur innerhalb des Mietverhältnisses.
