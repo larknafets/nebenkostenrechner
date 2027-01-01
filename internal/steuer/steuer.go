@@ -222,10 +222,11 @@ func (u *Uebersicht) fehlendeMonate(d abr.Daten, vermietet map[int64]map[string]
 	if err != nil {
 		return // the Pruefung of the Abrechnung reports it
 	}
-	beginn := abr.FixkostenBeginn(erste, erste, "").Format("2006-01-02")
+	einzug := ""
 	if monat := erste.Format("2006-01-02"); slices.ContainsFunc(d.Mietverhaeltnisse, func(m store.Mietverhaeltnis) bool { return m.Einzug == monat }) {
-		beginn = monat
+		einzug = monat
 	}
+	beginn := abr.FixkostenBeginn(erste, erste, einzug).Format("2006-01-02")
 	erfasst := map[string]bool{}
 	for _, e := range d.Eingaben {
 		erfasst[e.Monat] = true
