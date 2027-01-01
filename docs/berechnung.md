@@ -96,6 +96,25 @@ W2_PV   = PV_Wallboxen - W1_PV
 
 Beispiel: 115 kWh an den Wallboxen, davon 43 kWh aus dem Netz, Wallbox 2 zeigt 46 kWh. "Wallbox 1 zuerst": Wallbox 2 hat 43 kWh Netz und 3 kWh PV, Wallbox 1 0 kWh Netz und 69 kWh PV. "Wallbox 2 zuerst": Wallbox 1 hat 43 kWh Netz und 26 kWh PV, Wallbox 2 0 kWh Netz und 46 kWh PV.
 
+## Zählerstände in der Jahresabrechnung
+
+Verbrauchsübersicht und Anlage "Zählerstände" einer vermieteten Wohnung zeigen nur die Zähler, die in mindestens einem Monat des Zeitraums in einen Betrag dieser Wohnung eingehen: direkt, über einen Anteil oder über die PV-Verrechnungskaskade.
+
+- Immer: Strom gesamt, Wärmepumpe, Warmwasser, die Wärmemengenzähler beider Wohnungen und der Wasserzähler Wohnung 2. "Wasser gesamt" nur bei Wohnung 1.
+- Der Einspeisezähler nur, wenn die Abrechnung eine PV-Gutschrift enthält.
+- Zwischenstromzähler Wohnung 2 und Wallboxen: wenn die Wohnung sie zahlt, oder wenn sie in der Kaskade vor etwas stehen, das sie zahlt. Das hängt von der PV-Reihenfolge und von "Stromverbrauch weiterberechnen" ab.
+- Einzelzähler der Wallboxen nach der "Zuordnung der Wallbox-Kosten":
+
+| Zuordnung | Abrechnung Wohnung 1 | Abrechnung Wohnung 2 |
+|---|---|---|
+| Alle zu Wohnung 1 | Wallbox 1 und 2, beide fett | keine |
+| Je Wohnung eine | Wallbox 1 fett, Wallbox 2 normal | nur Wallbox 2, fett |
+| Keiner Wohnung | keine | keine |
+
+Fehlt bei "Je Wohnung eine" der Stand von Wallbox 2, zählt der Monat wie "Keiner Wohnung". Wechselt die Zuordnung, genügt ein Monat.
+
+Fett ist ein Zähler nur, wenn sein Verbrauch der Wohnung eigene Kosten zuordnet. Die interne Übersicht bei Eigennutzung zeigt alle Zähler.
+
 ## Sonderfälle
 
 **Strom**
