@@ -388,7 +388,7 @@ func parseFixkostenInput(r *http.Request, apartments []store.Apartment) (store.F
 		idStr := strconv.FormatInt(kp.ID, 10)
 		labels[kp.ID] = kp.Label
 
-		v, err := strconv.ParseFloat(r.FormValue("wert_"+idStr), 64)
+		v, err := parseZahlDE(r.FormValue("wert_"+idStr), false)
 		if err != nil {
 			return store.FixkostenInput{}, imFeld("wert_"+idStr, "ungültiger Wert für %s", kp.Label)
 		}
@@ -428,13 +428,13 @@ func parseFixkostenInput(r *http.Request, apartments []store.Apartment) (store.F
 				}
 				if text := strings.TrimSpace(r.FormValue(name)); text != "" {
 					var err error
-					if v, err = strconv.ParseFloat(text, 64); err != nil {
+					if v, err = parseZahlDE(text, false); err != nil {
 						return store.FixkostenInput{}, fmt.Errorf("%s für %s", f.Ungueltig, a.Name)
 					}
 				}
 			default:
 				var err error
-				if v, err = strconv.ParseFloat(r.FormValue(name), 64); err != nil {
+				if v, err = parseZahlDE(r.FormValue(name), f.Feld == store.FeldPersonen); err != nil {
 					if f.Feld == store.FeldPersonen {
 						return store.FixkostenInput{}, personenKeineZahl(a.Name)
 					}

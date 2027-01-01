@@ -579,7 +579,7 @@ func berechneUebertrag(d BerechnungsDaten, z Zeitraum, apartment store.Apartment
 		return Uebertrag{} // nothing before the period
 	}
 
-	maengel := PruefeMonate(d.Pruef, start, letzter, FixkostenBeginn(beginn, start))
+	maengel := PruefeMonate(d.Pruef, start, letzter, FixkostenBeginn(beginn, start, apartment.Einzug()))
 	if len(maengel) > 0 {
 		return Uebertrag{Hinweis: "Übertrag nicht berechenbar: " + fruehester(maengel).Text, NichtBerechenbar: true}
 	}

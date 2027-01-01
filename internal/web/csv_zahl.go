@@ -20,7 +20,7 @@ var errCSVZahl = errors.New("keine Zahl im CSV-Format")
 //
 // A file from before this rule that grouped thousands with "." and wrote no
 // comma ("1.200") is read as 1.2, nothing can tell it apart from "1.2".
-// The web form and the display keep parseDecimalDE/formatDecimalDE.
+// The web form and the display keep parseZahlDE/formatDecimalDE.
 func parseCSVZahl(s string) (float64, error) {
 	s = strings.TrimSpace(s)
 	body := strings.TrimLeft(s, "+-")
@@ -52,5 +52,5 @@ func parseCSVZahl(s string) (float64, error) {
 // inverse: every decimal of the stored value (see inputNumber), decimal comma,
 // no thousands separator ("2345,4337").
 func formatCSVZahl(x float64) string {
-	return strings.Replace(inputNumber(x), ".", ",", 1)
+	return inputNumber(x)
 }

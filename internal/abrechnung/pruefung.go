@@ -380,18 +380,24 @@ func bestimmeZeitraum(d Daten, apartment store.Apartment, jahr int, bereich Mona
 		Jahr: jahr, Teilzeitraum: bereich != GanzesJahr, ErsterMonat: ablesungVon, LetzterMonat: letzter,
 		Von: ablesungVon, Bis: letzter.AddDate(0, 1, -1),
 	}
-	fixkostenVon = FixkostenBeginn(firstMonat, ablesungVon)
+	fixkostenVon = FixkostenBeginn(firstMonat, ablesungVon, apartment.Einzug())
 
 	if jahr == firstMonat.Year() && !firstMonat.Before(ablesungVon) {
 		z.TeilJahr = true
 		z.ErsterMonat = firstMonat
 		ablesungVon = firstMonat
-		fixkostenVon = FixkostenBeginn(firstMonat, ablesungVon)
+		fixkostenVon = FixkostenBeginn(firstMonat, ablesungVon, apartment.Einzug())
 		if firstDate.Year() == jahr {
 			z.Von = firstDate
 		}
-		if fixkostenVon.Year() == jahr {
-			z.Zusatz = "Fixkosten und Vorauszahlungen ab " + store.MonatLabel(fixkostenVon.Format("2006-01-02")) +
+		// The sentence names the first month that counts: an Eingabe of the
+		// Ausgangsstand month counts, also where none is required (#698).
+		gezaehltAb := fixkostenVon
+		if slices.ContainsFunc(d.Eingaben, func(e *store.FixkostenEingabeDetails) bool { return e.Monat == firstMonat.Format("2006-01-02") }) {
+			gezaehltAb = firstMonat
+		}
+		if gezaehltAb.Year() == jahr {
+			z.Zusatz = "Fixkosten und Vorauszahlungen ab " + store.MonatLabel(gezaehltAb.Format("2006-01-02")) +
 				" (Ausgangsstand: erste Ablesung am " + firstDate.Format("02.01.2006") + ")."
 		} else {
 			z.Zusatz = "Fixkosten und Vorauszahlungen entfallen (Ausgangsstand: erste Ablesung am " + firstDate.Format("02.01.2006") + ")."
@@ -403,10 +409,12 @@ func bestimmeZeitraum(d Daten, apartment store.Apartment, jahr int, bereich Mona
 // FixkostenBeginn is the first month needing a Fixkosteneingabe in a range of
 // months starting at ablesungVon: the month after ablesungVon if that is the
 // month of the first Ablesung ever (erfassungsmonat, the Ausgangsstand month
-// needs none), else ablesungVon itself. The Zeitraum and the Übertrag
-// Vorjahre both apply this rule.
-func FixkostenBeginn(erfassungsmonat, ablesungVon time.Time) time.Time {
-	if ablesungVon.Equal(erfassungsmonat) {
+// needs none), else ablesungVon itself. It needs one too if the
+// Mietverhaeltnis starts in that month (einzug, "YYYY-MM-01"): the
+// Einzugsmonat counts (#698). The Zeitraum and the Übertrag Vorjahre both
+// apply this rule.
+func FixkostenBeginn(erfassungsmonat, ablesungVon time.Time, einzug string) time.Time {
+	if ablesungVon.Equal(erfassungsmonat) && einzug != erfassungsmonat.Format("2006-01-02") {
 		return ablesungVon.AddDate(0, 1, 0)
 	}
 	return ablesungVon

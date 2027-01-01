@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"math"
 	"net/http"
 	"strconv"
 
@@ -401,11 +400,11 @@ func parsePeriodInput(r *http.Request) (store.PeriodInput, error) {
 			// optional Einzelzähler (#224) it simply means "nicht erfasst".
 			continue
 		}
-		v, err := strconv.ParseFloat(raw, 64)
-		// ParseFloat also reads "Inf" and "NaN" (#625). Checked here, not in
-		// PeriodInput.Validate: a stored one on a meter the person may not
-		// write must not block their save.
-		if err != nil || math.IsNaN(v) || math.IsInf(v, 0) {
+		v, err := parseZahlDE(raw, true)
+		// parseZahlDE never returns "Inf" or "NaN" (#625). PeriodInput.Validate
+		// does not check it: a stored one on a meter the person may not write
+		// must not block their save.
+		if err != nil {
 			return store.PeriodInput{}, fmt.Errorf("ungültiger Zählerstand für %s", key)
 		}
 		readings[key] = v

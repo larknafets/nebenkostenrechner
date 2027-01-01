@@ -64,7 +64,7 @@ func wechselAuszugUndEigennutzung(t *testing.T, db *sql.DB) {
 func TestFixkostenFelderJeMietverhaeltnis(t *testing.T) {
 	mux, db := wechselDB(t)
 	januar, februar := fixkostenPfad(t, db, "2025-01-01"), fixkostenPfad(t, db, wechselLeerstand)
-	want := url.Values{"abschlag_2": {"619.23"}, "miete_2": {"1319.39"}, "einmalzahlung_2": {"173.71"}}
+	want := url.Values{"abschlag_2": {"619,23"}, "miete_2": {"1319,39"}, "einmalzahlung_2": {"173,71"}}
 	pruefe := func(status string) {
 		t.Helper()
 		form := fixkostenFormular(t, mux, januar+"/bearbeiten", januar)
@@ -124,7 +124,7 @@ func TestFixkostenVorbelegungJeMietverhaeltnis(t *testing.T) {
 		{"erster Monat", "2025-03-20", "", "", true},
 		{"laufendes", "2025-05-20", "250", "900", true},
 		// Not the newest Eingabe of all, but the newest of this Mietverhältnis.
-		{"früheres", "2024-12-20", "619.23", "1319.39", true},
+		{"früheres", "2024-12-20", "619,23", "1319,39", true},
 		{"Leerstand", "2025-02-20", "", "", false},
 		{"vor dem ersten", "2024-09-20", "", "", false},
 	} {
@@ -181,7 +181,7 @@ console.log(JSON.stringify(out));
 	}
 	want := []string{
 		"2025-02 true true 250",
-		"2024-12 false false 619.23",
+		"2024-12 false false 619,23",
 		"2025-03 false false ",
 		"2025-05 false false 250",
 		"2024-12 false false 77",

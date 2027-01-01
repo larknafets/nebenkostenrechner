@@ -17,8 +17,8 @@
     {{range .Apartments}}
     <details class="klapp panel">
       <summary><h3>{{.Name}}</h3></summary>
-      <div class="field"><label for="f-qm_{{.ID}}">Wohnungsgröße (m²)</label><input id="f-qm_{{.ID}}" type="number" step="any" name="qm_{{.ID}}" value="{{.QM}}" required></div>
-      <div class="field"><label for="f-flurstueck_groesse_{{.ID}}">Flurstücksgröße (m²)</label><input id="f-flurstueck_groesse_{{.ID}}" type="number" step="any" name="flurstueck_groesse_{{.ID}}" value="{{.FlurstueckGroesse}}" required></div>
+      <div class="field"><label for="f-qm_{{.ID}}">Wohnungsgröße (m²)</label><input id="f-qm_{{.ID}}" type="text" inputmode="decimal" name="qm_{{.ID}}" value="{{inputNumber .QM}}" required></div>
+      <div class="field"><label for="f-flurstueck_groesse_{{.ID}}">Flurstücksgröße (m²)</label><input id="f-flurstueck_groesse_{{.ID}}" type="text" inputmode="decimal" name="flurstueck_groesse_{{.ID}}" value="{{inputNumber .FlurstueckGroesse}}" required></div>
       <div class="field">
         {{$h := hilfe "Wohnungsstatus" "Vermietung: mit Nebenkostenabschlag, Miete, Einmalzahlung und Guthaben oder Nachzahlung auf der Jahreskarte." "Eigennutzung: ohne diese, statt der Abrechnung eine interne Übersicht." "Die Monate eines Mietverhältnisses zählen auch bei Eigennutzung als vermietet." "Die Aufteilung der Kosten bleibt gleich."}}
         <div class="hilfe-zeile"><label for="f-status_{{.ID}}">Wohnungsstatus</label>{{template "hilfe-knopf" $h}}</div>

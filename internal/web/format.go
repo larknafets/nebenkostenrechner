@@ -66,13 +66,14 @@ func formatDecimalDE(x float64) string {
 	return groupThousandsDE(strings.Replace(strconv.FormatFloat(math.Round(x*100)/100, 'f', -1, 64), ".", ",", 1))
 }
 
-// inputNumber renders a prefilled meter reading or price for the value= of an
-// <input type="number">: without trailing zeros, with a "." as the HTML number
-// input requires. Rounding to 6 decimals removes the float residue of summed
-// or divided values (about 1e-12, "26520.69999999999" shows as "26520.7")
-// and keeps every decimal a user can enter, prices have up to 4.
+// inputNumber renders a prefilled value for the value= of a number field:
+// decimal comma and no thousands separator, so parseZahlDE reads it back
+// unchanged whatever the field, without trailing zeros. Rounding to 6 decimals
+// removes the float residue of summed or divided values (about 1e-12,
+// "26520.69999999999" shows as "26520,7") and keeps every decimal a user can
+// enter, prices have up to 4.
 func inputNumber(x float64) string {
-	return strconv.FormatFloat(math.Round(x*1e6)/1e6, 'f', -1, 64)
+	return strings.Replace(strconv.FormatFloat(math.Round(x*1e6)/1e6, 'f', -1, 64), ".", ",", 1)
 }
 
 // formatPreisDE renders a unit price German-formatted: at least 2 and at most
@@ -152,21 +153,4 @@ func formatDatumZeitDE(buildDate string) string {
 		return buildDate
 	}
 	return t.Local().Format("02.01.2006, 15:04")
-}
-
-// parseDecimalDE is formatDecimalDE/groupThousandsDE's inverse, for the web
-// form and display only (the CSV files use the strict parseCSVZahl, #539):
-// strips the "." thousands separator from the integer part (Issue #87 - a
-// value ≥ 1000 like "1.000" was misparsed as 1.0, treating the grouping dot
-// as a decimal point), then converts the "," decimal separator to ".".
-func parseDecimalDE(s string) (float64, error) {
-	s = strings.TrimSpace(s)
-	intPart, dec, hasDec := strings.Cut(s, ",")
-	intPart = strings.ReplaceAll(intPart, ".", "")
-	if hasDec {
-		s = intPart + "." + dec
-	} else {
-		s = intPart
-	}
-	return strconv.ParseFloat(s, 64)
 }

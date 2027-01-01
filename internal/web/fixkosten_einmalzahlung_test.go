@@ -62,14 +62,14 @@ func TestFixkostenFormular_EinmalzahlungNeuLeerBearbeitenGespeichert(t *testing.
 	if body := getFixkostenForm(t, db, ""); !strings.Contains(body, `name="einmalzahlung_2" value=""`) {
 		t.Error("Neu-Formular belegt die Einmalzahlung vor")
 	}
-	if body := getFixkostenForm(t, db, strconv.FormatInt(id, 10)); !strings.Contains(body, `name="einmalzahlung_2" value="-12.5"`) {
+	if body := getFixkostenForm(t, db, strconv.FormatInt(id, 10)); !strings.Contains(body, `name="einmalzahlung_2" value="-12,5"`) {
 		t.Error("Bearbeiten-Formular zeigt die gespeicherte Einmalzahlung nicht")
 	}
 }
 
 func TestFixkostenSpeichern_EinmalzahlungRundetUndLaedt(t *testing.T) {
 	db := openTestDB(t)
-	if w := postFixkostenForm(t, db, "/fixkosten", einmalzahlungForm("2027-01", "240.126"), ""); w.Code != http.StatusFound {
+	if w := postFixkostenForm(t, db, "/fixkosten", einmalzahlungForm("2027-01", "240,126"), ""); w.Code != http.StatusFound {
 		t.Fatalf("status %d (%s)", w.Code, w.Body.String())
 	}
 	if got := gespeicherteEinmalzahlung(t, db); len(got) != 1 || got[2] != 240.13 {

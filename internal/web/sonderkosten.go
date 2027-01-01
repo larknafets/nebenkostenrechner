@@ -166,7 +166,7 @@ func sonderkostenAusForm(w http.ResponseWriter, r *http.Request, bisher *store.S
 	sonderkostenSteuerAusForm(&s, f, bisher)
 	// An unparsable month or amount stays empty/0, the validation reports it.
 	s.Monat, _ = parseFixkostenMonat(f.Get("monat"))
-	s.Betrag, _ = parseDecimalDE(f.Get("betrag"))
+	s.Betrag, _ = parseZahlDE(f.Get("betrag"), false)
 	if s.Objekt != store.ObjektHaus || !s.Umlegbar {
 		s.Logik = ""
 	}

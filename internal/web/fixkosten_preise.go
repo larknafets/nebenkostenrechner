@@ -168,7 +168,7 @@ func parseFixkostenPreise(formValue func(string) string, in *store.FixkostenInpu
 		if raw == "" {
 			return preisFormularFehler(p, errPreisFehlt)
 		}
-		v, err := strconv.ParseFloat(raw, 64)
+		v, err := parseZahlDE(raw, true)
 		if err != nil {
 			return preisFormularFehler(p, errPreisKeineZahl)
 		}

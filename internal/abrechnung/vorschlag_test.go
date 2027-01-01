@@ -128,7 +128,9 @@ func TestAbschlagsvorschlagOhneZahl(t *testing.T) {
 	}
 	neu := uebertragDaten(monat(2027, time.September), monat(2027, time.October), nil, nil)
 	v := Abschlagsvorschlag(neu, 2, 2027, 2028)
-	for _, want := range []string{"Ablesung fehlt: August 2027", "Kein gemessener Verbrauch: September 2027"} {
+	// August is no source then: September stands in (#698), and it has no
+	// consumption yet.
+	for _, want := range []string{"Kein gemessener Verbrauch: September 2027"} {
 		if v == nil || !strings.Contains(strings.Join(v.Gruende, ";"), want) {
 			t.Errorf("recording since September: got %+v, want Grund %q", v, want)
 		}

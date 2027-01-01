@@ -35,7 +35,7 @@ func imFeld(feld, format string, args ...any) error {
 // user-facing error naming fieldLabel/apartmentID on failure - shared by
 // /stammdaten's per-apartment Wohnungsgröße/Flurstücksgröße fields.
 func parseFormFloat(form url.Values, name, fieldLabel, apartmentID string) (float64, error) {
-	v, err := strconv.ParseFloat(form.Get(name), 64)
+	v, err := parseZahlDE(form.Get(name), false)
 	if err != nil {
 		return 0, imFeld(name, "ungültiger Wert für %s bei Wohnung %s", fieldLabel, apartmentID)
 	}

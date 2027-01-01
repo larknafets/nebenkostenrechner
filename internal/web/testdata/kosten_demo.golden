@@ -30,7 +30,7 @@ Abrechnung 2023 Wohnung 1:
       Von: 2023-08-01
       Bis: 2023-12-31
       TeilJahr: true
-      Zusatz: "Fixkosten und Vorauszahlungen ab September 2023 (Ausgangsstand: erste Ablesung am 01.08.2023)."
+      Zusatz: "Fixkosten und Vorauszahlungen ab August 2023 (Ausgangsstand: erste Ablesung am 01.08.2023)."
     Maengel: [0]
   Abrechnung:
     Jahr: 2023
@@ -51,7 +51,7 @@ Abrechnung 2023 Wohnung 1:
       Von: 2023-08-01
       Bis: 2023-12-31
       TeilJahr: true
-      Zusatz: "Fixkosten und Vorauszahlungen ab September 2023 (Ausgangsstand: erste Ablesung am 01.08.2023)."
+      Zusatz: "Fixkosten und Vorauszahlungen ab August 2023 (Ausgangsstand: erste Ablesung am 01.08.2023)."
     Fixkosten: [13]
       [0]:
         Position: "Grundsteuer"
@@ -725,7 +725,7 @@ Abrechnung 2023 Wohnung 2:
       Von: 2023-08-01
       Bis: 2023-12-31
       TeilJahr: true
-      Zusatz: "Fixkosten und Vorauszahlungen ab September 2023 (Ausgangsstand: erste Ablesung am 01.08.2023)."
+      Zusatz: "Fixkosten und Vorauszahlungen ab August 2023 (Ausgangsstand: erste Ablesung am 01.08.2023)."
     Maengel: [0]
   Abrechnung:
     Jahr: 2023
@@ -746,7 +746,7 @@ Abrechnung 2023 Wohnung 2:
       Von: 2023-08-01
       Bis: 2023-12-31
       TeilJahr: true
-      Zusatz: "Fixkosten und Vorauszahlungen ab September 2023 (Ausgangsstand: erste Ablesung am 01.08.2023)."
+      Zusatz: "Fixkosten und Vorauszahlungen ab August 2023 (Ausgangsstand: erste Ablesung am 01.08.2023)."
     Fixkosten: [13]
       [0]:
         Position: "Grundsteuer"

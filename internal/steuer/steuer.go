@@ -212,7 +212,8 @@ func (u *Uebersicht) monatshinweise(d abr.Daten, eingaben []*store.FixkostenEing
 // fehlendeMonate fills OhneEingabe: the months of the year before the month of
 // heute without a Fixkosteneingabe in which an apartment should be rented, by
 // the rule of monatshinweise. As in the Abrechnung no Eingabe is needed before
-// the month after the first Ablesung ever.
+// the month after the first Ablesung ever, unless a Mietverhaeltnis starts in
+// that first month (#698).
 func (u *Uebersicht) fehlendeMonate(d abr.Daten, vermietet map[int64]map[string]bool, heute time.Time) {
 	if len(d.Periods) == 0 {
 		return
@@ -221,7 +222,11 @@ func (u *Uebersicht) fehlendeMonate(d abr.Daten, vermietet map[int64]map[string]
 	if err != nil {
 		return // the Pruefung of the Abrechnung reports it
 	}
-	beginn := abr.FixkostenBeginn(erste, erste).Format("2006-01-02")
+	einzug := ""
+	if monat := erste.Format("2006-01-02"); slices.ContainsFunc(d.Mietverhaeltnisse, func(m store.Mietverhaeltnis) bool { return m.Einzug == monat }) {
+		einzug = monat
+	}
+	beginn := abr.FixkostenBeginn(erste, erste, einzug).Format("2006-01-02")
 	erfasst := map[string]bool{}
 	for _, e := range d.Eingaben {
 		erfasst[e.Monat] = true

@@ -54,7 +54,7 @@ func TestFixkostenFormular_BelegtAusLetzterEingabeVor(t *testing.T) {
 		t.Fatal(err)
 	}
 	body := getFixkostenForm(t, db, "")
-	for n, want := range map[string]string{"strompreis": "0.31", "frischwasser_preis": "1.9", "abwasser_preis": "2.4", "einspeisung_preis": "0.0786"} {
+	for n, want := range map[string]string{"strompreis": "0,31", "frischwasser_preis": "1,9", "abwasser_preis": "2,4", "einspeisung_preis": "0,0786"} {
 		if tag := inputTag(t, body, n); !strings.Contains(tag, `value="`+want+`"`) {
 			t.Errorf("%s nicht vorbelegt mit %s: %s", n, want, tag)
 		}

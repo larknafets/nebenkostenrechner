@@ -179,6 +179,7 @@
   <p><strong class="betrag">{{de0 .Betrag}}&nbsp;€</strong> im Monat{{with .Start}}, ab {{monat .}}{{end}}</p>
   {{if .NullMonate}}<p>Bis dahin 0&nbsp;€, das Guthaben deckt diese Monate.</p>{{end}}
   {{range .Hinweise}}<p class="text-warning">{{.}}</p>{{end}}
+  {{with .OhnePreiseAb}}<p class="text-warning">Für {{monat .}} gibt es noch keine Fixkosteneingabe. Haben sich Kosten geändert, trag sie jetzt ein: Dann rechnet der Vorschlag damit.</p>{{end}}
   {{if .Saldo}}<p>{{.Saldo.Label}}{{if or .Saldo.Guthaben .Saldo.Nachzahlung}}: {{deEUR .Saldo.Betrag}}&nbsp;€{{end}} (Stand {{monat .SaldoBis}}){{if .Saldo.Nachzahlung}}, nicht in den Nebenkostenabschlag eingerechnet{{end}}</p>
   {{else}}<p class="text-warning">Ab wann der Betrag gilt, lässt sich nicht berechnen: {{.SaldoGrund}}</p>{{end}}
   <p class="muted">Erwartete Kosten für ein volles Jahr aus dem Verbrauch {{.Jahr}}: {{deEUR .Jahressumme}}&nbsp;€, ohne Sonderkosten. Preise, Fixkosten und Personenzahl aus der Fixkosteneingabe für {{monat .Preisstand}}.</p>

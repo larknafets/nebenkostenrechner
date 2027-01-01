@@ -112,8 +112,9 @@ func TestFixkostenDetail_MieteOhneRechtNichtImHTML(t *testing.T) {
 	if strings.Contains(body, "712,34") {
 		t.Error("Miete ohne Recht im HTML")
 	}
-	if row := apartmentRow(t, body, "Wohnung 2"); !strings.HasSuffix(row, "<td></td>") {
-		t.Errorf("Mietzelle ohne Recht nicht leer: %s", row)
+	apartmentRow(t, body, "Wohnung 2")
+	if strings.Contains(body, "<th>Miete</th>") {
+		t.Error("Spalte Miete ohne Recht vorhanden")
 	}
 }
 
@@ -136,8 +137,8 @@ func TestFixkostenDetail_WohnungszeileUndMieteJeRolle(t *testing.T) {
 				id := mieteDetailEingabe(t, db, "2026-01-01", map[int64]float64{1: 555.55, 2: 712.34})
 				body := fixkostenDetailHTML(t, db, zugangMit(rolle, tt.rechte...), id)
 
-				if !strings.Contains(body, "<th>Miete</th>") {
-					t.Error("Spaltenkopf Miete fehlt trotz sichtbarer Zeile")
+				if got := strings.Contains(body, "<th>Miete</th>"); got != tt.miet {
+					t.Errorf("Spalte Miete = %v, want %v", got, tt.miet)
 				}
 				has2 := strings.Contains(body, "<tr><td>Wohnung 2</td>")
 				has1 := strings.Contains(body, "<tr><td>Wohnung 1</td>")

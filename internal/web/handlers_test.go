@@ -892,41 +892,6 @@ func TestCSVHeader_NoQMColumns(t *testing.T) {
 	}
 }
 
-func TestParseDecimalDE(t *testing.T) {
-	cases := []struct {
-		raw     string
-		want    float64
-		wantErr bool
-	}{
-		{"25,33", 25.33, false},
-		{"0", 0, false},
-		{" 116,23 ", 116.23, false},
-		{"", 0, true},
-		{"abc", 0, true},
-		// Issue #87: formatDecimalDE groups from 1000 up with "." as the
-		// thousands separator (see groupThousandsDE) - parseDecimalDE must
-		// strip that again, not misinterpret it as a decimal point.
-		{"1.000", 1000, false},
-		{"2.345,43", 2345.43, false},
-		{"-12.345", -12345, false},
-	}
-	for _, c := range cases {
-		got, err := parseDecimalDE(c.raw)
-		if c.wantErr {
-			if err == nil {
-				t.Errorf("parseDecimalDE(%q): want error, got %v", c.raw, got)
-			}
-			continue
-		}
-		if err != nil {
-			t.Errorf("parseDecimalDE(%q): unexpected error: %v", c.raw, err)
-		}
-		if got != c.want {
-			t.Errorf("parseDecimalDE(%q) = %v, want %v", c.raw, got, c.want)
-		}
-	}
-}
-
 // csvRow builds one CSV data row (csvHeader order) with the given
 // reading_date/strom_gesamt, everything else at a fixed valid default -
 // the exact values elsewhere don't matter for the tests using this. monat
@@ -1990,8 +1955,8 @@ func TestHandleEditWizardForm_ZaehlerOhneGleitkommareste(t *testing.T) {
 	handleEditWizardForm(a)(w, requestWithDB(req, db))
 
 	body := w.Body.String()
-	if !strings.Contains(body, `name="strom_einspeisung" value="26520.7"`) {
-		t.Error(`strom_einspeisung = 26520.69999999999 wird nicht als value="26520.7" vorbelegt`)
+	if !strings.Contains(body, `name="strom_einspeisung" value="26520,7"`) {
+		t.Error(`strom_einspeisung = 26520.69999999999 wird nicht als value="26520,7" vorbelegt`)
 	}
 	if strings.Contains(body, "69999999999") {
 		t.Error("Gleitkommarest in der Vorbelegung")
@@ -2003,15 +1968,15 @@ func TestInputNumber(t *testing.T) {
 		in   float64
 		want string
 	}{
-		{26520.69999999999, "26520.7"},
+		{26520.69999999999, "26520,7"},
 		{100, "100"},
 		{0, "0"},
-		{12.345, "12.345"},
-		{0.2234, "0.2234"},
-		{1.4600000000000002, "1.46"},
-		{4.869999999999999, "4.87"},
-		{0.1 + 0.2, "0.3"},
-		{-5.5, "-5.5"},
+		{12.345, "12,345"},
+		{0.2234, "0,2234"},
+		{1.4600000000000002, "1,46"},
+		{4.869999999999999, "4,87"},
+		{0.1 + 0.2, "0,3"},
+		{-5.5, "-5,5"},
 	}
 	for _, c := range cases {
 		if got := inputNumber(c.in); got != c.want {

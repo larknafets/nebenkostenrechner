@@ -33,7 +33,9 @@ var ersatzmonat = map[time.Month]time.Month{
 }
 
 // quellmonat is the month whose consumption counts for m. erster is the first
-// own month of the Mietpartei in the year (1 for a whole year).
+// own month of the Mietpartei in the year (1 for a whole year). In the first
+// year of recording August may hold no consumption: September then stands in
+// (#698), the caller does that.
 func quellmonat(m, erster time.Month) (time.Month, string) {
 	if m >= erster {
 		return m, HerkunftEigen
@@ -82,6 +84,9 @@ type Vorschlag struct {
 	// Preisstand is the month of the Fixkosteneingabe whose prices, Fixkosten
 	// and Personenzahl count.
 	Preisstand string
+	// OhnePreiseAb is the January after Jahr while it has no Fixkosteneingabe,
+	// else "": the costs that change then are not in Betrag yet (#698).
+	OhnePreiseAb string
 
 	// Saldo is the balance from the Einzug up to the month SaldoBis, nil with
 	// the reason in SaldoGrund.
@@ -96,7 +101,7 @@ type Vorschlag struct {
 
 // Abschlagsvorschlag returns the Vorschlag of apartmentID for jahr. It is nil
 // unless the apartment is rented and jahr is the last closed year before
-// jahrJetzt.
+// jahrJetzt. The page counts 31 December as the next year (#698).
 func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt int) *Vorschlag {
 	var apartment store.Apartment
 	for _, a := range d.Pruef.Apartments {
@@ -129,9 +134,11 @@ func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt i
 
 	// The prices: the Eingabe of January after the basis year, else the newest.
 	preisstand := d.Pruef.Eingaben[len(d.Pruef.Eingaben)-1]
+	folgeJanuar := januar.AddDate(1, 0, 0).Format("2006-01-02")
+	v.OhnePreiseAb = folgeJanuar
 	for _, e := range d.Pruef.Eingaben {
-		if e.Monat == januar.AddDate(1, 0, 0).Format("2006-01-02") {
-			preisstand = e
+		if e.Monat == folgeJanuar {
+			preisstand, v.OhnePreiseAb = e, ""
 		}
 	}
 	if !preisstand.PreiseVollstaendig() {
@@ -154,11 +161,10 @@ func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt i
 		gemessen[a.Period.Monat] = append(gemessen[a.Period.Monat], a.Kosten)
 	}
 
-	// The month of the Ausgangsstand holds no month's consumption, at most that
-	// between two Ablesungen: it is no own month and no source.
-	delete(gemessen, beginn.Format("2006-01-02"))
+	// The month of the first Ablesung is an own month and a source once later
+	// Ablesungen measured consumption in it (#698).
 	erster := einzug
-	if erster.Equal(beginn) {
+	if erster.Equal(beginn) && gemessen[beginn.Format("2006-01-02")] == nil {
 		erster = erster.AddDate(0, 1, 0)
 	}
 	ersterImJahr := time.January
@@ -171,15 +177,23 @@ func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt i
 
 	var maengel []Mangel
 	if von := januar.AddDate(0, int(ersterImJahr)-1, 0); !von.After(dezember) {
-		maengel = PruefeMonate(d.Pruef, von, dezember, FixkostenBeginn(beginn, von))
+		maengel = PruefeMonate(d.Pruef, von, dezember, FixkostenBeginn(beginn, von, apartment.Einzug()))
 	}
+	august := januar.AddDate(0, int(time.August)-1, 0)
+	augustOhne := !august.After(beginn) && gemessen[august.Format("2006-01-02")] == nil
 	for i := range 12 {
 		q, herkunft := quellmonat(time.Month(i+1), ersterImJahr)
+		if q == time.August && augustOhne {
+			q, herkunft = time.September, HerkunftErsatz
+			if q < ersterImJahr {
+				herkunft = HerkunftVorEinzug
+			}
+		}
 		monat := januar.AddDate(0, int(q)-1, 0)
 		quelle := monat.Format("2006-01-02")
 		v.Monate = append(v.Monate, VorschlagMonat{Monat: januar.AddDate(0, i, 0).Format("2006-01-02"), Quelle: quelle, Herkunft: herkunft})
 		if herkunft == HerkunftVorEinzug {
-			maengel = append(maengel, PruefeMonate(d.Pruef, monat, monat, FixkostenBeginn(beginn, monat))...)
+			maengel = append(maengel, PruefeMonate(d.Pruef, monat, monat, FixkostenBeginn(beginn, monat, apartment.Einzug()))...)
 		}
 		// The consumption is the difference to the Ablesung before: without one
 		// in the month before, the source would hold more than a month.
@@ -289,7 +303,7 @@ func saldoUndStart(d BerechnungsDaten, v *Vorschlag, apartment store.Apartment, 
 		v.SaldoGrund = "Seit dem Einzug ist noch kein Monat vollständig erfasst."
 		return
 	}
-	if maengel := PruefeMonate(d.Pruef, einzug, bis, FixkostenBeginn(beginn, einzug)); len(maengel) > 0 {
+	if maengel := PruefeMonate(d.Pruef, einzug, bis, FixkostenBeginn(beginn, einzug, apartment.Einzug())); len(maengel) > 0 {
 		v.SaldoGrund = fruehester(maengel).Text
 		return
 	}
