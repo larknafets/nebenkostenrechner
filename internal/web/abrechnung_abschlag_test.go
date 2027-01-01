@@ -228,3 +228,19 @@ func TestAbschlagswahl_NichtAngeboten(t *testing.T) {
 	setzeHeute(t, 2027, time.April, 10)
 	ohne("moved out", abschlagQuery)
 }
+
+// Without a bisheriger Abschlag a later start still says what the Guthaben
+// covers from it on.
+func TestAbschlagswahl_SpaetererStartOhneBisherigenAbschlag(t *testing.T) {
+	db, mux := abschlagDB(t)
+	if _, err := db.Exec(`UPDATE nebenkosten_abschlaege SET wert = 0 WHERE apartment_id = 2`); err != nil {
+		t.Fatal(err)
+	}
+	setzeGuthaben(t, db, mux, 450)
+	_, body := getAbrechnung(t, mux, abschlagQuery+"&betrag=200&ab=2027-05-01", nil)
+
+	want := "Ab Mai deckt das Guthaben 2 Monate mit 200 € (400 €). Januar bis Juni 0 €, ab Juli 200 €. Rest 50 € geht in die nächste Abrechnung."
+	if got := wahlRechnung(body); got != want {
+		t.Errorf("Rechnung = %q, want %q", got, want)
+	}
+}

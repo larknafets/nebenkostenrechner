@@ -204,17 +204,27 @@ func rechnung(v abr.ZahlungsplanVorgabe, p abr.Zahlungsplan) string {
 		}
 		saetze = append(saetze, fmt.Sprintf("%s € Guthaben ÷ %s € = %d %s (%s €).",
 			formatKurzDE(v.Guthaben), formatKurzDE(teiler), frei, wort, formatKurzDE(p.Verrechnet)))
-	case v.Bisher > 0:
+	default:
 		start := slices.IndexFunc(p.Monate, func(m abr.PlanMonat) bool { return m.Monat == p.Start })
 		davor := p.Monate[start-1].Monat
 		vorher := nullMonate(p.Monate[:start])
-		satz := fmt.Sprintf("Bis %s gilt noch %s €, davon deckt das Guthaben %s (%s €)",
-			monatsSpanne(davor, davor, false), formatKurzDE(v.Bisher), anzahl(vorher), formatKurzDE(calc.Round2(float64(vorher)*v.Bisher)))
-		if danach := frei - vorher; danach > 0 {
-			satz += fmt.Sprintf(", ab %s mit %s € noch %s (%s €)",
-				monatsSpanne(p.Start, p.Start, false), formatKurzDE(v.Neu), anzahl(danach), formatKurzDE(calc.Round2(float64(danach)*v.Neu)))
+		danach := frei - vorher
+		ab := monatsSpanne(p.Start, p.Start, false)
+		betrag := formatKurzDE(calc.Round2(float64(danach) * v.Neu))
+		switch v.Bisher {
+		// Without a bisheriger Abschlag the months before use nothing up.
+		case 0:
+			if danach > 0 {
+				saetze = append(saetze, fmt.Sprintf("Ab %s deckt das Guthaben %s mit %s € (%s €).", ab, anzahl(danach), formatKurzDE(v.Neu), betrag))
+			}
+		default:
+			satz := fmt.Sprintf("Bis %s gilt noch %s €, davon deckt das Guthaben %s (%s €)",
+				monatsSpanne(davor, davor, false), formatKurzDE(v.Bisher), anzahl(vorher), formatKurzDE(calc.Round2(float64(vorher)*v.Bisher)))
+			if danach > 0 {
+				satz += fmt.Sprintf(", ab %s mit %s € noch %s (%s €)", ab, formatKurzDE(v.Neu), anzahl(danach), betrag)
+			}
+			saetze = append(saetze, satz+".")
 		}
-		saetze = append(saetze, satz+".")
 	}
 	var teile []string
 	for _, s := range planSpannen(p.Monate) {
