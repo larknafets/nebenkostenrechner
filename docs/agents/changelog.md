@@ -5,7 +5,7 @@
 - A feature that grows over several tickets gets one line as a whole under **Neue Funktionen**, written with the last ticket of the spec (or the merge of the epic): what the user can do now, where it appears, what it does not touch, with the numbers of the tickets, not of the spec. The lines of the single tickets stay and name their own part.
 - Sections, always in this order, none removed: `## Die größten Neuerungen` (optional, see below), `## Vor dem Update` (optional, see below), `## Neue Funktionen`, `## Verbesserungen`, `## Fehlerkorrekturen`, `## Wartung`.
 - **Die größten Neuerungen** is a short block above everything else, only for a release with really big news:
-  - Filled at the release, never in a feature commit, because only the whole set shows what is big. The session that prepares the release writes it and shows it to the user with the dry run (`releases.md`, step 3), the user decides.
+  - Filled at the release, never in a feature commit, because only the whole set shows what is big. The session that prepares the release writes it and shows it to the user with the dry run (`releases.md`, step 5), the user decides.
   - Big is something new that a user notices as a thing of its own: a new page or output, a new choice that steers the monthly settlement, a reworked view. Not an extension of something that exists, not a fix, nothing under the hood.
   - Nothing big in the release: the section stays empty and is left out. A patch release never has it.
   - At most five short lines, without issue numbers. The details stay under **Neue Funktionen**.
