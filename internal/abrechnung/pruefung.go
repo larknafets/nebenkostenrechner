@@ -390,8 +390,14 @@ func bestimmeZeitraum(d Daten, apartment store.Apartment, jahr int, bereich Mona
 		if firstDate.Year() == jahr {
 			z.Von = firstDate
 		}
-		if fixkostenVon.Year() == jahr {
-			z.Zusatz = "Fixkosten und Vorauszahlungen ab " + store.MonatLabel(fixkostenVon.Format("2006-01-02")) +
+		// The sentence names the first month that counts: an Eingabe of the
+		// Ausgangsstand month counts, although none is required there (#698).
+		gezaehltAb := fixkostenVon
+		if slices.ContainsFunc(d.Eingaben, func(e *store.FixkostenEingabeDetails) bool { return e.Monat == firstMonat.Format("2006-01-02") }) {
+			gezaehltAb = firstMonat
+		}
+		if gezaehltAb.Year() == jahr {
+			z.Zusatz = "Fixkosten und Vorauszahlungen ab " + store.MonatLabel(gezaehltAb.Format("2006-01-02")) +
 				" (Ausgangsstand: erste Ablesung am " + firstDate.Format("02.01.2006") + ")."
 		} else {
 			z.Zusatz = "Fixkosten und Vorauszahlungen entfallen (Ausgangsstand: erste Ablesung am " + firstDate.Format("02.01.2006") + ")."

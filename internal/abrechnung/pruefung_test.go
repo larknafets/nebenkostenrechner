@@ -212,8 +212,13 @@ func TestPruefeAbrechnung_ErstesErfassungsjahr(t *testing.T) {
 	t.Run("Fixkosteneingabe im ersten Monat ist erlaubt", func(t *testing.T) {
 		d := ersteJahrDaten()
 		d.Eingaben = append(d.Eingaben, volleEingabe(1, "2026-09-01"))
-		if got, _ := Pruefe(d, 2026, GanzesJahr, 2); !got.Abrechenbar() {
+		got, _ := Pruefe(d, 2026, GanzesJahr, 2)
+		if !got.Abrechenbar() {
 			t.Errorf("Maengel = %v, want none", maengelTexte(got))
+		}
+		// It counts, so the sentence names September (#698).
+		if !strings.Contains(got.Zeitraum.Zusatz, "Fixkosten und Vorauszahlungen ab September 2026") {
+			t.Errorf("Zusatz = %q", got.Zeitraum.Zusatz)
 		}
 	})
 	t.Run("zwei Eingaben im ersten Monat sind mehrdeutig", func(t *testing.T) {

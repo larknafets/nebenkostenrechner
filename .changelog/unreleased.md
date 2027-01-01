@@ -53,6 +53,7 @@ Keep every section, an empty one included. Do not change the headings.
 - Eine Ablesung lässt sich auf jeder Seite speichern, nicht erst auf der letzten (#698)
 
 ## Fehlerkorrekturen
+- Im ersten Erfassungsjahr nennt die Abrechnung richtig, ab welchem Monat Fixkosten und Vorauszahlungen zählen (#698)
 - Auch nach dem ersten, angebrochenen Erfassungsjahr gibt es einen Vorschlag Nebenkostenabschlag: Der Monat der ersten Ablesung zählt, und ein September steht für den fehlenden August ein (#698)
 - Die Badges (etwa „unvollständig“) sind überall gleich groß und sitzen mittig zum Text (#698)
 - Zahlen in deutscher Schreibweise werden richtig gelesen: Bisher wurde in der Ablesung aus `20.678,984` still 20,678984 und bei den Sonderkosten aus `12.50` der Betrag 1.250 €. War ein Punkt vermutlich als Tausenderpunkt gemeint, fragt die Ablesung nach (#698)
