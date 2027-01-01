@@ -164,7 +164,7 @@ Liegt auch dieser Monat vor dem Einzug, zählt, was in ihm im Haus gemessen wurd
 
 **Betrag.** Die Summe der zwölf Monate geteilt durch 12, aufgerundet auf volle Euro.
 
-**Ab wann.** Der Saldo läuft vom Einzug des laufenden Mietverhältnisses bis zum neuesten erfassten Monat. Läuft keines, gibt es nur den Betrag. Bei einem Guthaben sind die folgenden Monate mit 0 € gedeckt, solange es deren erwartete Kosten voll trägt. Der neue Nebenkostenabschlag gilt ab dem ersten nicht voll gedeckten Monat, der Rest bleibt als Puffer. Bei einer Nachzahlung gilt er ab dem nächsten Monat, die Nachzahlung ist nicht eingerechnet.
+**Ab wann.** Der Startmonat folgt aus dem Zahlungsplan (unten), also aus dem Ergebnis der Jahresabrechnung samt Übertrag Vorjahre, nicht aus einem Saldo bis zum neuesten erfassten Monat. Wählbar ist er bei der Abrechnung des laufenden Mietverhältnisses, sonst nennt die Seite nur den Betrag. Eine Nachzahlung ist in den Betrag nicht eingerechnet.
 
 Fehlt ein benötigter Monat, nennt die Seite ihn und zeigt keine Zahl. Benötigt wird auch die Ablesung des Monats davor, sonst enthielte ein Monat den Verbrauch von zweien. Gespeichert oder geändert wird nichts.
 
@@ -176,11 +176,15 @@ Ein Guthaben aus dem zuletzt abgeschlossenen Jahr wird mit den nächsten Nebenko
 
 **Zeitraum.** Zwölf Monate ab dem Monat nach dem Druckdatum. Wird im Januar nach dem Abrechnungsjahr gedruckt, schon ab diesem Januar.
 
-**Monate mit 0 €.** Solange das Guthaben einen ganzen Monat des bisherigen Abschlags deckt, ist in diesem Monat nichts zu zahlen. Danach gilt der bisherige Abschlag, der Rest geht mit dem Übertrag in die nächste Abrechnung. Deckt das Guthaben alle zwölf Monate, sind alle zwölf 0 €. Deckt es keinen, gibt es keinen Zahlungsplan.
+**Monate mit 0 €.** Solange das Guthaben einen ganzen Monat des bisherigen Abschlags deckt, ist in diesem Monat nichts zu zahlen. Danach gilt der bisherige Abschlag, der Rest geht mit dem Übertrag in die nächste Abrechnung. Deckt das Guthaben alle zwölf Monate, sind alle zwölf 0 €. Deckt es keinen, gibt es ohne neuen Abschlag keinen Zahlungsplan.
+
+**Neuer Abschlag.** Mit dem Häkchen (nur mit Vorschlag und laufendem Mietverhältnis, Betrag in ganzen Euro) ist der früheste Startmonat der erste Planmonat plus n, wobei n das Guthaben geteilt durch den neuen Betrag ist, abgerundet. Bis dahin sind 0 € zu zahlen. Bei einem später gewählten Startmonat gilt davor der bisherige Abschlag: 0 €, solange das Guthaben einen ganzen Monat davon deckt, danach der bisherige Betrag. Deckt das Guthaben alle Planmonate, ist der Startmonat der letzte.
 
 | Guthaben | bisher | Druck | Zahlungen | Rest |
 |---|---|---|---|---|
 | 450 € | 300 € | Januar | Januar 0 €, ab Februar 300 € | 150 € |
+| 450 € | 300 €, neu 200 € | Januar | Januar und Februar 0 €, ab März 200 € | 50 € |
+| 450 € | 300 €, neu 200 € ab April | Januar | Januar 0 €, Februar und März 300 €, ab April 200 € | 150 € |
 
 **Auszug.** Endet das Mietverhältnis vor dem ersten Planmonat, wird das Guthaben ausgezahlt. Endet es später, endet der Plan mit dem Auszugsmonat.
 
