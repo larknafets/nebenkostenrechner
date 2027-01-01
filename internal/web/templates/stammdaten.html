@@ -37,12 +37,14 @@
 
   <details class="klapp panel">
     <summary><h3>Vermieter:innen und Objekt</h3></summary>
-    <p class="muted">Erscheinen im Kopf der Jahresabrechnung. Die IBAN ist optional und erscheint nur bei einer Nachzahlung.</p>
+    <p class="muted">Erscheinen im Kopf der Jahresabrechnung und im Anschreiben. Die IBAN ist optional und erscheint nur bei einer Nachzahlung. Telefon und E-Mail sind optional und stehen unter dem Anschreiben.</p>
     <div class="field"><label for="f-vermieter_name">Name der Vermieter:innen</label><input id="f-vermieter_name" type="text" name="vermieter_name" value="{{.Haus.VermieterName}}"></div>
     <div class="field"><label for="f-vermieter_anschrift">Anschrift der Vermieter:innen</label><textarea id="f-vermieter_anschrift" name="vermieter_anschrift" rows="3">{{.Haus.VermieterAnschrift}}</textarea></div>
     <div class="field"><label for="f-objekt_anschrift">Anschrift des Objekts</label><textarea id="f-objekt_anschrift" name="objekt_anschrift" rows="3">{{.Haus.ObjektAnschrift}}</textarea></div>
     <div class="field"><label for="f-iban">IBAN (optional)</label><input id="f-iban" type="text" name="iban" value="{{.Haus.IBAN}}"></div>
     <div class="field"><label for="f-kontoinhaber">Kontoinhaber (optional, sonst die Vermieter:innen)</label><input id="f-kontoinhaber" type="text" name="kontoinhaber" value="{{.Haus.Kontoinhaber}}"></div>
+    <div class="field"><label for="f-telefon">Telefon (optional)</label><input id="f-telefon" type="text" name="telefon" inputmode="tel" value="{{.Haus.Telefon}}"></div>
+    <div class="field"><label for="f-email">E-Mail (optional)</label><input id="f-email" type="text" name="email" inputmode="email" value="{{.Haus.Email}}"></div>
   </details>
 </form>
 
@@ -229,6 +231,10 @@
       {{$auszug := hilfe "Auszugsmonat" "Der letzte Monat des Mietverhältnisses, leer solange es läuft." "Eine Schlusszahlung wird im letzten Monat des Mietverhältnisses erfasst."}}
       <div class="field"><label for="mv-name-{{.P}}">Name der Mieter:innen</label><input id="mv-name-{{.P}}" type="text" name="name" value="{{.Name}}"></div>
       <div class="field"><label for="mv-anschrift-{{.P}}">Zustellanschrift</label><textarea id="mv-anschrift-{{.P}}" name="anschrift" rows="3">{{.Anschrift}}</textarea></div>
+      <div class="grid grid-2">
+        <div class="field"><label for="mv-anrede-{{.P}}">Anrede im Anschreiben</label><select id="mv-anrede-{{.P}}" name="anrede"><option value="sie">Sie</option><option value="du"{{if .Du}} selected{{end}}>du</option></select></div>
+        <div class="field"><label for="mv-vornamen-{{.P}}">Vornamen für die Anrede (optional)</label><input id="mv-vornamen-{{.P}}" type="text" name="vornamen" value="{{.Vornamen}}"></div>
+      </div>
       <div class="grid grid-2">
         <div class="field"><label for="mv-einzug-{{.P}}">Einzugsmonat</label><input id="mv-einzug-{{.P}}" type="month" name="einzug" value="{{monatFeld .Einzug}}" required></div>
         <div class="field"><div class="hilfe-zeile"><label for="mv-auszug-{{.P}}">Auszugsmonat</label>{{template "hilfe-knopf" $auszug}}</div><input id="mv-auszug-{{.P}}" type="month" name="auszug" value="{{monatFeld .Auszug}}">{{template "hilfe-text" $auszug}}</div>

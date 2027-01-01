@@ -38,7 +38,10 @@ import (
 // sonderkosten.in_fixkosten (#630, ensureSonderkostenInFixkostenColumn).
 // Version 16: table mietverhaeltnisse (#655), created by schema.sql; the
 // tenant of a rented apartment moves there (uebernehmeMietverhaeltnisse).
-const schemaVersion = 16
+// Version 17: the fields of the Anschreiben, haus.telefon and haus.email,
+// mietverhaeltnisse.du and mietverhaeltnisse.vornamen (#705,
+// ensureAnschreibenColumns).
+const schemaVersion = 17
 
 // sicherungenBehalten is how many saves made before a migration are kept.
 const sicherungenBehalten = 3
@@ -81,6 +84,7 @@ var migrationen = []migration{
 	{"ensureApartmentsDetailsColumns", ensureApartmentsDetailsColumns},
 	{"ensureMieterSeitColumn", ensureMieterSeitColumn},
 	{"ensureHausDetailsColumns", ensureHausDetailsColumns},
+	{"ensureAnschreibenColumns", ensureAnschreibenColumns},
 	{"renameSonderkostenUmsetzungToObjekt", renameSonderkostenUmsetzungToObjekt},
 	{"ensureSonderkostenRechnungsdatumColumn", ensureSonderkostenRechnungsdatumColumn},
 	{"ensureKostenpositionenSteuerColumn", ensureKostenpositionenSteuerColumn},

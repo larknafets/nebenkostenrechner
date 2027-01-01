@@ -210,6 +210,8 @@ func stammdatenAusFormular(form url.Values, wohnungen []store.Apartment, kostenp
 			ObjektAnschrift:    formText(form, "objekt_anschrift"),
 			IBAN:               formText(form, "iban"),
 			Kontoinhaber:       formText(form, "kontoinhaber"),
+			Telefon:            formText(form, "telefon"),
+			Email:              formText(form, "email"),
 		},
 	}, nil
 }

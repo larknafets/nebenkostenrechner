@@ -140,12 +140,13 @@ func TestAbrechnungSeite_Vorbelegung(t *testing.T) {
 	})
 	t.Run("keine Wohnungs-Buttons und kein verstecktes Feld", func(t *testing.T) {
 		_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
-		// The select is the only control named wohnung, whatever the attribute order.
-		if n := strings.Count(body, `name="wohnung"`); n != 1 {
-			t.Errorf(`name="wohnung" occurs %d times, want 1 (the select)`, n)
-		}
 		// The select and its options sit inside the GET form.
 		form := between(body, `<form method="get"`, `</form>`)
+		// In that form the select is the only control named wohnung, whatever the
+		// attribute order. The choice of a new Abschlag is a form of its own.
+		if n := strings.Count(form, `name="wohnung"`); n != 1 {
+			t.Errorf(`name="wohnung" occurs %d times, want 1 (the select)`, n)
+		}
 		sel := between(form, `<select id="f-wohnung" name="wohnung" onchange="this.form.submit()">`, `</select>`)
 		mustContain(t, sel, `<option value="1"`, `<option value="2" selected>`)
 	})
@@ -293,8 +294,10 @@ func TestAbrechnungSeite_Layout(t *testing.T) {
 	})
 
 	t.Run("Druck: immer DIN A4, hell, ohne Bedienelemente", func(t *testing.T) {
+		const seitenzahl = `@bottom-right { content: "Seite " counter(page) " von " counter(pages); font: 8pt sans-serif; }`
 		mustContain(t, body,
-			"@page { size: A4; margin: 14mm 15mm; }",
+			"@page { size: A4; margin: 14mm 15mm 16mm; "+seitenzahl+" }",
+			"@page quer { size: A4 landscape; margin: 14mm 12mm 16mm; "+seitenzahl+" }",
 			"break-before: page",
 			".anlage { break-inside: avoid; }", "thead { display: table-header-group; }",
 			"--bg: #fff !important", "--text: #000 !important",
@@ -423,7 +426,7 @@ func TestAbrechnungSeite_Anlagen(t *testing.T) {
 	for _, wohnung := range []string{"1", "2"} {
 		t.Run("Wohnung "+wohnung, func(t *testing.T) {
 			mux := demoMux(t)
-			_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung="+wohnung, nil)
+			_, body := getAbrechnung(t, mux, "?jahr=2025&neu=0&wohnung="+wohnung, nil)
 
 			headings := regexp.MustCompile(`<h3>(Anlage \d+: [^<]*)</h3>`).FindAllStringSubmatch(body, -1)
 			var got []string
@@ -516,16 +519,18 @@ func TestAbrechnungSeite_Monatsverlauf(t *testing.T) {
 	}
 }
 
-// TestAbrechnungSeite_Zaehlerstaende checks the Zählerstände: all meters as columns,
+// TestAbrechnungSeite_Zaehlerstaende checks the Zählerstände: the meters as columns,
 // the Ausgangsstand, the landscape page rule in the right order and the
 // Anlage as the last block of the Anhang.
 func TestAbrechnungSeite_Zaehlerstaende(t *testing.T) {
 	mux := demoMux(t)
-	_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
+	_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2&neu=0", nil)
 
 	mustContain(t, body,
 		"<h3>Anlage 8: Zählerstände</h3>", `id="anlage-zaehlerstaende"`, "Ausgangsstand",
-		"Ablesedatum", "Abrechnungsmonat", "Einspeisung (PV)", "Wallboxen", "01.12.2024", "Dezember 2024")
+		"Ablesedatum", "Abrechnungsmonat", "Wallboxen", "01.12.2024", "Dezember 2024")
+	// Nothing Wohnung 2 does not pay by (#704).
+	mustNotContain(t, body, "Einspeisung (PV)", "Wasser gesamt", "Einspeisezähler")
 
 	// The named page must come after the default @page rule, or Chrome keeps
 	// everything in portrait.

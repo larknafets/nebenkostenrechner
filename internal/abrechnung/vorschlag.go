@@ -14,7 +14,7 @@ import (
 
 // The Vorschlag Nebenkostenabschlag (#651): what a rented apartment is
 // expected to cost per month in a full year, taken from the last closed
-// calendar year, and the month from which the new amount applies.
+// calendar year. From which month it applies is up to the Zahlungsplan.
 
 // Herkunft of a month's consumption.
 const (
@@ -87,16 +87,6 @@ type Vorschlag struct {
 	// OhnePreiseAb is the January after Jahr while it has no Fixkosteneingabe,
 	// else "": the costs that change then are not in Betrag yet (#698).
 	OhnePreiseAb string
-
-	// Saldo is the balance from the Einzug up to the month SaldoBis, nil with
-	// the reason in SaldoGrund.
-	Saldo                *calc.AbschlagSaldo
-	SaldoBis, SaldoGrund string
-	// Start is the month from which Betrag applies, "" for a Betrag of 0 or
-	// without a Saldo. NullMonate says that months before it are paid with 0 €
-	// because the Guthaben covers them.
-	Start      string
-	NullMonate bool
 }
 
 // Abschlagsvorschlag returns the Vorschlag of apartmentID for jahr. It is nil
@@ -109,7 +99,7 @@ func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt i
 			apartment = a
 		}
 	}
-	if !apartment.Vermietet() || jahr == 0 || jahr != letztesAbgeschlossenesJahr(d.Pruef, jahrJetzt) {
+	if !apartment.Vermietet() || jahr == 0 || jahr != LetztesAbgeschlossenesJahr(d.Pruef, jahrJetzt) {
 		return nil
 	}
 	_, beginn, err := Erfassungsbeginn(d.Pruef.Periods[0])
@@ -117,8 +107,7 @@ func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt i
 		return nil
 	}
 	// Without a running or announced Mietverhaeltnis there is no Einzug: the
-	// whole year counts and there is no balance (#657).
-	ohneMietverhaeltnis := apartment.MieterSeit == "" && d.Pruef.AbrechnungHatMietverhaeltnisse(apartmentID)
+	// whole year counts (#657).
 	einzug := beginn
 	if seit, err := time.Parse("2006-01-02", apartment.MieterSeit); err == nil && seit.After(beginn) {
 		einzug = seit
@@ -234,12 +223,6 @@ func Abschlagsvorschlag(d BerechnungsDaten, apartmentID int64, jahr, jahrJetzt i
 	}
 	v.Jahressumme = calc.Round2(v.Jahressumme)
 	v.Betrag = max(0, math.Ceil(v.Jahressumme/12))
-
-	if ohneMietverhaeltnis {
-		v.SaldoGrund = "Es läuft kein Mietverhältnis."
-		return v
-	}
-	saldoUndStart(d, v, apartment, beginn, einzug)
 	return v
 }
 
@@ -284,48 +267,9 @@ func hinweise(eingaben []*store.FixkostenEingabeDetails, monate []VorschlagMonat
 	return out
 }
 
-// saldoUndStart fills the balance from the Einzug up to the newest recorded
-// month, by the rules of the Jahresabrechnung, and the month from which the
-// Betrag applies: the first one the Guthaben does not fully cover.
-func saldoUndStart(d BerechnungsDaten, v *Vorschlag, apartment store.Apartment, beginn, einzug time.Time) {
-	eingaben := map[string]bool{}
-	for _, e := range d.Pruef.Eingaben {
-		eingaben[e.Monat] = true
-	}
-	newest := ""
-	for _, p := range d.Pruef.Periods {
-		if p.Monat > newest && eingaben[p.Monat] && !p.Teilstand().IstTeilstand {
-			newest = p.Monat
-		}
-	}
-	bis, err := time.Parse("2006-01-02", newest)
-	if err != nil || bis.Before(einzug) {
-		v.SaldoGrund = "Seit dem Einzug ist noch kein Monat vollständig erfasst."
-		return
-	}
-	if maengel := PruefeMonate(d.Pruef, einzug, bis, FixkostenBeginn(beginn, einzug, apartment.Einzug())); len(maengel) > 0 {
-		v.SaldoGrund = fruehester(maengel).Text
-		return
-	}
-
-	endsaldo := faltMonate(d, einzug, bis, apartment.ID, store.NewWohnungsregeln(apartment, d.Pruef.Haus)).verlauf(0).Endsaldo
-	v.Saldo, v.SaldoBis = calc.NewAbschlagSaldo(endsaldo), newest
-	if v.Betrag == 0 {
-		return
-	}
-	start := bis.AddDate(0, 1, 0)
-	// Ends: the twelve months add up to more than 0, so the rest shrinks.
-	for rest := calc.Round2(endsaldo); rest > 0 && rest >= v.Monate[start.Month()-1].Kosten; {
-		rest = calc.Round2(rest - v.Monate[start.Month()-1].Kosten)
-		start = start.AddDate(0, 1, 0)
-		v.NullMonate = true
-	}
-	v.Start = start.Format("2006-01-02")
-}
-
-// letztesAbgeschlossenesJahr is the newest year before jahrJetzt whose
+// LetztesAbgeschlossenesJahr is the newest year before jahrJetzt whose
 // December has a complete Ablesung and a Fixkosteneingabe, 0 without one.
-func letztesAbgeschlossenesJahr(d Daten, jahrJetzt int) int {
+func LetztesAbgeschlossenesJahr(d Daten, jahrJetzt int) int {
 	eingaben := map[string]bool{}
 	for _, e := range d.Eingaben {
 		eingaben[e.Monat] = true

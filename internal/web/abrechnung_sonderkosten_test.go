@@ -17,7 +17,7 @@ func TestAbrechnungSeite_Sonderkosten(t *testing.T) {
 		t.Fatalf("SeedDemoData: %v", err)
 	}
 	mux := vermieterMux(t, db, openTestDB(t), "", "")
-	_, ohne := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
+	_, ohne := getAbrechnung(t, mux, "?jahr=2025&wohnung=2&neu=0", nil)
 	mustNotContain(t, ohne, "Nach Eintrag", "Anlage 9")
 
 	for _, s := range []store.Sonderkosten{
@@ -28,7 +28,7 @@ func TestAbrechnungSeite_Sonderkosten(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
+	_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2&neu=0", nil)
 	mustContain(t, body,
 		"Nach Eintrag", "<h3>Anlage 8: Sonderkosten</h3>", `<li value="8">Sonderkosten</li>`,
 		"<h3>Anlage 9: Zählerstände</h3>", `<li value="9">Zählerstände</li>`,

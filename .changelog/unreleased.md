@@ -46,9 +46,16 @@ Keep every section, an empty one included. Do not change the headings.
 ## Vor dem Update
 
 ## Neue Funktionen
+- Die Jahresabrechnung einer vermieteten Wohnung lässt sich verschicken, mit Anschreiben, Verrechnung eines Guthabens und neuem Nebenkostenabschlag. Berechnete Kosten und Fixkosteneingabe bleiben unverändert (#705, #706, #707)
+- Die Abrechnung beginnt mit einem Anschreiben fürs DIN-lang-Fensterkuvert in Sie oder du, gedruckt trägt jede Seite eine Seitenzahl (#705)
+- Ein vorausgewähltes Häkchen auf der Seite Abrechnung kündigt den neuen Nebenkostenabschlag mit änderbarem Betrag und Startmonat an, dazu kommen die Anlagen "Hochrechnung der zwölf Monate" und "Zahlungsplan Nebenkostenabschlag". Gespeichert wird von der Auswahl nichts (#707)
+- Ein Guthaben aus dem zuletzt abgeschlossenen Jahr wird mit den nächsten Abschlägen verrechnet: Das Anschreiben nennt die Monate mit 0 €, der Anhang bekommt die Anlage "Zahlungsplan Nebenkostenabschlag" über zwölf Monate. Nach einem Auszug bittet das Anschreiben stattdessen um die Kontoverbindung (#706)
 
 ## Verbesserungen
+- Der Vorschlag Nebenkostenabschlag erklärt, warum der neue Betrag ab einem bestimmten Monat gilt: Unter der Auswahl steht die Rechnung, und sie zählt mit dem Ergebnis der Jahresabrechnung samt Übertrag Vorjahre (#700)
 
 ## Fehlerkorrekturen
+- Die Abrechnung zeigt in Verbrauchsübersicht und Zählerständen nur noch die Zähler, die in die Rechnung der Wohnung eingehen, und fett nur die mit eigenen Kosten. Vorher standen dort auch fremde Zählerstände, und eine Wallbox erschien fett, die der Wohnung nie zugeordnet war (#701)
 
 ## Wartung
+- Neue freiwillige Felder in den Stammdaten: Anrede und Vornamen je Mietverhältnis, Telefon und E-Mail der Vermieter:innen. Die Datenbank wird beim Start automatisch angepasst (#705)

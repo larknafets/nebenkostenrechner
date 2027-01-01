@@ -2,6 +2,7 @@ package web
 
 import (
 	"database/sql"
+	"fmt"
 	"net/http"
 	"regexp"
 	"strconv"
@@ -161,37 +162,41 @@ func TestAbrechnungMietverhaeltnisBeiEigennutzung(t *testing.T) {
 	mustContain(t, body, "Wohnung 2 hat in diesem Jahr kein Mietverhältnis")
 }
 
-// The Vorschlag Nebenkostenabschlag runs its balance from the Einzug of the
-// running Mietverhältnis, without one there is none (#657).
+// The choice of a new Abschlag belongs to the running Mietverhältnis and sets
+// off the Ergebnis of its Abrechnung, without one there is none (#657, #707).
 func TestAbrechnungVorschlagLaufendesMietverhaeltnis(t *testing.T) {
+	setzeHeute(t, 2027, time.January, 15)
 	db := openTestDB(t)
 	if err := store.SeedDemoData(db, time.Date(2026, time.October, 15, 0, 0, 0, 0, time.UTC)); err != nil {
 		t.Fatalf("SeedDemoData: %v", err)
 	}
 	mux := vermieterMux(t, db, openTestDB(t), "", "")
-	kasten := func() string {
-		t.Helper()
-		_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
-		return between(body, `id="abschlagsvorschlag"`, "\n</div>")
-	}
 
 	einzugAm(t, db, 2, "2025-07-01")
-	if _, err := db.Exec(`INSERT INTO mietverhaeltnisse (apartment_id, einzug, auszug) VALUES (2, '2023-08-01', '2025-06-01')`); err != nil {
+	res, err := db.Exec(`INSERT INTO mietverhaeltnisse (apartment_id, einzug, auszug) VALUES (2, '2023-08-01', '2025-06-01')`)
+	if err != nil {
 		t.Fatal(err)
 	}
-	k := kasten()
-	mustContain(t, k, "(Stand Oktober 2026)")
-	// The balance of the card of that Mietverhältnis, up to the same month.
-	karte := wechselKarte(t, seite(t, mux, nil, "/dashboard?bis=2026-10-01"))
-	betrag := between(k, "Guthaben: ", "&nbsp;€") + between(k, "Nachzahlung: ", "&nbsp;€")
-	mustContain(t, karte, `<div class="amount">`+betrag+`&nbsp;€`)
+	frueher, err := res.LastInsertId()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`INSERT INTO einmalzahlungen (fixkosten_eingabe_id, apartment_id, wert)
+		SELECT id, 2, 3000 FROM fixkosten_eingaben WHERE monat = '2025-10-01'`); err != nil {
+		t.Fatal(err)
+	}
+	_, body := getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
+	mustContain(t, text(wahlTeil(body)), formatKurzDE(abrechnungErgebnis(t, body))+" € Guthaben decken alle Monate des Plans")
+
+	_, body = getAbrechnung(t, mux, fmt.Sprintf("?jahr=2025&wohnung=2&mietverhaeltnis=%d", frueher), nil)
+	mustNotContain(t, body, abschlagHaekchen)
 
 	if _, err := db.Exec(`UPDATE mietverhaeltnisse SET auszug = '2026-10-01' WHERE apartment_id = 2 AND auszug = ''`); err != nil {
 		t.Fatal(err)
 	}
-	k = kasten()
-	mustContain(t, k, "im Monat", "Es läuft kein Mietverhältnis.")
-	mustNotContain(t, k, "Stand Oktober 2026")
+	_, body = getAbrechnung(t, mux, "?jahr=2025&wohnung=2", nil)
+	mustContain(t, between(body, `id="abschlagsvorschlag"`, "\n</div>"), "im Monat")
+	mustNotContain(t, body, abschlagHaekchen)
 }
 
 // A former Mietverhältnis of an apartment in Eigennutzung has the same balance

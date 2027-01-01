@@ -563,8 +563,11 @@ func TestBerechneAbrechnung_Zaehlerstaende(t *testing.T) {
 			t.Fatalf("berechneAbrechnung: err %v", err)
 		}
 		z := erg.Abrechnung.Zaehlerstaende
-		if len(z.Spalten) != len(store.MeterKeys) {
-			t.Fatalf("columns = %d, want %d (all meters)", len(z.Spalten), len(store.MeterKeys))
+		// Wohnung 2 (#704): neither "Wasser gesamt" nor the Einspeisezähler, and
+		// the Wallboxen get the Netzbezug after everything it pays.
+		keys := []string{"strom_gesamt", "strom_wohnung2", "strom_waermepumpe", "wasser_wohnung2", "wasser_warmwasseraufbereitung", "waerme_wohnung1", "waerme_wohnung2"}
+		if len(z.Spalten) != len(keys) {
+			t.Fatalf("columns = %d, want %d", len(z.Spalten), len(keys))
 		}
 		var datum, monate []string
 		for _, r := range z.Zeilen {
@@ -581,7 +584,7 @@ func TestBerechneAbrechnung_Zaehlerstaende(t *testing.T) {
 			if r.Ausgangsstand != (i == 0) {
 				t.Errorf("row %d: Ausgangsstand = %v", i, r.Ausgangsstand)
 			}
-			for j, key := range store.MeterKeys {
+			for j, key := range keys {
 				if want := abrechnungDelta[key] * float64(i); r.Staende[j].Wert != want {
 					t.Errorf("row %d %s = %v, want %v", i, key, r.Staende[j].Wert, want)
 				}
@@ -591,7 +594,7 @@ func TestBerechneAbrechnung_Zaehlerstaende(t *testing.T) {
 		var eigen []string
 		for i, sp := range z.Spalten {
 			if sp.Eigen {
-				eigen = append(eigen, store.MeterKeys[i])
+				eigen = append(eigen, keys[i])
 			}
 			if sp.Eigen != z.Zeilen[1].Staende[i].Eigen {
 				t.Errorf("column %d: Eigen differs between header and cell", i)
@@ -637,8 +640,8 @@ func TestBerechneAbrechnung_Anhang(t *testing.T) {
 	for _, v := range ab.Verbrauch {
 		byZaehler[v.Zaehler] = v
 	}
-	if len(ab.Verbrauch) != len(store.MeterKeys) {
-		t.Fatalf("Verbrauch lines = %d, want one per meter (%d)", len(ab.Verbrauch), len(store.MeterKeys))
+	if len(ab.Verbrauch) != 7 {
+		t.Fatalf("Verbrauch lines = %d, want 7, one per meter of Wohnung 2", len(ab.Verbrauch))
 	}
 	// First year: Beginn is the Ausgangsstand (k=0, 0), Ende the December reading (k=3).
 	if v := byZaehler["Stromzähler Gesamt"]; v.Beginn != 0 || v.Ende != 1842*3 || v.Verbrauch != 1842*3 || v.Einheit != "kWh" {

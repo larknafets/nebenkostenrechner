@@ -106,14 +106,15 @@ type VerbrauchZeile struct {
 	// reading at that end ("nicht erfasst", shown as "-"); the consumption is
 	// then not calculable and shown as "-" too.
 	BeginnFehlt, EndeFehlt bool
-	// Eigen is true for a meter of the settled apartment, shown in bold.
+	// Eigen is true for a meter that assigns own costs to the settled
+	// apartment, shown in bold.
 	Eigen bool
 }
 
 // ZaehlerSpalte is one meter column of the Zählerstände table.
 type ZaehlerSpalte struct {
 	Zaehler, Einheit string
-	// Eigen is true for a meter of the settled apartment, shown in bold.
+	// Eigen is like VerbrauchZeile.Eigen.
 	Eigen bool
 }
 
@@ -128,8 +129,7 @@ type ZaehlerstandZeile struct {
 	Staende []Zaehlerstand
 }
 
-// Zaehlerstand is one Zählerstand of a row, Eigen if its meter
-// belongs to the settled apartment (shown in bold).
+// Zaehlerstand is one Zählerstand of a row, Eigen like its column.
 type Zaehlerstand struct {
 	Wert  float64
 	Eigen bool
@@ -440,8 +440,9 @@ func Berechne(d BerechnungsDaten, jahr int, bereich Monatsbereich, apartmentID i
 	if !uebertrag.NichtBerechenbar {
 		ab.Saldo = calc.NewAbschlagSaldo(ab.Monatsverlauf.Endsaldo)
 	}
-	ab.Verbrauch = verbrauchUebersicht(periods, meters, f.imBereich, apartmentID)
-	ab.Zaehlerstaende = zaehlerstaende(periods, meters, f.imBereich, apartmentID)
+	sicht := zaehlerSicht(f.ablesungen, apartmentID, p, ab.PVGutschrift != nil)
+	ab.Verbrauch = verbrauchUebersicht(periods, meters, f.imBereich, sicht)
+	ab.Zaehlerstaende = zaehlerstaende(periods, meters, f.imBereich, sicht)
 	ab.Bezugsgroessen = bezugsgroessen(apartments)
 	ab.PersonenMonate = personenMonate(f.monate, f.fixkosten)
 
@@ -711,31 +712,104 @@ func ablesungenMitVorperiode(periods []*store.LatestPeriod, imZeitraum map[strin
 	return complete[first : last+1]
 }
 
+// zaehlerSicht says which meters the Abrechnung of the apartment lists (#704):
+// those that enter one of its amounts in at least one month, directly, by a
+// share or through the PV cascade. A key that is missing is left out, true
+// means the consumption assigns own costs to the apartment (bold). The internal
+// overview of an apartment in Eigennutzung lists every meter.
+func zaehlerSicht(ablesungen []calc.Ablesung, apartmentID int64, s store.Wohnungsregeln, pvGutschrift bool) map[string]bool {
+	sicht := map[string]bool{}
+	zeige := func(key string, eigen bool) { sicht[key] = sicht[key] || eigen }
+	if !s.Vermietung() {
+		for _, m := range store.MeterDefs() {
+			zeige(m.Key, false)
+		}
+	}
+	// Both apartments, whoever is settled: they make up the shares of the
+	// heating and the hot water.
+	zeige("strom_gesamt", false)
+	zeige("strom_waermepumpe", false)
+	zeige("wasser_warmwasseraufbereitung", false)
+	zeige("waerme_wohnung1", apartmentID == 1)
+	zeige("waerme_wohnung2", apartmentID == 2)
+	zeige("wasser_wohnung2", apartmentID == 2)
+	if apartmentID == 1 {
+		zeige("wasser_gesamt", false) // apartment 1 pays the rest of it
+	}
+	if pvGutschrift {
+		zeige("strom_einspeisung", false)
+	}
+
+	zwischenzaehler := map[store.PVVerbraucher]string{
+		store.PVWallboxen: "strom_wallbox", store.PVWaermepumpe: "strom_waermepumpe", store.PVWohnung2: "strom_wohnung2",
+	}
+	for _, a := range ablesungen {
+		strom := a.Kosten.Strom
+		alleZuW1 := strom.WallboxZuordnung == store.WallboxWohnung1
+		wallbox := strom.WallboxVerteilt && (apartmentID == 1 || !alleZuW1)
+		if wallbox {
+			if apartmentID == 1 {
+				zeige(store.MeterKeyWallboxWohnung1, true)
+				zeige(store.MeterKeyWallboxWohnung2, alleZuW1)
+			} else {
+				zeige(store.MeterKeyWallboxWohnung2, true)
+			}
+		}
+
+		bezahlt := map[store.PVVerbraucher]bool{
+			store.PVWaermepumpe: true,
+			store.PVWallboxen:   wallbox,
+			store.PVWohnung2:    apartmentID == 2 && s.AbrechnungStrom(),
+		}
+		// The Netzbezug goes to the consumers in the reverse PV order, so each
+		// one lowers what is left for those before it here: from the first one
+		// the apartment pays, all count. Wohnung 1's own electricity is the
+		// rest after all of them.
+		zaehlt := apartmentID == 1 && s.AbrechnungStrom()
+		for _, v := range strom.PVReihenfolge.Plaetze() {
+			zaehlt = zaehlt || bezahlt[v]
+			if zaehlt {
+				zeige(zwischenzaehler[v], v == store.PVWohnung2 && bezahlt[v])
+			}
+		}
+	}
+	return sicht
+}
+
+// abrechnungsZaehler are the columns of meters that sicht lists, with the
+// Einzelzähler of rows (mitEinzelzaehlern).
+func abrechnungsZaehler(meters []store.Meter, rows []*store.LatestPeriod, sicht map[string]bool) []store.Meter {
+	return slices.DeleteFunc(mitEinzelzaehlern(meters, rows), func(m store.Meter) bool {
+		_, ok := sicht[m.Key]
+		return !ok
+	})
+}
+
 // zaehlerstaende lists the Zählerstände of every complete Ablesung of the
 // period (Zählerstände), one row per Ablesung with its date and Abrechnungsmonat.
 // The first row is the Ausgangsstand: the Ablesung before the period's first
 // one, or in the first Erfassungsjahr that first Ablesung itself, the same
 // start the Verbrauchsübersicht uses. Several Ablesungen of one month are
 // separate rows.
-func zaehlerstaende(periods []*store.LatestPeriod, meters []store.Meter, imZeitraum map[string]bool, apartmentID int64) Zaehlerstaende {
+func zaehlerstaende(periods []*store.LatestPeriod, meters []store.Meter, imZeitraum map[string]bool, sicht map[string]bool) Zaehlerstaende {
 	rows := ablesungenMitVorperiode(periods, imZeitraum)
 	if rows == nil {
 		return Zaehlerstaende{}
 	}
 	var z Zaehlerstaende
-	meters = mitEinzelzaehlern(meters, rows)
+	meters = abrechnungsZaehler(meters, rows, sicht)
 	for _, m := range meters {
 		unit := m.Unit
 		if unit == "m3" {
 			unit = "m³"
 		}
-		z.Spalten = append(z.Spalten, ZaehlerSpalte{Zaehler: zaehlerKurzname(m), Einheit: unit, Eigen: m.ApartmentID == apartmentID})
+		z.Spalten = append(z.Spalten, ZaehlerSpalte{Zaehler: zaehlerKurzname(m), Einheit: unit, Eigen: sicht[m.Key]})
 	}
 	for i, p := range rows {
 		zeile := ZaehlerstandZeile{Ablesedatum: p.ReadingDate, Monat: p.Monat, Ausgangsstand: i == 0}
 		for _, m := range meters {
 			wert, vorhanden := p.Readings[m.Key]
-			zeile.Staende = append(zeile.Staende, Zaehlerstand{Wert: wert, Eigen: m.ApartmentID == apartmentID, Fehlt: !vorhanden && m.Optional})
+			zeile.Staende = append(zeile.Staende, Zaehlerstand{Wert: wert, Eigen: sicht[m.Key], Fehlt: !vorhanden && m.Optional})
 		}
 		z.Zeilen = append(z.Zeilen, zeile)
 	}
@@ -782,18 +856,18 @@ func zaehlerKurzname(m store.Meter) string {
 	return m.Label
 }
 
-// verbrauchUebersicht lists every meter with its Zählerstand at the start
-// and end of the period. The start is the stand of the Ablesung before the
+// verbrauchUebersicht lists every meter of sicht with its Zählerstand at the
+// start and end of the period. The start is the stand of the Ablesung before the
 // period's first one - or, in the first Erfassungsjahr, the stand of that
 // first Ablesung itself (the Ausgangsstand). The end is the stand of the
 // period's last Ablesung. Teilstände are ignored.
-func verbrauchUebersicht(periods []*store.LatestPeriod, meters []store.Meter, imZeitraum map[string]bool, apartmentID int64) []VerbrauchZeile {
+func verbrauchUebersicht(periods []*store.LatestPeriod, meters []store.Meter, imZeitraum map[string]bool, sicht map[string]bool) []VerbrauchZeile {
 	rows := ablesungenMitVorperiode(periods, imZeitraum)
 	if rows == nil {
 		return nil
 	}
 	beginn, ende := rows[0], rows[len(rows)-1]
-	meters = mitEinzelzaehlern(meters, rows)
+	meters = abrechnungsZaehler(meters, rows, sicht)
 	out := make([]VerbrauchZeile, 0, len(meters))
 	for _, m := range meters {
 		b, okB := beginn.Readings[m.Key]
@@ -807,7 +881,7 @@ func verbrauchUebersicht(periods []*store.LatestPeriod, meters []store.Meter, im
 		out = append(out, VerbrauchZeile{
 			Zaehler: m.Label, Einheit: unit, Beginn: b, Ende: e, Verbrauch: verbrauch,
 			BeginnFehlt: optional && !okB, EndeFehlt: optional && !okE,
-			Eigen: m.ApartmentID == apartmentID,
+			Eigen: sicht[m.Key],
 		})
 	}
 	return out

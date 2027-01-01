@@ -17,7 +17,9 @@ CREATE TABLE IF NOT EXISTS mietverhaeltnisse (
     name         TEXT NOT NULL DEFAULT '',
     anschrift    TEXT NOT NULL DEFAULT '',
     einzug       TEXT NOT NULL,
-    auszug       TEXT NOT NULL DEFAULT ''
+    auszug       TEXT NOT NULL DEFAULT '',
+    du           INTEGER NOT NULL DEFAULT 0,
+    vornamen     TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS meters (
@@ -62,7 +64,9 @@ CREATE TABLE IF NOT EXISTS haus (
     vermieter_anschrift    TEXT NOT NULL DEFAULT '',
     objekt_anschrift       TEXT NOT NULL DEFAULT '',
     iban                   TEXT NOT NULL DEFAULT '',
-    kontoinhaber           TEXT NOT NULL DEFAULT ''
+    kontoinhaber           TEXT NOT NULL DEFAULT '',
+    telefon                TEXT NOT NULL DEFAULT '',
+    email                  TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS fixkosten_eingaben (

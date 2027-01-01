@@ -228,7 +228,7 @@ Jedes ist im Code einmal beschrieben (samt Regel für einen leeren Wert); Formul
 
 **Stammdaten** (`/stammdaten`):
 Die Seite für Werte, die sich selten ändern und nicht Teil einer monatlichen Erfassung sind: Wohnungsgröße/Flurstücksgröße je Wohnung, Wohnungsstatus, **Mietverhältnisse**, Angaben zu Bewohner:innen und Vermieter:innen, das Umlagefähig-Flag und die Auswahl "Für die Steuer" je Kostenposition und das Flag "Stromverbrauch weiterberechnen" (aktuelle Einzelwerte).
-Name der Mieter:innen bzw. Bewohner:innen, Zustellanschrift, Vermieter:innen, Objektanschrift und IBAN sind personenbezogen: die Seite und damit auch diese Angaben sehen und ändern nur die Vermieter:innen (ohne gesetztes Kennwort kann sich jede Person, die die App erreicht, als Vermieter:in anmelden).
+Name und Vornamen der Mieter:innen bzw. Bewohner:innen, Zustellanschrift, Vermieter:innen mit Telefon und E-Mail (beide freiwillig), Objektanschrift und IBAN sind personenbezogen: die Seite und damit auch diese Angaben sehen und ändern nur die Vermieter:innen (ohne gesetztes Kennwort kann sich jede Person, die die App erreicht, als Vermieter:in anmelden).
 Änderungen wirken sofort auf alle Monate, nicht eingefroren wie ein Ablesungs- oder Fixkosteneingabe-Wert.
 
 **Wohnungsstatus**:
@@ -252,6 +252,7 @@ _Avoid_: Vermietungsstatus, Nutzungsart
 
 **Mietverhältnis**:
 Wer eine Wohnung von welchem Monat bis zu welchem gemietet hat: Name, Zustellanschrift, **Einzugsmonat** und Auszugsmonat.
+Dazu für das **Anschreiben** die Anrede ("Sie", Vorgabe, oder "du") und freiwillig die Vornamen für die Anrede.
 Je Wohnung beliebig viele, gepflegt unter "Mietverhältnisse" in den Stammdaten; personenbezogen, nur die Vermieter:innen sehen und ändern sie.
 Ganze Monate, die App teilt keinen Monat: Der Auszugsmonat ist der letzte, eine Schlusszahlung wird in ihm erfasst.
 Der Einzugsmonat ist Pflicht, Name und Anschrift erst für die **Jahresabrechnung**.
@@ -390,12 +391,16 @@ Das Formular erfasst ihn in den Monaten eines **Mietverhältnisses**, auch bei h
 _Avoid_: Abschlag ohne "Nebenkosten"-Präfix (zu unspezifisch), Vorauszahlung
 
 **Vorschlag Nebenkostenabschlag**:
-Der monatliche Betrag, den die Seite Abrechnung der Vermieter:in je vermieteter Wohnung aus dem letzten abgeschlossenen Jahr vorschlägt, samt dem Monat, ab dem er gilt.
+Der monatliche Betrag, den die Seite Abrechnung der Vermieter:in je vermieteter Wohnung aus dem letzten abgeschlossenen Jahr vorschlägt.
 Ein Jahr ist dafür ab dem 31.12. abgeschlossen, sobald der Dezember erfasst ist.
 Er wird nirgends gespeichert und ändert keinen Nebenkostenabschlag.
-Einzug und Saldo kommen aus dem laufenden **Mietverhältnis**, ohne eines nennt er nur den Betrag.
+Der Einzug kommt aus dem laufenden **Mietverhältnis**.
+Zur Abrechnung des laufenden Mietverhältnisses, solange es noch einen Planmonat hat, gehört dazu das vorausgewählte Häkchen "Neuen Abschlag mitschicken" mit änderbarem Betrag (ganze Euro, mindestens 1) und Startmonat samt Rechnung.
+Die Auswahl steht in der Adresse der Seite und wird nicht gespeichert.
+Mit Häkchen kündigt das **Anschreiben** den **neuen Nebenkostenabschlag** an, der Anhang bekommt die **Anlage** "Hochrechnung der zwölf Monate" und den **Zahlungsplan**.
+Frühester Startmonat ist der erste nach den Planmonaten, die das Guthaben mit dem neuen Betrag voll deckt.
 Für Monate, die von vor dem Einzug stammen, zeigt er einen Hinweis.
-_Avoid_: neuer Abschlag, Abschlagsberechnung, Prognose
+_Avoid_: Abschlagsberechnung, Prognose
 
 **Ersatzmonat**:
 Der gemessene Monat desselben Jahres, dessen Verbrauch im Vorschlag Nebenkostenabschlag für einen Monat vor dem Einzug zählt (für den Januar der Dezember).
@@ -457,6 +462,31 @@ Wechselt die Berechnungslogik einer Position im Zeitraum, gibt es je zusammenhä
 Eine Position, für die die abgerechnete Wohnung nichts zahlt (z. B. voll der anderen Wohnung zugerechnet), erscheint nicht.
 _Avoid_: Betriebskostenabrechnung ("Betriebskosten" meint nur die Kosten, ohne den Strom der Wohnung)
 
+**Anschreiben**:
+Die erste Seite der **Jahresabrechnung** einer vermieteten Wohnung, für ein DIN-lang-Kuvert mit Fenster: Rücksendeangabe, Anschrift, Datum, Betreff, Anrede, Übersicht, ein Absatz zum Ergebnis und Gruß.
+Es steht nur vor der Abrechnung eines **Mietverhältnisses** über seinen ganzen Zeitraum, nicht vor der internen Übersicht, nicht bei abweichendem Zeitraum und nicht ohne berechenbares Ergebnis.
+Die Übersicht zeigt die Beträge der Saldoberechnung, Betriebskosten, Strom und Wallbox als eine Zeile Kosten.
+Im zuletzt abgeschlossenen Jahr nennt es bei einem Guthaben die **Verrechnung** mit ihren Monaten oder, nach einem Auszug, die Bitte um die Kontoverbindung.
+Mit dem Häkchen für den neuen Abschlag folgt der Abschnitt "Neuer Nebenkostenabschlag".
+Nur im zuletzt abgeschlossenen Jahr bittet es bei einer Nachzahlung um Überweisung innerhalb von 30 Tagen, ohne IBAN ohne Kontoangaben.
+Es spricht die Mieter:innen mit "Sie" oder "du" an und sagt nie "wir", "uns" oder "ich".
+_Avoid_: Begleitschreiben, Deckblatt
+
+**Verrechnung**:
+Ein Guthaben aus dem zuletzt abgeschlossenen Jahr wird nicht ausgezahlt, sondern mit den nächsten Nebenkostenabschlägen verrechnet: ganze Monate mit 0 €, nach dem ersten bezahlten Monat keiner mehr.
+Gezählt wird mit dem bisherigen Abschlag, mit neuem Abschlag ab dem frühesten Start mit dem neuen Betrag; bei einem späteren Start gilt davor der bisherige.
+Verrechnet wird das **Ergebnis** samt Übertrag Vorjahre, der Rest geht mit dem Übertrag in die nächste Abrechnung.
+Der bisherige Abschlag ist der letzte im Abrechnungszeitraum erfasste **Nebenkostenabschlag** über 0 €.
+Nach einem Auszug vor dem ersten Planmonat wird das Guthaben ausgezahlt.
+Sie steht nur im **Anschreiben**, im **Zahlungsplan** und in der Rechnung unter der Auswahl, die App speichert nichts davon.
+_Avoid_: Aufrechnung, Gutschrift (so heißt die PV-Gutschrift)
+
+**Zahlungsplan**:
+Die **Anlage** "Zahlungsplan Nebenkostenabschlag": je Monat, was zu zahlen ist, über zwölf Monate ab dem Monat nach dem Druckdatum, bei Druck im Januar nach dem Abrechnungsjahr schon ab diesem Januar.
+Ein Auszug beendet ihn mit dem Auszugsmonat.
+Er steht nur im zuletzt abgeschlossenen Jahr und nur mit dem Häkchen für den neuen Abschlag oder wenn mindestens ein Monat verrechnet wird.
+_Avoid_: Ratenplan, Abschlagsplan
+
 **Übertrag Vorjahre**:
 Der Saldo (Nebenkostenabschlag plus **Einmalzahlung** minus Kosten nach Abrechnungs-Logik) aller Monate vom Startmonat bis zum Monat vor dem Zeitraum der Jahresabrechnung, Anfangswert des kumulierten Saldos der Monatstabelle.
 Startmonat ist der spätere vom Einzugsmonat des abgerechneten **Mietverhältnisses** und dem Monat der ersten Ablesung, kein Übertrag geht von einem Mietverhältnis ins nächste.
@@ -469,8 +499,10 @@ Im Code `abrechnung.Berechne` (`internal/abrechnung/berechnung.go`): Übertrag u
 _Avoid_: Vortrag, Saldovortrag
 
 **Anlage**:
-Ein nummerierter Teil des Anhangs der Jahresabrechnung (1 Verteilung des PV-Stroms mit der PV-Reihenfolge des Zeitraums, 2 Verteilerschlüssel bis 7 Verbrauchsübersicht, dann Sonderkosten nur mit umlegbaren Sonderkosten, zuletzt Zählerstände, ohne Lücke nummeriert), aufgelistet auf Seite 1 und im Druck nicht umbrechend.
+Ein nummerierter Teil des Anhangs der Jahresabrechnung (1 Verteilung des PV-Stroms mit der PV-Reihenfolge des Zeitraums, 2 Verteilerschlüssel bis 7 Verbrauchsübersicht, dann Sonderkosten nur mit umlegbaren Sonderkosten, dann die Hochrechnung der zwölf Monate nur mit neuem Abschlag, dann der **Zahlungsplan** mit neuem Abschlag oder bei einer **Verrechnung**, zuletzt Zählerstände, ohne Lücke nummeriert), aufgelistet auf der ersten Seite der Abrechnung (nach dem **Anschreiben**) und im Druck nicht umbrechend.
 Die Zählerstände stehen als letzte Anlage allein im Querformat.
+Verbrauchsübersicht und Zählerstände einer vermieteten Wohnung zeigen nur die Zähler, die in mindestens einem Monat des Zeitraums in einen ihrer Beträge eingehen (direkt, über einen Anteil oder über die PV-Verrechnungskaskade), fett nur die, deren Verbrauch ihr eigene Kosten zuordnet.
+Die interne Übersicht bei Eigennutzung zeigt alle.
 
 **Jahressaldo**:
 Der Saldo des Abrechnungszeitraums allein, ohne Übertrag: Vorauszahlungen (Nebenkostenabschläge des Zeitraums, ein fehlender zählt als 0) plus die **Einmalzahlung** des Zeitraums minus die Betriebskosten der Jahresabrechnung minus den Strom der Wohnung minus die Wallbox plus die PV-Gutschrift, jeweils nur, wenn der Posten laut Tabelle unter **Wohnungsstatus** in der Abrechnung steht.
