@@ -164,6 +164,7 @@ func TestZahlungsplan_OhnePlan(t *testing.T) {
 
 // Older years name the Ergebnis only.
 func TestZahlungsplan_NurImLetztenJahr(t *testing.T) {
+	setzeHeute(t, 2026, time.October, 15)
 	db := demoDBMitBeidenMietern(t)
 	if _, err := db.Exec(`UPDATE nebenkosten_abschlaege SET wert = 10000`); err != nil {
 		t.Fatal(err)

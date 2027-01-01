@@ -240,6 +240,7 @@ func TestAnschreiben_UebersichtWieSaldoberechnung(t *testing.T) {
 }
 
 func TestAnschreiben_NurImLetztenJahrEineZahlungsaufforderung(t *testing.T) {
+	setzeHeute(t, 2026, time.October, 15)
 	db := demoDBMitBeidenMietern(t)
 	mux := vermieterMux(t, db, openTestDB(t), "", "")
 	const bitte = "Bitte überweisen Sie"
