@@ -46,6 +46,7 @@ Keep every section, an empty one included. Do not change the headings.
 ## Vor dem Update
 
 ## Neue Funktionen
+- Ein Guthaben aus dem zuletzt abgeschlossenen Jahr wird mit den nächsten Abschlägen verrechnet: Das Anschreiben nennt die Monate mit 0 €, der Anhang bekommt die Anlage "Zahlungsplan Nebenkostenabschlag" über zwölf Monate. Nach einem Auszug bittet das Anschreiben stattdessen um die Kontoverbindung (#706)
 
 ## Verbesserungen
 

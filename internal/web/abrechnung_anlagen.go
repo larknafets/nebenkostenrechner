@@ -3,8 +3,6 @@ package web
 import (
 	"fmt"
 	"slices"
-
-	abr "github.com/larknafets/nebenkostenrechner/internal/abrechnung"
 )
 
 // abrechnungAnlage is one numbered Anlage of the Anhang. The list on page 1
@@ -20,7 +18,8 @@ type abrechnungAnlage struct {
 
 // abrechnungAnlagen lists the Anlagen in print order: the rules (1 to 4),
 // then the result over time (5, 6), then the Belege. Sonderkosten stands only
-// with umlegbar entries in the period (#407). Zählerstände comes last: it is
+// with umlegbar entries in the period (#407), the Zahlungsplan only if the page
+// has one (#706). Zählerstände comes last: it is
 // the one landscape page, and before it Sonderkosten can share a portrait page.
 var abrechnungAnlagen = []abrechnungAnlage{
 	{Key: "pv", Titel: "Verteilung des PV-Stroms"},
@@ -31,12 +30,13 @@ var abrechnungAnlagen = []abrechnungAnlage{
 	{Key: "heizung", Titel: "Heizung und Warmwasser je Monat"},
 	{Key: "verbrauch", Titel: "Verbrauchsübersicht"},
 	{Key: "sonderkosten", Titel: "Sonderkosten"},
+	{Key: "zahlungsplan", Titel: "Zahlungsplan Nebenkostenabschlag"},
 	{Key: "zaehlerstaende", Titel: "Zählerstände"},
 }
 
-// anlageUeberschrift is the heading of an Anlage of ab, "Anlage N: Titel".
-func anlageUeberschrift(ab *abr.Jahresabrechnung, key string) (string, error) {
-	for _, a := range anlagenListe(ab) {
+// anlageUeberschrift is the heading of an Anlage of seite, "Anlage N: Titel".
+func anlageUeberschrift(seite abrechnungSeite, key string) (string, error) {
+	for _, a := range anlagenListe(seite) {
 		if a.Key == key {
 			return fmt.Sprintf("Anlage %d: %s", a.Nr, a.Titel), nil
 		}
@@ -44,12 +44,14 @@ func anlageUeberschrift(ab *abr.Jahresabrechnung, key string) (string, error) {
 	return "", fmt.Errorf("unbekannte Anlage %q", key)
 }
 
-// anlagenListe is the list of the Anlagen of ab, numbered without a gap.
-func anlagenListe(ab *abr.Jahresabrechnung) []abrechnungAnlage {
-	liste := slices.Clone(abrechnungAnlagen)
-	if len(ab.SonderkostenAnlage) == 0 {
-		liste = slices.DeleteFunc(liste, func(a abrechnungAnlage) bool { return a.Key == "sonderkosten" })
+// anlagenListe is the list of the Anlagen of the Abrechnung of seite, numbered
+// without a gap.
+func anlagenListe(seite abrechnungSeite) []abrechnungAnlage {
+	fehlt := map[string]bool{
+		"sonderkosten": len(seite.Ergebnis.Abrechnung.SonderkostenAnlage) == 0,
+		"zahlungsplan": seite.Anschreiben == nil || seite.Anschreiben.Plan == nil,
 	}
+	liste := slices.DeleteFunc(slices.Clone(abrechnungAnlagen), func(a abrechnungAnlage) bool { return fehlt[a.Key] })
 	for i := range liste {
 		liste[i].Nr = i + 1
 	}

@@ -21,8 +21,18 @@ type anschreiben struct {
 	Absender, Objekt string
 	// Kosten are Betriebskosten, Strom and Wallbox together.
 	Kosten float64
-	// Aktuell is true for the last closed year: only it asks for a payment.
+	// Aktuell is true for the last closed year: only it asks for a payment and
+	// settles a Guthaben.
 	Aktuell bool
+
+	// Auszahlung: a Guthaben after a move-out is paid out (#706).
+	Auszahlung bool
+	// Plan is the Zahlungsplan of the Anhang, nil without one. NullMonate names
+	// its months of 0 € ("Januar und Februar 2027"), Ab the first month after
+	// them ("" without one), in which Bisher is paid again.
+	Plan           *abr.Zahlungsplan
+	NullMonate, Ab string
+	Bisher         float64
 }
 
 // neuesAnschreiben is the letter to the tenants of m about ab, printed heute.
@@ -53,5 +63,47 @@ func neuesAnschreiben(ab *abr.Jahresabrechnung, m store.Mietverhaeltnis, haus st
 		kosten += ab.Wallbox.Kosten
 	}
 	a.Kosten = calc.Round2(kosten)
+	if a.Aktuell && ab.Saldo.Guthaben() {
+		a.verrechne(ab, m.Auszug, heute)
+	}
 	return a
+}
+
+// verrechne sets the Guthaben of ab off against the next Abschläge.
+func (a *anschreiben) verrechne(ab *abr.Jahresabrechnung, auszug string, heute time.Time) {
+	a.Bisher = ab.BisherigerAbschlag()
+	p := abr.BerechneZahlungsplan(abr.ZahlungsplanVorgabe{
+		Jahr: ab.Jahr, Heute: heute, Guthaben: ab.Saldo.Betrag(), Bisher: a.Bisher, Auszug: auszug,
+	})
+	a.Auszahlung = p.Ausgezogen
+	if p.Verrechnet == 0 {
+		return
+	}
+	a.Plan = &p
+	// The months of 0 € are the first ones.
+	n := 1
+	for n < len(p.Monate) && p.Monate[n].Betrag == 0 {
+		n++
+	}
+	a.NullMonate = monatsSpanne(p.Monate[0].Monat, p.Monate[n-1].Monat)
+	if n < len(p.Monate) {
+		a.Ab = store.MonatLabel(p.Monate[n].Monat)
+	}
+}
+
+// monatsSpanne names the months from von to bis ("YYYY-MM-01"): "Januar 2027",
+// "Januar und Februar 2027", "Dezember 2027 bis Februar 2028".
+func monatsSpanne(von, bis string) string {
+	if von == bis {
+		return store.MonatLabel(von)
+	}
+	wort := " bis "
+	if t, err := time.Parse("2006-01-02", von); err == nil && t.AddDate(0, 1, 0).Format("2006-01-02") == bis {
+		wort = " und "
+	}
+	erster := store.MonatLabel(von)
+	if von[:4] == bis[:4] {
+		erster = strings.TrimSuffix(erster, " "+von[:4])
+	}
+	return erster + wort + store.MonatLabel(bis)
 }

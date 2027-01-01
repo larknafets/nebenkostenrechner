@@ -116,6 +116,15 @@ func formatDecimalDE0(x float64) string {
 	return groupThousandsDE(strconv.FormatFloat(math.Round(x), 'f', 0, 64))
 }
 
+// formatKurzDE renders an amount of money without Cent if it has none: the
+// Abschläge of the Anschreiben and the Zahlungsplan.
+func formatKurzDE(x float64) string {
+	if x == math.Trunc(x) {
+		return formatDecimalDE0(x)
+	}
+	return formatEuroDE(x)
+}
+
 // formatDecimalDE2 renders a float64 German-formatted, always padded to
 // exactly 2 decimal places (Ticket #76 - a displayed consumption value
 // reads as "0,70"/"107,00", not "0,7"/"107", analogous to formatEuroDE but

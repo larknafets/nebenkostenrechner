@@ -257,7 +257,7 @@ func TestAnschreiben_NurImLetztenJahrEineZahlungsaufforderung(t *testing.T) {
 	}
 	guthaben := anschreibenText(t, mux, "?jahr=2025&wohnung=2")
 	mustContain(t, guthaben, "Guthaben")
-	mustNotContain(t, guthaben, "Nachzahlung", bitte, "IBAN", "Guthaben von")
+	mustNotContain(t, guthaben, "Nachzahlung", bitte, "IBAN")
 }
 
 func TestAnschreiben_Ausgeglichen(t *testing.T) {

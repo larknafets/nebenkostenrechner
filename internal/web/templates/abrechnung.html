@@ -188,7 +188,7 @@
     </div>
     {{if or .Steuer .Ergebnis.Abrechnung}}<p class="muted">Zum Sichern als PDF: Drucken, Ziel PDF.</p>{{end}}
     {{if .Anschreiben}}
-    {{$h := hilfe "Mit Anschreiben" "Die erste Seite ist das Anschreiben für ein DIN-lang-Kuvert mit Fenster." "Bei 100 % drucken, sonst liegt die Anschrift nicht im Fenster." "Anrede und Vornamen stehen in den Stammdaten beim Mietverhältnis, Telefon und E-Mail bei den Vermieter:innen." "Die Bitte um Überweisung steht nur im zuletzt abgeschlossenen Jahr."}}
+    {{$h := hilfe "Mit Anschreiben" "Die erste Seite ist das Anschreiben für ein DIN-lang-Kuvert mit Fenster." "Bei 100 % drucken, sonst liegt die Anschrift nicht im Fenster." "Anrede und Vornamen stehen in den Stammdaten beim Mietverhältnis, Telefon und E-Mail bei den Vermieter:innen." "Ein Guthaben wird mit ganzen Monaten des bisherigen Abschlags verrechnet, der Zahlungsplan steht dann im Anhang." "Die Bitte um Überweisung und die Verrechnung stehen nur im zuletzt abgeschlossenen Jahr."}}
     <div class="hilfe-zeile">
       <span class="muted">Mit Anschreiben</span>
       {{template "hilfe-knopf" $h}}
@@ -376,7 +376,7 @@
       {{end}}
       <h3>Anlagen</h3>
       <ol class="klein anlagen-liste">
-        {{range anlagen $ab}}<li value="{{.Nr}}">{{.Titel}}</li>
+        {{range anlagen $}}<li value="{{.Nr}}">{{.Titel}}</li>
         {{end}}
       </ol>
     </aside>
@@ -385,12 +385,12 @@
   <div class="anhang">
     <h2>Anhang</h2>
     <section class="anlage" id="anlage-pv">
-    <h3>{{anlage $ab "pv"}}</h3>
+    <h3>{{anlage $ "pv"}}</h3>
     {{range .PVSaetze}}<p class="muted klein">{{.}}</p>
     {{end}}
     </section>
     <section class="anlage" id="anlage-schluessel">
-    <h3>{{anlage $ab "schluessel"}}</h3>
+    <h3>{{anlage $ "schluessel"}}</h3>
     <p class="muted klein"><strong>Je Wohneinheit:</strong> beide Wohnungen zu gleichen Teilen.</p>
     <p class="muted klein"><strong>Wohnfläche:</strong> Anteil an der Gesamtwohnfläche laut Tabelle.</p>
     <p class="muted klein"><strong>Flurstück:</strong> Anteil am Grundstück laut Tabelle.</p>
@@ -399,7 +399,7 @@
   
     </section>
     <section class="anlage" id="anlage-bezug">
-    <h3>{{anlage $ab "bezug"}}</h3>
+    <h3>{{anlage $ "bezug"}}</h3>
     <table>
       <thead><tr>
         <th>Schlüssel</th>
@@ -420,7 +420,7 @@
     </table>
     </section>
     <section class="anlage" id="anlage-personen">
-    <h3>{{anlage $ab "personen"}}</h3>
+    <h3>{{anlage $ "personen"}}</h3>
     <table>
       <thead>
         <tr><th rowspan="2">Monat</th><th colspan="2" class="r">Fixkosteneingabe (Schlüssel Personen)</th></tr>
@@ -441,7 +441,7 @@
     <p class="muted klein">Die Personenzahl der Fixkosteneingabe bestimmt den Schlüssel "Personen" und verteilt den Verbrauch der Warmwasseraufbereitung auf beide Wohnungen.</p>
     </section>
     <section class="anlage" id="anlage-monatsverlauf">
-    <h3>{{anlage $ab "monatsverlauf"}}</h3>
+    <h3>{{anlage $ "monatsverlauf"}}</h3>
     <table>
       <thead><tr><th>Monat</th><th class="r">Fixkosten</th><th class="r">Verbrauchskosten<sup>1</sup></th><th class="r">Abschlag</th>{{if $ab.Monatsverlauf.HatEinmalzahlung}}<th class="r">Einmalzahlung</th>{{end}}{{if $ab.PVGutschrift}}<th class="r">PV-Gutschrift</th>{{end}}<th class="r">Saldo kumuliert</th></tr></thead>
       <tbody>
@@ -478,7 +478,7 @@
     {{with $ab.Monatsverlauf.Uebertrag.Hinweis}}<p class="klein"><strong>{{.}}</strong></p>{{end}}
     </section>
     <section class="anlage" id="anlage-heizung">
-    <h3>{{anlage $ab "heizung"}}</h3>
+    <h3>{{anlage $ "heizung"}}</h3>
     <table>
       <thead><tr>
         <th>Monat</th><th class="r">WP-Strom (kWh)</th>
@@ -500,7 +500,7 @@
     </table>
     </section>
     <section class="anlage" id="anlage-verbrauch">
-    <h3>{{anlage $ab "verbrauch"}}</h3>
+    <h3>{{anlage $ "verbrauch"}}</h3>
     <table>
       <thead><tr><th>Zähler</th><th class="r">Stand Beginn</th><th class="r">Stand Ende</th><th class="r">Verbrauch</th></tr></thead>
       <tbody>
@@ -517,7 +517,7 @@
     </section>
     {{if $ab.SonderkostenAnlage}}
     <section class="anlage" id="anlage-sonderkosten">
-      <h3>{{anlage $ab "sonderkosten"}}</h3>
+      <h3>{{anlage $ "sonderkosten"}}</h3>
       <table>
         <thead><tr><th>Abrechnungsmonat</th><th>Betreff</th><th>Art</th><th>Firma</th><th>Rechnungsnummer</th><th>Objekt</th><th class="r">Rechnungsbetrag</th><th>Schlüssel</th><th class="r">Anteil Wohnung {{$.ApartmentID}}</th></tr></thead>
         <tbody>
@@ -538,10 +538,23 @@
       </table>
     </section>
     {{end}}
+    {{with .Anschreiben}}{{with .Plan}}
+    <section class="anlage" id="anlage-zahlungsplan">
+      <h3>{{anlage $ "zahlungsplan"}}</h3>
+      <table>
+        <thead><tr><th>Monat</th><th class="r">Zu zahlen</th></tr></thead>
+        <tbody>
+          {{range .Monate}}<tr><td data-l="Monat">{{monat .Monat}}</td><td class="r" data-l="Zu zahlen">{{deKurz .Betrag}}&nbsp;€</td></tr>
+          {{end}}
+        </tbody>
+      </table>
+      <p class="muted klein">Guthaben {{deEUR $ab.Saldo.Betrag}}&nbsp;€, davon verrechnet {{deEUR .Verrechnet}}&nbsp;€, Rest {{deEUR .Rest}}&nbsp;€.{{if eq (len .Monate) 12}} Der Betrag gilt bis zur nächsten Abrechnung.{{end}}</p>
+    </section>
+    {{end}}{{end}}
     {{/* Die Zählerstände stehen allein auf einer Querseite und bleiben das
          letzte Element im Fluss: dahinter entstünde eine leere Seite. */}}
     <section class="anlage anlage-quer" id="anlage-zaehlerstaende">
-      <h3>{{anlage $ab "zaehlerstaende"}}</h3>
+      <h3>{{anlage $ "zaehlerstaende"}}</h3>
       <div class="tabwrap">
         <table>
           <thead><tr>
@@ -613,6 +626,16 @@
   <p>Kontoinhaber: {{or .Haus.Kontoinhaber .Haus.VermieterName}}<br>
   IBAN: {{.Haus.IBAN}}<br>
   Verwendungszweck: Nebenkosten {{.Jahr}} Wohnung {{.ApartmentID}}</p>
+  {{end}}
+  {{end}}
+
+  {{if and $a.Aktuell $ab.Saldo.Guthaben}}
+  {{if $a.Auszahlung}}
+  <p>{{if $a.Du}}Bitte teile deine{{else}}Bitte teilen Sie Ihre{{end}} Kontoverbindung mit. Das Guthaben wird innerhalb von 30 Tagen überwiesen.</p>
+  {{else if $a.Plan}}
+  <p>{{if $a.Du}}Dein{{else}}Ihr{{end}} Guthaben von {{deEUR $ab.Saldo.Betrag}}&nbsp;€ wird mit {{if $a.Du}}deinen{{else}}Ihren{{end}} nächsten Abschlägen verrechnet: Für {{$a.NullMonate}} {{if $a.Du}}zahlst du{{else}}zahlen Sie{{end}} 0&nbsp;€{{with $a.Ab}}, ab {{.}} {{deKurz $a.Bisher}}&nbsp;€ im Monat wie bisher{{end}}.{{if $a.Plan.Rest}} Die übrigen {{deEUR $a.Plan.Rest}}&nbsp;€ werden in die nächste Abrechnung übernommen.{{end}}</p>
+  {{else}}
+  <p>{{if $a.Du}}Dein{{else}}Ihr{{end}} Guthaben von {{deEUR $ab.Saldo.Betrag}}&nbsp;€ wird in die nächste Abrechnung übernommen.</p>
   {{end}}
   {{end}}
 

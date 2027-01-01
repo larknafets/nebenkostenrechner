@@ -76,6 +76,7 @@ var templateFuncs = template.FuncMap{
 	"de2":                 formatDecimalDE2,
 	"de3":                 formatDecimalDE3,
 	"deEUR":               formatEuroDE,
+	"deKurz":              formatKurzDE,
 	"deAbzug":             formatAbzugDE,
 	"dePreis":             formatPreisDE,
 	"deDatum":             formatDatumDE,
