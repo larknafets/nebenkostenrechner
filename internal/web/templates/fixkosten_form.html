@@ -23,7 +23,7 @@
   <h3>Preise und Einstellungen des Monats</h3>
   <div class="grid grid-4">
     {{range .Preise}}
-    <div class="field"><label for="f-{{.Name}}">{{.Label}}</label><input id="f-{{.Name}}" type="number" step="any" min="0" name="{{.Name}}" {{if .Wert}}value="{{.Wert}}"{{end}} required></div>
+    <div class="field"><label for="f-{{.Name}}">{{.Label}}</label><input id="f-{{.Name}}" type="text" inputmode="decimal" name="{{.Name}}" {{if .Wert}}value="{{.Wert}}"{{end}} required></div>
     {{end}}
   </div>
   <div class="field">
@@ -79,7 +79,7 @@
   <fieldset{{if .Zeiten}} data-zeiten="{{.Zeiten}}"{{end}}{{if not .Aktiv}} hidden{{end}}>
   <legend><strong>{{.Name}}</strong></legend>
   <div class="grid grid-3">{{range .Felder}}
-    <div class="field"><label for="f-{{.Spalte}}_{{$w.ID}}">{{.Label}}{{if .Badge}} <span class="badge">{{.Badge}}</span>{{end}}</label><input id="f-{{.Spalte}}_{{$w.ID}}" type="number" step="any" name="{{.Spalte}}_{{$w.ID}}" value="{{.Wert}}"{{if .Pflicht}} required{{end}}{{if $w.Zeiten}} data-feld="{{.Spalte}}" data-vor="{{.Wert}}"{{end}}{{if not $w.Aktiv}} disabled{{end}}>{{if .Hinweis}}<div class="muted">{{.Hinweis}}</div>{{end}}</div>{{end}}
+    <div class="field"><label for="f-{{.Spalte}}_{{$w.ID}}">{{.Label}}{{if .Badge}} <span class="badge">{{.Badge}}</span>{{end}}</label><input id="f-{{.Spalte}}_{{$w.ID}}" type="text"{{if ne .Spalte "einmalzahlung"}} inputmode="decimal"{{end}} name="{{.Spalte}}_{{$w.ID}}" value="{{.Wert}}"{{if .Pflicht}} required{{end}}{{if $w.Zeiten}} data-feld="{{.Spalte}}" data-vor="{{.Wert}}"{{end}}{{if not $w.Aktiv}} disabled{{end}}>{{if .Hinweis}}<div class="muted">{{.Hinweis}}</div>{{end}}</div>{{end}}
   </div>
   </fieldset>
   {{end}}
@@ -90,7 +90,7 @@
   <h3>{{.Label}}</h3>
   <div class="grid grid-2">
     {{range .Wohnungen}}
-    <div class="field"><label for="f-{{$f.Spalte}}_{{.ID}}">{{$f.Label}} {{.Name}}</label><input id="f-{{$f.Spalte}}_{{.ID}}" type="number" step="0.01" min="0" name="{{$f.Spalte}}_{{.ID}}" {{if .Wert}}value="{{.Wert}}"{{end}} required></div>
+    <div class="field"><label for="f-{{$f.Spalte}}_{{.ID}}">{{$f.Label}} {{.Name}}</label><input id="f-{{$f.Spalte}}_{{.ID}}" type="text" inputmode="decimal" name="{{$f.Spalte}}_{{.ID}}" {{if .Wert}}value="{{.Wert}}"{{end}} required></div>
     {{end}}
   </div>
   {{end}}
@@ -128,7 +128,7 @@
           <option value="monatlich" {{if eq $posTyp "monatlich"}}selected{{end}}>Monatlich</option>
         </select>
       </div>
-      <div class="field"><label for="f-wert_{{.ID}}">Wert (EUR)</label><input id="f-wert_{{.ID}}" aria-describedby="pos-{{.ID}}" type="number" step="any" name="wert_{{.ID}}" value="{{.Wert}}" required></div>
+      <div class="field"><label for="f-wert_{{.ID}}">Wert (EUR)</label><input id="f-wert_{{.ID}}" aria-describedby="pos-{{.ID}}" type="text" inputmode="decimal" name="wert_{{.ID}}" value="{{.Wert}}" required></div>
     </div>
   </details>
   {{end}}
@@ -153,11 +153,13 @@
 </script>
 {{end}}
 <script>
+  {{zahlJS}}
   // The row of a position follows its fields, also after the browser restores them.
   document.querySelectorAll("details.position").forEach(function (d) {
     function zeige() {
       var wert = d.querySelector("input"), typ = d.querySelector('select[name^="typ_"]');
-      var betrag = wert.value === "" ? "–" : Number(wert.value).toLocaleString("de-DE", {maximumFractionDigits: 2});
+      var zahl = leseZahl(wert.value, false);
+      var betrag = isNaN(zahl) ? "–" : zahl.toLocaleString("de-DE", {maximumFractionDigits: 2});
       d.querySelector(".position-kurz").textContent = betrag + "\u00a0€ " + typ.options[typ.selectedIndex].text.toLowerCase();
     }
     d.addEventListener("input", zeige);

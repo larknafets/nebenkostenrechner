@@ -401,8 +401,8 @@ func parsePeriodInput(r *http.Request) (store.PeriodInput, error) {
 			// optional Einzelzähler (#224) it simply means "nicht erfasst".
 			continue
 		}
-		v, err := strconv.ParseFloat(raw, 64)
-		// ParseFloat also reads "Inf" and "NaN" (#625). Checked here, not in
+		v, err := parseZahlDE(raw, true)
+		// "Inf" and "NaN" (#625) are no numbers to parseZahlDE. Checked here, not in
 		// PeriodInput.Validate: a stored one on a meter the person may not
 		// write must not block their save.
 		if err != nil || math.IsNaN(v) || math.IsInf(v, 0) {

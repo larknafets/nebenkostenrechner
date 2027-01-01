@@ -100,6 +100,7 @@ var templateFuncs = template.FuncMap{
 	"inc":                   func(i int) int { return i + 1 },
 	"lueckenWarnungJS":      lueckenWarnungScript,
 	"vorbelegungJS":         vorbelegungScript,
+	"zahlJS":                zahlScript,
 	"fixkostenMietfelderJS": fixkostenMietfelderScript,
 	"hasReading":            func(m map[string]float64, k string) bool { _, ok := m[k]; return ok },
 	// logikOptions is a zero-arg func rather than a per-page data field -

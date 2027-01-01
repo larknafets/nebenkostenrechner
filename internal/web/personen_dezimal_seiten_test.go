@@ -117,7 +117,7 @@ func TestPersonenDezimal_VorbelegungAusVorperiode(t *testing.T) {
 		if w.Code != http.StatusOK {
 			t.Fatalf("status = %d (body: %s)", w.Code, w.Body.String())
 		}
-		mustContain(t, inputTag(t, w.Body.String(), "personen_1"), `value="1.25"`)
+		mustContain(t, inputTag(t, w.Body.String(), "personen_1"), `value="1,25"`)
 	})
 }
 

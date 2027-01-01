@@ -50,5 +50,6 @@ Keep every section, an empty one included. Do not change the headings.
 ## Verbesserungen
 
 ## Fehlerkorrekturen
+- Zahlen in deutscher Schreibweise werden richtig gelesen: Bisher wurde in der Ablesung aus `20.678,984` still 20,678984 und bei den Sonderkosten aus `12.50` der Betrag 1.250 €. War ein Punkt vermutlich als Tausenderpunkt gemeint, fragt die Ablesung nach (#698)
 
 ## Wartung

@@ -47,18 +47,18 @@
   <div class="c-pane active" data-step="1">
     <p class="muted">Alle Nachkommastellen eintragen, die der Zähler zeigt, möglichst 2.</p>
     <div class="grid grid-2">
-      <div class="field"><label for="f-strom_gesamt">Netzbezug 1.8.0 (kWh)</label><input id="f-strom_gesamt" type="number" step="any"{{if $.AmZaehler}} inputmode="decimal"{{end}} name="strom_gesamt" {{if hasReading $.EditReadings "strom_gesamt"}}value="{{inputNumber (index $.EditReadings "strom_gesamt")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "strom_gesamt"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "strom_gesamt"}}"{{end}}>{{with $.Zuletzt "strom_gesamt"}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-strom_gesamt"></div></div>
-      <div class="field"><label for="f-strom_einspeisung">Einspeisung 2.8.0 (kWh)</label><input id="f-strom_einspeisung" type="number" step="any"{{if $.AmZaehler}} inputmode="decimal"{{end}} name="strom_einspeisung" {{if hasReading $.EditReadings "strom_einspeisung"}}value="{{inputNumber (index $.EditReadings "strom_einspeisung")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "strom_einspeisung"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "strom_einspeisung"}}"{{end}}>{{with $.Zuletzt "strom_einspeisung"}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-strom_einspeisung"></div></div>
+      <div class="field"><label for="f-strom_gesamt">Netzbezug 1.8.0 (kWh)</label><input id="f-strom_gesamt" type="text" inputmode="decimal" name="strom_gesamt" {{if hasReading $.EditReadings "strom_gesamt"}}value="{{inputNumber (index $.EditReadings "strom_gesamt")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "strom_gesamt"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "strom_gesamt"}}"{{end}}>{{with $.Zuletzt "strom_gesamt"}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-strom_gesamt"></div></div>
+      <div class="field"><label for="f-strom_einspeisung">Einspeisung 2.8.0 (kWh)</label><input id="f-strom_einspeisung" type="text" inputmode="decimal" name="strom_einspeisung" {{if hasReading $.EditReadings "strom_einspeisung"}}value="{{inputNumber (index $.EditReadings "strom_einspeisung")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "strom_einspeisung"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "strom_einspeisung"}}"{{end}}>{{with $.Zuletzt "strom_einspeisung"}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-strom_einspeisung"></div></div>
       {{if index $.Schreibbar "strom_wohnung2"}}
-      <div class="field"><label for="f-strom_wohnung2">Wohnung 2 (kWh)</label><input id="f-strom_wohnung2" type="number" step="any"{{if $.AmZaehler}} inputmode="decimal"{{end}} name="strom_wohnung2" {{if hasReading $.EditReadings "strom_wohnung2"}}value="{{inputNumber (index $.EditReadings "strom_wohnung2")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "strom_wohnung2"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "strom_wohnung2"}}"{{end}}>{{with $.Zuletzt "strom_wohnung2"}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-strom_wohnung2"></div></div>
+      <div class="field"><label for="f-strom_wohnung2">Wohnung 2 (kWh)</label><input id="f-strom_wohnung2" type="text" inputmode="decimal" name="strom_wohnung2" {{if hasReading $.EditReadings "strom_wohnung2"}}value="{{inputNumber (index $.EditReadings "strom_wohnung2")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "strom_wohnung2"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "strom_wohnung2"}}"{{end}}>{{with $.Zuletzt "strom_wohnung2"}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-strom_wohnung2"></div></div>
       {{end}}
-      <div class="field"><label for="f-strom_waermepumpe">Wärmepumpe (kWh)</label><input id="f-strom_waermepumpe" type="number" step="any"{{if $.AmZaehler}} inputmode="decimal"{{end}} name="strom_waermepumpe" {{if hasReading $.EditReadings "strom_waermepumpe"}}value="{{inputNumber (index $.EditReadings "strom_waermepumpe")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "strom_waermepumpe"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "strom_waermepumpe"}}"{{end}}>{{with $.Zuletzt "strom_waermepumpe"}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-strom_waermepumpe"></div></div>
-      <div class="field"><label for="f-strom_wallbox">Wallboxen (kWh)</label><input id="f-strom_wallbox" type="number" step="any"{{if $.AmZaehler}} inputmode="decimal"{{end}} name="strom_wallbox" {{if hasReading $.EditReadings "strom_wallbox"}}value="{{inputNumber (index $.EditReadings "strom_wallbox")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "strom_wallbox"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "strom_wallbox"}}"{{end}}>{{with $.Zuletzt "strom_wallbox"}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-strom_wallbox"></div></div>
+      <div class="field"><label for="f-strom_waermepumpe">Wärmepumpe (kWh)</label><input id="f-strom_waermepumpe" type="text" inputmode="decimal" name="strom_waermepumpe" {{if hasReading $.EditReadings "strom_waermepumpe"}}value="{{inputNumber (index $.EditReadings "strom_waermepumpe")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "strom_waermepumpe"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "strom_waermepumpe"}}"{{end}}>{{with $.Zuletzt "strom_waermepumpe"}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-strom_waermepumpe"></div></div>
+      <div class="field"><label for="f-strom_wallbox">Wallboxen (kWh)</label><input id="f-strom_wallbox" type="text" inputmode="decimal" name="strom_wallbox" {{if hasReading $.EditReadings "strom_wallbox"}}value="{{inputNumber (index $.EditReadings "strom_wallbox")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "strom_wallbox"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "strom_wallbox"}}"{{end}}>{{with $.Zuletzt "strom_wallbox"}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-strom_wallbox"></div></div>
     </div>
     {{/* Optional Wallbox-Einzelzähler (#224): data-optional keeps them out of the Teilstand progress; data-prev only with a previous reading, never a comparison against 0. */}}
     <div class="grid grid-2" style="margin-left:1.5rem">
       {{range .EinzelzaehlerFelder}}{{$key := .Key}}{{if index $.Schreibbar $key}}
-      <div class="field"><label for="f-{{$key}}">{{.Label}} (kWh)</label><input id="f-{{$key}}" type="number" step="any"{{if $.AmZaehler}} inputmode="decimal"{{end}} name="{{$key}}" data-optional {{if hasReading $.EditReadings $key}}value="{{inputNumber (index $.EditReadings $key)}}"{{end}} {{if hasReading $.PreviousReadings $key}}data-prev="{{index $.PreviousReadings $key}}"{{end}} {{if hasReading $.OutlierAvg $key}}data-outlier-avg="{{index $.OutlierAvg $key}}"{{end}}>{{with $.Zuletzt $key}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-{{$key}}"></div></div>
+      <div class="field"><label for="f-{{$key}}">{{.Label}} (kWh)</label><input id="f-{{$key}}" type="text" inputmode="decimal" name="{{$key}}" data-optional {{if hasReading $.EditReadings $key}}value="{{inputNumber (index $.EditReadings $key)}}"{{end}} {{if hasReading $.PreviousReadings $key}}data-prev="{{index $.PreviousReadings $key}}"{{end}} {{if hasReading $.OutlierAvg $key}}data-outlier-avg="{{index $.OutlierAvg $key}}"{{end}}>{{with $.Zuletzt $key}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-{{$key}}"></div></div>
       {{end}}{{end}}
     </div>
     {{/* The Wallbox-Zuordnung is part of the Fixkosteneingabe of the month (#359), the wizard only names it. */}}
@@ -70,7 +70,7 @@
     <div class="grid grid-2">
       {{range .Apartments}}
       {{$key := printf "waerme_wohnung%d" .ID}}
-      <div class="field"><label for="f-{{$key}}">{{.Name}}&nbsp;(MWh)</label><input id="f-{{$key}}" type="number" step="any"{{if $.AmZaehler}} inputmode="decimal"{{end}} name="{{$key}}" {{if hasReading $.EditReadings $key}}value="{{inputNumber (index $.EditReadings $key)}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings $key}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg $key}}"{{end}}>{{with $.Zuletzt $key}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-{{$key}}"></div></div>
+      <div class="field"><label for="f-{{$key}}">{{.Name}}&nbsp;(MWh)</label><input id="f-{{$key}}" type="text" inputmode="decimal" name="{{$key}}" {{if hasReading $.EditReadings $key}}value="{{inputNumber (index $.EditReadings $key)}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings $key}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg $key}}"{{end}}>{{with $.Zuletzt $key}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-{{$key}}"></div></div>
       {{end}}
     </div>
   </div>
@@ -78,11 +78,11 @@
   <div class="c-pane" data-step="3">
     <p class="muted">Bitte 3 Nachkommastellen eintragen, beim Hauptwasserzähler (Gesamt) 4. Zeigt der Zähler weniger, alle, die er hat.</p>
     <div class="grid grid-3">
-      <div class="field"><label for="f-wasser_gesamt">Gesamt (m³)</label><input id="f-wasser_gesamt" type="number" step="any"{{if $.AmZaehler}} inputmode="decimal"{{end}} name="wasser_gesamt" {{if hasReading $.EditReadings "wasser_gesamt"}}value="{{inputNumber (index $.EditReadings "wasser_gesamt")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "wasser_gesamt"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "wasser_gesamt"}}"{{end}}>{{with $.Zuletzt "wasser_gesamt"}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-wasser_gesamt"></div></div>
+      <div class="field"><label for="f-wasser_gesamt">Gesamt (m³)</label><input id="f-wasser_gesamt" type="text" inputmode="decimal" name="wasser_gesamt" {{if hasReading $.EditReadings "wasser_gesamt"}}value="{{inputNumber (index $.EditReadings "wasser_gesamt")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "wasser_gesamt"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "wasser_gesamt"}}"{{end}}>{{with $.Zuletzt "wasser_gesamt"}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-wasser_gesamt"></div></div>
       {{if index $.Schreibbar "wasser_wohnung2"}}
-      <div class="field"><label for="f-wasser_wohnung2">Wohnung 2 (m³)</label><input id="f-wasser_wohnung2" type="number" step="any"{{if $.AmZaehler}} inputmode="decimal"{{end}} name="wasser_wohnung2" {{if hasReading $.EditReadings "wasser_wohnung2"}}value="{{inputNumber (index $.EditReadings "wasser_wohnung2")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "wasser_wohnung2"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "wasser_wohnung2"}}"{{end}}>{{with $.Zuletzt "wasser_wohnung2"}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-wasser_wohnung2"></div></div>
+      <div class="field"><label for="f-wasser_wohnung2">Wohnung 2 (m³)</label><input id="f-wasser_wohnung2" type="text" inputmode="decimal" name="wasser_wohnung2" {{if hasReading $.EditReadings "wasser_wohnung2"}}value="{{inputNumber (index $.EditReadings "wasser_wohnung2")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "wasser_wohnung2"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "wasser_wohnung2"}}"{{end}}>{{with $.Zuletzt "wasser_wohnung2"}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-wasser_wohnung2"></div></div>
       {{end}}
-      <div class="field"><label for="f-wasser_warmwasseraufbereitung">Warmwasseraufbereitung (m³)</label><input id="f-wasser_warmwasseraufbereitung" type="number" step="any"{{if $.AmZaehler}} inputmode="decimal"{{end}} name="wasser_warmwasseraufbereitung" {{if hasReading $.EditReadings "wasser_warmwasseraufbereitung"}}value="{{inputNumber (index $.EditReadings "wasser_warmwasseraufbereitung")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "wasser_warmwasseraufbereitung"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "wasser_warmwasseraufbereitung"}}"{{end}}>{{with $.Zuletzt "wasser_warmwasseraufbereitung"}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-wasser_warmwasseraufbereitung"></div></div>
+      <div class="field"><label for="f-wasser_warmwasseraufbereitung">Warmwasseraufbereitung (m³)</label><input id="f-wasser_warmwasseraufbereitung" type="text" inputmode="decimal" name="wasser_warmwasseraufbereitung" {{if hasReading $.EditReadings "wasser_warmwasseraufbereitung"}}value="{{inputNumber (index $.EditReadings "wasser_warmwasseraufbereitung")}}"{{end}} {{if $.HasPrevious}}data-prev="{{index $.PreviousReadings "wasser_warmwasseraufbereitung"}}"{{end}} {{if $.HasOutlierBaseline}}data-outlier-avg="{{index $.OutlierAvg "wasser_warmwasseraufbereitung"}}"{{end}}>{{with $.Zuletzt "wasser_warmwasseraufbereitung"}}<small class="muted zuletzt">zuletzt: {{.}}</small>{{end}}<div class="warning" id="warn-wasser_warmwasseraufbereitung"></div></div>
     </div>
   </div>
 
@@ -96,6 +96,7 @@
 <script>
   {{lueckenWarnungJS}}
   {{vorbelegungJS}}
+  {{zahlJS}}
   const steps = Array.from(document.querySelectorAll('.c-pane')).map(el => el.dataset.step);
   let current = 0;
 
@@ -119,18 +120,22 @@
   render();
 
   // Anomaly warnings (Ticket #12, Ticket #13) - hints only, never block Speichern.
+  // Formatted like "zuletzt:".
+  const zeigeZahl = x => x.toLocaleString('de-DE', {minimumFractionDigits: 3, maximumFractionDigits: 3});
   function checkField(input) {
     const warnEl = document.getElementById('warn-' + input.name);
     if (!warnEl) return;
     const prev = input.dataset.prev;
-    if (prev === undefined || input.value === '') { warnEl.textContent = ''; return; }
-    const newVal = parseFloat(input.value);
-    const prevVal = parseFloat(prev);
-    if (isNaN(newVal) || isNaN(prevVal)) { warnEl.textContent = ''; return; }
+    const raw = input.value.trim();
+    if (prev === undefined || raw === '') { warnEl.textContent = ''; return; }
+    const newVal = leseZahl(raw, true);
+    // data-prev is the stored value with its float residue.
+    const prevVal = Math.round(Number(prev) * 1e6) / 1e6;
+    if (isNaN(newVal)) { warnEl.textContent = '⚠ Keine gültige Zahl'; return; }
 
     const msgs = [];
     if (newVal < prevVal) {
-      msgs.push('⚠ Niedriger als letzter Stand (' + prevVal + ') – negativer Verbrauch');
+      msgs.push('⚠ Niedriger als letzter Stand (' + zeigeZahl(prevVal) + ') – negativer Verbrauch');
     }
 
     const avgAttr = input.dataset.outlierAvg;
@@ -139,12 +144,31 @@
       if (!isNaN(avg) && avg !== 0) {
         const consumption = newVal - prevVal;
         if (Math.abs(consumption - avg) > 0.5 * Math.abs(avg)) {
-          msgs.push('⚠ Verbrauch (' + consumption.toFixed(2) + ') weicht >50% vom Schnitt der letzten 3 Ablesungen (' + avg.toFixed(2) + ') ab');
+          msgs.push('⚠ Verbrauch (' + zeigeZahl(consumption) + ') weicht >50% vom Schnitt der letzten 3 Ablesungen (' + zeigeZahl(avg) + ') ab');
         }
       }
     }
 
     warnEl.textContent = msgs.join('\n');
+
+    // A point before three digits may have meant thousands (#698). Only the
+    // button changes the value.
+    const ohnePunkt = Number(raw.replace('.', ''));
+    if (/^\d+\.\d{3}$/.test(raw) && newVal < prevVal && ohnePunkt >= prevVal) {
+      const nachfrage = document.createElement('div');
+      nachfrage.className = 'nachfrage';
+      const knopf = document.createElement('button');
+      knopf.type = 'button';
+      knopf.className = 'secondary outline';
+      knopf.textContent = 'Übernehmen';
+      knopf.addEventListener('click', () => {
+        input.value = String(ohnePunkt);
+        input.dispatchEvent(new Event('input'));
+        input.focus();
+      });
+      nachfrage.append('Gelesen als ' + newVal.toLocaleString('de-DE', {useGrouping: false, maximumFractionDigits: 4}) + '. Meintest du ' + ohnePunkt + '?', knopf);
+      warnEl.append(nachfrage);
+    }
   }
   document.querySelectorAll('input[data-prev]').forEach(el => {
     el.addEventListener('input', () => checkField(el));

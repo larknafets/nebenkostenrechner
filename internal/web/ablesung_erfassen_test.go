@@ -123,7 +123,7 @@ func TestWizard_KorrigierenBleibt(t *testing.T) {
 			t.Errorf("Korrigieren ohne %s", want)
 		}
 	}
-	for _, neu := range []string{`inputmode=`, `>zuletzt: `, `id="monat-zeile"`, `data-fruehestens=`} {
+	for _, neu := range []string{`>zuletzt: `, `id="monat-zeile"`, `data-fruehestens=`} {
 		if strings.Contains(body, neu) {
 			t.Errorf("Korrigieren mit %s", neu)
 		}
